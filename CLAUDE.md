@@ -37,6 +37,9 @@ app for the docs, never data the app reads.
 - Run `uv run habit-hooks` before calling any work done (it needs `bun install` once, for jscpd), and treat what it
   reports as work to do: it fails on new structural smells (long or complex functions, too many parameters, deep
   nesting, oversized files, unused code). Its coaching says how to fix each; fix the shape, not the number.
+- Apply its coaching only to the lines your change writes or changes. Code moved unchanged to another file (a split,
+  a rename) keeps its smells as they were: leave them for a change that works on that code, and say in your report
+  which findings are on moved lines.
 - The smells already in the code when it was added are snoozed in `.habit-hooks/snooze.json`. Never snooze a finding,
   or change `.habit-hooks/config.toml` to quiet one, without the owner's explicit approval. When you refactor a
   snoozed file, fix its smells and prune the snooze (`docs/development.md`).

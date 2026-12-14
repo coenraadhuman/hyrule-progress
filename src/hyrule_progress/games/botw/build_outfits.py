@@ -21,9 +21,9 @@ import time
 import unicodedata
 from pathlib import Path
 
-from ...core.paths import ASSETS
 from . import gamefiles
 from .build_mapdata import Text, crc, game_flags, messages, placed_actors, static_doc
+from .paths import ASSETS
 
 OUT = ASSETS / 'outfits.json'
 ICON_SIZE = 96  # px; shown at 40-48 css px in the list

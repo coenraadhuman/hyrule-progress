@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-hyrule-progress = "hyrule_progress.core.server:run"
+hyrule-progress = "hyrule_progress.app:run"
 
 [dependency-groups]
 build = ["pyinstaller>=6.10"]
@@ -39,6 +39,7 @@ module-name = "hyrule_progress"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]  # the shared made-up games (tests/fake_games.py)
 # importlib: tests import the installed hyrule_progress package, not modules next to them.
 addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra"]
 

@@ -19,8 +19,8 @@ import zlib
 from pathlib import Path
 from typing import Any
 
-from ...core.paths import ASSETS
 from . import gamefiles
+from .paths import ASSETS
 
 OUT = ASSETS / 'map_data.json'
 
