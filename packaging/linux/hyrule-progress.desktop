@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hyrule Progress
+Comment=Your Breath of the Wild progress in Savage Wind, on a map
+Exec=hyrule-progress
+Icon=hyrule-progress
+Categories=Game;Utility;
+Terminal=false

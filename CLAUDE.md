@@ -1,0 +1,106 @@
+# CLAUDE.md
+
+## Rule: all game data is extracted from the user's own game files
+
+Positions, names, text, save flag names and hashes, icons, map tiles and photos are all read from the user's game
+files at setup (`build_mapdata.py`, `build_quests.py`, `build_outfits.py`, `build_icons.py`, `maptiles.py`, all in
+`src/hyrule_progress/games/botw/`) into `assets/`, which is never committed. Nothing derived from the game goes in the repository,
+not even small tables. The one exception is the screenshots in `docs/screenshots/` (see Screenshots): pictures of the
+app for the docs, never data the app reads.
+
+- Never hard-code game data (positions, place or item names, flag names, CRC32 hashes) in Python, `web/app.js`,
+  JSON or anywhere. Find where the game keeps it (placed actors, `Static.smubin`, `Location.smubin`,
+  `gamedata.ssarc`, message files...) and extract it in the `build_*.py` step, so it comes out in the user's language.
+- Taking a feature from a fork that hard-codes such data (e.g. Hyrule Compass's chest and shrine hints, Hinox
+  necklaces, Stables, Goddess Statues and cooking pots in `app.js`): take the idea, rebuild the data from the game
+  files; their comments usually say how it was found.
+- Allowed in source: how to find things (actor name patterns, parameter names, paths in the game files) and the
+  app's own words (`web/i18n/`, short hints written for this app).
+- Changing what the build writes: bump `DATA_VERSION` (`server.py`, map data, quests, outfits) or `TILES_VERSION`
+  (`maptiles.py`, tiles) so existing installs rebuild.
+- Test against real game files in a scratch folder; never commit what is built from them (`assets/`, extracted
+  files, test output).
+
+## Python
+
+- Packages with [uv](https://docs.astral.sh/uv/): `pyproject.toml` + `uv.lock` (commit both), `uv add` / `uv remove`
+  to change them, `uv run` to run anything (`uv run hyrule-progress`, `uv run --group build pyinstaller`). No pip, no
+  requirements files.
+- Code passes `uv run ruff check`, `uv run ruff format --check`, `uv run ty check` and `uv run pytest` (config in
+  `pyproject.toml`, run by `.github/workflows/check.yml`). Fix what they report rather than silencing it; a `noqa`
+  or `ty: ignore` says why.
+- Python 3.14 (`.python-version`, `requires-python`, Ruff's `target-version`); don't raise it without the owner's
+  approval.
+
+## Code habits (habit-hooks)
+
+- Run `uv run habit-hooks` before calling any work done (it needs `bun install` once, for jscpd), and treat what it
+  reports as work to do: it fails on new structural smells (long or complex functions, too many parameters, deep
+  nesting, oversized files, unused code). Its coaching says how to fix each; fix the shape, not the number.
+- The smells already in the code when it was added are snoozed in `.habit-hooks/snooze.json`. Never snooze a finding,
+  or change `.habit-hooks/config.toml` to quiet one, without the owner's explicit approval. When you refactor a
+  snoozed file, fix its smells and prune the snooze (`docs/development.md`).
+
+## Bun tooling
+
+- semantic-release and jscpd (for habit-hooks) run with [bun](https://bun.sh), not Node.js or npm: `package.json` +
+  `bun.lock` (commit both), `bun add -d` to change them, `bun --bun run release` to run semantic-release
+  (`docs/development.md`). `node_modules/` is never committed.
+
+## Testing
+
+- New features get a test (written first), docs and a screenshot. Small fixes only need the checks to pass and the
+  fix seen working.
+- A feature's Python logic gets a pytest test in `tests/`, written first: watch it fail, then make it pass. Keep
+  the logic in plain functions in its own module (like `usermarkers.py`) and the HTTP handler in `server.py` a thin
+  call to it, so a test reaches every decision without a server.
+- Tests use made-up data in `tmp_path`: never game files, real saves or anything built from them, no network, no
+  real clock. A new module is fully covered (`uv run pytest --cov`).
+- The page (`web/app.js`) has no automated tests: check every change in a real browser. Run the app from a scratch
+  copy of the repository whose data folder holds data built from your own game files (never the repository folder
+  itself), with `--port` and `--save-dir`. A headless browser (Playwright) can drive it: do what a player would
+  (click, right-click, fill in, reload) and check the result and that the console shows no errors. Also check what
+  the change touches: stacked-marker lists, spoiler-free mode, search, the target, and the phone view (read-only,
+  and with *Other devices can add and edit my markers* on). Other devices may only ever change the markers
+  (`post_allowed` in `server.py`): never open another request to them.
+- Changes to the build (`hyrule-progress.spec`, `tools/make_appimage.py`, the release workflow): build locally with the
+  spec and start what it made (`--no-browser --port <n>`, then `/api/ping`); the release workflow smoke-tests every
+  system the same way.
+- Done means the checks pass (Ruff, ty, pytest, habit-hooks) and the change is seen working.
+
+## Commits
+
+- [Conventional Commits](https://www.conventionalcommits.org/): semantic-release makes the version and the changelog
+  from them (`docs/development.md`). `feat:` is a minor release, `fix:` and `perf:` a patch, `!` after the type or
+  a `BREAKING CHANGE:` footer a major one (a minor one while the version is 0.x); `docs:`, `style:`, `refactor:`,
+  `test:`, `build:`, `ci:` and `chore:` make no release.
+- The subject says what changes for the player in plain words (`feat: your own map markers`), lower case, no full
+  stop; the body says why and anything a reviewer needs. Name an issue of one of the original projects (BotW or
+  TotK Progress Map) in the body by its full URL (`https://github.com/phatnguyen-v1/botw-progress/issues/11`): the changelog links every `#11` to this repository's
+  own issue 11, even written as `owner/repo#11`.
+- One change per commit: a feature with its tests, docs and screenshot together; formatting-only changes in their own
+  `style:` commit; moves (`git mv`) apart from edits, so history follows the files.
+
+## Docs
+
+- `README.md` stays short (what it is, features in a line each, get started, links, thanks); the detail goes in
+  `docs/` (`features.md`, `live.md`, `how-it-works.md`, `development.md`, `forks.md`).
+- `CHANGELOG.md` is written by semantic-release from the commit messages: never edit it by hand.
+- The version (`pyproject.toml`, `uv.lock`, `src/hyrule_progress/core/paths.py`) is written by the release commit with the
+  changelog (`tools/set_version.py`): never change it by hand.
+- Every new feature a player sees is documented in the same change: a line in the README's feature list, its
+  section in `docs/features.md` (or `docs/live.md` for live position, target and teleport) saying what it does and
+  how to use it, and a screenshot.
+
+## Screenshots
+
+- Each feature's section in `docs/` shows it in a screenshot: `docs/screenshots/<feature>.webp`, 1400 x 860 (a
+  1400 x 860 browser viewport), WebP at quality 80 (about 100-200 KB), with alt text saying what it shows.
+- Take it from the running app as for testing (a scratch copy with data built from your own game files and a real
+  save), in a headless browser at 1400 x 860, set up by a script so it can be taken again: the save slot, *Missing*,
+  the legend's default layers (not *Show all*), spoiler-free off and no target unless the shot is about them. Show
+  the feature in use, at a zoom where it reads well, its popup or form open, with nothing covering it.
+- What you type into a shot (marker titles, notes) is made up. Nothing personal: no folder paths, user names or save
+  details beyond the slot and play time (Settings and setup show paths: leave them out of shots).
+- When a change alters what an existing screenshot shows, take that one again too.
+

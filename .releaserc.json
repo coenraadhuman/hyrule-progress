@@ -1,0 +1,51 @@
+{
+  "branches": ["main"],
+  "tagFormat": "${version}",
+  "plugins": [
+    ["@semantic-release/commit-analyzer", {
+      "preset": "conventionalcommits",
+      "releaseRules": [{ "breaking": true, "release": "minor" }]
+    }],
+    ["@semantic-release/release-notes-generator", {
+      "preset": "conventionalcommits",
+      "presetConfig": {
+        "types": [
+          { "type": "feat", "section": "Features" },
+          { "type": "fix", "section": "Bug Fixes" },
+          { "type": "perf", "section": "Performance Improvements" },
+          { "type": "revert", "section": "Reverts" },
+          { "type": "docs", "section": "Documentation" },
+          { "type": "style", "section": "Styles" },
+          { "type": "refactor", "section": "Code Refactoring" },
+          { "type": "test", "section": "Tests" },
+          { "type": "build", "section": "Build System" },
+          { "type": "ci", "section": "Continuous Integration" },
+          { "type": "chore", "scope": "release", "hidden": true },
+          { "type": "chore", "section": "Miscellaneous Chores" }
+        ]
+      }
+    }],
+    ["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Changelog" }],
+    ["@semantic-release/exec", {
+      "verifyReleaseCmd": "echo ${nextRelease.version} > .next-version",
+      "prepareCmd": "python3 tools/set_version.py ${nextRelease.version}",
+      "successCmd": "python3 tools/release_notes.py ${nextRelease.version} --append"
+    }],
+    ["@semantic-release/git", {
+      "assets": ["CHANGELOG.md", "pyproject.toml", "uv.lock", "src/hyrule_progress/core/paths.py"],
+      "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
+    }],
+    ["@semantic-release/github", {
+      "assets": [
+        { "path": "dist/HyruleProgress.exe", "label": "HyruleProgress.exe (Windows)" },
+        { "path": "dist/HyruleProgress-linux-x86_64", "label": "HyruleProgress-linux-x86_64 (Linux)" },
+        { "path": "dist/HyruleProgress-linux-x86_64.AppImage", "label": "HyruleProgress-linux-x86_64.AppImage (Linux, experimental)" },
+        { "path": "dist/HyruleProgress-linux-aarch64.AppImage", "label": "HyruleProgress-linux-aarch64.AppImage (Linux ARM64, experimental)" },
+        { "path": "dist/HyruleProgress-macos-arm64.zip", "label": "HyruleProgress-macos-arm64.zip (macOS, Apple Silicon, experimental)" }
+      ],
+      "successComment": false,
+      "failComment": false,
+      "releasedLabels": false
+    }]
+  ]
+}

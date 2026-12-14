@@ -1,0 +1,4 @@
+#!/bin/sh
+# Starts the app inside the AppImage (usr/bin is PyInstaller's one-folder build).
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/bin/hyrule-progress" "$@"

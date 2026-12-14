@@ -1,0 +1,75 @@
+[project]
+name = "hyrule-progress"
+# The latest release: semantic-release writes it here (tools/set_version.py, with paths.VERSION and uv.lock) and
+# commits it with the changelog. Don't change it by hand.
+version = "0.0.0"
+description = "Live progress map and quest tracker for Zelda: Breath of the Wild (Savage Wind Recomp) on PC, built from your own game files and saves"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    "certifi",                # HTTPS for the update check in the packaged app
+    "pillow>=10",             # map tiles and pictures to WebP
+    "pywebview>=5",           # the app window (the Linux build leaves it out and uses the browser)
+    "segno>=1.5",             # the phone view's QR code
+    "texture2ddecoder>=1.0.5", # BC1 map textures
+]
+
+[project.scripts]
+hyrule-progress = "hyrule_progress.core.server:run"
+
+[dependency-groups]
+build = ["pyinstaller>=6.10"]
+dev = [
+    "deptry>=0.25.1",
+    "habit-hooks[python]>=1.5.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# The import name (src/hyrule_progress), not the one uv would make from the project name.
+module-name = "hyrule_progress"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# importlib: tests import the installed hyrule_progress package, not modules next to them.
+addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra"]
+
+[tool.coverage.run]
+source = ["hyrule_progress"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.ty.environment]
+# Check the Windows-only code (ctypes.windll, ...) too, not just this machine's platform.
+python-platform = "all"
+
+[tool.ty.analysis]
+# .NET namespaces pywebview's WinForms window gives Python on Windows (through pythonnet), not Python packages.
+allowed-unresolved-imports = ["System", "System.**"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+# pycodestyle, Pyflakes, import order, pyupgrade, bugbear, comprehensions, simplify, Ruff's own.
+select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# The icons are SVG path data, one icon a line.
+"tools/make_icons.py" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "single"

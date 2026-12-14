@@ -1,0 +1,66 @@
+import pytest
+
+from hyrule_progress.core.server import State, markers_editable, post_allowed
+
+
+class RecordingState(State):
+    """A State without its constructor (which reads the config and the built data) that records setup, not runs it."""
+
+    def __init__(self, install, ready):
+        self.install = install
+        self.is_ready = ready
+        self.started = []
+
+    def ready(self):
+        return self.is_ready
+
+    def start_setup(self, folder):
+        self.started.append(folder)
+        return {'path': folder}
+
+
+def test_rebuild_runs_setup_again_with_the_folder_already_set_up():
+    state = RecordingState({'path': '/games/savagewind', 'game': True}, ready=True)
+
+    state.rebuild()
+
+    assert state.started == ['/games/savagewind']
+
+
+@pytest.mark.parametrize(('install', 'ready'), [(None, False), ({'path': '/games/savagewind'}, False)])
+def test_rebuild_before_setup_is_refused(install, ready):
+    state = RecordingState(install, ready)
+
+    with pytest.raises(ValueError, match='Set up the app first'):
+        state.rebuild()
+    assert state.started == []
+
+
+ON = {'lan_markers': True}
+
+
+def test_this_device_may_change_anything():
+    assert post_allowed('/api/setup/rebuild', remote=False, cfg={})
+    assert post_allowed('/api/markers', remote=False, cfg={})
+
+
+def test_other_devices_change_nothing_by_default():
+    assert not post_allowed('/api/markers', remote=True, cfg={})
+    assert not markers_editable(remote=True, cfg={})
+
+
+def test_the_switch_lets_other_devices_save_markers():
+    assert post_allowed('/api/markers', remote=True, cfg=ON)
+    assert markers_editable(remote=True, cfg=ON)
+
+
+@pytest.mark.parametrize(
+    'path', ['/api/setup/rebuild', '/api/setup/apply', '/api/game/start', '/api/teleport', '/api/lan', '/api/quit']
+)
+def test_the_switch_opens_nothing_but_markers(path):
+    assert not post_allowed(path, remote=True, cfg=ON)
+
+
+def test_only_a_real_true_turns_it_on():
+    assert not post_allowed('/api/markers', remote=True, cfg={'lan_markers': 'yes'})
+    assert not markers_editable(remote=True, cfg={'lan_markers': 1})

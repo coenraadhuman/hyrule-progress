@@ -1,0 +1,27 @@
+# Game-derived data (map data, icons, maps, quest text) is downloaded or built locally, never committed
+assets/
+# Saves never belong in the repo
+*.sav
+# Local settings and logs
+config.json
+markers.json
+app.log
+__pycache__/
+*.part
+.claude/
+# The owner's own working log
+docs/PROGRESS.md
+# Build output
+build/
+dist/
+*.spec
+!/hyrule-progress.spec
+webview/
+.venv/
+# semantic-release writes the version it found here (.releaserc.json)
+.next-version
+# Test coverage output (the Ruff, ty and pytest caches ignore themselves)
+.coverage
+htmlcov/
+# semantic-release and its plugins (bun install, from package.json and bun.lock)
+node_modules/

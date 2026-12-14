@@ -1,0 +1,65 @@
+# Hyrule Progress
+
+![The map around Fort Hateno: what's still missing, with place names and a shrine's popup](docs/screenshots/map.webp)
+
+A live progress map and quest tracker for the Zelda games on PC. It reads your save and shows on the map of Hyrule
+what you have and haven't found. Everything it shows is read from your own game files, in your game's language.
+
+Hyrule Progress is one app made from two: [BotW Progress Map](https://github.com/phatnguyen-v1/botw-progress) and
+[TotK Progress Map](https://github.com/phatnguyen-v1/totk-progress), which grew from the same code and drifted apart.
+One app means less code, fewer bugs, and every improvement reaching both games. *Breath of the Wild* (with
+[Savage Wind Recomp](https://github.com/Revivedx/SavageWindRecomp), the native PC port) works today; *Tears of the
+Kingdom* (with [TotK Recomp](https://github.com/valentderah/totk-pc-recomp)) is being brought over.
+
+## Features
+
+- **The map** at the game's full detail: Korok seeds (with their puzzle), shrines, towers, Divine Beasts, Great
+  Fairies, locations, bosses and every chest (with what's inside), found or not. Place names show as you zoom in.
+- **More layers:** Captured Memories with their photos, Zora Stone Monuments, Tech Labs, Stables, Malanya, the
+  dragons and the routes they fly, Goddess Statues and cooking pots. Popups say how a chest or shrine is hidden.
+- **Quests:** all 152, with their status, the adventure log text and where to go next.
+- **Outfits:** every armor piece, where to buy or find it, and what upgrading takes.
+- **Spoiler-free mode:** everything not found yet is a plain **?**.
+- **My markers:** mark your own spots on the map (*Add a marker* in the legend), with a title, a note, a color and an
+  icon.
+- **Live position:** start the game from the app and the map follows Link while you play. Set a **target** and an
+  arrow shows the way; **teleport** to any spot on the map.
+- **Mini map** on top of the game, and a view on your **phone** or another computer (read-only, or adding markers
+  if you allow it).
+
+More in [Features](docs/features.md) and [Live position, target and teleport](docs/live.md).
+
+## Get started
+
+You need Savage Wind set up with your game files (game version 1.9.0, with or without the DLC).
+
+1. Download `HyruleProgress.exe` from [Releases](../../releases/latest) and double-click it (it isn't code-signed:
+   *More info* → *Run anyway*). On Linux or a Steam Deck in Desktop Mode: `HyruleProgress-linux-x86_64`,
+   `chmod +x` it and run it. Or [run it from source](docs/development.md) (Python
+   3.14 or newer, with uv).
+
+   Experimental, for the systems Savage Wind also runs on: AppImages for Linux (`x86_64`, and `aarch64` for ARM64)
+   and a macOS app for Apple Silicon (`HyruleProgress-macos-arm64.zip`; not notarised: Control-click → *Open* the
+   first time).
+2. Pick your Savage Wind folder on the setup page (the app usually finds it).
+3. Click **Set up**. It builds the map, collectibles and quests from your game files (a minute or two), then the
+   map opens with your progress.
+
+It only reads your game and save files and never writes to them. Settings and the data built from your game files
+are in `%LOCALAPPDATA%\HyruleProgress` (Linux: `~/.local/share/HyruleProgress`, macOS:
+`~/Library/Application Support/HyruleProgress`); delete that folder to reset. Coming from BotW Progress Map, its
+`BotWProgressMap` folder is moved there on first start, with your settings and markers.
+
+## Documentation
+
+- [Features](docs/features.md): the map, quests, outfits, settings, phone view, portable mode
+- [Live position, target and teleport](docs/live.md)
+- [How it works](docs/how-it-works.md): what is read from which game file, and the save format
+- [Development](docs/development.md): running from source, building, releases
+- [Forks](docs/forks.md): features first made in forks of this app, and how they came in
+- [Changelog](CHANGELOG.md)
+
+## Thanks
+
+- To [phatnguyen-v1](https://github.com/phatnguyen-v1) for the amazing [BotW Progress Map](https://github.com/phatnguyen-v1/botw-progress)
+  and [TotK Progress Map](https://github.com/phatnguyen-v1/totk-progress), the two apps Hyrule Progress is made from.
