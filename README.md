@@ -2,15 +2,23 @@
 
 ![The map around Fort Hateno: what's still missing, with place names and a shrine's popup](docs/screenshots/map.webp)
 
-A live progress map and quest tracker for the Zelda games on PC. It reads your save and shows on the map of Hyrule
+A live progress map and quest tracker for the Zelda the native PC ports:
+
+- *Breath of the Wild* with
+[Savage Wind Recomp](https://github.com/Revivedx/SavageWindRecomp)
+- *Tears of the Kingdom* with
+[TotK Recomp](https://github.com/valentderah/totk-pc-recomp)
+
+It reads your save and shows on the map of Hyrule
 what you have and haven't found. Everything it shows is read from your own game files, in your game's language.
 
-Hyrule Progress is one app made from two: [BotW Progress Map](https://github.com/phatnguyen-v1/botw-progress) and
-[TotK Progress Map](https://github.com/phatnguyen-v1/totk-progress), which grew from the same code and drifted apart.
-One app means less code, fewer bugs, and every improvement reaching both games: *Breath of the Wild* with
-[Savage Wind Recomp](https://github.com/Revivedx/SavageWindRecomp) and *Tears of the Kingdom* with
-[TotK Recomp](https://github.com/valentderah/totk-pc-recomp), the native PC ports. Tears of the Kingdom is new here
-and not yet checked against real game files and saves: see [its to-do list](docs/totk.md).
+> [!NOTE]
+> Hyrule Progress is one app made from these two amazing apps by [phatnguyen-v1](https://github.com/phatnguyen-v1): [BotW Progress Map](https://github.com/phatnguyen-v1/botw-progress) and
+[TotK Progress Map](https://github.com/phatnguyen-v1/totk-progress). These two apps grew from the same code and drifted apart.
+One app means less code, fewer bugs, and every improvement reaching both games.
+
+> [!IMPORTANT]
+> No game files are included. You need your own legally obtained copy of the games from your own Nintendo Switch. This project does not provide game files, keys, firmware, dumping or decryption tools, or instructions on how to obtain them. 
 
 ## Features
 
