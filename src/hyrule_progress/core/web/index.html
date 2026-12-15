@@ -115,6 +115,13 @@
     <h2 id="setup-title" data-i18n="setup.title">Set up Hyrule Progress</h2>
     <p class="lead" data-i18n-html="setup.lead"></p>
 
+    <div class="setup-step" id="game-step" hidden>
+      <h3 data-i18n="games.title">Game</h3>
+      <select id="game-sel" class="lang-sel" aria-label="Game" data-i18n-aria-label="games.title"></select>
+      <p class="muted small" data-i18n="games.hint">Each game keeps its own map, markers and settings.</p>
+      <div id="games-msg" class="err" hidden></div>
+    </div>
+
     <div class="setup-step">
       <h3 data-i18n="setup.step1">1. Your game folder</h3>
       <div id="cands" class="cands"><div class="muted" data-i18n="setup.looking">Looking for your game…</div></div>
@@ -191,6 +198,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="game.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

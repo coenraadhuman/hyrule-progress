@@ -9,6 +9,8 @@ import struct
 import zlib
 from pathlib import Path
 
+from ...core import progress
+
 TABLE_START = 0x0C
 VERSIONS = {
     0x24E2: '1.0',
@@ -98,10 +100,7 @@ def player_position(table):
         return None
     if text(table, SAVE_MAPTYPE_HASH) not in (None, 'MainField'):
         return None
-    x, y, z = struct.unpack('<3f', struct.pack('<3I', *v[:3]))
-    if not all(abs(c) < 20000 for c in (x, y, z)) or (x, y, z) == (0, 0, 0):
-        return None
-    return {'x': round(x, 1), 'y': round(y, 1), 'z': round(z, 1)}
+    return progress.position(*struct.unpack('<3f', struct.pack('<3I', *v[:3])))
 
 
 def _first(table, h):
@@ -162,16 +161,7 @@ def parse_outfits(table, outfits):
     for n, v in inv:
         if not n.startswith(('Armor_', 'Weapon_')) and v < 0x80000000:
             mats[n] = mats.get(n, 0) + v
-    out = {}
-    for s in outfits:
-        for p in s['pieces']:
-            ever = max(
-                (i for i, lv in enumerate(p['levels']) if lv['flag'] is not None and _first(table, lv['flag'])),
-                default=-1,
-            )
-            now = max((i for i, lv in enumerate(p['levels']) if lv['actor'] in carried), default=-1)
-            out[p['id']] = [max(ever, now), now]
-    return out, mats
+    return progress.outfit_levels(outfits, lambda flag: bool(_first(table, flag)), carried), mats
 
 
 def parse(path, map_data, quests=None, outfits=None):

@@ -163,7 +163,7 @@ def write_icons(rf, pieces, out_dir, log):
 
     from PIL import Image
 
-    from . import maptiles
+    from ...core import texture
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -176,7 +176,7 @@ def write_icons(rf, pieces, out_dir, log):
             try:
                 data = rf.read(rel)
                 bntx = data[data.find(b'BNTX') :]
-                w, h, bgra, _ = maptiles.decode_texture(bntx, maptiles.textures(bntx)[0][1])
+                w, h, bgra, _ = texture.decode_texture(bntx, texture.textures(bntx)[0][1])
                 img = Image.frombytes('RGBA', (w, h), bgra, 'raw', 'BGRA')
                 img.thumbnail((ICON_SIZE, ICON_SIZE), Image.Resampling.LANCZOS)
                 buf = io.BytesIO()

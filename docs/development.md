@@ -11,19 +11,28 @@ uv run hyrule-progress    # opens the app window (or http://localhost:8788/) and
 
 The code is the `hyrule_progress` package in `src/hyrule_progress/`:
 
-- `core/`: what every game shares: the server and window (`server.py`), where things live (`paths.py`), your own
+- `core/`: what every game shares: the server and window (`server.py`), what the core needs from a game (`game.py`:
+  `Game`) and what the two PC ports share of it (`port.py`: `PortedGame`, finding installs, saves and languages
+  through the game's own modules, and the build order: tiles, icons, then map data, quests and outfits). Also the
+  readers both games' files use (`gamefiles.py`: Yaz0, SARC, MSBT, BYML; `texture.py`: BNTX textures), the map
+  tiles' grid and pieces (`tiles.py`), drawing map icons (`icons.py`), locale tags to game languages
+  (`gamelang.py`), what both read alike from a save (`progress.py`), where things live (`paths.py`), your own
   markers (`usermarkers.py`), the file cache and the page (`web/`).
-- `games/botw/`: *Breath of the Wild*: reading the save (`savefile.py`) and the game files (`gamefiles.py`,
-  `gamelang.py`), and building the map data, quests, outfits, icons and tiles from them (`build_*.py`,
-  `maptiles.py`).
+- `games/botw/` and `games/totk/`: one game each, a `PortedGame` in `game.py`: finding its installs and saves
+  (`install.py`), reading the save (`savefile.py`), its game files and languages (`gamefiles.py`, `gamelang.py`),
+  and building the map data, quests, outfits, icons and tiles from them (`build_*.py`, `maptiles.py`). Its part of
+  the page is `web/`: `game.js` (its layers, categories, words and summary), its icons and its own words in
+  `i18n/`, served before the core's.
 
-`core/server.py` still imports `games/botw/` directly: a game interface between the two comes next, so a second game
-(*Tears of the Kingdom*) can be added beside it. The `hyrule-progress` command is defined in `pyproject.toml`
+The core never imports a game's own modules: `games/__init__.py` lists the games and the core reaches each through
+its `Game`. Each game keeps its data, markers and settings apart (`games/<id>/` in the data folder, `games.<id>` in
+`config.json`); *Settings* → *Game* switches between them. The `hyrule-progress` command is defined in `pyproject.toml`
 (`[project.scripts]`); `uv run python -m hyrule_progress` starts the same app.
 Running from source keeps its data (`assets/`, settings, log) in the repository folder.
 
-Options: `--save-dir DIR` reads saves from another folder (one with `<slot>/game_data.sav`), `--port`, `--browser`,
-`--no-browser`. `BOTW_DIR` points the folder search at your Savage Wind data folder.
+Options: `--save-dir DIR` reads saves from another folder (one with `<slot>/game_data.sav`, or TotK's
+`slot_0N/progress.sav`; for whichever game is shown), `--port`, `--browser`, `--no-browser`. `BOTW_DIR` points the
+folder search at your Savage Wind data folder, `TOTK_DIR` at your TotK Recomp folder.
 
 Packages: `uv add <package>` (or `uv remove`) changes `pyproject.toml` and `uv.lock` together; commit both.
 `uv lock --upgrade` moves the pins to the newest versions.

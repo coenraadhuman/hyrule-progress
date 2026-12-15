@@ -13,6 +13,7 @@ dependencies = [
     "pywebview>=5",           # the app window (the Linux build leaves it out and uses the browser)
     "segno>=1.5",             # the phone view's QR code
     "texture2ddecoder>=1.0.5", # BC1 map textures
+    "zstandard>=0.22",        # Tears of the Kingdom's compressed game files
 ]
 
 [project.scripts]

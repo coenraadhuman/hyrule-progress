@@ -1,0 +1,71 @@
+'use strict';
+
+// Tears of the Kingdom's part of the page (core/web/app.js reads it; the server sends it as /game.js). Words are keys
+// in web/i18n: they are looked up when used, in the language of the game text.
+const SKY_Y = 750, DEPTHS_Y = -50;   // heights where the sky starts and the Depths end
+const GAME = {
+  id: 'totk',
+  port: 'TotK Recomp',
+  live: false,
+  storage: 'totkp.',
+  layers: ['sky', 'surface', 'depths'],
+  layerOf: y => (y >= SKY_Y ? 'sky' : y < DEPTHS_Y ? 'depths' : 'surface'),
+  // key must match savefile.CATEGORIES; data = map_data.json key; label t('cat.<key>'), group t('group.<group>'). `on`:
+  // shown the first time (showing all ~2,000 markers at once is slow); the rest is a click away in the legend, or
+  // "Show all". `phone`: the even smaller first set on phones and tablets opening the map over the network.
+  cats: [
+    { key: 'hidden_korok', data: 'hidden_koroks', icon: 'korok_hidden', group: 'koroks', size: 20 },
+    { key: 'carry_korok', data: 'carry_koroks', icon: 'korok_carry', group: 'koroks', size: 22 },
+    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'koroks', on: true, phone: true },
+    { key: 'lightroot', data: 'lightroots', icon: 'lightroot', group: 'koroks', on: true, phone: true },
+    { key: 'cave', data: 'caves', icon: 'cave', group: 'places', on: true, phone: true },
+    { key: 'bubbul', data: 'bubbuls', icon: 'bubbul', group: 'places', on: true, phone: true },
+    { key: 'well', data: 'wells', icon: 'well', group: 'places' },
+    { key: 'chasm', data: 'chasms', icon: 'chasm', group: 'places' },
+    { key: 'location', data: 'locations', icon: 'location', group: 'places' },
+    { key: 'skyview_tower', data: 'skyview_towers', icon: 'skyview_tower', group: 'places', on: true, phone: true, added: 1 },
+    { key: 'great_fairy', data: 'great_fairies', icon: 'great_fairy', group: 'places', on: true, added: 1 },
+    { key: 'hinox', data: 'hinoxes', icon: 'hinox', group: 'bosses' },
+    { key: 'talus', data: 'taluses', icon: 'talus', group: 'bosses' },
+    { key: 'molduga', data: 'moldugas', icon: 'molduga', group: 'bosses' },
+    { key: 'flux_construct', data: 'flux_constructs', icon: 'flux_construct', group: 'bosses' },
+    { key: 'frox', data: 'froxes', icon: 'frox', group: 'bosses' },
+    { key: 'gleeok', data: 'gleeoks', icon: 'gleeok', group: 'bosses' },
+    // Lynels come back after every Blood Moon, so the game keeps no lasting record: where they are, not tracked
+    { key: 'lynel', data: 'lynels', icon: 'lynel', group: 'bosses', track: false, added: 1 },
+    { key: 'sages_will', data: 'sages_wills', icon: 'sages_will', group: 'collectibles', on: true },
+    { key: 'old_map', data: 'old_maps', icon: 'old_map', group: 'collectibles', on: true },
+    { key: 'addison_sign', data: 'addison_signposts', icon: 'addison_sign', group: 'collectibles' },
+    { key: 'schema_stone', data: 'schema_stones', icon: 'schema_stone', group: 'collectibles', on: true },
+    { key: 'yiga_schematic', data: 'yiga_schematics', icon: 'yiga_schematic', group: 'collectibles', on: true },
+    { key: 'dragon_tear', data: 'dragon_tears', icon: 'dragon_tear', group: 'collectibles', on: true, added: 1 },
+    { key: 'armor_chest', data: 'armor_chests', icon: 'armor_chest', group: 'chests', on: true, added: 1 },
+    // ~1,200 chests: off unless asked for
+    { key: 'treasure_chest', data: 'treasure_chests', icon: 'treasure_chest', group: 'chests', size: 20, added: 1 },
+  ],
+  singular: ['hidden_korok', 'carry_korok', 'hinox', 'talus', 'molduga', 'flux_construct', 'frox', 'gleeok', 'sages_will',
+    'old_map', 'addison_sign', 'lynel', 'armor_chest', 'treasure_chest'],
+  doneWords: ['skyview_tower', 'great_fairy', 'armor_chest', 'treasure_chest', 'dragon_tear'],
+  doneAs: {},
+  // place names: locations by their kind (build_mapdata: the LocationArea category). Towns, temples and sky
+  // archipelagos first; stables, the big spots (Great Plateau, the Depths' mines and groves) and Skyview Towers next;
+  // then shrines, lightroots and the middle spots; Bargainer Statues and Forge Constructs last. Device Dispensers all
+  // have the same name, so none.
+  labelCats: {
+    skyview_tower: 2, shrine: 3, lightroot: 3,
+    location: o => (/^(City|Dungeon|SkyArchipelago)$/.test(o.kind) ? 1 : /^(Stable|SpotBig)/.test(o.kind) ? 2
+      : /^SpotMiddle/.test(o.kind) ? 3 : o.kind === 'Marker' ? 4 : 0),
+  },
+  // names the map data has in English with a number in them (build_mapdata.py)
+  dataPatterns: [[/^Old map \((\d+)\)$/, 'data.oldMap'], [/^Dragon's Tear (\d+)$/, 'data.dragonTear']],
+  routeColors: {},
+  qcats: ['main', 'side_adventure', 'side_quest', 'shrine'],
+  outfitQuests: false,
+  summary: (cnt, all) => [
+    [t('sum.korokSeeds'), cnt('hidden_korok') + cnt('carry_korok'), 900],
+    [t('cat.shrine'), cnt('shrine'), 152],
+    [t('cat.lightroot'), cnt('lightroot'), 120],
+    [t('cat.skyview_tower'), cnt('skyview_tower'), all('skyview_towers') || 15],
+    [t('cat.dragon_tear'), cnt('dragon_tear'), all('dragon_tears') || 12],
+  ],
+};

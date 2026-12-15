@@ -4,6 +4,10 @@ At setup the app reads the user's own game files (`build_mapdata.py`, `build_que
 `build_icons.py`, `maptiles.py`) into its data folder, then reads the save (`savefile.py`) every few seconds.
 Nothing taken from the game is in this repository.
 
+This page is about *Breath of the Wild* (`src/hyrule_progress/games/botw/`). The readers it shares with *Tears of
+the Kingdom* are in `core/` (`gamefiles.py`, `texture.py`, `tiles.py`, `icons.py`); TotK's own modules are in
+`games/totk/`, and [Tears of the Kingdom](totk.md) says what of them is still to be checked.
+
 ## What comes from where
 
 | What | From the game files | Done when (save flag, CRC32 of the name in `game_data.sav`) |
@@ -29,7 +33,7 @@ Nothing taken from the game is in this repository.
 Placed actors are read from the 80 map sections (`Map/MainField/<A-J>-<1-8>_{Static,Dynamic}.smubin`, the DLC's
 copies first). Lynels come back after every Blood Moon, so they're shown but not tracked.
 
-## Game files (`gamefiles.py`)
+## Game files (`gamefiles.py`, `core/gamefiles.py`, `core/texture.py`)
 
 - Savage Wind keeps the romfs extracted as plain files: `<data>/extracted/romfs`, DLC in `extracted/aoc1` (aoc2
   only has `System`). `Romfs` prefers the DLC copy of a path.
@@ -43,7 +47,7 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
 - DLC: `aoc1/Map/MainField/Static.smubin` (adds the 16 DLC shrines), loose `_Static` / `_Dynamic` sections and
   `aoc1/Pack/AocMainField.pack`.
 
-## Map tiles (`maptiles.py`)
+## Map tiles (`maptiles.py`, `core/tiles.py`)
 
 - `UI/MapTex/MainField/MapTex{,1,2,3}_<C>-<R>[_<n>].sbmaptex`: columns `Z, A-K` (west to east), rows `0-9`
   (north to south), 1000 world units each, same grid as TotK. 3000 / 840 / 300 / 135 px.

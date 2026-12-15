@@ -246,6 +246,7 @@ body:not(.tab-quests) .view-quests, body:not(.tab-outfits) .view-outfits,
 body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important; }
 .seg4 { grid-template-columns: repeat(4, 1fr); }
 .check { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; cursor: pointer; }
+.check[hidden] { display: none; }
 .panel-foot.view-quests { flex-direction: column; align-items: flex-start; gap: 6px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .dot.gold { background: #e3c27a; }
@@ -336,6 +337,8 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
 .share-btn.on::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%;
   background: var(--done); box-shadow: 0 0 0 2px var(--panel); }
 .share-btn[hidden], .share-pop[hidden] { display: none; }
+.stack .si .s.approx { background: #a9c9ee; }
+.mk.player.stack-hl img { transform: scale(1.2); }
 .mini-btn { bottom: 74px; }
 
 /* mini map (app window only, setMini in app.js): a small window on top of the game with just the map, Link and

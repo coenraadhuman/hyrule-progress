@@ -100,13 +100,20 @@ on your network can then change your markers; settings, Play, teleport and every
 
 ## Settings
 
-**⚙** at the top of the panel changes the game folder and the language, and has *Open in browser*, the phone view, the
-live position and the update check. *Rebuild map data* builds the map, names, quests and outfits again from your game
-files (a minute or two), for example after they changed; your saves and your own markers stay as they are. Close the
-window to stop the app; opening the exe again while it runs brings the window to the front.
+**⚙** at the top of the panel changes the game, the game folder and the language, and has *Open in browser*, the
+phone view, the live position and the update check. *Rebuild map data* builds the map, names, quests and outfits
+again from your game files (a minute or two), for example after they changed; your saves and your own markers stay
+as they are. Close the window to stop the app; opening the exe again while it runs brings the window to the front.
 
-**Languages:** place, item and quest names and quest texts come from your game files, in the language Savage Wind is
-set to (`text_language` in its `savagewind.ini`); pick another of the game's languages in **⚙** → *Language*. The
+**Games:** *Breath of the Wild* and *Tears of the Kingdom* each have their own setup, map data, markers and settings;
+**⚙** → *Game* shows the other one (set it up the first time). Tears of the Kingdom's map has three layers, Sky,
+Surface and Depths: the buttons above the map switch between them, and showing a quest or an outfit's spots on the
+map switches to the layer they are on. There is no live position for Tears of the Kingdom yet: Link is shown where
+the game last saved.
+
+**Languages:** place, item and quest names and quest texts come from your game files, in the language the PC port
+is set to (`text_language` in Savage Wind's `savagewind.ini`, `[language] lang` in TotK Recomp's `totk.ini`); pick
+another of the game's languages in **⚙** → *Language*. The
 app's own interface is in English for now.
 
 **Updates:** when a new version is out, a notice links to it (**⚙** → *Updates* turns the check off).

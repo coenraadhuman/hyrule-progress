@@ -1,8 +1,9 @@
 'use strict';
 
 // ---------- the app's own words ----------
-// In the same language as the game text (Settings -> Language; follows Savage Wind by default). The server
-// merges web/i18n/<code>.json over English (USen.json), the source and the fallback for anything missing.
+// In the same language as the game text (Settings -> Language; follows the PC port by default). The server merges
+// web/i18n/<code>.json over English (USen.json), the source and the fallback for anything missing, and the shown
+// game's own words (games/<id>/web/i18n) over the core's.
 const I18N = (() => {
   try {
     const x = new XMLHttpRequest();
@@ -41,11 +42,13 @@ function tMsg(s) {
   for (const [rx, f] of SERVER_PATTERNS) { const m = rx.exec(s); if (m) return f(m); }
   return s;
 }
-// Labels the map data has in English (Korok hints, fallback names): see build_mapdata.py.
+// Labels the map data has in English (Korok hints, fallback names, numbered names): see build_mapdata.py.
 function tData(s) {
   if (!s) return s;
   const table = STR.data || {};
-  return typeof table[s] === 'string' ? table[s] : s;
+  if (typeof table[s] === 'string') return table[s];
+  for (const [rx, key] of GAME.dataPatterns || []) { const m = rx.exec(s); if (m) return t(key, { n: m[1] }); }
+  return s;
 }
 function applyI18n() {
   document.documentElement.lang = LOCALE;
@@ -58,38 +61,9 @@ function applyI18n() {
 applyI18n();
 const layerName = l => t('layer.' + l);
 
-// key must match savefile.CATEGORIES; data = map_data.json key. `on`: shown the first time (all ~2,500
-// markers at once are slow); the rest is a click away in the legend, or "Show all". `phone`: the even smaller
-// first set on phones and tablets opening the map over the network.
-const CATS = [
-  { key: 'korok', data: 'koroks', label: t('cat.korok'), icon: 'korok', group: t('group.collectibles'), size: 20, on: true },
-  { key: 'shrine', data: 'shrines', label: t('cat.shrine'), icon: 'shrine', group: t('group.collectibles'), on: true, phone: true },
-  { key: 'tower', data: 'towers', label: t('cat.tower'), icon: 'tower', group: t('group.places'), on: true, phone: true },
-  { key: 'divine_beast', data: 'divine_beasts', label: t('cat.divine_beast'), icon: 'divine_beast', group: t('group.places'), on: true, phone: true },
-  { key: 'great_fairy', data: 'great_fairies', label: t('cat.great_fairy'), icon: 'great_fairy', group: t('group.places'), on: true },
-  { key: 'location', data: 'locations', label: t('cat.location'), icon: 'location', group: t('group.places') },
-  { key: 'stable', data: 'stables', label: t('cat.stable'), icon: 'stable', group: t('group.places'), on: true },
-  { key: 'tech_lab', data: 'tech_labs', label: t('cat.tech_lab'), icon: 'tech_lab', group: t('group.places'), on: true },
-  // Malanya brings back a horse that died: a place to go, nothing to complete
-  { key: 'horse_god', data: 'horse_gods', label: t('cat.horse_god'), icon: 'horse_god', group: t('group.places'), on: true, track: false, note: 'pop.horse_god' },
-  // Farosh, Dinraal and Naydra where they rise, with the routes they fly (build_mapdata.dragons)
-  { key: 'dragon', data: 'dragons', label: t('cat.dragon'), icon: 'dragon', group: t('group.places'), on: true, track: false, note: 'pop.dragon' },
-  { key: 'memory', data: 'memories', label: t('cat.memory'), icon: 'memory', group: t('group.memories'), on: true },
-  { key: 'zora_monument', data: 'zora_monuments', label: t('cat.zora_monument'), icon: 'zora_monument', group: t('group.memories') },
-  { key: 'hinox', data: 'hinoxes', label: t('cat.hinox'), icon: 'hinox', group: t('group.bosses') },
-  { key: 'talus', data: 'taluses', label: t('cat.talus'), icon: 'talus', group: t('group.bosses') },
-  { key: 'molduga', data: 'moldugas', label: t('cat.molduga'), icon: 'molduga', group: t('group.bosses') },
-  // Lynels come back after every Blood Moon, so the game keeps no lasting record: where they are, not tracked
-  { key: 'lynel', data: 'lynels', label: t('cat.lynel'), icon: 'lynel', group: t('group.bosses'), track: false },
-  { key: 'armor_chest', data: 'armor_chests', label: t('cat.armor_chest'), icon: 'armor_chest', group: t('group.chests'), on: true },
-  // ~1,300 chests: off unless asked for
-  { key: 'treasure_chest', data: 'treasure_chests', label: t('cat.treasure_chest'), icon: 'treasure_chest', group: t('group.chests'), size: 20 },
-  // places to use, not to find: nothing to track, never a ? in spoiler-free mode (the stables are Places: discovered)
-  { key: 'goddess_statue', data: 'goddess_statues', label: t('cat.goddess_statue'), icon: 'goddess_statue', group: t('group.services'), track: false, service: true },
-  { key: 'cooking_pot', data: 'cooking_pots', label: t('cat.cooking_pot'), icon: 'cooking_pot', group: t('group.services'), size: 20, track: false, service: true },
-];
-// a dragon's route colour, by the kind in its actor's name (Enemy_Dragon_Fire)
-const DRAGON_COLOR = { Electric: '#d6e34a', Fire: '#ef6a3a', Ice: '#7cc8f2' };
+// The shown game's map layers (games/<id>/web/game.js, loaded before this page), named in the game text's language.
+// groupKey: the group's own key ('places'), group its name.
+const CATS = GAME.cats.map(c => ({ ...c, label: t('cat.' + c.key), group: t('group.' + c.group), groupKey: c.group }));
 // Not a marker layer, but switched on and off in the legend the same way (its key in state.off): place names
 const NAMES = 'names';
 const LEGEND = [...CATS, { key: NAMES, on: true, phone: true }];
@@ -114,7 +88,7 @@ const PREFS = REMOTE ? {} : (() => {
 })();
 let prefsTimer = null, prefsPending = {};
 // A phone keeps its own settings in its browser, under their own names (never mixed with the PC's).
-const LS = REMOTE ? 'botwp.phone.' : 'botwp.';
+const LS = REMOTE ? GAME.storage + 'phone.' : GAME.storage;
 const store = {
   get(k, d) {
     if (k in PREFS) return PREFS[k];
@@ -148,7 +122,7 @@ const state = {
   data: null,
   progress: null,
   slot: store.get('slot', 'latest'),
-  layer: 'surface',
+  layer: GAME.layers.includes(store.get('layer')) ? store.get('layer') : 'surface',
   mode: store.get('mode', 'missing'),
   off: new Set(store.get('off', LEGEND.filter(c => !(REMOTE ? c.phone : c.on)).map(c => c.key))),
   known: new Set(store.get('known', LEGEND.filter(c => !c.added).map(c => c.key))),
@@ -174,15 +148,23 @@ if (LEGEND.some(c => !state.known.has(c.key))) {
   store.set('off', [...state.off]);
   store.set('known', LEGEND.map(c => c.key));
 }
-const QCATS = ['main', 'side_quest', 'shrine'].map(k => [k, t('qcat.' + k)]);
+const QCATS = GAME.qcats.map(k => [k, t('qcat.' + k)]);
 const QSTATUS = Object.fromEntries(['active', 'available', 'queued', 'locked', 'done'].map(k => [k, t('qs.' + k)]));
 
 const $ = s => document.querySelector(s);
-const layerOf = () => 'surface';   // BotW's Hyrule is one map (shrine interiors aren't on it)
+const layerOf = y => GAME.layerOf(y);   // the game's map layer (surface, sky, depths) at a height
+// " · Sky": which layer, in a popup, for a game with more than one
+const layerNote = y => (GAME.layers.length > 1 ? ` · ${esc(layerName(layerOf(y)))}` : '');
+// what setup built from the shown game's files (core/server.py asset_file): per game, so the browser's cache keeps
+// each game's own tiles and icons
+const ASSETS = `/assets/${GAME.id}`;
 const toLatLng = p => [-(SIZE / 2 + p.z / 8), SIZE / 2 + p.x / 8];
 const fromLatLng = ll => ({ x: (ll.lng - SIZE / 2) * 8, z: (-ll.lat - SIZE / 2) * 8 });
 const fmtTime = s => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? t('time.hm', { h, m }) : t('time.m', { m }); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// A button per map layer (sky, surface, depths), for a game with more than one
+if (GAME.layers.length > 1) $('#play-game').insertAdjacentHTML('beforebegin', GAME.layers.map(l =>
+  `<button data-layer="${l}"><img src="/icons/${l}.svg" data-icon="${l}" alt=""><span>${esc(layerName(l))}</span></button>`).join(''));
 
 // ---------- map ----------
 const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1.5, maxZoom: 3, zoomSnap: 0.25, attributionControl: false, zoomControl: true });
@@ -194,7 +176,7 @@ const overlays = {};
 // pieces is a layer whose native zoom is log2(n): there a 125 px tile is one piece, and the rows start n tiles down.
 const GameTiles = L.TileLayer.extend({
   // ?v=: a new URL after the tiles are redrawn, so the browser doesn't keep showing cached old tiles
-  getTileUrl(c) { return `/assets/tiles/${this.options.layerName}/${this.options.lod}/${c.x}-${c.y - this.options.pieces}.webp?v=${state.tileStamp}`; },
+  getTileUrl(c) { return `${ASSETS}/tiles/${this.options.layerName}/${this.options.lod}/${c.x}-${c.y - this.options.pieces}.webp?v=${state.tileStamp}`; },
 });
 // Each more detailed level is added on top from its zoom on: the 840 px tiles where the 300 px ones get blurry,
 // the 3000 px pieces where the 840 px ones do (840 px per 125 units is sharp up to zoom log2(840 / 125) = 2.75).
@@ -228,22 +210,22 @@ function gameTileLayer(name, meta) {
 map.on('zoomend', () => { const o = overlays[state.layer]; if (o && o.syncDetail) o.syncDetail(); });
 async function setupBaseMaps() {
   let meta = null;
-  try { meta = await getJSON('/assets/tiles/meta.json'); } catch {}
+  try { meta = await getJSON(`${ASSETS}/tiles/meta.json`); } catch {}
   state.tileStamp = meta ? (meta.built || meta.version || 1) : 1;
   // tiles drawn from the player's game files at setup; without them the map stays blank but markers still work
-  for (const l of ['surface']) overlays[l] = gameTileLayer(l, meta);
+  for (const l of GAME.layers) overlays[l] = gameTileLayer(l, meta);
   map.setMaxZoom(overlays.surface.maxZoom);
   state.mapSource = meta ? 'game' : 'none';
   // Icons taken from the player's own game files (build_icons.py); the app's own SVGs otherwise.
   try {
-    const m = await getJSON('/assets/gameicons/meta.json');
+    const m = await getJSON(`${ASSETS}/gameicons/meta.json`);
     state.gameIcons = new Set(m.icons);
     state.iconStamp = m.built || 0;   // new URL after a rebuild, so the browser doesn't keep old cached icons
   } catch {}
   document.querySelectorAll('#layers img[data-icon]').forEach(img => { img.src = iconSrc(img.dataset.icon); });
 }
 const iconSrc = name => (state.gameIcons && state.gameIcons.has(name)
-  ? `/assets/gameicons/${name}.png?v=${state.iconStamp}` : `/icons/${name}.svg`);
+  ? `${ASSETS}/gameicons/${name}.png?v=${state.iconStamp}` : `/icons/${name}.svg`);
 map.fitBounds(bounds);
 map.setMaxBounds(L.latLngBounds(bounds).pad(0.2));
 const markerLayer = L.layerGroup().addTo(map);
@@ -258,10 +240,9 @@ const scaleIcons = () => {
 };
 // ---------- place names ----------
 // Text on the map, like the game's own map: the big places from mid zoom, the rest as you zoom in (tier n shows from
-// LABEL_ZOOM[n - 1] on). Locations by their kind (build_mapdata.place_kind), plus shrines, towers and Divine Beasts.
+// LABEL_ZOOM[n - 1] on): which places and at what tier, the game's own (game.js labelCats).
 const LABEL_ZOOM = [-0.75, 0.5, 1.5, 2.5];
-const LABEL_TIER = { Village: 1, Castle: 1, Hatago: 2, Labo: 2, CheckPoint: 2, StartPoint: 2, Spot: 3, Detail: 4 };
-const LABEL_CATS = { divine_beast: 1, tower: 2, stable: 2, tech_lab: 2, shrine: 3, location: o => LABEL_TIER[o.kind] || 0 };
+const LABEL_CATS = GAME.labelCats;
 // The game map's names for regions, lakes, mountains and forests (build_mapdata.region_names), by the game's ShowLevel:
 // [from, below] this map's zoom. The 8 regions only on the zoomed-out map, like the game; they win over other names
 // there (rank 0), the rest give way to the place names (rank 5).
@@ -273,7 +254,7 @@ const labelLayer = L.layerGroup().addTo(map);
 let labelKey = null;
 function renderLabels() {
   const on = !!state.data && !state.off.has(NAMES);
-  const key = on ? `${state.mystery}|${state.progress ? `${state.progress.slot}:${state.progress.mtime}` : ''}` : 'off';
+  const key = on ? `${state.layer}|${state.mystery}|${state.progress ? `${state.progress.slot}:${state.progress.mtime}` : ''}` : 'off';
   if (key === labelKey) return;
   labelKey = key;
   labelLayer.clearLayers();
@@ -286,8 +267,9 @@ function renderLabels() {
     const d = done[cat.key] || [], f = found[cat.key] || [];
     (state.data[cat.data] || []).forEach((o, i) => {
       const n = typeof tier === 'function' ? tier(o) : tier;
-      // spoiler-free: a place not visited or found yet keeps its name to itself, like its ? marker
-      if (!n || !o.display_name || (state.mystery && !d[i] && !f[i])) return;
+      // only on its own layer (sky / surface / depths), like the markers; spoiler-free: a place not visited or
+      // found yet keeps its name to itself, like its ? marker
+      if (!n || !o.display_name || layerOf(o.position.y) !== state.layer || (state.mystery && !d[i] && !f[i])) return;
       const m = L.marker(toLatLng(o.position), { pane: 'labels', interactive: false, keyboard: false,
         icon: L.divIcon({ className: `place t${n}`, html: `<span>${esc(tData(o.display_name))}</span>`, iconSize: [0, 0] }) });
       m._tier = n;
@@ -433,16 +415,14 @@ const UnkMarker = L.CircleMarker.extend({
 });
 const unkMarker = latlng => new UnkMarker(latlng, { renderer: markerRenderer, radius: unkRadius(), color: '#c9c2ae', weight: 1.5,
   fillColor: '#3a3f46', fillOpacity: 1 });
-const unkRows = o => `<div class="row">${esc(t('mystery.pop'))}</div>
+const unkRows = o => `<div class="row">${esc(t('mystery.pop'))}${layerNote(o.position.y)}</div>
   <div class="row">x ${Math.round(o.position.x)} · y ${Math.round(o.position.y)} · z ${Math.round(o.position.z)}</div>`;
 
 // one of a kind, for names of markers without one of their own (Korok seed: Lift the rock, ...)
-const SINGULAR = Object.fromEntries(['korok', 'hinox', 'talus', 'molduga', 'lynel', 'armor_chest', 'treasure_chest', 'memory', 'zora_monument']
-  .map(k => [k, t('one.' + k)]));
+const SINGULAR = Object.fromEntries(GAME.singular.map(k => [k, t('one.' + k)]));
 // what "done" means, per layer (default: Done / Not yet)
-const DONE_WORDS = Object.fromEntries(['korok', 'tower', 'divine_beast', 'location', 'great_fairy', 'hinox', 'talus', 'molduga',
-  'armor_chest', 'treasure_chest', 'memory', 'zora_monument'].map(k => [k, [t(`done.${k}.yes`), t(`done.${k}.no`)]]));
-DONE_WORDS.tech_lab = DONE_WORDS.stable = DONE_WORDS.location;
+const DONE_WORDS = Object.fromEntries(GAME.doneWords.map(k => [k, [t(`done.${k}.yes`), t(`done.${k}.no`)]]));
+for (const [k, as] of Object.entries(GAME.doneAs)) DONE_WORDS[k] = DONE_WORDS[as];
 function objName(cat, o) {
   if (o.drop) return SINGULAR[cat.key] || cat.label;   // chests: named by what's inside, in the popup
   // memories and monuments: numbered in the game's order (the album's, the monuments' own)
@@ -464,7 +444,7 @@ function popupRows(cat, o, done, found) {
   let extra = o.drop ? `<div class="row">${esc(t('pop.contains', { item: o.display_name || o.drop }))}</div>`
     : o.subtitle ? `<div class="row"><i>${esc(o.subtitle)}</i></div>` : '';
   // a Captured Memory: its photo from the Sheikah Slate album (copied from the game files at setup)
-  if (o.photo) extra += `<img class="pop-photo" src="/assets/memories/${encodeURIComponent(o.photo)}?v=${(state.data.meta || {}).built || 0}" alt="" loading="lazy">`
+  if (o.photo) extra += `<img class="pop-photo" src="${ASSETS}/memories/${encodeURIComponent(o.photo)}?v=${(state.data.meta || {}).built || 0}" alt="" loading="lazy">`
     + (o.place ? `<div class="row">${esc(t('pop.photo', { place: o.place }))}</div>` : '');
   // how to get at it, from the game files (build_mapdata.chest_hint, ShrineSeals): only while it's still to do
   if (o.hint && !done) extra += `<div class="row hint">${esc(t('hint.chest.' + o.hint))}</div>`;
@@ -474,7 +454,7 @@ function popupRows(cat, o, done, found) {
   if (o.drops) extra += (o.place ? `<div class="row">${esc(t('pop.dragonRises', { place: o.place }))}</div>` : '')
     + (o.drops.length ? `<div class="row">${esc(t('pop.dragonDrops', { items: o.drops.join(', ') }))}</div>` : '')
     + `<div class="row hint">${esc(t('hint.dragon'))}</div>`;
-  return `<div class="row">${esc(cat.label)}</div>${extra}
+  return `<div class="row">${esc(cat.label)}${layerNote(p.y)}</div>${extra}
     ${status}
     <div class="row">x ${Math.round(p.x)} · y ${Math.round(p.y)} · z ${Math.round(p.z)}</div>`;
 }
@@ -587,8 +567,8 @@ function render() {
     const list = state.data[cat.data] || [];
     const flags = done[cat.key] || [];
     const found = foundAll[cat.key] || [];
-    // the 13th memory is the one the twelve lead to: shown once they're all recalled, like in the game
-    const twelve = cat.key === 'memory' && list.every((o, i) => o.last || flags[i]);
+    // a finale (the 13th memory) is the one the others lead to: shown once they're all done, like in the game
+    const twelve = cat.finale && list.every((o, i) => o.last || flags[i]);
     list.forEach((o, i) => {
       if (o.last && !twelve && !flags[i]) return;
       const isDone = !!flags[i];
@@ -613,7 +593,7 @@ function render() {
       const path = o.path && (o.path.flowers ? o.path.flowers.map(f => f.position) : o.path.loop || (o.path.start && [o.path.start, o.path.end]));
       // a dragon's routes, in its own colour
       if (o.route && !hidden) for (const r of o.route)
-        pathLayer.addLayer(L.polyline(r.map(([x, z]) => toLatLng({ x, z })), { color: DRAGON_COLOR[o.kind] || '#9fd3b4', weight: 2, opacity: 0.7, dashArray: '6 6', interactive: false }));
+        pathLayer.addLayer(L.polyline(r.map(([x, z]) => toLatLng({ x, z })), { color: GAME.routeColors[o.kind] || '#9fd3b4', weight: 2, opacity: 0.7, dashArray: '6 6', interactive: false }));
       if (path && !isDone && !hidden) {
         pathLayer.addLayer(L.polyline(path.map(toLatLng), { color: o.path.loop ? '#f3e39a' : cat.key === 'carry_korok' ? '#e3c27a' : '#6fd3c2', weight: 2, opacity: 0.8, dashArray: '4 4', interactive: false }));
         if (o.path.flowers) for (const f of path) pathLayer.addLayer(L.circleMarker(toLatLng(f), { radius: 2.5, color: '#f5a3d0', weight: 1, fillOpacity: 1, interactive: false }));
@@ -634,10 +614,11 @@ let playerMarker = null, playerMarkerKey = '';
 const playerPos = () => state.live || (state.progress && state.progress.player) || null;
 function playerPopup(p) {
   const when = !state.live && state.progress && state.progress.mtime ? new Date(state.progress.mtime * 1000).toLocaleString(LOCALE) : '';
-  return `<div class="pop"><h3>${esc(t('link'))}</h3><div class="row">${esc(t(state.live ? 'player.whereLive' : 'player.where'))}</div>
+  return `<div class="pop"><h3>${esc(t('link'))}</h3><div class="row">${esc(t(state.live ? 'player.whereLive' : 'player.where'))}${layerNote(p.y)}</div>
     ${when ? `<div class="row">${esc(t('player.saved', { when }))}</div>` : ''}<div class="row">x ${Math.round(p.x)} · y ${Math.round(p.y)} · z ${Math.round(p.z)}</div></div>`;
 }
 function renderPlayer() {
+  if (miniTrack()) return;   // the mini map went to Link's layer, which drew him already
   const p = playerPos();
   $('#find-link').hidden = !p;
   const key = p && layerOf(p.y) === state.layer ? (state.live ? 'live' : 'saved') : '';
@@ -964,6 +945,7 @@ function setLive(p, reason) {
 }
 async function pollLive() {
   clearTimeout(liveTimer);
+  if (!GAME.live) return;   // the PC port doesn't say where Link is: the map shows where the game saved
   if (!state.liveOn) { setLive(null, 'off'); return; }
   try {
     const r = await getJSON('/api/live');
@@ -1005,7 +987,7 @@ function renderLegend() {
     if (cat.group !== group) {
       group = cat.group;
       el.insertAdjacentHTML('beforeend', `<h2>${esc(group)}</h2>`);
-      if (cat.key === 'tower') el.appendChild(namesButton());   // first row of "Places"
+      if (cat.groupKey === 'places') el.appendChild(namesButton());   // first row of "Places"
     }
     const total = (state.data[cat.data] || []).length;
     const n = (done[cat.key] || []).filter(Boolean).length;
@@ -1053,10 +1035,7 @@ function renderSummary() {
   const cnt = k => (d[k] || []).filter(Boolean).length;
   const all = k => ((state.data && state.data[k]) || []).length;
   const items = [
-    [t('sum.korokSeeds'), cnt('korok'), all('koroks') || 900],
-    [t('sum.shrines'), cnt('shrine'), all('shrines') || 120],
-    [t('sum.towers'), cnt('tower'), all('towers') || 15],
-    [t('sum.beasts'), cnt('divine_beast'), all('divine_beasts') || 4],
+    ...GAME.summary(cnt, all),
     [t('sum.playtime'), state.progress ? fmtTime(state.progress.playtime) : '–', null],
   ];
   $('#summary').innerHTML = items.map(([l, n, t]) =>
@@ -1077,8 +1056,9 @@ function qStatus(q) {
   return s;
 }
 const qStep = (q, name) => q.steps.find(s => s.name === name);
-// where to go for an active quest: the places of the step after the one reached
-const targetPoints = q => { const s = qStep(q, rawStatus(q)[3]); return (s && s.points) || []; };
+// where to go for an active quest: the places of the step after the one reached (BotW's save says which), else of
+// the step it is at (TotK's)
+const targetPoints = q => { const r = rawStatus(q); const s = qStep(q, r[3] ?? r[1]); return (s && s.points) || []; };
 // Hidden goal of the step to do (build_quests.goal_finder): where the game sets what the step waits for but doesn't
 // pin it (a riddle's treasure, a shrine that appears). Spoilers: only with the toggle on.
 const secretPoints = q => {
@@ -1137,7 +1117,7 @@ function renderQuests() {
   $('#qsummary').innerHTML = [[t('qs.active'), counts.active], [t('qs.done'), `${counts.done}<small style="color:var(--muted);font-size:12px"> / ${state.quests.length}</small>`],
     [t('qsum.ready'), counts.available], [t('qsum.waiting'), `${counts.queued + counts.locked}`]]
     .map(([l, n]) => `<div class="big"><b>${n}</b><span>${esc(l)}</span></div>`).join('');
-  const open = store.get('qopen', { main: true, side_quest: true, shrine: true });
+  const open = store.get('qopen', Object.fromEntries(GAME.qcats.map(k => [k, true])));
   let html = '', shown = 0;
   for (const [cat, label] of QCATS) {
     const all = state.quests.filter(x => x.category === cat);
@@ -1229,7 +1209,7 @@ $('#quests').addEventListener('toggle', e => {
 
 // ---------- outfits ----------
 // Definitions from /data/outfits.json (build_outfits.py): sets of pieces, each with its upgrade levels (one actor
-// and IsGet_ flag per level, the materials each takes) and where to get it. The save gives, per piece,
+// and IsGet flag per level, the materials and rupees each takes) and where to get it. The save gives, per piece,
 // [best level ever had, level carried now] (-1: none) and the material counts in the inventory.
 const outfitLayer = L.layerGroup().addTo(map);
 const pieces = () => (state.outfits || []).flatMap(s => s.pieces);
@@ -1246,21 +1226,24 @@ const OSTATUS = Object.fromEntries(['missing', 'have', 'stored', 'max'].map(k =>
 const stars = (n, max) => max > 0 ? `<span class="stars">${'★'.repeat(Math.max(n, 0))}<i>${'★'.repeat(max - Math.max(n, 0))}</i></span>` : '';
 // The Adventure Log quest named after the piece (the DLC's EX treasure quests), if there is one
 // the piece's inventory picture from the game files (build_outfits.write_icons); ?v= changes after a rebuild
-const outfitImg = (p, cls) => p.icon ? `<img class="${cls}" src="/assets/outfiticons/${encodeURIComponent(p.id)}.webp?v=${state.outfitStamp || 0}" alt="" loading="lazy">` : `<span class="${cls} noimg"></span>`;
-const outfitQuest = p => (state.quests || []).find(q => q.name.includes(p.name) && q.category === 'side_quest');
+const outfitImg = (p, cls) => p.icon ? `<img class="${cls}" src="${ASSETS}/outfiticons/${encodeURIComponent(p.id)}.webp?v=${state.outfitStamp || 0}" alt="" loading="lazy">` : `<span class="${cls} noimg"></span>`;
+const outfitQuest = p => GAME.outfitQuests && (state.quests || []).find(q => q.name.includes(p.name) && q.category === 'side_quest');
+// where a source is: a shop and its keeper, a chest, a shrine, an amiibo, or the game's own words
+const sourceWhere = s => s.type === 'shop' ? (s.place ? t('outfit.shop', { who: s.who, place: s.place }) : t('outfit.shopNoPlace', { who: s.who }))
+  : s.type === 'chest' ? t('outfit.chest', { place: s.place }) : s.type === 'shrine' ? t('outfit.shrine', { place: s.place })
+  : s.type === 'amiibo' ? t('outfit.amiibo', { name: s.text }) : (s.place || s.text || '');
 
 function sourceHtml(p, s, i) {
   const go = s.points && s.points.length ? `<button class="goto" data-id="${esc(p.id)}" data-src="${i}">${esc(t('goto.outfit'))}</button>` : '';
-  let main = '', sub = [];
+  const sub = [];
   if (s.type === 'shop') {
-    main = s.place ? t('outfit.shop', { who: s.who, place: s.place }) : t('outfit.shopNoPlace', { who: s.who });
-    if (s.price) sub.push(t('outfit.price', { n: s.price.toLocaleString(LOCALE) }));
+    // the same goods in many places (TotK's Bargainer Statues): how many
+    if (s.points && s.points.length > 1 && !s.place) sub.push(tn('outfit.spots', s.points.length));
+    if (s.price) sub.push(t(s.currency === 'poe' ? 'outfit.poes' : 'outfit.price', { n: s.price.toLocaleString(LOCALE) }));
     if (s.rebuy) sub.push(t('outfit.rebuy'));
-  } else if (s.type === 'chest') main = t('outfit.chest', { place: s.place });
-  else if (s.type === 'shrine') main = t('outfit.shrine', { place: s.place });
-  else if (s.type === 'amiibo') main = t('outfit.amiibo', { name: s.text });
-  else main = s.text;
-  return `<div class="src"><span>${esc(main)}${sub.length ? `<br><span class="sub">${esc(sub.join(' · '))}</span>` : ''}</span>${go}</div>`;
+    if (s.later) sub.push(t('outfit.later'));
+  }
+  return `<div class="src"><span>${esc(sourceWhere(s))}${sub.length ? `<br><span class="sub">${esc(sub.join(' · '))}</span>` : ''}</span>${go}</div>`;
 }
 
 function upgradesHtml(p) {
@@ -1275,9 +1258,10 @@ function upgradesHtml(p) {
     const mats = lv.mats.map(([id, name, n]) => {
       const c = have[id] || 0;
       return done ? `${esc(name)} ×${n}` : `<span class="${c >= n ? 'ok' : 'short'}">${esc(name)} ${c}/${n}</span>`;
-    }).join(', ');
+    });
+    if (lv.rupees) mats.push(esc(t('outfit.price', { n: lv.rupees.toLocaleString(LOCALE) })));
     const fairy = done ? '' : `<span class="fairy">${esc(tn('outfit.fairiesNeeded', i, { have: fairies }))}</span>`;
-    html += `<div class="lv ${done ? 'done' : ''}"><b>${esc(t('outfit.level', { n: i }))}</b>${done ? `${esc(t('outfit.levelDone'))} · ` : ''}${mats}${fairy}</div>`;
+    html += `<div class="lv ${done ? 'done' : ''}"><b>${esc(t('outfit.level', { n: i }))}</b>${done ? `${esc(t('outfit.levelDone'))} · ` : ''}${mats.join(', ')}${fairy}</div>`;
   });
   return html;
 }
@@ -1330,21 +1314,36 @@ function renderOutfits() {
   el.innerHTML = shown ? html : `<div class="empty">${esc(q ? t('outfits.noneSearch') : t('outfits.none'))}</div>`;
 }
 
+// The source picked with "Show on map": its markers on the layer shown (sky, surface or depths)
+let outfitShown = null;
+function renderOutfitMarkers() {
+  outfitLayer.clearLayers();
+  const p = outfitShown && pieces().find(x => x.id === outfitShown.id);
+  const s = p && p.sources[outfitShown.i];
+  if (!s) return;
+  for (const pt of s.points || []) {
+    if (layerOf(pt[1]) !== state.layer) continue;
+    const m = L.marker(ptLatLng(pt), { icon: L.divIcon({ className: 'omk', html: '★', iconSize: [22, 22] }), zIndexOffset: 1100 });
+    stackable(m, { icon: '<b class="o">★</b>', name: p.name, kind: t('tab.outfits'), st: '', at: ptPos(pt), body: () => `<div class="row">${esc(sourceWhere(s))}</div>`,
+      pop: () => `<div class="pop opop">${outfitImg(p, 'pimg')}<div><h3>${esc(p.name)}</h3><div class="row">${esc(sourceWhere(s))}</div></div></div>` });
+    outfitLayer.addLayer(m);
+  }
+}
+
 function showOutfitSource(id, i) {
   const p = pieces().find(x => x.id === id);
   const s = p && p.sources[i];
   if (!s || !s.points || !s.points.length) return;
-  outfitLayer.clearLayers();
-  const where = s.type === 'shop' ? (s.place ? t('outfit.shop', { who: s.who, place: s.place }) : t('outfit.shopNoPlace', { who: s.who }))
-    : s.type === 'chest' ? t('outfit.chest', { place: s.place }) : s.type === 'shrine' ? t('outfit.shrine', { place: s.place }) : (s.place || s.text || '');
-  for (const pt of s.points) {
-    const m = L.marker(ptLatLng(pt), { icon: L.divIcon({ className: 'omk', html: '★', iconSize: [22, 22] }), zIndexOffset: 1100 });
-    stackable(m, { icon: '<b class="o">★</b>', name: p.name, st: '', at: ptPos(pt), body: () => `<div class="row">${esc(where)}</div>`,
-      pop: () => `<div class="pop opop">${outfitImg(p, 'pimg')}<div><h3>${esc(p.name)}</h3><div class="row">${esc(where)}</div></div></div>` });
-    outfitLayer.addLayer(m);
-  }
-  if (s.points.length === 1) map.flyTo(ptLatLng(s.points[0]), Math.max(map.getZoom(), 1.5), { duration: 0.6 });
-  else map.flyToBounds(L.latLngBounds(s.points.map(ptLatLng)).pad(0.3), { duration: 0.6, maxZoom: 1.5 });
+  outfitShown = { id, i };
+  // the layer with most of the spots (TotK's Bargainer Statues: one at Lookout Landing, six in the Depths), and only
+  // the spots on it; the others show when you switch layers
+  const count = {};
+  for (const pt of s.points) count[layerOf(pt[1])] = (count[layerOf(pt[1])] || 0) + 1;
+  const layer = Object.keys(count).sort((a, b) => count[b] - count[a] || (b === state.layer) - (a === state.layer))[0];
+  const pts = s.points.filter(pt => layerOf(pt[1]) === layer);
+  if (layer !== state.layer) setLayer(layer); else renderOutfitMarkers();
+  if (pts.length === 1) map.flyTo(ptLatLng(pts[0]), Math.max(map.getZoom(), 1.5), { duration: 0.6 });
+  else map.flyToBounds(L.latLngBounds(pts.map(ptLatLng)).pad(0.3), { duration: 0.6, maxZoom: 1.5 });
   if (window.innerWidth <= 760) document.body.classList.remove('panel-open');
 }
 
@@ -1435,6 +1434,7 @@ function setLayer(l) {
   document.querySelectorAll('#layers button[data-layer]').forEach(b => b.classList.toggle('on', b.dataset.layer === l));
   render();
   renderQuestTargets();
+  renderOutfitMarkers();
 }
 
 document.querySelectorAll('#layers button[data-layer]').forEach(b => b.onclick = () => setLayer(b.dataset.layer));
@@ -1515,7 +1515,7 @@ const setup = { selected: null, candidates: [], firstRun: false, polling: null }
 
 function badgeHtml(info) {
   const b = [];
-  b.push(info.exe || info.game ? '<span class="badge ok">Savage Wind</span>' : `<span class="badge warn">${esc(t('badge.saveOnly'))}</span>`);
+  b.push(info.exe || info.game ? `<span class="badge ok">${esc(info.game_name || GAME.port)}</span>` : `<span class="badge warn">${esc(t('badge.saveOnly'))}</span>`);
   b.push(info.slots ? `<span class="badge ok">${esc(tn('badge.slots', info.slots))}</span>` : `<span class="badge warn">${esc(t('badge.noSaves'))}</span>`);
   b.push(info.game ? `<span class="badge ok">${esc(t('badge.quests'))}</span>` : `<span class="badge warn">${esc(t('badge.noQuests'))}</span>`);
   return `<div class="badges">${b.join('')}</div>`;
@@ -1573,7 +1573,7 @@ if (!REMOTE) { setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 30 * 60 *
 // ---------- Play: start Savage Wind with its control port (server.Game); the page never says which file
 state.game = null;
 async function loadGame() {
-  if (REMOTE) return;
+  if (REMOTE || !GAME.live) return;
   try { state.game = await getJSON('/api/game'); } catch { state.game = null; }
   renderGame();
 }
@@ -1588,7 +1588,7 @@ function gameChip() {
 function renderGame() {
   const g = state.game;
   const chip = gameChip(), b = $('#play-game');
-  b.hidden = REMOTE;
+  b.hidden = REMOTE || !GAME.live;
   b.dataset.state = chip;
   b.disabled = chip === 'starting';
   b.querySelector('span').textContent = t('game.chip.' + chip);
@@ -1710,17 +1710,37 @@ async function openSetup(firstRun) {
     setup.current = st.ready && st.install ? st.install.path : null;
     $('#rebuild-row').hidden = firstRun || !setup.current;
     $('#lan-step').hidden = firstRun;
-    $('#live-step').hidden = firstRun;
+    $('#live-step').hidden = firstRun || !GAME.live;
     if (!firstRun) loadGame();
     if (!firstRun) getJSON('/api/lan').then(renderLan).catch(() => {});
     checkUpdate();
     renderLang(st.lang);
+    if (st.games) renderGames(st.games);
     selectFolder(st.install && st.install.ok ? st.install : (setup.candidates[0] || null));
     if (st.job.running) watchJob();
   } catch (e) {
     $('#cands').innerHTML = `<div class="err">${esc(tMsg(e.message))}</div>`;
   }
 }
+
+// The game shown (Settings): each game keeps its own map, markers and settings, so the page reloads with the other.
+function renderGames(games) {
+  $('#game-step').hidden = games.length < 2;
+  $('#game-sel').innerHTML = games.map(g =>
+    `<option value="${esc(g.id)}">${esc(g.set_up ? g.name : t('games.notSetUp', { name: g.name }))}</option>`).join('');
+  $('#game-sel').value = (games.find(g => g.shown) || games[0]).id;
+  $('#games-msg').hidden = true;
+}
+$('#game-sel').onchange = async e => {
+  $('#games-msg').hidden = true;
+  try {
+    await post('/api/games/show', { id: e.target.value });
+    location.reload();
+  } catch (err) {
+    $('#games-msg').hidden = false;
+    $('#games-msg').textContent = tMsg(err.message);
+  }
+};
 
 // Language of the game text (names, quests): built from the game files in that language.
 function renderLang(l) {
@@ -1825,7 +1845,7 @@ $('#quit').onclick = async () => {
 // game (server.Ui.set_view: size, place, on top), showing only the map following Link and the zoom buttons. Back to
 // the full window with the button at the top right, or Esc. The browser (and the packaged Linux build, which always
 // uses it) has no window to shrink: no button there.
-const MINI_REFOLLOW_MS = 5000;   // dragged away in the mini map while live: back on Link after this long
+const MINI_REFOLLOW_MS = 5000;   // dragged away in the mini map: back on Link after this long (or at the next save)
 let miniBusy = false, miniTimer = null;
 $('#mini-btn').hidden = !IN_APP || REMOTE;
 function isMini() { return document.body.classList.contains('mini'); }
@@ -1845,15 +1865,34 @@ async function setMini(on) {
   // the window has its new size now: let the map fill it, then go to Link
   setTimeout(() => { map.invalidateSize(); if (isMini()) miniFollow(); }, 200);
 }
-// Centre on Link (live, or where the game last saved) and, while the game is live, keep following him.
+const miniKey = p => `${p.x},${p.y},${p.z}`;
+let miniAt = null, miniDragged = 0;
+// Centre on Link (live, or where the game last saved), on his layer, and while the game is live keep following him.
+// True if that changed the layer (setLayer draws everything again).
 function miniFollow() {
   const p = playerPos();
-  if (!isMini() || !p) return;
-  if (layerOf(p.y) !== state.layer) setLayer(layerOf(p.y));
+  if (!isMini() || !p) return false;
+  miniAt = miniKey(p);
+  const moved = layerOf(p.y) !== state.layer;
+  if (moved) setLayer(layerOf(p.y));
   map.setView(toLatLng(p), Math.max(map.getZoom(), 1), { animate: false });
   if (state.live) setFollow(true);
+  return moved;
 }
+// Before each renderPlayer while the game isn't live: Link has moved (a new save), so follow him, unless the map was
+// just dragged.
+function miniTrack() {
+  if (!isMini() || state.live) return false;
+  const p = playerPos();
+  if (!p || miniKey(p) === miniAt) return false;
+  const wait = miniDragged + MINI_REFOLLOW_MS - Date.now();
+  clearTimeout(miniTimer);
+  if (wait > 0) { miniTimer = setTimeout(renderPlayer, wait); return false; }
+  return miniFollow();
+}
+map.on('dragstart', () => { miniDragged = Date.now(); });
 map.on('dragend', () => {
+  miniDragged = Date.now();
   clearTimeout(miniTimer);
   if (isMini() && state.live) miniTimer = setTimeout(() => { if (isMini() && state.live && !state.follow) miniFollow(); }, MINI_REFOLLOW_MS);
 });
@@ -1870,6 +1909,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && isMini()) setMini(f
     await setupBaseMaps();
     state.data = await getJSON('/data/map_data.json');
     try { state.quests = (await getJSON('/data/quests.json')).quests; } catch { state.quests = null; }
+    $('#qsecrets').closest('label').hidden = !(state.quests || []).some(q => q.steps.some(s => s.goal));
     try { const o = await getJSON('/data/outfits.json'); state.outfits = o.sets; state.outfitStamp = o.built || 0; } catch { state.outfits = null; }
     setTab(state.tab);
     setLayer(state.layer);

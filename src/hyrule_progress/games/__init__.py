@@ -7,5 +7,6 @@ from ..core.game import Game
 def all_games() -> dict[str, Game]:
     """Every game the app shows, in the order the game switch lists them."""
     from .botw.game import BotW
+    from .totk.game import TotK
 
-    return {g.id: g for g in (BotW(),)}
+    return {g.id: g for g in (BotW(), TotK())}

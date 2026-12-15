@@ -3,21 +3,24 @@
 ## Rule: all game data is extracted from the user's own game files
 
 Positions, names, text, save flag names and hashes, icons, map tiles and photos are all read from the user's game
-files at setup (`build_mapdata.py`, `build_quests.py`, `build_outfits.py`, `build_icons.py`, `maptiles.py`, all in
-`src/hyrule_progress/games/botw/`) into `assets/`, which is never committed. Nothing derived from the game goes in the repository,
-not even small tables. The one exception is the screenshots in `docs/screenshots/` (see Screenshots): pictures of the
-app for the docs, never data the app reads.
+files at setup (`build_mapdata.py`, `build_quests.py`, `build_outfits.py`, `build_icons.py`, `maptiles.py`, in each
+game's `src/hyrule_progress/games/<id>/`) into `assets/`, which is never committed. Nothing derived from the game
+goes in the repository, not even small tables. The one exception is the screenshots in `docs/screenshots/` (see
+Screenshots): pictures of the app for the docs, never data the app reads.
 
 - Never hard-code game data (positions, place or item names, flag names, CRC32 hashes) in Python, `web/app.js`,
-  JSON or anywhere. Find where the game keeps it (placed actors, `Static.smubin`, `Location.smubin`,
-  `gamedata.ssarc`, message files...) and extract it in the `build_*.py` step, so it comes out in the user's language.
+  a game's `web/game.js`, JSON or anywhere. Find where the game keeps it (placed actors, `Static.smubin`,
+  `Location.smubin`, `gamedata.ssarc`, message files...) and extract it in the `build_*.py` step, so it comes out in
+  the user's language. Tears of the Kingdom came over with some such tables: `docs/totk.md` lists them, to be
+  rebuilt from the game files.
 - Taking a feature from a fork that hard-codes such data (e.g. Hyrule Compass's chest and shrine hints, Hinox
   necklaces, Stables, Goddess Statues and cooking pots in `app.js`): take the idea, rebuild the data from the game
   files; their comments usually say how it was found.
 - Allowed in source: how to find things (actor name patterns, parameter names, paths in the game files) and the
   app's own words (`web/i18n/`, short hints written for this app).
-- Changing what the build writes: bump `DATA_VERSION` (`server.py`, map data, quests, outfits) or `TILES_VERSION`
-  (`maptiles.py`, tiles) so existing installs rebuild.
+- Changing what the build writes: bump the game's `DATA_VERSION` (`games/<id>/game.py`: map data, quests,
+  outfits), `TILES_VERSION` (`games/<id>/maptiles.py`, tiles) or the icon set's `VERSION` (`build_icons.py`) so
+  existing installs rebuild. A change to a shared reader in `core/` bumps every game it changes the output of.
 - Test against real game files in a scratch folder; never commit what is built from them (`assets/`, extracted
   files, test output).
 

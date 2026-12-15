@@ -5,10 +5,11 @@ Savage Wind keeps its game files, saves and settings in one data folder: next to
 save/save_0/<slot>/game_data.sav and savagewind.ini."""
 
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
-from ...core.installs import find_installs
+from ...core.installs import find_installs, inspect_folder
 from ...core.paths import MACOS, WINDOWS
 
 GAME_EXES = ('savagewind.exe', 'savagewind')
@@ -20,7 +21,7 @@ def has_game_exe(folder: Path) -> bool:
     return any((folder / name).is_file() for name in GAME_EXES)
 
 
-def is_data_folder(folder: Path) -> bool:
+def is_install(folder: Path) -> bool:
     return (
         (folder / 'extracted' / 'romfs').is_dir()
         or (folder / 'save').is_dir()
@@ -34,6 +35,14 @@ def slot_dirs(folder: Path) -> list[Path]:
         return [d for d in Path(folder).iterdir() if d.is_dir() and d.name.isdigit() and (d / SAVE_FILE).is_file()]
     except OSError:
         return []
+
+
+def has_game_files(root: Path) -> bool:
+    return (root / 'extracted' / 'romfs' / 'Pack' / 'Bootup.pack').is_file()
+
+
+def save_root(root: Path) -> Path:
+    return root / 'save'
 
 
 def saves(save_dir: Path) -> list[tuple[int, Path]]:
@@ -52,33 +61,12 @@ def saves_under(folder: Path) -> Path | None:
     return max(users, key=lambda d: d.stat().st_mtime) if users else None
 
 
-def _data_folder_of(p: Path) -> Path | None:
-    return next((cand for cand in [p, *list(p.parents)[:4]] if is_data_folder(cand)), None)
-
-
 def inspect(path: str | Path) -> dict[str, Any]:
     """Check a folder the user picked. Accepts the data folder or anything inside it (extracted, save, ...)."""
-    p = Path(path).expanduser()
-    info: dict[str, Any] = {'input': str(p), 'path': str(p), 'game': False, 'save_dir': None, 'slots': 0, 'notes': []}
-    if not p.is_dir():
-        return {**info, 'ok': False, 'notes': ['This folder does not exist.']}
-    root = _data_folder_of(p)
-    if root:
-        info['path'] = str(root)
-        info['game'] = (root / 'extracted' / 'romfs' / 'Pack' / 'Bootup.pack').is_file()
-        save_dir = saves_under(root / 'save')
-    else:
-        save_dir = saves_under(p) or saves_under(p / 'save')  # a plain save folder (e.g. from an emulator)
-    if save_dir:
-        info['save_dir'] = str(save_dir)
-        info['slots'] = len(slot_dirs(save_dir))
-    info['notes'] = _notes(bool(root), info['game'], bool(save_dir))
-    info['ok'] = bool(info['game'])
-    info['exe'] = bool(root and has_game_exe(root))
-    return info
+    return inspect_folder(path, sys.modules[__name__])
 
 
-def _notes(root: bool, game: bool, saves: bool) -> list[str]:
+def notes(root: bool, game: bool, saves: bool) -> list[str]:
     if not root and not saves:
         return [f"This doesn't look like a Savage Wind folder: no {GAME_EXE}, extracted or save folder inside."]
     if not game:
