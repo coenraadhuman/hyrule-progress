@@ -10,7 +10,8 @@ from totk_saves import VERSION_ID, names, numbers, progress_sav, vector
 from hyrule_progress.core.game import Assets
 from hyrule_progress.games.totk import savefile
 from hyrule_progress.games.totk.game import TotK
-from hyrule_progress.games.totk.savefile import PLAYTIME_HASH, STATUS_CLEAR, STATUS_ENTER, STATUS_OPEN, mmh3
+from hyrule_progress.games.totk.gamehash import mmh3
+from hyrule_progress.games.totk.savefile import PLAYTIME_HASH, STATUS_CLEAR, STATUS_ENTER, STATUS_OPEN
 
 SHRINE_DONE, SHRINE_FOUND, SHRINE_NEW = mmh3('DungeonState.A'), mmh3('DungeonState.B'), mmh3('DungeonState.C')
 KOROK = mmh3('IsAppearKorok.1')

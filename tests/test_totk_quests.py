@@ -8,9 +8,9 @@ import pytest
 from totk_saves import progress_sav
 
 from hyrule_progress.core.game import Assets
-from hyrule_progress.games.totk import savefile
+from hyrule_progress.games.totk import questlog
 from hyrule_progress.games.totk.game import TotK
-from hyrule_progress.games.totk.savefile import mmh3
+from hyrule_progress.games.totk.gamehash import mmh3
 
 
 def quest(qid: str, steps: tuple[str, ...] = (), requires: dict | None = None) -> dict[str, Any]:
@@ -82,6 +82,9 @@ def test_quests_have_their_status_and_step(tmp_path: Path):
         ([[1, 6], [2, 1]], {}, None),  # enum without a value or default
         ([[10, 77]], {}, None),  # another expression the data doesn't have
         ([[9]], {}, None),  # an opcode it doesn't know
+        ([[2, 10]], {}, None),  # a value without an enum to compare
+        ([[5]], {}, None),  # NOT of nothing
+        ([[0, 3], [3]], {}, None),  # AND of one value
         ([], {}, None),
     ],
 )
@@ -92,10 +95,10 @@ def test_quest_prerequisites_follow_the_games_logic(program: list, values: dict[
         'enums': {'5': {'order': [10, 20, 30], 'default': 10}},
     }
 
-    assert savefile.evaluate(100, values, logic, {}) is expected
+    assert questlog.QuestLog(values, logic).evaluate(100) is expected
 
 
 def test_a_prerequisite_that_refers_to_itself_is_unknown():
     logic = {'exprs': {'100': [[10, 100]]}, 'bools': {}, 'enums': {}}
 
-    assert savefile.evaluate(100, {}, logic, {}) is None
+    assert questlog.QuestLog({}, logic).evaluate(100) is None

@@ -28,6 +28,7 @@ const GAME = {
     // the 13th memory (`last`) is the one the twelve lead to: shown once they're all recalled, like in the game
     { key: 'memory', data: 'memories', icon: 'memory', group: 'memories', on: true, finale: true },
     { key: 'zora_monument', data: 'zora_monuments', icon: 'zora_monument', group: 'memories' },
+    // The same bosses as in the other game's table by chance: each game's table is its own (snoozed in habit-hooks)
     { key: 'hinox', data: 'hinoxes', icon: 'hinox', group: 'bosses' },
     { key: 'talus', data: 'taluses', icon: 'talus', group: 'bosses' },
     { key: 'molduga', data: 'moldugas', icon: 'molduga', group: 'bosses' },

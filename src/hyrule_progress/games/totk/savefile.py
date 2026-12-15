@@ -10,6 +10,7 @@ import struct
 from pathlib import Path
 
 from ...core import progress
+from .gamehash import mmh3
 
 HEADER_MAGIC = 0x01020304
 TABLE_START = 0x28
@@ -52,141 +53,6 @@ CATEGORIES = {
 
 class SaveError(Exception):
     pass
-
-
-def mmh3(text, seed=0):
-    """MurmurHash3 x86 32-bit: the game hashes flag names and enum values with it."""
-    key = text.encode('utf-8')
-    h = seed
-    c1, c2 = 0xCC9E2D51, 0x1B873593
-    n = len(key) // 4
-    for i in range(n):
-        k = struct.unpack_from('<I', key, i * 4)[0]
-        k = (k * c1) & 0xFFFFFFFF
-        k = ((k << 15) | (k >> 17)) & 0xFFFFFFFF
-        k = (k * c2) & 0xFFFFFFFF
-        h ^= k
-        h = ((h << 13) | (h >> 19)) & 0xFFFFFFFF
-        h = (h * 5 + 0xE6546B64) & 0xFFFFFFFF
-    tail = key[n * 4 :]
-    k = 0
-    if len(tail) >= 3:
-        k ^= tail[2] << 16
-    if len(tail) >= 2:
-        k ^= tail[1] << 8
-    if tail:
-        k ^= tail[0]
-        k = (k * c1) & 0xFFFFFFFF
-        k = ((k << 15) | (k >> 17)) & 0xFFFFFFFF
-        k = (k * c2) & 0xFFFFFFFF
-        h ^= k
-    h ^= len(key)
-    h ^= h >> 16
-    h = (h * 0x85EBCA6B) & 0xFFFFFFFF
-    h ^= h >> 13
-    h = (h * 0xC2B2AE35) & 0xFFFFFFFF
-    h ^= h >> 16
-    return h
-
-
-STEP_NOT_READY = mmh3('NotReady')
-STEP_READY = mmh3('Ready')
-STEP_COMPLETE = mmh3('Complete')
-
-
-def _and(a, b):
-    return False if a is False or b is False else (None if a is None or b is None else True)
-
-
-def _or(a, b):
-    return True if a is True or b is True else (None if a is None or b is None else False)
-
-
-def evaluate(h, table, logic, cache):
-    """Run the game's BoolExp program `h` (postfix) against the save. True / False / None (unknown).
-
-    Opcodes: 0 GetBool, 10 another BoolExp, 1/12 then 2: enum == / > value (by enum order),
-    3 AND, 4 OR, 5 NOT. Anything else (bool arrays, ...) counts as unknown.
-    """
-    key = str(h)
-    if key in cache:
-        return cache[key]
-    prog = logic['exprs'].get(key)
-    if prog is None:
-        return None
-    cache[key] = None  # guard against cycles
-    stack, pending = [], None
-    for ins in prog:
-        op, arg = ins[0], (ins[1] if len(ins) > 1 else None)
-        if op == 0:
-            v = table.get(arg)
-            if v is None:
-                d = logic['bools'].get(str(arg))
-                stack.append(None if d is None else bool(d))
-            else:
-                stack.append(v != 0)
-        elif op == 10:
-            stack.append(evaluate(arg, table, logic, cache))
-        elif op in (1, 12):
-            pending = (op, arg)
-        elif op == 2 and pending:
-            kind, enum = pending
-            pending = None
-            info = logic['enums'].get(str(enum))
-            cur = table.get(enum, info['default'] if info else None)
-            if cur is None:
-                stack.append(None)
-            elif kind == 1:
-                stack.append(cur == arg)
-            else:
-                order = info['order'] if info else []
-                stack.append(order.index(cur) > order.index(arg) if cur in order and arg in order else None)
-        elif op in (3, 4) and len(stack) >= 2:
-            b, a = stack.pop(), stack.pop()
-            stack.append(_and(a, b) if op == 3 else _or(a, b))
-        elif op == 5 and stack:
-            v = stack.pop()
-            stack.append(None if v is None else not v)
-        else:
-            stack.append(None)
-    result = stack[-1] if stack else None
-    cache[key] = result
-    return result
-
-
-def parse_quests(path, quests, logic=None):
-    """{quest id: [status, current step name, can start]}; status is locked / available / active / done.
-
-    Each quest has an enum flag Step_<id> whose value is the murmur3 hash of the current step name.
-    For available quests, `can start` is the quest's prerequisite (DependFlagName) evaluated against
-    the save: True, False, or None when the game data can't tell.
-    """
-    buf = Path(path).read_bytes()
-    table, _ = read_table(buf)
-    cache = {}
-    out = {}
-    for q in quests:
-        v = table.get(q['flag'])
-        if v is None or v == STEP_NOT_READY:
-            out[q['id']] = ['locked', 'NotReady', False]
-        elif v == STEP_READY:
-            req = q.get('requires')
-            if not req:
-                can = True
-            elif req['kind'] == 'bool':
-                b = table.get(req['hash'])
-                can = (b != 0) if b is not None else bool((logic or {}).get('bools', {}).get(str(req['hash'])))
-            elif req['kind'] == 'exp' and logic:
-                can = evaluate(req['hash'], table, logic, cache)
-            else:
-                can = None
-            out[q['id']] = ['available', 'Ready', can]
-        elif v == STEP_COMPLETE:
-            out[q['id']] = ['done', 'Complete', None]
-        else:
-            name = next((s['name'] for s in q['steps'] if s['hash'] == v), f'0x{v:08x}')
-            out[q['id']] = ['active', name, None]
-    return out
 
 
 ARMOR_NAMES = mmh3('Pouch.Armor.Content.Name')

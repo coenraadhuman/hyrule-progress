@@ -101,3 +101,19 @@ class Game(ABC):
     def platform_text(self, text: str) -> str:
         """The page's words are written for Windows: elsewhere they name this system's game binary."""
         return text.replace(self.exe_names[0], self.exe)
+
+
+def _named(game: Game, info: dict[str, Any]) -> dict[str, Any]:
+    return {**info, 'game_id': game.id, 'game_name': game.name}
+
+
+def detect_all(games: list[Game]) -> list[dict[str, Any]]:
+    """Installs of every game, in the order of `games`, each with the game it belongs to."""
+    return [_named(game, info) for game in games for info in game.detect_installs()]
+
+
+def inspect_any(games: list[Game], folder: str) -> dict[str, Any]:
+    """The folder checked by the game it belongs to (the first game's notes when it is none of them)."""
+    checked = [(game, game.inspect(folder)) for game in games]
+    game, info = next(((g, i) for g, i in checked if i['ok']), checked[0])
+    return _named(game, info)

@@ -25,6 +25,7 @@ const GAME = {
     { key: 'location', data: 'locations', icon: 'location', group: 'places' },
     { key: 'skyview_tower', data: 'skyview_towers', icon: 'skyview_tower', group: 'places', on: true, phone: true, added: 1 },
     { key: 'great_fairy', data: 'great_fairies', icon: 'great_fairy', group: 'places', on: true, added: 1 },
+    // The same bosses as in the other game's table by chance: each game's table is its own (snoozed in habit-hooks)
     { key: 'hinox', data: 'hinoxes', icon: 'hinox', group: 'bosses' },
     { key: 'talus', data: 'taluses', icon: 'talus', group: 'bosses' },
     { key: 'molduga', data: 'moldugas', icon: 'molduga', group: 'bosses' },

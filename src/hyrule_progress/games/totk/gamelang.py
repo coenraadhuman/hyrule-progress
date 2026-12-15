@@ -5,11 +5,14 @@ ja, zh-Hant, ...); empty means the Windows locale. The map data and quests are b
 the user picks another one in Settings.
 """
 
+import logging
 import os
 from pathlib import Path
 
 from ...core import gamelang
 from ...core.gamelang import DEFAULT, LANGUAGES, LOCALES
+
+log = logging.getLogger(__name__)
 
 __all__ = ['DEFAULT', 'LANGUAGES', 'LOCALES', 'available', 'from_locale', 'game_language', 'system_locale']
 _US = frozenset({'', 'US', 'CA'})
@@ -26,14 +29,15 @@ def from_locale(tag):
 
 
 def windows_locale():
+    """Windows' locale name ('de-DE'), or None when Windows won't say (the system locale then falls back)."""
     try:
         import ctypes
 
         buf = ctypes.create_unicode_buffer(85)
         if ctypes.windll.kernel32.GetUserDefaultLocaleName(buf, 85):
             return buf.value
-    except Exception:
-        pass
+    except AttributeError, OSError:  # not Windows (no windll), or the call failed
+        log.warning('Windows did not say its locale', exc_info=True)
     return None
 
 

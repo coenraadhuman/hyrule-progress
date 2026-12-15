@@ -1043,18 +1043,18 @@ def make_handler(state, server_ref, remote=False):
                     self.send_json(
                         {
                             'save_dir': None if remote else str(state.save_dir),
-                            'latest': state.latest_slot(),
-                            'slots': state.slots(),
+                            'latest': state.saves.latest_slot(),
+                            'slots': state.saves.slots(),
                             'job': state.job,
                         }
                     )
                 elif p == '/api/progress':
                     slot = q.get('slot', [''])[0]
-                    slot = state.latest_slot() if slot in ('', 'latest') else int(slot)
+                    slot = state.saves.latest_slot() if slot in ('', 'latest') else int(slot)
                     if slot is None:
                         self.send_json({'error': 'no readable save yet'}, 404)
                     else:
-                        self.send_json(state.progress(slot))
+                        self.send_json(state.saves.progress(slot))
                 elif p == '/data/map_data.json':
                     self.send_file(state.assets / 'map_data.json')
                 elif p == '/data/quests.json':

@@ -8,7 +8,7 @@ import pytest
 
 from hyrule_progress.core.game import BuildJob
 from hyrule_progress.games import all_games
-from hyrule_progress.games.totk import build_icons, game, gamelang, maptiles
+from hyrule_progress.games.totk import build_icons, build_mapdata, game, gamelang, maptiles
 from hyrule_progress.games.totk.game import TotK
 
 
@@ -92,6 +92,7 @@ class Builders:
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch, fail: tuple[str, ...] = ()):
         self.calls: list[tuple[str, Any]] = []
+        self.args: dict[str, tuple] = {}
         self.fail = fail
         monkeypatch.setattr(game.gamefiles, 'Romfs', lambda folder: f'romfs:{Path(folder).name}')
         monkeypatch.setattr(game.gamelang, 'available', lambda rf: ['EUde', 'USen'])
@@ -100,10 +101,12 @@ class Builders:
         monkeypatch.setattr(game.build_mapdata, 'build', self.mapdata)
         monkeypatch.setattr(game.build_quests, 'build', self.record('quests'))
         monkeypatch.setattr(game.build_outfits, 'build', self.record('outfits'))
+        self.found = build_mapdata.Found({'shrines': []}, {'Npc_Shop': [[0, 0, 0]]})
 
     def record(self, part: str):
         def build(*args: Any, **kwargs: Any) -> None:
             self.calls.append((part, kwargs.get('lang')))
+            self.args[part] = args
             if part in self.fail:
                 raise ValueError(f'no {part} in these files')
             progress = kwargs.get('progress')
@@ -112,11 +115,11 @@ class Builders:
 
         return build
 
-    def mapdata(self, romfs: Path, out: Path, *, lang: str, log: Any, placed: dict) -> None:
+    def mapdata(self, romfs: Path, out: Path, *, lang: str, log: Any) -> build_mapdata.Found:
         self.calls.append(('mapdata', lang))
         log('found everything')
-        placed['Npc_Shop'] = [[0, 0, 0]]
         out.write_text('{"shrines": []}')
+        return self.found
 
 
 def job(tmp_path: Path, lang: str = 'EUde', keep_tiles: bool = False) -> tuple[BuildJob, list[float]]:
@@ -136,6 +139,14 @@ def test_setup_builds_everything_in_the_chosen_language(tmp_path: Path, monkeypa
     assert [part for part, _ in builders.calls] == ['tiles', 'icons', 'mapdata', 'quests', 'outfits']
     assert {lang for part, lang in builders.calls if part != 'tiles' and part != 'icons'} == {'EUde'}
     assert seen == sorted(seen) and seen[-1] < 1
+
+
+def test_the_outfits_are_built_from_what_the_map_data_build_found(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    builders = Builders(monkeypatch)
+
+    TotK().build(job(tmp_path)[0])
+
+    assert builders.args['outfits'][1] is builders.found
 
 
 def test_a_language_the_files_dont_have_builds_in_english(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

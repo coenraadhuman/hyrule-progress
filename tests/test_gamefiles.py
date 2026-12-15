@@ -48,7 +48,7 @@ def test_a_sarc_archive_gives_its_files_by_name():
 
 
 def test_what_isnt_a_sarc_archive_is_refused():
-    with pytest.raises(AssertionError, match='not a SARC'):
+    with pytest.raises(ValueError, match='not a SARC'):
         gamefiles.sarc(b'Yaz0....')
 
 
@@ -66,7 +66,7 @@ def test_message_text_comes_without_its_control_tags():
 
 
 def test_what_isnt_a_message_file_is_refused():
-    with pytest.raises(AssertionError, match='not MSBT'):
+    with pytest.raises(ValueError, match='not MSBT'):
         gamefiles.msbt(b'MsgPrjBn' + bytes(24))
 
 

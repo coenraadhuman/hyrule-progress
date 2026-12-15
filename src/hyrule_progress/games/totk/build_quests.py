@@ -8,16 +8,18 @@ adventure log text of each step, quest giver and region names). Needs: pip insta
 
 import argparse
 import itertools
-import json
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
-from typing import Any
 
+from ...core import jsonfile
 from . import gamefiles
+from .gamefiles import basename
+from .gamehash import mmh3
 from .paths import ASSETS
-from .savefile import mmh3
+from .prerequisites import Prerequisites
 
 OUT = ASSETS / 'quests.json'
 DEFAULT_ROMFS = (
@@ -27,11 +29,6 @@ DEFAULT_ROMFS = (
 )
 
 CATEGORY = {'Main': 'main', 'ImportantMini': 'side_adventure', 'Sub': 'shrine', None: 'side_quest'}
-
-
-def basename(path):
-    """'Work/Actor/Npc_oasis012.engine__actor__ActorParam.gyml' -> 'Npc_oasis012'"""
-    return path.rsplit('/', 1)[-1].split('.', 1)[0] if path else ''
 
 
 def points(dest):
@@ -50,15 +47,108 @@ def points(dest):
                 walk(v)
 
     walk(dest)
-    uniq = []
-    for p in found:
-        if p not in uniq:
-            uniq.append(p)
-    return uniq
+    return _unique(found)
+
+
+def _unique(items):
+    out = []
+    for i in items:
+        if i not in out:
+            out.append(i)
+    return out
 
 
 def tidy(text):
     return re.sub(r'\n{3,}', '\n\n', text.replace('\r', '')).strip()
+
+
+def steps(row, info):
+    """A quest's steps with their adventure log text and destinations; 'Complete' too when only the text has it."""
+    out = [_step(s['Name'], info.get(s['Name'], ''), points(s.get('DestinationPoint'))) for s in row['Steps']]
+    if not any(s['name'] == 'Complete' for s in out) and 'Complete' in info:
+        out.append(_step('Complete', info['Complete'], []))
+    return out
+
+
+def _step(name, text, where):
+    return {'name': name, 'hash': mmh3(name), 'text': tidy(text), 'points': where}
+
+
+def start(row, quest_steps):
+    """Where to start: the giver's own position if a step points at them, else the first located step."""
+    giver = row.get('RequestActor')
+    at_giver = _unique(
+        p
+        for s in row['Steps']
+        for dest in s.get('DestinationPoint') or []
+        if isinstance(dest, dict) and dest.get('Actor') == giver
+        for p in points(dest)
+    )
+    if at_giver:
+        return {'points': at_giver[:4], 'exact': True}
+    return {'points': next((s['points'] for s in quest_steps if s['points']), [])[:4], 'exact': False}
+
+
+class Quests:
+    """The quest table's rows as quests.json entries, named in the game text's language."""
+
+    def __init__(self, text, prerequisites):
+        self.text, self.prerequisites = text, prerequisites
+        self.givers = text.file('ActorMsg/Npc')
+        self.regions = text.merged('LocationMsg/Location', 'LocationMsg/Dungeon')
+
+    def entry(self, row):
+        """The quest, or None for hidden mini-game bookkeeping that isn't in the adventure log."""
+        qid = basename(row['__RowId'])
+        info = self.text.file(f'ChallengeMsg/Info_{qid}')
+        if row.get('IsListAdventureLog') is False or 'Name' not in info:
+            return None
+        giver, region = basename(row.get('RequestActor')), basename(row.get('RequestLocation'))
+        quest_steps = steps(row, info)
+        dep = row.get('DependFlagName')
+        return {
+            'id': qid,
+            'name': info['Name'],
+            'category': CATEGORY.get(row.get('Category'), 'side_quest'),
+            'sort': row.get('SortIndex', 99999),
+            'giver': self.givers.get(f'{giver}_Name', ''),
+            'region': self.regions.get(region, region),
+            'flag': mmh3(f'Step_{qid}'),
+            'giver_actor': giver,
+            'start': start(row, quest_steps),
+            'requires': self.prerequisites.requirement(dep) if dep else None,
+            'steps': quest_steps,
+        }
+
+
+def link_series(quests):
+    """Quest series: a character (not a letter, statue or voice) gives quests that sit next to each other in the
+    adventure log one at a time, e.g. Hoz: Bring Peace to Hyrule Field! -> ... to Necluda! The game decides this in
+    dialogue scripts; log order is the inferred stand-in."""
+    by_actor = {}
+    for q in quests:
+        if q['giver_actor'].lower().startswith(('npc_', 'subchallnpc')):
+            by_actor.setdefault(q['giver_actor'], []).append(q)
+    for group in by_actor.values():
+        _link(sorted(group, key=lambda q: q['sort']))
+
+
+def _link(group):
+    for prev, q in itertools.pairwise(group):
+        if q['sort'] - prev['sort'] == 1:
+            q['after'] = prev['id']
+
+
+def report(quests, logic):
+    """How many quests have a start, a prerequisite and a place in a series."""
+    starts = Counter(
+        'exact' if q['start']['exact'] else 'approximate' if q['start']['points'] else 'none' for q in quests
+    )
+    return (
+        f'starts: {starts["exact"]} exact, {starts["approximate"]} approximate, {starts["none"]} none; '
+        f'prerequisites: {sum(1 for q in quests if q["requires"])} ({len(logic["exprs"])} expressions); '
+        f'in a series: {sum(1 for q in quests if q.get("after"))}'
+    )
 
 
 def main():
@@ -76,160 +166,20 @@ def main():
 def build(romfs, out=OUT, lang='USen', log=print):
     """Read the quest table, messages and game data from `romfs` and write `out`. Returns a summary line."""
     rf = gamefiles.Romfs(romfs)
-
-    table_path = rf.find('RSDB/Challenge.Product.', '.rstbl.byml.zs')[-1]
-    mals_path = rf.find(f'Mals/{lang}.Product.', '.sarc.zs')[-1]
-    log(f'Reading {table_path} and {mals_path}')
+    table_path = rf.newest('RSDB/Challenge.Product.', '.rstbl.byml.zs')
+    text = rf.messages(lang)
+    log(f'Reading {table_path} and {text.path}')
     rows = gamefiles.byml(rf.read(table_path))
-    mals = gamefiles.sarc(rf.read(mals_path))
-
-    def msgs(name):
-        f = f'{name}.msbt'
-        return gamefiles.msbt(mals[f]) if f in mals else {}
-
-    npc_names = msgs('ActorMsg/Npc')
-    loc_names = {**msgs('LocationMsg/Location'), **msgs('LocationMsg/Dungeon')}
-
-    # Game data: flag defaults, enum value order and the boolean expressions behind quest prerequisites
-    gd_path = rf.find('GameData/GameDataList.Product.', '.byml.zs')[-1]
+    gd_path = rf.newest('GameData/GameDataList.Product.', '.byml.zs')
     log(f'Reading {gd_path}')
-    gd = gamefiles.byml(rf.read(gd_path))['Data']
-    bool_def = {x['Hash']: int(bool(x.get('DefaultValue', 0))) for x in gd.get('Bool', [])}
-    enum_def = {x['Hash']: {'order': list(x['Values']), 'default': x.get('DefaultValue')} for x in gd.get('Enum', [])}
-    exp_def = {x['Hash']: [list(i) for i in x['Values']] for x in gd.get('BoolExp', [])}
-    step_enum_to_quest = {mmh3(f'Step_{basename(r["__RowId"])}'): basename(r['__RowId']) for r in rows}
-    logic = {'exprs': {}, 'bools': {}, 'enums': {}}
-
-    def collect(h, seen_quests):
-        """Copy expression h and everything it reads into `logic`; note which quests' steps it checks."""
-        if str(h) in logic['exprs'] or h not in exp_def:
-            return
-        prog = exp_def[h]
-        logic['exprs'][str(h)] = prog
-        for ins in prog:
-            op, arg = ins[0], (ins[1] if len(ins) > 1 else None)
-            if op == 0 and arg in bool_def:
-                logic['bools'][str(arg)] = bool_def[arg]
-            elif op in (1, 12) and arg in enum_def:
-                logic['enums'][str(arg)] = enum_def[arg]
-                if arg in step_enum_to_quest:
-                    seen_quests.add(step_enum_to_quest[arg])
-            elif op == 10:
-                collect(arg, seen_quests)
-
-    def requirement(flag_name):
-        h = mmh3(flag_name)
-        needs = set()
-        if h in exp_def:
-            collect(h, needs)
-            # an expression already collected earlier: still find the quests it checks
-            stack, seen = [h], set()
-            while stack:
-                e = stack.pop()
-                if e in seen:
-                    continue
-                seen.add(e)
-                for ins in exp_def.get(e, []):
-                    if ins[0] in (1, 12) and len(ins) > 1 and ins[1] in step_enum_to_quest:
-                        needs.add(step_enum_to_quest[ins[1]])
-                    elif ins[0] == 10 and len(ins) > 1:
-                        stack.append(ins[1])
-            return {'kind': 'exp', 'hash': h, 'name': flag_name, 'quests': sorted(needs)}
-        if h in bool_def:
-            logic['bools'][str(h)] = bool_def[h]
-            return {'kind': 'bool', 'hash': h, 'name': flag_name, 'quests': []}
-        return {'kind': 'unknown', 'hash': h, 'name': flag_name, 'quests': []}
-
-    quests: list[dict[str, Any]] = []
-    for row in rows:
-        qid = basename(row['__RowId'])
-        info = msgs(f'ChallengeMsg/Info_{qid}')
-        if row.get('IsListAdventureLog') is False or 'Name' not in info:
-            continue  # hidden mini-game bookkeeping, not in the adventure log
-        giver = basename(row.get('RequestActor'))
-        region = basename(row.get('RequestLocation'))
-        steps = []
-        for s in row['Steps']:
-            steps.append(
-                {
-                    'name': s['Name'],
-                    'hash': mmh3(s['Name']),
-                    'text': tidy(info.get(s['Name'], '')),
-                    'points': points(s.get('DestinationPoint')),
-                }
-            )
-        if not any(s['name'] == 'Complete' for s in steps) and 'Complete' in info:
-            steps.append({'name': 'Complete', 'hash': mmh3('Complete'), 'text': tidy(info['Complete']), 'points': []})
-
-        # Where to start: the giver's own position if a step points at them, else the first located step
-        giver_pts = []
-        for s in row['Steps']:
-            for dpt in s.get('DestinationPoint') or []:
-                if isinstance(dpt, dict) and dpt.get('Actor') == row.get('RequestActor'):
-                    for p in points(dpt):
-                        if p not in giver_pts:
-                            giver_pts.append(p)
-        exact = bool(giver_pts)
-        if not giver_pts:
-            giver_pts = next((s['points'] for s in steps if s['points']), [])
-        dep = row.get('DependFlagName')
-        quests.append(
-            {
-                'id': qid,
-                'name': info['Name'],
-                'category': CATEGORY.get(row.get('Category'), 'side_quest'),
-                'sort': row.get('SortIndex', 99999),
-                'giver': npc_names.get(f'{giver}_Name', ''),
-                'region': loc_names.get(region, region),
-                'flag': mmh3(f'Step_{qid}'),
-                'giver_actor': giver,
-                'start': {'points': giver_pts[:4], 'exact': exact},
-                'requires': requirement(dep) if dep else None,
-                'steps': steps,
-            }
-        )
+    prerequisites = Prerequisites(gamefiles.byml(rf.read(gd_path))['Data'], [basename(r['__RowId']) for r in rows])
+    quests = [q for q in map(Quests(text, prerequisites).entry, rows) if q]
     quests.sort(key=lambda q: (q['category'], q['sort'], q['name']))
-
-    # Quest series: a character (not a letter, statue or voice) gives quests that sit next to each other
-    # in the adventure log one at a time, e.g. Hoz: Bring Peace to Hyrule Field! -> ... to Necluda!
-    # The game decides this in dialogue scripts; log order is the inferred stand-in.
-    by_actor = {}
-    for q in quests:
-        a = q['giver_actor'].lower()
-        if a.startswith(('npc_', 'subchallnpc')):
-            by_actor.setdefault(q['giver_actor'], []).append(q)
-    for group in by_actor.values():
-        group.sort(key=lambda q: q['sort'])
-        for prev, q in itertools.pairwise(group):
-            if q['sort'] - prev['sort'] == 1:
-                q['after'] = prev['id']
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix('.part')
-    tmp.write_text(
-        json.dumps(
-            {
-                'source': {'table': table_path, 'messages': mals_path, 'gamedata': gd_path},
-                'quests': quests,
-                'logic': logic,
-            },
-            ensure_ascii=False,
-            separators=(',', ':'),
-        ),
-        encoding='utf-8',
-    )
-    tmp.replace(out)
-    log(
-        f'starts: {sum(1 for q in quests if q["start"]["exact"])} exact, '
-        f'{sum(1 for q in quests if q["start"]["points"] and not q["start"]["exact"])} approximate, '
-        f'{sum(1 for q in quests if not q["start"]["points"])} none; '
-        f'prerequisites: {sum(1 for q in quests if q["requires"])} ({len(logic["exprs"])} expressions); '
-        f'in a series: {sum(1 for q in quests if q.get("after"))}'
-    )
-    by = {}
-    for q in quests:
-        by[q['category']] = by.get(q['category'], 0) + 1
-    return f'{len(quests)} quests -> {out}  {by}'
+    link_series(quests)
+    source = {'table': table_path, 'messages': text.path, 'gamedata': gd_path}
+    jsonfile.write(out, {'source': source, 'quests': quests, 'logic': prerequisites.logic})
+    log(report(quests, prerequisites.logic))
+    return f'{len(quests)} quests -> {out}  {dict(Counter(q["category"] for q in quests))}'
 
 
 if __name__ == '__main__':

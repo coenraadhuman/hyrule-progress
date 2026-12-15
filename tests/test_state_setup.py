@@ -70,12 +70,14 @@ def test_the_setup_page_lists_installs_of_every_game(tmp_path: Path):
     assert status['lang']['setting'] == 'auto'
 
 
-def test_a_failed_build_is_reported_and_icons_are_left_out(tmp_path: Path):
+def test_a_failed_build_is_reported_and_icons_are_left_out(tmp_path: Path, caplog: pytest.LogCaptureFixture):
     state = SyncState({'botw': BrokenGame()}, tmp_path / 'data')
 
     state.start_setup(str(install(tmp_path, 'botw')))
     state.build_icons()
 
+    assert [r.getMessage() for r in caplog.records] == ['Setting up BOTW failed', 'BOTW icons not built']
+    assert all(r.exc_info for r in caplog.records)
     assert state.job['error'] == 'RuntimeError: no map in these files'
     assert not state.job['running']
     assert state.needs_icons()
@@ -144,4 +146,4 @@ def test_setup_runs_in_the_background(tmp_path: Path):
 
     assert state.job['done']
     assert 'warning' not in state.job
-    assert state.progress(1)['found'] == 1
+    assert state.saves.progress(1)['found'] == 1

@@ -4,7 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from hyrule_progress.core.config import game_dir, game_settings, migrate, move_old_data
+from hyrule_progress.core.config import (
+    game_dir,
+    game_settings,
+    load_config,
+    migrate,
+    move_old_data,
+    save_config,
+    set_up,
+)
 
 OLD = {
     'install_dir': '/games/savagewind',
@@ -129,3 +137,21 @@ def test_keeps_the_old_data_when_the_game_folder_cannot_be_made(tmp_path: Path, 
 
     assert move_old_data(tmp_path).startswith('could not move')
     assert (tmp_path / 'assets').is_dir()
+
+
+def test_the_config_is_saved_and_read_back(tmp_path: Path):
+    path = tmp_path / 'data' / 'config.json'
+
+    save_config(path, {'game': 'totk'})
+
+    assert load_config(path) == {'game': 'totk'}
+
+
+def test_a_missing_config_reads_as_empty(tmp_path: Path):
+    assert load_config(tmp_path / 'config.json') == {}
+
+
+def test_a_game_is_set_up_once_its_install_folder_is_kept():
+    cfg = {'games': {'botw': {'install_dir': '/games/botw'}, 'totk': {'lang': 'EUde'}}}
+
+    assert (set_up(cfg, 'botw'), set_up(cfg, 'totk'), set_up({}, 'botw')) == (True, False, False)

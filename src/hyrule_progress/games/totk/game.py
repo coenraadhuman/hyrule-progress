@@ -1,13 +1,23 @@
 """Tears of the Kingdom, on PC with TotK Recomp: the core's Game for it."""
 
-import json
 from pathlib import Path
 from typing import Any
 
 from ...core import icons
 from ...core.game import Assets, BuildJob, Progress
 from ...core.port import GameCode, PortedGame, optional, read_meta, stage
-from . import build_icons, build_mapdata, build_outfits, build_quests, gamefiles, gamelang, install, maptiles, savefile
+from . import (
+    build_icons,
+    build_mapdata,
+    build_outfits,
+    build_quests,
+    gamefiles,
+    gamelang,
+    install,
+    maptiles,
+    questlog,
+    savefile,
+)
 
 # Bump when what build_mapdata, build_quests or build_outfits write changes: existing installs then rebuild their
 # data (not the tiles). 6: outfits.json (and the armor chests say what they hold), 7: location kinds (place names)
@@ -28,7 +38,7 @@ class TotK(PortedGame):
     def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:
         result = savefile.parse(path, assets.map_data or {})
         if assets.quests:
-            result['quests'] = savefile.parse_quests(path, assets.quests['quests'], assets.quests.get('logic'))
+            result['quests'] = questlog.parse_quests(path, assets.quests['quests'], assets.quests.get('logic'))
         if assets.outfits:
             result['outfits'], result['materials'] = savefile.parse_outfits(path, assets.outfits['sets'])
         return result
@@ -55,17 +65,14 @@ class TotK(PortedGame):
         romfs = _romfs(job.install)
         mapdata = stage(job.progress, 0.6, 0.8)
         mapdata(0, 'Finding shrines, Koroks and everything else in your game files…')
-        placed: dict[str, list] = {}  # where the shopkeepers stand, for the outfits
         out = job.assets / 'map_data.json'
-        build_mapdata.build(romfs, out, lang=lang, log=lambda m: mapdata(0.5, m[:80]), placed=placed)
+        found = build_mapdata.build(romfs, out, lang=lang, log=lambda m: mapdata(0.5, m[:80]))
         job.progress(0.8, 'Reading the quest list from your game files…')
         quests = optional(
             'Quest list', lambda: build_quests.build(romfs, job.assets / 'quests.json', lang=lang, log=lambda m: None)
         )
         job.progress(0.9, 'Finding every outfit and where to get it…')
-        outfits = optional('Outfit list', lambda: self._outfits(rf, job, lang, placed))
+        outfits = optional(
+            'Outfit list', lambda: build_outfits.build(rf, found, job.assets / 'outfits.json', lang=lang, log=print)
+        )
         return [w for w in (quests, outfits) if w]
-
-    def _outfits(self, rf: Any, job: BuildJob, lang: str, placed: dict[str, list]) -> None:
-        map_data = json.loads((job.assets / 'map_data.json').read_text(encoding='utf-8'))
-        build_outfits.build(rf, job.assets / 'outfits.json', lang=lang, log=print, placed=placed, map_data=map_data)

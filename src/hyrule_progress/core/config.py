@@ -4,7 +4,10 @@ config.json holds the app's own settings at the top (LAN sharing, the update che
 its install folder, the language of its names and quests, the page's view settings, and so on. `game` is the one
 shown. Each game's built data and markers are in games/<id>/ in the data folder."""
 
+import json
 from pathlib import Path
+
+from . import jsonfile
 
 # The app showed only Breath of the Wild up to 1.0.0 (as BotW Progress Map): its settings were at the top of
 # config.json, and its data and markers straight in the data folder.
@@ -23,9 +26,24 @@ def migrate(cfg: dict) -> dict:
     return {'game': OLD_GAME, 'games': {OLD_GAME: old}, **rest}
 
 
+def load_config(path: Path) -> dict:
+    return jsonfile.read(path) or {}
+
+
+def save_config(path: Path, cfg: dict) -> None:
+    """Indented, for a player who opens it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(cfg, indent=2), encoding='utf-8')
+
+
 def game_settings(cfg: dict, game_id: str) -> dict:
     """One game's settings, kept in (and changed through) the config."""
     return cfg.setdefault('games', {}).setdefault(game_id, {})
+
+
+def set_up(cfg: dict, game_id: str) -> bool:
+    """An install folder is kept for the game."""
+    return bool(((cfg.get('games') or {}).get(game_id) or {}).get('install_dir'))
 
 
 def game_dir(data: Path, game_id: str) -> Path:

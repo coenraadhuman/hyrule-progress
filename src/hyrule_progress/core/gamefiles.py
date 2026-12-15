@@ -1,6 +1,7 @@
 """Minimal readers for the file formats both games use: Yaz0, SARC archives, MSBT message files, BYML documents."""
 
 import struct
+from typing import Literal
 
 
 def yaz0(data):
@@ -48,7 +49,8 @@ def yaz0(data):
 def sarc(data):
     """{name: bytes} of a SARC archive."""
     data = yaz0(data)
-    assert data[:4] == b'SARC', 'not a SARC'
+    if data[:4] != b'SARC':
+        raise ValueError('not a SARC')
     e = '<' if data[6:8] == b'\xff\xfe' else '>'
     data_start = struct.unpack_from(e + 'I', data, 0x0C)[0]
     sfat = 0x14
@@ -91,7 +93,8 @@ def _clean_msbt_text(raw):
 def msbt(data):
     """{label: text} of an MSBT message file (little endian, as on Switch)."""
     data = yaz0(data)
-    assert data[:8] == b'MsgStdBn', 'not MSBT'
+    if data[:8] != b'MsgStdBn':
+        raise ValueError('not MSBT')
     e = '<' if data[8:10] == b'\xff\xfe' else '>'
     sections = struct.unpack_from(e + 'H', data, 0x0E)[0]
     off = 0x20
@@ -120,56 +123,76 @@ def msbt(data):
     return {name: texts[idx] for name, idx in labels.items() if idx < len(texts)}
 
 
-def byml(data):
-    """Parse a BYML (v2-v4) document into Python objects."""
-    data = yaz0(data)
-    e = '<' if data[:2] == b'YB' else '>'
-    _ver, key_off, str_off, root_off = struct.unpack_from(e + 'HIII', data, 2)
-    order = 'little' if e == '<' else 'big'
-    u32, i32, f32 = struct.Struct(e + 'I'), struct.Struct(e + 'i'), struct.Struct(e + 'f')
+ARRAY, DICT = 0xC0, 0xC1
+_WIDE = {0xD4: 'q', 0xD5: 'Q', 0xD6: 'd'}  # 64-bit values: stored at the offset the node holds
 
-    def strtab(off):
+
+class _Byml:
+    """A BYML document being read: its byte order and its key and string tables."""
+
+    def __init__(self, data):
+        self.data = data
+        self.e = '<' if data[:2] == b'YB' else '>'
+        self.order: Literal['little', 'big'] = 'little' if self.e == '<' else 'big'
+        self.u32 = struct.Struct(self.e + 'I')
+        _ver, key_off, str_off, self.root = struct.unpack_from(self.e + 'HIII', data, 2)
+        self.keys, self.strings = self._table(key_off), self._table(str_off)
+
+    def _count(self, off):
+        return int.from_bytes(self.data[off + 1 : off + 4], self.order)
+
+    def _table(self, off):
         if not off:
             return []
-        cnt = int.from_bytes(data[off + 1 : off + 4], order)
-        offs = struct.unpack_from(e + f'{cnt}I', data, off + 4)
-        return [data[off + o : data.index(b'\0', off + o)].decode('utf-8') for o in offs]
+        offs = struct.unpack_from(f'{self.e}{self._count(off)}I', self.data, off + 4)
+        return [self.data[off + o : self.data.index(b'\0', off + o)].decode('utf-8') for o in offs]
 
-    keys, strings = strtab(key_off), strtab(str_off)
+    def reinterpret(self, raw, fmt):
+        """The node's 32 bits read as another type ('i' signed, 'f' float)."""
+        return struct.unpack(self.e + fmt, self.u32.pack(raw))[0]
 
-    def value(t, raw):
-        if t == 0xA0:
-            return strings[raw]
-        if t == 0xD0:
-            return bool(raw)
-        if t == 0xD1:
-            return i32.unpack(u32.pack(raw))[0]
-        if t == 0xD2:
-            return f32.unpack(u32.pack(raw))[0]
-        if t == 0xD3:
-            return raw
-        if t in (0xD4, 0xD5, 0xD6):
-            return struct.unpack_from(e + {0xD4: 'q', 0xD5: 'Q', 0xD6: 'd'}[t], data, raw)[0]
-        if t == 0xFF:
-            return None
-        if t in (0xC0, 0xC1):
-            return node(raw)
-        return raw
+    def value(self, kind, raw):
+        if kind in (ARRAY, DICT):
+            return self.node(raw)
+        if kind in _WIDE:
+            return struct.unpack_from(self.e + _WIDE[kind], self.data, raw)[0]
+        read = _INLINE.get(kind)
+        return read(self, raw) if read else raw  # 0xD3 (u32) and unknown kinds: the number itself
 
-    def node(off):
-        t = data[off]
-        cnt = int.from_bytes(data[off + 1 : off + 4], order)
-        if t == 0xC0:
-            types = data[off + 4 : off + 4 + cnt]
-            vals = off + 4 + ((cnt + 3) & ~3)
-            return [value(types[i], u32.unpack_from(data, vals + i * 4)[0]) for i in range(cnt)]
-        if t == 0xC1:
-            out = {}
-            for i in range(cnt):
-                p = off + 4 + i * 8
-                k = int.from_bytes(data[p : p + 3], order)
-                out[keys[k]] = value(data[p + 3], u32.unpack_from(data, p + 4)[0])
-            return out
-        raise ValueError(f'unsupported BYML node 0x{t:02x}')
+    def node(self, off):
+        kind = self.data[off]
+        if kind == ARRAY:
+            return self._array(off)
+        if kind == DICT:
+            return self._dict(off)
+        raise ValueError(f'unsupported BYML node 0x{kind:02x}')
 
-    return node(root_off) if root_off else None
+    def _array(self, off):
+        cnt = self._count(off)
+        kinds = self.data[off + 4 : off + 4 + cnt]
+        values = off + 4 + ((cnt + 3) & ~3)
+        return [self.value(kinds[i], self.u32.unpack_from(self.data, values + i * 4)[0]) for i in range(cnt)]
+
+    def _dict(self, off):
+        out = {}
+        for i in range(self._count(off)):
+            p = off + 4 + i * 8
+            key = self.keys[int.from_bytes(self.data[p : p + 3], self.order)]
+            out[key] = self.value(self.data[p + 3], self.u32.unpack_from(self.data, p + 4)[0])
+        return out
+
+
+# values stored in the node itself, by kind
+_INLINE = {
+    0xA0: lambda doc, raw: doc.strings[raw],
+    0xD0: lambda _doc, raw: bool(raw),
+    0xD1: lambda doc, raw: doc.reinterpret(raw, 'i'),
+    0xD2: lambda doc, raw: doc.reinterpret(raw, 'f'),
+    0xFF: lambda _doc, _raw: None,
+}
+
+
+def byml(data):
+    """Parse a BYML (v2-v4) document into Python objects."""
+    doc = _Byml(yaz0(data))
+    return doc.node(doc.root) if doc.root else None
