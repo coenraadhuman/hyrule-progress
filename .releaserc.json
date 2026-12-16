@@ -28,11 +28,11 @@
     ["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Changelog" }],
     ["@semantic-release/exec", {
       "verifyReleaseCmd": "echo ${nextRelease.version} > .next-version",
-      "prepareCmd": "python3 tools/set_version.py ${nextRelease.version}",
-      "successCmd": "python3 tools/release_notes.py ${nextRelease.version} --append"
+      "prepareCmd": "python3 src/python/hyrule_release/set_version.py ${nextRelease.version}",
+      "successCmd": "python3 src/python/hyrule_release/release_notes.py ${nextRelease.version} --append"
     }],
     ["@semantic-release/git", {
-      "assets": ["CHANGELOG.md", "pyproject.toml", "uv.lock", "src/hyrule_progress/core/paths.py"],
+      "assets": ["CHANGELOG.md", "pyproject.toml", "uv.lock", "src/python/hyrule_progress/core/paths.py"],
       "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
     }],
     ["@semantic-release/github", {

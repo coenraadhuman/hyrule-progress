@@ -5,7 +5,7 @@
 Needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and [bun](https://bun.sh). uv gets the Python
 in `.python-version` and the packages in `pyproject.toml` (pinned in `uv.lock`) into `.venv` on the first run; bun
 bundles the map library, [OpenLayers](https://openlayers.org/) (pinned in `package.json` and `bun.lock`), into
-`src/hyrule_progress/core/web/vendor/` (not committed). In the repository folder:
+`src/python/hyrule_progress/core/web/vendor/` (not committed). In the repository folder:
 
 ```
 bun install --frozen-lockfile
@@ -15,7 +15,14 @@ uv run hyrule-progress    # opens the app window (or http://localhost:8788/) and
 
 The map draws its markers with WebGL, so the browser uses the graphics card when it has one.
 
-The code is the `hyrule_progress` package in `src/hyrule_progress/`:
+All the Python is in `src/python/`, one package a folder: the app, `hyrule_progress` (the one package built and
+shipped), and the tools next to it, run with `uv run python -m <package>`: `hyrule_bench` (the benchmark, see
+Benchmarks), `hyrule_screenshots` (see Screenshots), `hyrule_release` (the version, the release notes and the AppImage)
+and `hyrule_artwork` (the app's icon and map icons). Tests are in `tests/python/<package>/`, laid out like the package
+(`tests/python/hyrule_progress/core/test_saves.py` tests `core/saves.py`), with the made-up games and files they share
+in `tests/python/hyrule_progress/`.
+
+The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`:
 
 - `core/`: what every game shares: starting the app, its window, the live position, the game launcher, the update
   check and the phone view (`server.py`); the page's routes (`api/`, FastAPI: one module per part of the page, thin
@@ -61,7 +68,7 @@ they pass.
 uv run ruff check --fix     # lint (Ruff)
 uv run ruff format          # format: 120 columns, single quotes
 uv run ty check             # types (ty), for Windows and Linux code alike
-uv run pytest --cov         # tests in tests/, with coverage
+uv run pytest --cov         # tests in tests/python/, with coverage
 uv run habit-hooks          # code habits (habit-hooks); run bun install once first, for jscpd
 ```
 
@@ -103,7 +110,7 @@ uv run --locked --group build pyinstaller --noconfirm --clean hyrule-progress.sp
 | macOS, Apple Silicon | `Hyrule Progress.app`, zipped for the release | experimental |
 
 The AppImage is made from the one-folder build with [appimagetool](https://github.com/AppImage/appimagetool)
-(download it for your machine): `uv run python tools/make_appimage.py --appimagetool ./appimagetool-x86_64.AppImage`
+(download it for your machine): `uv run python -m hyrule_release.appimage --appimagetool ./appimagetool-x86_64.AppImage`
 writes `dist/HyruleProgress-linux-<arch>.AppImage` (the `.desktop` file and `AppRun` are in `packaging/linux/`).
 
 These are the systems Savage Wind runs on (Windows and Linux x86-64; Linux ARM64 and Apple Silicon Macs
@@ -123,11 +130,11 @@ copy of the repository), and never commit what is built from them.
 
 ## Screenshots
 
-`tools/screenshots.py` takes every picture in `docs/screenshots/` again (the rules are in
+`hyrule_screenshots` (`src/python/hyrule_screenshots/`) takes every picture in `docs/screenshots/` again (the rules are in
 [`CLAUDE.md`](../CLAUDE.md)), for both games, from a scratch copy that runs with your game files and real saves:
 
 ```
-uv run --group bench python tools/screenshots.py http://localhost:8791 docs/screenshots
+uv run --group tools python -m hyrule_screenshots http://localhost:8791 docs/screenshots
 ```
 
 It switches that copy to each game in turn, and frames every shot around where Link last saved. The page's settings and
@@ -135,7 +142,7 @@ your own markers are made up in the browser and never written back.
 
 ## Benchmarks
 
-`tools/bench/` measures setup, startup, the page, requests under load, reading a new save and memory, on your own
+`hyrule_bench` (`src/python/hyrule_bench/`) measures setup, startup, the page, requests under load, reading a new save and memory, on your own
 game files, against BotW and TotK Progress Map or an earlier Hyrule Progress: how to run it and the results so far
 are in [benchmarks.md](benchmarks.md).
 
@@ -157,14 +164,14 @@ one. A `#12` in a message links to this repository's issue 12; name an issue els
 or TotK Progress Map) by its full URL.
 
 On every push to `main`, `.github/workflows/release.yml` works out the next version, builds the apps with it
-(`tools/set_version.py` writes it into `src/hyrule_progress/core/paths.py`, `pyproject.toml` and `uv.lock`), then
+(`hyrule_release/set_version.py` writes it into `src/python/hyrule_progress/core/paths.py`, `pyproject.toml` and `uv.lock`), then
 semantic-release:
 
 - adds the release's changes to [`CHANGELOG.md`](../CHANGELOG.md), writes the version into `pyproject.toml`,
-  `uv.lock` and `src/hyrule_progress/core/paths.py` (`tools/set_version.py`), and commits them to `main` as
+  `uv.lock` and `src/python/hyrule_progress/core/paths.py` (`hyrule_release/set_version.py`), and commits them to `main` as
   `chore(release): <version> [skip ci]`;
 - tags that commit with the plain version (`0.1.0`, no `v`) and publishes the GitHub release with the files;
-- appends the downloads and documentation links from `tools/release_notes.py` to the release page.
+- appends the downloads and documentation links from `hyrule_release/release_notes.py` to the release page.
 
 Hyrule Progress counts from 0.0.0: the tag `0.0.0` on the repository's first commit marks where it starts (without
 it, semantic-release would make the first release 1.0.0). semantic-release goes on from the highest version tag on

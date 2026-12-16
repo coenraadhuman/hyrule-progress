@@ -4,7 +4,7 @@
   "description": "Tooling run with bun: bundling the map library the page uses (OpenLayers, tools/ol_bundle.js), semantic-release (.github/workflows/release.yml) and jscpd for habit-hooks (.github/workflows/check.yml); the app is Python (pyproject.toml).",
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "build:web": "bun build tools/ol_bundle.js --minify --format=iife --target=browser --outdir src/hyrule_progress/core/web/vendor --entry-naming=ol.[ext] --asset-naming=[name].[ext]",
+    "build:web": "bun build tools/ol_bundle.js --minify --format=iife --target=browser --outdir src/python/hyrule_progress/core/web/vendor --entry-naming=ol.[ext] --asset-naming=[name].[ext]",
     "release": "semantic-release"
   },
   "devDependencies": {

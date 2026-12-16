@@ -15,8 +15,8 @@ APP_ID = 'hyrule-progress'  # what /api/ping answers, so a second launch knows t
 OLD_APP_NAME = 'BotWProgressMap'  # the name up to 1.0.0: its data folder moves to APP_NAME on first start
 VERSION = '1.0.2'
 FROZEN = getattr(sys, 'frozen', False)
-HERE = Path(__file__).resolve().parent  # src/hyrule_progress/core
-ROOT = HERE.parents[2]  # the repository, running from source
+HERE = Path(__file__).resolve().parent  # src/python/hyrule_progress/core
+ROOT = HERE.parents[3]  # the repository, running from source
 BUNDLE = Path(getattr(sys, '_MEIPASS', HERE))
 WEB = BUNDLE / 'web'
 

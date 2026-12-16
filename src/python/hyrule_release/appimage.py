@@ -2,7 +2,7 @@
 with the build in usr/bin, AppRun, the .desktop file and the icon (packaging/linux), packed by appimagetool
 (https://github.com/AppImage/appimagetool, not a Python package: download it for your machine).
 
-    uv run python tools/make_appimage.py --appimagetool ./appimagetool-x86_64.AppImage
+    uv run python -m hyrule_release.appimage --appimagetool ./appimagetool-x86_64.AppImage
 
 Writes dist/HyruleProgress-linux-<arch>.AppImage.
 """
@@ -14,9 +14,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]  # the repository (src/python/hyrule_release/...)
 PACKAGING = ROOT / 'packaging' / 'linux'
-ICON = ROOT / 'src' / 'hyrule_progress' / 'core' / 'web' / 'app-icon.png'
+ICON = ROOT / 'src' / 'python' / 'hyrule_progress' / 'core' / 'web' / 'app-icon.png'
 NAME = 'hyrule-progress'  # the .desktop file and icon names
 
 

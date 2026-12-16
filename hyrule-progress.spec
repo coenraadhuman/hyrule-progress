@@ -4,7 +4,7 @@
 #
 # Windows: dist/HyruleProgress.exe, one file, the map in its own window.
 # Linux:   dist/HyruleProgress-linux-<arch>, one file, and dist/HyruleProgress/, the folder the AppImage is made from
-#          (tools/make_appimage.py). Both show the map in the browser, so pywebview is left out.
+#          (python -m hyrule_release.appimage). Both show the map in the browser, so pywebview is left out.
 # macOS:   dist/Hyrule Progress.app, the map in its own window.
 # Build on the oldest system you want to support: on Linux the app needs that system's glibc or newer.
 import platform
@@ -15,7 +15,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 
 ROOT = Path(SPECPATH)  # SPECPATH, Analysis, PYZ, EXE, COLLECT and BUNDLE are given by PyInstaller
-PACKAGE = ROOT / 'src' / 'hyrule_progress'
+PACKAGE = ROOT / 'src' / 'python' / 'hyrule_progress'
 VERSION = re.search(r"^VERSION = '([^']*)'$", (PACKAGE / 'core' / 'paths.py').read_text(), re.M)[1]
 WINDOWS = sys.platform == 'win32'
 MACOS = sys.platform == 'darwin'

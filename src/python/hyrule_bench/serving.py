@@ -9,9 +9,10 @@ import threading
 import time
 from pathlib import Path
 
-import page
 import psutil
-from targets import Bench, Target, get, latest_slot, show_game, start, stop, wait_up
+
+from . import page
+from .targets import Bench, Target, get, latest_slot, show_game, start, stop, wait_up
 
 STARTS = 5
 PAGE_RUNS = 5

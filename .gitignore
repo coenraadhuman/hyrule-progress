@@ -25,4 +25,4 @@ webview/
 htmlcov/
 # bun install (package.json, bun.lock), and the map library bundled from it (bun run build:web)
 node_modules/
-src/hyrule_progress/core/web/vendor/
+src/python/hyrule_progress/core/web/vendor/

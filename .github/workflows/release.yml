@@ -5,9 +5,9 @@ name: Release
 # version (feat: minor, fix/perf: patch, a ! or BREAKING CHANGE: major; docs, chore, ci... no release). If there is
 # one, the apps are built with that version in paths.py (hyrule-progress.spec, one job per system: Windows, Linux
 # x86_64 and aarch64 with their AppImages, macOS), and then semantic-release adds the commits' changes to
-# CHANGELOG.md, writes the version into pyproject.toml, uv.lock and paths.py (tools/set_version.py), commits them to
+# CHANGELOG.md, writes the version into pyproject.toml, uv.lock and paths.py (hyrule_release/set_version.py), commits them to
 # main ("chore(release): <version> [skip ci]"), tags that commit, publishes the GitHub
-# release with the files attached, and appends the downloads and docs (tools/release_notes.py --append, with gh).
+# release with the files attached, and appends the downloads and docs (hyrule_release/release_notes.py --append, with gh).
 # Experimental builds (Linux aarch64, macOS) that fail leave their file out instead of stopping the release.
 # workflow_dispatch builds the files as workflow artifacts and releases only if the commits call for it.
 # The tag is made here and not pushed by hand: a tag pushed with the workflow's token would not start another run.
@@ -109,7 +109,7 @@ jobs:
           enable-cache: true
       - name: Set the version
         if: needs.version.outputs.version != ''
-        run: python tools/set_version.py ${{ needs.version.outputs.version }}
+        run: python src/python/hyrule_release/set_version.py ${{ needs.version.outputs.version }}
       # The map library (OpenLayers, from package.json) bundled into core/web/vendor/, which the spec ships.
       - uses: oven-sh/setup-bun@v2
         with:
@@ -125,7 +125,7 @@ jobs:
         run: |
           curl -sSfL -o appimagetool "$APPIMAGETOOL/appimagetool-$(uname -m).AppImage"
           chmod +x appimagetool
-          uv run --locked python tools/make_appimage.py --appimagetool ./appimagetool
+          uv run --locked python -m hyrule_release.appimage --appimagetool ./appimagetool
       - name: Zip the app (macOS)
         if: runner.os == 'macOS'
         run: ditto -c -k --keepParent "dist/Hyrule Progress.app" dist/HyruleProgress-macos-arm64.zip
@@ -167,7 +167,7 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      # semantic-release runs tools/set_version.py and tools/release_notes.py: they need the project's Python, not
+      # semantic-release runs hyrule_release/set_version.py and release_notes.py: they need the project's Python, not
       # the older one on the runner.
       - uses: actions/setup-python@v7
         with:
@@ -179,7 +179,7 @@ jobs:
       - name: semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # gh in tools/release_notes.py --append
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # gh in hyrule_release/release_notes.py --append
         # Same commit and tags as the version job (runs never overlap: concurrency), so the same version.
         run: |
           ls -l dist

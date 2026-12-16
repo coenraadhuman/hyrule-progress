@@ -1,6 +1,6 @@
 [project]
 name = "hyrule-progress"
-# The latest release: semantic-release writes it here (tools/set_version.py, with paths.VERSION and uv.lock) and
+# The latest release: semantic-release writes it here (hyrule_release/set_version.py, with paths.VERSION and uv.lock) and
 # commits it with the changelog. Don't change it by hand.
 version = "1.0.2"
 description = "Live progress map and quest tracker for Zelda: Breath of the Wild (Savage Wind Recomp) on PC, built from your own game files and saves"
@@ -23,7 +23,8 @@ dependencies = [
 hyrule-progress = "hyrule_progress.app:run"
 
 [dependency-groups]
-bench = [
+# The tool packages next to the app in src/python (hyrule_bench, hyrule_screenshots): they drive Chromium.
+tools = [
     "playwright>=1.66.0",
     "psutil>=7.2.2",
 ]
@@ -44,12 +45,15 @@ requires = ["uv_build>=0.13.7,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-# The import name (src/hyrule_progress), not the one uv would make from the project name.
+# Every Python package is in src/python: the app is the one built and installed (src/python/hyrule_progress, not the
+# name uv would make from the project's); the editable install puts src/python on the path, so the tools there
+# (hyrule_bench, hyrule_screenshots, hyrule_release, hyrule_artwork) run with `uv run python -m <package>`.
+module-root = "src/python"
 module-name = "hyrule_progress"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["tests"]  # the shared made-up games (tests/fake_games.py)
+testpaths = ["tests/python"]  # one folder per package in src/python, mirroring it
+pythonpath = ["tests/python/hyrule_progress"]  # the app's made-up games and files (fake_games.py ...)
 # importlib: tests import the installed hyrule_progress package, not modules next to them.
 addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra"]
 
@@ -72,6 +76,7 @@ allowed-unresolved-imports = ["System", "System.**"]
 
 [tool.ruff]
 line-length = 120
+src = ["src/python"]  # where the first-party packages are, for the import order
 target-version = "py314"
 
 [tool.ruff.lint]
@@ -80,7 +85,7 @@ select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 # The icons are SVG path data, one icon a line.
-"tools/make_icons.py" = ["E501"]
+"src/python/hyrule_artwork/map_icons.py" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "single"

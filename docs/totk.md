@@ -3,7 +3,7 @@
 *Tears of the Kingdom* (with [TotK Recomp](https://github.com/valentderah/totk-pc-recomp), game 1.2.1 or 1.4.3)
 came over from [TotK Progress Map](https://github.com/phatnguyen-v1/totk-progress) as it was. It shares the page,
 the server, settings, markers, the phone view and the readers for the game's file formats with *Breath of the
-Wild*; its own code is in `src/hyrule_progress/games/totk/`.
+Wild*; its own code is in `src/python/hyrule_progress/games/totk/`.
 
 The full setup has run on a real TotK Recomp install (game 1.4.3, `RSDB/*.Product.143`) in English: it accepted the
 install, read `romfs.bin`, drew the tiles, and built the icons, map data, quests and outfits, and the page showed

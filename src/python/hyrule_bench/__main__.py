@@ -1,9 +1,9 @@
 """Benchmark Hyrule Progress against the apps it was made from (or against itself): setup time, serving, the page,
 reading a new save and memory, on your own game files and saves. See docs/benchmarks.md.
 
-    uv run --group bench python tools/bench/bench.py setup   <config.json> <results name> <target>...
-    uv run --group bench python tools/bench/bench.py serving <config.json> <results name> <target>...
-    uv run --group bench python tools/bench/bench.py report  <results.json>
+    uv run --group tools python -m hyrule_bench setup   <config.json> <results name> <target>...
+    uv run --group tools python -m hyrule_bench serving <config.json> <results name> <target>...
+    uv run --group tools python -m hyrule_bench report  <results.json>
 
 Results go to <results>/<results name>.json (the config's `results` folder), each target added as it finishes.
 """
@@ -15,10 +15,9 @@ import sys
 from pathlib import Path
 
 import psutil
-import report
-import serving
-import setup_time
-from targets import load
+
+from . import report, serving, setup_time
+from .targets import load
 
 MEASURES = {'setup': setup_time.measure, 'serving': serving.measure}
 

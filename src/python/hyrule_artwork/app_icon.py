@@ -1,12 +1,12 @@
 """Draws the app icon (this project's own artwork): a folded map with a dotted trail ending at a pin.
-Writes src/hyrule_progress/core/web/app-icon.png (256 px, window / browser tab) and app.ico (16-256 px, the exe).
-Run: python tools/make_app_icon.py"""
+Writes src/python/hyrule_progress/core/web/app-icon.png (256 px, window / browser tab) and app.ico (16-256 px, the exe).
+Run: uv run python -m hyrule_artwork.app_icon"""
 
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]  # the repository (src/python/hyrule_artwork/...)
 S = 1024  # drawn large, then scaled down for smooth edges
 
 BG, BORDER = (26, 32, 38), (240, 170, 70)  # Sheikah orange (the TotK app uses teal)
@@ -59,10 +59,10 @@ def draw():
 def main():
     big = draw()
     png = big.resize((256, 256), Image.Resampling.LANCZOS)
-    png.save(ROOT / 'src' / 'hyrule_progress' / 'core' / 'web' / 'app-icon.png', optimize=True)
+    png.save(ROOT / 'src' / 'python' / 'hyrule_progress' / 'core' / 'web' / 'app-icon.png', optimize=True)
     sizes = [(n, n) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)]
     big.resize((256, 256), Image.Resampling.LANCZOS).save(ROOT / 'app.ico', sizes=sizes)
-    print('src/hyrule_progress/core/web/app-icon.png, app.ico')
+    print('src/python/hyrule_progress/core/web/app-icon.png, app.ico')
 
 
 if __name__ == '__main__':

@@ -4,7 +4,7 @@ files)."""
 
 import time
 
-from targets import Bench, Target, get_json, post, start, stop, wait_up
+from .targets import Bench, Target, get_json, post, start, stop, wait_up
 
 POLL_S = 0.5
 # The first words of the setup job's message -> the phase it is in (the same in all three apps).

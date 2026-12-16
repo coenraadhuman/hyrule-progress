@@ -1,4 +1,4 @@
-"""The app's page in a headless browser, for tools/screenshots.py: opened as a new player would see it, moved about
+"""The app's page in a headless browser, for hyrule_screenshots: opened as a new player would see it, moved about
 the map in map coordinates, clicked and saved as WebP. Nothing the page sends back is kept: its settings and your own
 markers are made up in the browser."""
 

@@ -3,8 +3,8 @@ build it came from. It goes on the GitHub release only, not in CHANGELOG.md: onc
 release with the changes from the commits, @semantic-release/exec's successCmd (.releaserc.json) runs this with
 --append, which adds it under them with the GitHub CLI (`gh`, GH_TOKEN). Without --append it prints the block.
 
-    python tools/release_notes.py 1.7.0
-    python tools/release_notes.py 1.7.0 --append
+    python src/python/hyrule_release/release_notes.py 1.7.0
+    python src/python/hyrule_release/release_notes.py 1.7.0 --append
 """
 
 import os

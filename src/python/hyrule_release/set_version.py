@@ -1,18 +1,18 @@
-"""Write the release version into src/hyrule_progress/core/paths.py, pyproject.toml and uv.lock before a build
+"""Write the release version into src/python/hyrule_progress/core/paths.py, pyproject.toml and uv.lock before a build
 (the release workflow runs it).
 
-    python tools/set_version.py 0.5.0
+    python src/python/hyrule_release/set_version.py 0.5.0
 """
 
 import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]  # the repository (src/python/hyrule_release/...)
 # file -> the line that holds the version (the first match) and what it becomes. uv.lock keeps the project's own
 # version too: left behind, `uv run --locked` (the builds) would refuse the lock as out of date.
 TARGETS = {
-    ROOT / 'src' / 'hyrule_progress' / 'core' / 'paths.py': (r"^VERSION = '[^']*'$", "VERSION = '{}'"),
+    ROOT / 'src' / 'python' / 'hyrule_progress' / 'core' / 'paths.py': (r"^VERSION = '[^']*'$", "VERSION = '{}'"),
     ROOT / 'pyproject.toml': (r'^version = "[^"]*"$', 'version = "{}"'),
     ROOT / 'uv.lock': (r'^(name = "hyrule-progress"\nversion = )"[^"]*"$', r'\g<1>"{}"'),
 }

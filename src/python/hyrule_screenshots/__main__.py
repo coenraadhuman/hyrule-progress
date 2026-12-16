@@ -2,7 +2,7 @@
 
 Run it against a scratch copy with data built from your own game files and a real save, never the repository:
 
-    uv run --group bench python tools/screenshots.py http://localhost:8806 docs/screenshots
+    uv run --group tools python -m hyrule_screenshots http://localhost:8806 docs/screenshots
 
 It switches the copy to each game in turn (as Settings -> Game does). The page starts as a new player's would: its
 settings and your own markers are made up in the browser and never written back. Every shot is framed around where
@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
-from shot_page import GPU_ARGS, SETTLE_MS, click, go, open_page, save
+
+from .page import GPU_ARGS, SETTLE_MS, click, go, open_page, save
 
 MARKER_TITLE = 'Farm spot: swift carrots'
 MARKER_NOTE = 'A field of them by the stable.'

@@ -9,8 +9,9 @@ import statistics
 import time
 from pathlib import Path
 
-import frames
 from playwright.sync_api import Browser, Page, Request, Route, ViewportSize, sync_playwright
+
+from . import frames
 
 VIEWPORT = ViewportSize(width=1400, height=860)
 # The browser draws with the graphics card when it has one (ANGLE on Vulkan), not in software, as a player's does.

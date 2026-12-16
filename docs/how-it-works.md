@@ -6,7 +6,7 @@ the operating system tells it of each write in the save folder (`core/changes.py
 pushes what changed to the page over a WebSocket (`core/api/push.py`).
 Nothing taken from the game is in this repository.
 
-This page is about *Breath of the Wild* (`src/hyrule_progress/games/botw/`). The readers it shares with *Tears of
+This page is about *Breath of the Wild* (`src/python/hyrule_progress/games/botw/`). The readers it shares with *Tears of
 the Kingdom* are in `core/` (`gamefiles.py`, `texture.py`, `tiles.py`, `icons.py`); TotK's own modules are in
 `games/totk/`, and [Tears of the Kingdom](totk.md) says what of them is still to be checked.
 

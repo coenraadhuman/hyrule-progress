@@ -4,7 +4,7 @@
 
 Positions, names, text, save flag names and hashes, icons, map tiles and photos are all read from the user's game
 files at setup (`build_mapdata.py`, `build_quests.py`, `build_outfits.py`, `build_icons.py`, `maptiles.py`, in each
-game's `src/hyrule_progress/games/<id>/`) into `assets/`, which is never committed. Nothing derived from the game
+game's `src/python/hyrule_progress/games/<id>/`) into `assets/`, which is never committed. Nothing derived from the game
 goes in the repository, not even small tables. The one exception is the screenshots in `docs/screenshots/` (see
 Screenshots): pictures of the app for the docs, never data the app reads.
 
@@ -60,7 +60,7 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 
 - New features get a test (written first), docs and a screenshot. Small fixes only need the checks to pass and the
   fix seen working.
-- A feature's Python logic gets a pytest test in `tests/`, written first: watch it fail, then make it pass. Keep
+- A feature's Python logic gets a pytest test in `tests/python/<package>/`, beside its module's place (`tests/python/hyrule_progress/core/test_saves.py` for `core/saves.py`), written first: watch it fail, then make it pass. Keep
   the logic in plain functions in its own module (like `usermarkers.py`) and the route in `core/api/` a thin
   call to it, so a test reaches every decision without a server.
 - Tests use made-up data in `tmp_path`: never game files, real saves or anything built from them, no network, no
@@ -72,7 +72,7 @@ Screenshots): pictures of the app for the docs, never data the app reads.
   the change touches: stacked-marker lists, spoiler-free mode, search, the target, and the phone view (read-only,
   and with *Other devices can add and edit my markers* on). Other devices may only ever change the markers
   (`post_allowed` in `core/api/guard.py`): never open another request to them.
-- Changes to the build (`hyrule-progress.spec`, `tools/make_appimage.py`, the release workflow): build locally with the
+- Changes to the build (`hyrule-progress.spec`, `hyrule_release/appimage.py`, the release workflow): build locally with the
   spec and start what it made (`--no-browser --port <n>`, then `/api/ping`); the release workflow smoke-tests every
   system the same way.
 - Done means the checks pass (Ruff, ty, pytest, habit-hooks) and the change is seen working.
@@ -95,8 +95,8 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 - `README.md` stays short (what it is, features in a line each, get started, links, thanks); the detail goes in
   `docs/` (`features.md`, `live.md`, `how-it-works.md`, `development.md`, `forks.md`).
 - `CHANGELOG.md` is written by semantic-release from the commit messages: never edit it by hand.
-- The version (`pyproject.toml`, `uv.lock`, `src/hyrule_progress/core/paths.py`) is written by the release commit with the
-  changelog (`tools/set_version.py`): never change it by hand.
+- The version (`pyproject.toml`, `uv.lock`, `src/python/hyrule_progress/core/paths.py`) is written by the release commit with the
+  changelog (`hyrule_release/set_version.py`): never change it by hand.
 - Every new feature a player sees is documented in the same change: a line in the README's feature list, its
   section in `docs/features.md` (or `docs/live.md` for live position, target and teleport) saying what it does and
   how to use it, and a screenshot.
@@ -106,7 +106,7 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 - Each feature's section in `docs/` shows it in a screenshot: `docs/screenshots/<feature>.webp`, 1400 x 860 (a
   1400 x 860 browser viewport), WebP at quality 80 (about 100-200 KB), with alt text saying what it shows.
 - Take it from the running app as for testing (a scratch copy with data built from your own game files and a real
-  save), in a headless browser at 1400 x 860, by `tools/screenshots.py`, so it can be taken again: the save slot,
+  save), in a headless browser at 1400 x 860, by `hyrule_screenshots`, so it can be taken again: the save slot,
   *Missing*, the legend's default layers (not *Show all*), spoiler-free off and no target unless the shot is about
   them. Show the feature in use, at a zoom where it reads well, its popup or form open, with nothing covering it. A
   new shot is a new step in that script.

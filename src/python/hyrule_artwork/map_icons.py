@@ -1,11 +1,11 @@
-"""Generate the app's own map icons (src/hyrule_progress/core/web/icons/*.svg). Drawn for this project; no game art.
+"""Generate the app's own map icons (src/python/hyrule_progress/core/web/icons/*.svg). Drawn for this project; no game art.
 
-python tools/make_icons.py
+uv run python -m hyrule_artwork.map_icons
 """
 
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / 'src' / 'hyrule_progress' / 'core' / 'web' / 'icons'
+OUT = Path(__file__).resolve().parents[3] / 'src' / 'python' / 'hyrule_progress' / 'core' / 'web' / 'icons'
 
 # name: (badge color, glyph SVG in a 32x32 box, glyph color)
 W = '#fff8e6'

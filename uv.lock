@@ -444,10 +444,6 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
-bench = [
-    { name = "playwright" },
-    { name = "psutil" },
-]
 build = [
     { name = "pyinstaller" },
 ]
@@ -459,6 +455,10 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
     { name = "ty" },
+]
+tools = [
+    { name = "playwright" },
+    { name = "psutil" },
 ]
 
 [package.metadata]
@@ -475,10 +475,6 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-bench = [
-    { name = "playwright", specifier = ">=1.66.0" },
-    { name = "psutil", specifier = ">=7.2.2" },
-]
 build = [{ name = "pyinstaller", specifier = ">=6.10" }]
 dev = [
     { name = "deptry", specifier = ">=0.25.1" },
@@ -488,6 +484,10 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "ruff", specifier = ">=0.17.7" },
     { name = "ty", specifier = ">=1.4.0" },
+]
+tools = [
+    { name = "playwright", specifier = ">=1.66.0" },
+    { name = "psutil", specifier = ">=7.2.2" },
 ]
 
 [[package]]

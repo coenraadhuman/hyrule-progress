@@ -2,7 +2,7 @@
 
 How fast Hyrule Progress starts and serves the map, against the two apps it was made from, on the same machine,
 game files and saves. Each run is a file in [`benchmarks/`](benchmarks/): the numbers, the versions measured and
-what they show (`about`). `uv run --group bench python tools/bench/bench.py report <file>` prints them as tables.
+what they show (`about`). `uv run --group tools python -m hyrule_bench report <file>` prints them as tables.
 
 ## Latest: OpenLayers (16-12-2026)
 
@@ -36,14 +36,14 @@ committed):
 1. Copy each app into `apps/`, give it its packages and set it up once. Copy the saves: the benchmark changes their
    modification time.
 2. Download [oha](https://github.com/hatoo/oha/releases), and Leaflet's `leaflet.min.js` and `leaflet.min.css` into
-   the `cdn` folder. Get Chromium with `uv run --group bench playwright install chromium`.
-3. Write the config: [`tools/bench/config.example.json`](../tools/bench/config.example.json) lists every field.
+   the `cdn` folder. Get Chromium with `uv run --group tools playwright install chromium`.
+3. Write the config: [`src/python/hyrule_bench/config.example.json`](../src/python/hyrule_bench/config.example.json) lists every field.
 4. From the repository, with nothing else running:
 
    ```
-   uv run --group bench python tools/bench/bench.py setup   ../bench/config.json before botw-progress totk-progress
-   uv run --group bench python tools/bench/bench.py serving ../bench/config.json before botw-progress totk-progress
-   uv run --group bench python tools/bench/bench.py report  ../bench/results/before.json
+   uv run --group tools python -m hyrule_bench setup   ../bench/config.json before botw-progress totk-progress
+   uv run --group tools python -m hyrule_bench serving ../bench/config.json before botw-progress totk-progress
+   uv run --group tools python -m hyrule_bench report  ../bench/results/before.json
    ```
 
 It measures setup, startup (median of five), the page in headless Chromium on the graphics card (open, zoom and pan,

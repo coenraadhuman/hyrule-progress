@@ -5,8 +5,8 @@ event loop, where a route on a worker thread costs a millisecond or more on a sl
 window, writing config.json, the game's control port) are plain functions, which FastAPI runs on a worker thread.
 
 The routes are thin calls into the State and the Services around it (the window, the phone view, the update check,
-the game launcher), passed in so tests can drive every route with made-up ones (tests/api_client.py). Granian
-serves the app (core/embedded.py).
+the game launcher), passed in so tests can drive every route with made-up ones
+(tests/python/hyrule_progress/api_client.py). Granian serves the app (core/embedded.py).
 """
 
 from typing import Any
