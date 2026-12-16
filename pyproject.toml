@@ -20,6 +20,10 @@ dependencies = [
 hyrule-progress = "hyrule_progress.app:run"
 
 [dependency-groups]
+bench = [
+    "playwright>=1.66.0",
+    "psutil>=7.2.2",
+]
 build = ["pyinstaller>=6.10"]
 dev = [
     "deptry>=0.25.1",

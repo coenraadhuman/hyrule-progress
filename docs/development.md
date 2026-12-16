@@ -110,6 +110,12 @@ is read from where: [How it works](how-it-works.md).
 Test changes against real game files in a scratch folder (`uv run hyrule-progress --port 8791 --save-dir <saves>` from a
 copy of the repository), and never commit what is built from them.
 
+## Benchmarks
+
+`tools/bench/` measures setup, startup, the page, requests under load, reading a new save and memory, on your own
+game files, against BotW and TotK Progress Map or an earlier Hyrule Progress: how to run it and the results so far
+are in [benchmarks.md](benchmarks.md).
+
 ## Releases
 
 Releases are made by [semantic-release](https://github.com/semantic-release/semantic-release) from the commit

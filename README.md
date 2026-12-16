@@ -70,6 +70,7 @@ are in `%LOCALAPPDATA%\HyruleProgress` (Linux: `~/.local/share/HyruleProgress`, 
 - [Live position, target and teleport](docs/live.md)
 - [How it works](docs/how-it-works.md): what is read from which game file, and the save format
 - [Development](docs/development.md): running from source, building, releases
+- [Benchmarks](docs/benchmarks.md): how fast it sets up and serves the map, against the apps it was made from
 - [Tears of the Kingdom](docs/totk.md): what is in, and what still has to be checked or rebuilt
 - [Forks](docs/forks.md): features first made in forks of this app, and how they came in
 - [Changelog](CHANGELOG.md)

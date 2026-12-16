@@ -21,7 +21,7 @@ jobs:
         with:
           enable-cache: true
       - name: Install (Python from .python-version, packages from uv.lock)
-        run: uv sync --locked
+        run: uv sync --locked --group bench   # (the benchmark tool, tools/bench, is type-checked too)
       - name: ruff check
         run: uv run ruff check --output-format github
       - name: ruff format --check

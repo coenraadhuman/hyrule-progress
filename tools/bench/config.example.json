@@ -1,0 +1,60 @@
+{
+  "results": "results",
+  "oha": "tools/oha",
+  "cdn": "cdn",
+  "env": {},
+  "targets": [
+    {
+      "name": "botw-progress",
+      "folder": "apps/botw-progress",
+      "cmd": ["apps/botw-progress/.venv/bin/botw-progress"],
+      "port": 8801,
+      "header": "X-BotW-Progress",
+      "game": "botw",
+      "install": "inputs/botw-install",
+      "save_file": "inputs/botw-install/save/save_0/{slot}/game_data.sav",
+      "tiles": "apps/botw-progress/assets/tiles",
+      "tiles_url": "/assets/tiles/"
+    },
+    {
+      "name": "totk-progress",
+      "folder": "apps/totk-progress",
+      "cmd": ["apps/totk-progress/.venv/bin/python", "server.py"],
+      "port": 8802,
+      "header": "X-TotK-Progress",
+      "game": "totk",
+      "install": "inputs/totk-install",
+      "save_dir": "inputs/totk-saves/USER",
+      "save_file": "inputs/totk-saves/USER/slot_0{slot}/progress.sav",
+      "tiles": "apps/totk-progress/assets/tiles",
+      "tiles_url": "/assets/tiles/"
+    },
+    {
+      "name": "hyrule-progress:botw",
+      "folder": "apps/hyrule-progress",
+      "cmd": ["apps/hyrule-progress/.venv/bin/hyrule-progress"],
+      "port": 8803,
+      "header": "X-Hyrule-Progress",
+      "game": "botw",
+      "shows_games": true,
+      "install": "inputs/botw-install",
+      "save_file": "inputs/botw-install/save/save_0/{slot}/game_data.sav",
+      "tiles": "apps/hyrule-progress/games/botw/assets/tiles",
+      "tiles_url": "/assets/botw/tiles/"
+    },
+    {
+      "name": "hyrule-progress:totk",
+      "folder": "apps/hyrule-progress",
+      "cmd": ["apps/hyrule-progress/.venv/bin/hyrule-progress"],
+      "port": 8803,
+      "header": "X-Hyrule-Progress",
+      "game": "totk",
+      "shows_games": true,
+      "install": "inputs/totk-install",
+      "save_dir": "inputs/totk-saves/USER",
+      "save_file": "inputs/totk-saves/USER/slot_0{slot}/progress.sav",
+      "tiles": "apps/hyrule-progress/games/totk/assets/tiles",
+      "tiles_url": "/assets/totk/tiles/"
+    }
+  ]
+}
