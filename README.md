@@ -54,7 +54,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
   Addison's signs and Dragon's Tears.
 - No live position yet: Link is shown where the game last saved.
 
-More in [Features](docs/features.md) and [Live position, target and teleport](docs/live.md).
+More in [Features](docs/features/README.md) and [Live position, target and teleport](docs/features/live.md).
 
 ## Get started
 
@@ -80,8 +80,8 @@ are in `%LOCALAPPDATA%\HyruleProgress` (Linux: `~/.local/share/HyruleProgress`, 
 
 ## Documentation
 
-- [Features](docs/features.md): the map, quests, outfits, settings, phone view, portable mode
-- [Live position, target and teleport](docs/live.md)
+- [Features](docs/features/README.md): the map, quests, outfits, settings, phone view, portable mode
+- [Live position, target and teleport](docs/features/live.md)
 - [How it works](docs/how-it-works.md): what is read from which game file, and the save format
 - [Development](docs/development.md): running from source, building, releases
 - [Benchmarks](docs/benchmarks.md): how fast it sets up and serves the map, against the apps it was made from

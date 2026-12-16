@@ -97,12 +97,12 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 ## Docs
 
 - `README.md` stays short (what it is, features in a line each, get started, links, thanks); the detail goes in
-  `docs/` (`features.md`, `live.md`, `how-it-works.md`, `development.md`, `forks.md`).
+  `docs/` (`features/`, `how-it-works.md`, `development.md`, `forks.md`).
 - `CHANGELOG.md` is written by semantic-release from the commit messages: never edit it by hand.
 - The version (`pyproject.toml`, `uv.lock`, `src/python/hyrule_progress/core/paths.py`) is written by the release commit with the
   changelog (`hyrule_release/set_version.py`): never change it by hand.
 - Every new feature a player sees is documented in the same change: a line in the README's feature list, its
-  section in `docs/features.md` (or `docs/live.md` for live position, target and teleport) saying what it does and
+  section in `docs/features/README.md` (or `docs/features/live.md` for live position, target and teleport) saying what it does and
   how to use it, and a screenshot.
 
 ## Screenshots

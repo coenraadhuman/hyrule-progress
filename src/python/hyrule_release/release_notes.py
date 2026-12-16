@@ -74,8 +74,8 @@ def render(version):
         '### Documentation',
         '',
         f'- [README]({url}/blob/v{version}/README.md): what it does and how to set it up',
-        f'- [Features]({url}/blob/v{version}/docs/features.md), '
-        f'[live position, target and teleport]({url}/blob/v{version}/docs/live.md)',
+        f'- [Features]({url}/blob/v{version}/docs/features/README.md), '
+        f'[live position, target and teleport]({url}/blob/v{version}/docs/features/live.md)',
         f'- [Changelog]({url}/blob/v{version}/CHANGELOG.md): every release',
     ]
     run_id, sha = os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_SHA')
