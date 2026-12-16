@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.0.0...1.0.1) (2026-12-16)
+
+### Performance Improvements
+
+* switch over to sockets instead of polling ([11aea22](https://github.com/coenraadhuman/hyrule-progress/commit/11aea22df5a88bce34359dc063256e9edd75a15e51d8f2b8bfe722aea17daa1c))
+
+### Documentation
+
+* clean up benchmarks ([71c8eb0](https://github.com/coenraadhuman/hyrule-progress/commit/71c8eb0e811e31dd3700c5b3509d85943a5e635bcd082abffe416e810947ee63))
+
 ## 1.0.0 (2026-12-16)
 
 ### Performance Improvements
