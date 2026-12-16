@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.0.3...1.1.0) (2026-12-16)
+
+### Features
+
+* the search suggests places as you type and shows the one you pick on the map ([e6dc559](https://github.com/coenraadhuman/hyrule-progress/commit/e6dc5595af37fa12f30fdd150d3dcc2b334fbeb95c5046a066d2e4d035a15b58))
+
 ## [1.0.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.0.2...1.0.3) (2026-12-16)
 
 ### Bug Fixes
