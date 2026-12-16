@@ -6,6 +6,7 @@ from api_client import make
 from fake_games import FakeGame, install
 
 from hyrule_progress.core.game import Game
+from hyrule_progress.core.paths import VERSION
 
 
 def test_before_setup_the_page_shows_the_setup_screen(tmp_path: Path, games: dict[str, Game]):
@@ -15,6 +16,16 @@ def test_before_setup_the_page_shows_the_setup_screen(tmp_path: Path, games: dic
 
     assert (st['ready'], st['game']['id'], st['install']) == (False, 'botw', None)
     assert 'candidates' not in st
+
+
+def test_setup_says_where_the_data_is_kept_and_the_apps_version(tmp_path: Path, games: dict[str, Game]):
+    app = make(tmp_path, games)
+
+    st = app.local.get('/api/setup').json()
+
+    assert st['data_dir'] == str(app.state.data)
+    assert st['portable'] is False
+    assert st['version'] == VERSION
 
 
 def test_a_scan_lists_the_installs_found(tmp_path: Path, games: dict[str, Game]):

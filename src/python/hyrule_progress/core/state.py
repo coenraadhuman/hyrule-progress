@@ -11,6 +11,7 @@ from . import language, setupjob
 from .changes import Changes
 from .config import game_dir, game_settings, load_config, migrate, save_config, set_up
 from .game import Assets, BuildJob, Game, detect_all, inspect_any
+from .paths import PORTABLE, VERSION
 from .saves import Saves
 from .setupjob import IDLE_JOB, have_assets
 
@@ -83,6 +84,9 @@ class State:
 
     def setup_status(self, with_candidates: bool = False) -> dict[str, Any]:
         st = {
+            'version': VERSION,
+            'data_dir': str(self.data),  # where everything is kept (setup's step 2 says so)
+            'portable': PORTABLE,
             'ready': self.ready(),
             'install': self.install,
             'save_override': self.save_override,
