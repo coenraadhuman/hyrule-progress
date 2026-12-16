@@ -26,6 +26,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .panel-head { padding: 16px 16px 10px; border-bottom: 1px solid var(--line); }
 h1 { font-size: 18px; margin: 0; letter-spacing: .02em; color: var(--gold); font-weight: 600; }
+/* under the title: the game shown, and a button to the other one */
+.game-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin-top: 4px; }
+.game-name { font-size: 13px; color: var(--text); }
+.game-switch { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+  font-size: 11px; color: var(--muted); white-space: nowrap; }
+.game-switch:hover { color: var(--text); border-color: var(--accent); }
 .status { color: var(--muted); font-size: 12px; margin-top: 4px; min-height: 1.4em; }
 .status.live::before { content: "●"; color: var(--done); margin-right: 6px; }
 .status.err { color: #ff8a7a; }

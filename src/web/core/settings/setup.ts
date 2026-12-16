@@ -2,6 +2,7 @@
 // and the other settings, each in its own step (settings/*.tsx).
 import { signal } from '@preact/signals';
 import { getJSON, post } from '../api.ts';
+import type { GameChoice } from '../games.ts';
 import { tMsg } from '../i18n.ts';
 import { loadLan } from '../lan.ts';
 import { loadGame } from '../live.ts';
@@ -35,12 +36,6 @@ export interface Lang {
   setting: string;
   game: string;
   effective: string;
-}
-export interface GameChoice {
-  id: string;
-  name: string;
-  set_up: boolean;
-  shown: boolean;
 }
 export interface SetupState {
   ready: boolean;

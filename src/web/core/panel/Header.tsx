@@ -1,10 +1,11 @@
-// The top of the panel: the title with Settings and (on a small screen) close, the status line, a new version's
+// The top of the panel: the title with Settings and (on a small screen) close, the game shown, the status line, a new version's
 // banner and the tabs.
 import { REMOTE } from '../env.ts';
 import { t } from '../i18n.ts';
 import { openSetup } from '../settings/setup.ts';
 import { panelOpen, search, status, tab } from '../state.ts';
 import { skipped, skipUpdate, update } from '../update.ts';
+import { GameLine } from './GameLine.tsx';
 
 const TABS = ['map', 'quests', 'outfits'];
 function setTab(name: string): void {
@@ -49,6 +50,7 @@ export function Header() {
   return (
     <header class="panel-head">
       <TitleRow />
+      <GameLine />
       <div id="status" class={`status${status.value.cls ? ` ${status.value.cls}` : ''}`}>{status.value.text || t('loading')}</div>
       <UpdateBanner />
       <Tabs />

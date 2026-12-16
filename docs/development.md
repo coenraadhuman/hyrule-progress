@@ -63,7 +63,7 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
 
 The core never imports a game's own modules: `games/__init__.py` lists the games and the core reaches each through
 its `Game`. Each game keeps its data, markers and settings apart (`games/<id>/` in the data folder, `games.<id>` in
-`config.json`); *Settings* → *Game* switches between them. The `hyrule-progress` command is defined in `pyproject.toml`
+`config.json`); the button under the panel's title, or *Settings* → *Game*, switches between them. The `hyrule-progress` command is defined in `pyproject.toml`
 (`[project.scripts]`); `uv run python -m hyrule_progress` starts the same app.
 Running from source keeps its data (`assets/`, settings, log) in the repository folder.
 

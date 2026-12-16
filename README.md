@@ -24,7 +24,8 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 
 ### Shared
 
-- **Both games in one app:** pick the game in Settings; each keeps its own data, markers and settings.
+- **Both games in one app:** the panel says which game is shown, and the button under the title switches to the
+  other; each keeps its own data, markers and settings.
 - **The map** at the game's full detail: Korok seeds (with their puzzle), shrines, towers, Great Fairies, locations,
   bosses and every chest (with what's inside), found or not. Place names show as you zoom in.
 - **Search:** type a place's name and pick it from the list to fly there on the map.

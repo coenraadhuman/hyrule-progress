@@ -190,6 +190,7 @@
   "games.title": "Game",
   "games.hint": "Each game keeps its own map, markers and settings. Switching shows the other game's map, or its setup if it isn't set up yet.",
   "games.notSetUp": "{name} (not set up yet)",
+  "games.switchTo": "Switch to {name}",
   "lang.title": "Language",
   "lang.hint": "The app, and the place, item and quest names and quest texts, are shown in this language. Names and quest texts come from your game files. <i>Same as the game</i> follows Savage Wind's text language setting.",
   "lang.auto": "Same as the game ({name})",

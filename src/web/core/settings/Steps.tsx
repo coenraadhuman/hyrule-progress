@@ -5,7 +5,8 @@ import { lang as shownLang, t, tMsg } from '../i18n.ts';
 import { page } from '../page.ts';
 import { Html } from '../ui/Html.tsx';
 import { setChecking, update, type UpdateInfo } from '../update.ts';
-import { type GameChoice, info, type Lang, type SetupState, watchJob } from './setup.ts';
+import { type GameChoice, showGame } from '../games.ts';
+import { info, type Lang, type SetupState, watchJob } from './setup.ts';
 import { Switch } from './Switch.tsx';
 
 type OnChange = (e: Event) => Promise<void>;
@@ -24,11 +25,6 @@ function useChange(change: (value: string) => Promise<void>) {
   return [msg, onChange] as const;
 }
 
-// Each game keeps its own map, markers and settings, so the page reloads with the other.
-async function showGame(id: string): Promise<void> {
-  await post('/api/games/show', { id });
-  page.reload();
-}
 const shownGame = (games: GameChoice[]): string => (games.find((g) => g.shown) ?? games[0]).id;
 const gameLabel = (g: GameChoice): string => (g.set_up ? g.name : t('games.notSetUp', { name: g.name }));
 

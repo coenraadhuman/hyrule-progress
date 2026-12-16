@@ -7,6 +7,7 @@ import { effect } from '@preact/signals';
 import { render } from 'preact';
 import { getJSON } from './api.ts';
 import { IN_APP, REMOTE } from './env.ts';
+import { loadGames } from './games.ts';
 import { t, tMsg } from './i18n.ts';
 import { loadGame, showLive, watchLive } from './live.ts';
 import { startMap } from './map/index.ts';
@@ -83,6 +84,7 @@ async function load(): Promise<boolean> {
 }
 
 exposeForTests();
+void loadGames();
 load().then((ready) => {
   if (!ready) return;
   connectPush();
