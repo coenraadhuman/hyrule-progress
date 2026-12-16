@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.0.2...1.0.3) (2026-12-16)
+
+### Bug Fixes
+
+* zooming all the way in no longer turns the map black ([ca570df](https://github.com/coenraadhuman/hyrule-progress/commit/ca570dfa9824ea0341d3f55af1a772aed580a032875e80e506719ada78a926f0))
+
+### Code Refactoring
+
+* move the page into src/web ([8771a0e](https://github.com/coenraadhuman/hyrule-progress/commit/8771a0ee00aea40dd4a9936237f5078627623eae5be972f282c0933367d3dc93))
+* move the Python into src/python and its tests into tests/python ([38c0ec7](https://github.com/coenraadhuman/hyrule-progress/commit/38c0ec7d323f26520b2e4ae0f64b4084cf354512f6495c6a3a2db9663d5533ff))
+* rename the games' parts of the page to TypeScript ([0d5854b](https://github.com/coenraadhuman/hyrule-progress/commit/0d5854b573851676b2f11a670f73ada2e69c24e13be45f513a02024b3b8252ab))
+* rename the games' parts of the page to TypeScript ([df72876](https://github.com/coenraadhuman/hyrule-progress/commit/df728766ed305b7fba3d1d39caed8fa16e6ee2f5ef4da311f2ba39e9ff28c184))
+
+### Tests
+
+* benchmark the map's frame rate on the graphics card, against the originals ([dd69186](https://github.com/coenraadhuman/hyrule-progress/commit/dd69186c021698a9e74f11157271b54e1638541bda0a3710cf5979fa31a6fc95))
+
+### Build System
+
+* habit-hooks checks the page's TypeScript, and the page is reshaped to pass ([a29a01d](https://github.com/coenraadhuman/hyrule-progress/commit/a29a01dfa6358b09f7868d96d992322a09b00414bf7f34b32fd0b00539af54a0))
+
 ## [1.0.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.0.1...1.0.2) (2026-12-16)
 
 ### Performance Improvements
