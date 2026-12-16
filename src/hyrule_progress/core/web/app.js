@@ -182,8 +182,11 @@ const makeView = (maxZoom, center = [SIZE / 2, -SIZE / 2], resolution = resOf(ZO
   projection: PROJ, center, resolution, maxResolution: resOf(ZOOM_MIN), minResolution: resOf(maxZoom),
   constrainResolution: false, enableRotation: false, extent: ol.buffer(BOUNDS, SIZE * 0.2), showFullExtent: true });
 let view = makeView(3);
+// Every tile on screen asked for at once, as the app serves them itself and quickly (OpenLayers' default is 16 at a
+// time, more between frames: the map took a second longer to fill).
+const MAX_TILES_LOADING = 128;
 const map = new ol.Map({ target: 'map', view, controls: ol.defaultControls({ attribution: false, rotate: false }),
-  interactions: ol.defaultInteractions({ altShiftDragRotate: false, pinchRotate: false }) });
+  interactions: ol.defaultInteractions({ altShiftDragRotate: false, pinchRotate: false }), maxTilesLoading: MAX_TILES_LOADING });
 const mapEl = map.getTargetElement();
 const getZoom = () => -Math.log2(view.getResolution());
 const pixelOf = xy => map.getPixelFromCoordinate(xy);

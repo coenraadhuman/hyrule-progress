@@ -14,6 +14,11 @@ def _load(r: dict, name: str, conc: str) -> str:
     return f'{x["rps"]}/s, p50 {x["p50_ms"]} ms, p99 {x["p99_ms"]} ms'
 
 
+def _frames(r: dict, suffix: str) -> str:
+    f = r['page'].get('frames')
+    return f'{f["drag_fps" + suffix]} / {f["zoom_fps" + suffix]}' if f else ''
+
+
 def _phase_s(phases: list, name: str) -> object:
     """How long a setup phase took: from its start to the next phase's."""
     starts = [at for at, _ in phases]
@@ -32,6 +37,8 @@ SERVE_ROWS: list[Row] = [
     ('Page: zoom in and pan until the tiles are in (ms)', lambda r: r['page']['move_ms']),
     ('Page: reload with a warm cache (ms)', lambda r: r['page']['warm_reload_ms']),
     ('Page: requests, KB', lambda r: f'{r["page"]["requests"]}, {r["page"]["kb"]}'),
+    ('Map frames a second, Show all: drag / zoom', lambda r: _frames(r, '')),
+    ('Same, CPU slowed 4 times: drag / zoom', lambda r: _frames(r, '_slow_cpu')),
     *(
         (f'{name}, {label}', lambda r, name=name, conc=conc: _load(r, name, conc))
         for name in ('tiles', '/api/progress', '/api/slots', '/api/setup', 'page (/)', 'app.js')

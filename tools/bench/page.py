@@ -9,11 +9,17 @@ import statistics
 import time
 from pathlib import Path
 
+import frames
 from playwright.sync_api import Browser, Page, Request, Route, ViewportSize, sync_playwright
 
 VIEWPORT = ViewportSize(width=1400, height=860)
+# The browser draws with the graphics card when it has one (ANGLE on Vulkan), not in software, as a player's does.
+GPU_ARGS = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu']
 QUIET_MS = 500  # nothing loading for this long: the page has settled
 FIRST_REQUEST_S = 2.0  # after a map move, the tiles are asked for within this time
+# Waits for the page to draw a frame: it can't while its main thread is busy (building the markers), when it asks for
+# nothing either, which would otherwise count as quiet.
+NEXT_FRAME = 'new Promise(done => requestAnimationFrame(() => done()))'
 SETTLE_LIMIT_S = 30
 # Asked on a timer (Link's position, the update check, the Play button) or POSTed (view settings, which Playwright
 # never reports finished): not what a player waits for.
@@ -73,6 +79,7 @@ class Network:
     def settle(self, page: Page, t0: float) -> int:
         """Milliseconds from t0 until the last request it waited for ended."""
         while time.perf_counter() - t0 < SETTLE_LIMIT_S and not self._quiet(t0):
+            page.evaluate(NEXT_FRAME)
             page.wait_for_timeout(25)
         return round(max(self.last - t0, 0) * 1000)
 
@@ -100,11 +107,24 @@ def _open(page: Page, url: str, net: Network) -> dict:
     return {'dom_ms': round(nav['domContentLoadedEventEnd']), 'load_ms': loaded, 'settled_ms': settled}
 
 
-def one_run(browser: Browser, url: str, cdn: Path | None) -> dict:
+def _new_page(browser: Browser, cdn: Path | None) -> Page:
     ctx = browser.new_context(viewport=VIEWPORT)
     if cdn:
         ctx.route('https://cdnjs.cloudflare.com/**', _local_cdn(cdn))
-    page = ctx.new_page()
+    return ctx.new_page()
+
+
+def frame_rates(browser: Browser, url: str, cdn: Path | None) -> dict:
+    page = _new_page(browser, cdn)
+    _open(page, url, Network(page))
+    res = frames.measure(page)
+    page.context.close()
+    return res
+
+
+def one_run(browser: Browser, url: str, cdn: Path | None) -> dict:
+    page = _new_page(browser, cdn)
+    ctx = page.context
     net = Network(page)
     run = _open(page, url, net)
     run |= {'requests': net.count, 'kb': round(net.bytes / 1024)}
@@ -121,8 +141,9 @@ def one_run(browser: Browser, url: str, cdn: Path | None) -> dict:
 def measure(url: str, runs: int, cdn: Path | None) -> dict:
     """The median of `runs` runs, after one to warm up the browser and the app's file cache."""
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=GPU_ARGS)
         one_run(browser, url, cdn)
         all_runs = [one_run(browser, url, cdn) for _ in range(runs)]
+        moving = frame_rates(browser, url, cdn)
         browser.close()
-    return {key: statistics.median(r[key] for r in all_runs) for key in MEDIANS}
+    return {key: statistics.median(r[key] for r in all_runs) for key in MEDIANS} | {'frames': moving}
