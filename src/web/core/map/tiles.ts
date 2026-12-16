@@ -27,6 +27,10 @@ const TILE_AREA = [0, -1375, SIZE, -125];
 // The 3000 px level is sharp to zoom log2(3000 / 125) = 4.6; without it (tiles from an older version) the map stops at 3
 const MAX_ZOOM = { withFinest: 5, without: 3 };
 const layers: Record<string, TileLayer> = {};
+// How far in the view may zoom: kept here, as a layer's own `maxZoom` hides it past that zoom (counted in
+// OpenLayers' levels, from the widest view), which turned the map black zoomed in.
+const deepestZoom = (lods: string[]): number => (lods.includes('00') ? MAX_ZOOM.withFinest : MAX_ZOOM.without);
+const levelsOf = (meta: TilesMeta | null): string[] => TILE_LEVELS.filter((l) => (meta?.lods ?? OLD_LEVELS).includes(l));
 
 function tileGridOf(lods: string[], meta: TilesMeta | null): TileGrid {
   const span = (lod: string) => TILE_UNITS / (meta?.pieces?.[lod] ?? 1); // map units across one tile (or piece)
@@ -41,10 +45,7 @@ function tileSource(name: string, lods: string[], meta: TilesMeta | null): TileI
   });
 }
 function gameTileLayer(name: string, meta: TilesMeta | null): TileLayer {
-  const lods = TILE_LEVELS.filter((l) => (meta?.lods ?? OLD_LEVELS).includes(l));
-  const tiles = new TileLayer({ source: tileSource(name, lods, meta), preload: 1, visible: false, zIndex: 0 });
-  tiles.set('maxZoom', lods.includes('00') ? MAX_ZOOM.withFinest : MAX_ZOOM.without);
-  return tiles;
+  return new TileLayer({ source: tileSource(name, levelsOf(meta), meta), preload: 1, visible: false, zIndex: 0 });
 }
 
 // Tiles drawn from the player's game files at setup; without them the map stays blank but markers still work.
@@ -55,7 +56,7 @@ export async function setupTiles(): Promise<void> {
     map.addLayer(layers[l]);
   }
   const v = view();
-  map.setView(makeView(layers.surface.get('maxZoom'), v.getCenter() as XY, v.getResolution()));
+  map.setView(makeView(deepestZoom(levelsOf(meta)), v.getCenter() as XY, v.getResolution()));
 }
 // only the layer shown (sky, surface, depths)
 export const showLayer = () => effect(() => {
