@@ -166,6 +166,16 @@ uv run --group tools python -m hyrule_screenshots http://localhost:8791 docs/scr
 
 It switches that copy to each game in turn, and frames every shot around where Link last saved. The page's settings and
 your own markers are made up in the browser and never written back.
+The languages shot switches Breath of the Wild to Traditional Chinese (rebuilding its names, a minute or two) and back.
+The browser needs a font with Chinese characters for it (Noto Sans CJK, `fonts-noto-cjk` on Debian and Ubuntu), or the
+text shows as empty boxes.
+
+## Translations
+
+The page's own words are in `src/web/core/i18n/<code>.json` and each game's in `src/web/games/<id>/i18n/<code>.json`,
+English (`USen.json`) the source. A new English word needs its translation in every language file in the same change:
+`tests/python/hyrule_progress/core/test_translations.py` fails on a missing word, a lost `{placeholder}` or changed
+markup. `USes` and `USfr` hold only the words that differ from `EUes` and `EUfr`.
 
 ## Benchmarks
 

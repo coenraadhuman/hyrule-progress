@@ -4,6 +4,7 @@ markers are made up in the browser."""
 
 import io
 import json
+import time
 import urllib.request
 from pathlib import Path
 from typing import Literal
@@ -41,6 +42,24 @@ def api(base: str, path: str, body: dict) -> None:
     req = urllib.request.Request(base + path, data=json.dumps(body).encode(), headers=HEADERS)
     with urllib.request.urlopen(req):
         pass
+
+
+def read(base: str, path: str) -> dict:
+    with urllib.request.urlopen(base + path) as r:
+        return json.load(r)
+
+
+LANG_POLL_S = 2
+
+
+def set_language(base: str, lang: str) -> str:
+    """Switch the app to `lang` (as Settings -> Language does) and wait while it rebuilds the names in it; returns the
+    setting it had."""
+    was = read(base, '/api/setup')['lang']['setting']
+    api(base, '/api/lang', {'lang': lang})
+    while (st := read(base, '/api/setup'))['job']['running'] or st['lang']['built'] != st['lang']['effective']:
+        time.sleep(LANG_POLL_S)
+    return was
 
 
 MADE_UP = {'prefs': {}, 'markers': {'markers': []}, 'update': {'enabled': False}}

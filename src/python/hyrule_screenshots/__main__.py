@@ -12,10 +12,11 @@ import json
 import sys
 from pathlib import Path
 
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import Browser, Page, sync_playwright
 
-from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, click, go, open_page, save, screen_xy
+from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, open_page, save, screen_xy, set_language
 
+SHOT_LANGUAGE = 'TWzh'  # the language shot: Traditional Chinese, the one players asked for
 SEARCH_FOR = 'Tower'  # the app's own word for a kind of place, typed into the search box
 MARKER_TITLE = 'Farm spot: swift carrots'
 MARKER_NOTE = 'A field of them by the stable.'
@@ -119,6 +120,19 @@ def totk(page: Page, out: Path) -> None:
     tabs(page, out, 'totk_')
 
 
+def languages(browser: Browser, base: str, out: Path) -> None:
+    """The app and the map in another language, a shrine's popup open; the language set back after. Each game has its
+    own language setting: Breath of the Wild is shown first, so it is the one changed."""
+    api(base, '/api/games/show', {'id': 'botw'})
+    was = set_language(base, SHOT_LANGUAGE)
+    try:
+        page = open_page(browser, base, 'botw')
+        popup_on(page, 'shrine', 2.5)
+        save(page, out, 'languages')
+    finally:
+        set_language(base, was)
+
+
 def main(base: str, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
@@ -126,6 +140,7 @@ def main(base: str, out: Path) -> None:
         for game, shots in (('botw', botw), ('totk', totk)):
             print(game)
             shots(open_page(browser, base, game), out)
+        languages(browser, base, out)
         browser.close()
 
 

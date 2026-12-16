@@ -1,0 +1,10 @@
+{
+  "cat.skyview_tower": "Torres de mapeo",
+  "cat.gleeok": "Gleeoks",
+  "one.gleeok": "Gleeok",
+  "lan.note": "Solo los dispositivos en la <b>misma red Wi-Fi o red</b> que esta PC pueden abrirlo (no con datos móviles). Solo lectura: ven tu mapa, misiones y progreso, pero no pueden cambiar la configuración ni nada de esta PC. Puede que Windows pregunte una vez si permites la aplicación en redes privadas. También en el botón del celular, abajo a la derecha del mapa.",
+  "data": {
+    "Treasure chest": "Cofre de tesoro",
+    "Armor": "Vestimenta"
+  }
+}

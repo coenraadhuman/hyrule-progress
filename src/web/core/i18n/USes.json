@@ -1,0 +1,15 @@
+{
+  "settings": "Configuración",
+  "legend.hint": "Haz clic en un marcador para ver los detalles",
+  "status.remoteNotSetUp": "La aplicación de tu PC aún no está configurada. Termina primero la configuración ahí.",
+  "share.title": "Abrir en el celular",
+  "share.note": "Solo para celulares y tabletas en la <b>misma red Wi-Fi o red</b> que esta PC. No funciona con datos móviles ni desde otra red.",
+  "share.what": "Muestra este mapa, tus misiones y tu progreso en el otro dispositivo, solo lectura: no puede cambiar nada en esta PC.",
+  "share.scan": "Escanéalo con la cámara del celular o abre:",
+  "lan.switch": "Mostrar el mapa en celulares y tabletas",
+  "lan.scan": "Escanéalo con la cámara de tu celular o abre:",
+  "cat.talus": "Talus",
+  "cat.treasure_chest": "Otros cofres de tesoro",
+  "one.talus": "Talus",
+  "one.treasure_chest": "Cofre de tesoro"
+}

@@ -34,6 +34,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **Spoiler-free mode:** everything not found yet is a plain **?**.
 - **My markers:** mark your own spots on the map (*Add a marker* in the legend), with a title, a note, a color and an
   icon.
+- **Your language:** the app and the map in any of the game's languages, from English to Traditional Chinese.
 - **Mini map** on top of the game, and a view on your **phone** or another computer (read-only, or adding markers
   if you allow it).
 

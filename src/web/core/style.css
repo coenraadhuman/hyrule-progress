@@ -76,6 +76,7 @@ select, input[type=search] {
 .summary .big b { font-size: 18px; font-variant-numeric: tabular-nums; }
 .summary .big small.of { color: var(--muted); font-size: 12px; }
 .summary .big span { color: var(--muted); font-size: 12px; }
+.summary .big:last-child:nth-child(odd) { grid-column: 1 / -1; } /* alone in its row (the play time): all of it */
 
 .legend { flex: 1; overflow-y: auto; padding: 6px 8px 12px; }
 .legend h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
@@ -104,9 +105,10 @@ select, input[type=search] {
 .update #update-text { flex: 1; }
 .update a { color: #7fb8ff; font-weight: 600; white-space: nowrap; }
 .update .icon-btn { padding: 0 4px; }
-.panel-foot { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; gap: 12px; align-items: center; }
+.panel-foot { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 .link { background: none; border: 0; padding: 0; color: var(--accent); white-space: nowrap; }
 .hint { margin-left: auto; color: var(--muted); font-size: 12px; }
+.panel-foot .hint { flex: 0 0 auto; max-width: 100%; } /* under the buttons when it doesn't fit beside them */
 
 #main { flex: 1; position: relative; height: 100%; }
 #chrome { display: contents; }   /* (what sits over the map is drawn in here: placed against #main) */
