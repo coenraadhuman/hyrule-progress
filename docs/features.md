@@ -2,7 +2,7 @@
 
 ## The map
 
-![The map around Fort Hateno: what's still missing, with place names and a shrine's popup](screenshots/map.webp)
+![The map around Gerudo Tower: what's still missing, with place names and a shrine's popup](screenshots/map.webp)
 
 The map of Hyrule at the game's full detail (its 3000 px map tiles, zoom to 5), with what you have and haven't
 found: Korok seeds, shrines (including ones you found but haven't finished), Sheikah Towers, Divine Beasts, Great
@@ -31,7 +31,7 @@ overlap, and can be turned off in the legend.
 - The **Dragons**: Farosh, Dinraal and Naydra where each rises, the routes they fly and the parts they drop.
 - Under *Services*: the **Goddess Statues** and **cooking pots**.
 
-![Naydra's popup: where it rises, the parts it drops, and its route around Mount Lanayru](screenshots/dragons.webp)
+![Farosh at Lake Hylia, opened from the list of what shares its spot: where it rises, the parts it drops, and its route around the lake](screenshots/dragons.webp)
 
 **Popup hints:** how a chest is hidden (buried, behind a cracked wall, frozen in ice, in an enemy camp...), what
 keeps a shrine hidden or sealed (which quest, ice), and which weapons hang on a Hinox's necklace, all worked out from
@@ -58,7 +58,7 @@ allow it (see [On your phone](#on-your-phone)).
 
 ## Quests
 
-![Quests tab: what's left to do, with the quest giver](screenshots/quests.webp)
+![Quests tab: what's left to do, with the quest giver, and the open quest's goals shown on the map](screenshots/quests.webp)
 
 The **Quests** tab lists the 152 adventure-log quests (Main Quests, Side Quests, Shrine Quests, with the DLC's) with
 their status (in progress, not started, not available yet, done), the quest giver and region, and the adventure log
@@ -71,13 +71,29 @@ step as done.
 
 ## Outfits
 
-![Outfits tab: every armor piece with its picture, where to buy it and what upgrading takes](screenshots/outfits.webp)
+![Outfits tab: every armor piece with its picture, where to buy it and what upgrading takes, and the shop shown on the map](screenshots/outfits.webp)
 
 The **Outfits** tab lists all 107 armor pieces with their pictures, set by set: which ones you've found, the upgrade
 level (★) you have, and how to get the rest: the shopkeeper and town that sell it (and the price), the treasure
 chest or shrine it's in, or the quest or amiibo that gives it. "Show on map" marks the shop or chest. For upgrades
 it shows what each Great Fairy level takes, with how many of each material you carry. Shops, chests and upgrade
 materials come from your own game files; quest and amiibo rewards from a short hand-written list.
+
+## Tears of the Kingdom
+
+Tears of the Kingdom has the same map, quests and outfits, with its own layers: shrines, lightroots, caves, wells,
+chasms, Bubbul frogs, Skyview Towers, Sage's Wills, old maps, schematics, Addison's signs and Dragon's Tears. Its map
+has three levels, **Sky**, **Surface** and **Depths**: the buttons above the map switch between them.
+
+![Tears of the Kingdom's surface around Lookout Landing, with a shrine's popup](screenshots/totk_map.webp)
+
+![The Sky: the Great Sky Island and the archipelagos around it, with a shrine's popup](screenshots/totk_sky.webp)
+
+![The Depths, with a lightroot's popup](screenshots/totk_depths.webp)
+
+![Tears of the Kingdom's Quests tab: the first main quest open, and where it starts on the map](screenshots/totk_quests.webp)
+
+![Tears of the Kingdom's Outfits tab: an armor piece, the shops that sell it and one of them on the map](screenshots/totk_outfits.webp)
 
 ## Live position, target and teleport
 

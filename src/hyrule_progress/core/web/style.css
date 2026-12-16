@@ -108,56 +108,41 @@ select, input[type=search] {
 @media (max-width: 760px) { .toast { top: 100px; } }
 .game-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
 .game-row[hidden] { display: none; }
+.mk.player { width: 30px; height: 30px; cursor: pointer; }
 .mk.player img { transform: none; filter: drop-shadow(0 0 4px rgba(255, 214, 64, .9)); }
-/* live from the running game (/api/live): a cyan glow, and short glides between the 4-a-second updates */
+/* live from the running game: a cyan glow, and short glides between the 4-a-second updates (the overlay holding
+   the marker moves; app.js .player-pin) */
 .mk.player.live img { filter: drop-shadow(0 0 5px rgba(90, 220, 255, .95)); transition: transform .25s linear; }
-.leaflet-marker-icon.mk.player.live { transition: transform .25s linear; }
-.leaflet-zoom-anim .leaflet-marker-icon.mk.player.live { transition: none; }
-/* while the map itself moves (fly to Link, zoom, drag) Leaflet places the marker every frame: no glide, or it lags */
-.map-moving .leaflet-marker-icon.mk.player.live { transition: none; }
+.player-pin.live { transition: transform .25s linear; }
+/* while the map itself moves (fly to Link, zoom, drag) the marker is placed every frame: no glide, or it lags */
+.map-moving .player-pin.live { transition: none; }
 .panel-toggle { display: none; }
 .panel-close, .panel-scrim { display: none; }
 
 /* markers */
 #map { --s: 1; }
-/* The collectible markers are drawn on a canvas (IconMarker in app.js), done ones faded with a ✓ badge, found
-   shrines with a …; only Link's marker is an HTML .mk now. */
+/* The collectible markers are drawn by the GPU, your own on a canvas, and the place names in the map (app.js);
+   Link, the target, quest steps and outfit sources are HTML. */
 .mk img { width: 100%; height: 100%; display: block; transform: scale(var(--s)); }
 .mk:hover img { transform: scale(calc(var(--s) * 1.35)); }
-/* place names (renderLabels in app.js): centred just under where the marker sits, which grows with --s; a dark halo
-   keeps them readable on light snow and sand as well as on dark forest. Each tier shows from its own zoom on. */
-.leaflet-labels-pane, .place { pointer-events: none !important; }
-.place { display: none; }
-#map.lt1 .place.t1, #map.lt2 .place.t2, #map.lt3 .place.t3, #map.lt4 .place.t4 { display: block; }
-#map .place.hid { display: none !important; }   /* overlaps a bigger name at this zoom (declutterLabels) */
-.place span {
-  position: absolute; left: 0; top: calc(11px * var(--s) + 1px); transform: translateX(-50%);
-  white-space: nowrap; color: #f6efdc; font-weight: 600; letter-spacing: .01em;
-  font-size: calc(9px + 2px * var(--s)); line-height: 1.15;
-  text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px rgba(0, 0, 0, .9);
-}
-.place.t1 span { font-size: calc(11px + 3px * var(--s)); font-weight: 700; color: #fff6dd; letter-spacing: .03em; }
-.place.t2 span { font-size: calc(10px + 2px * var(--s)); }
-.place.t4 span { color: #e2dccb; font-weight: 500; }
-/* the game map's region, lake, mountain and forest names: centred on their spot, no marker; shown in their zoom range
-   (declutterLabels sets .on). Regions big and spaced out, water in blue italics, like the game's map. */
-.region { display: none; }
-#map .region.on { display: block; }
-#map .region.hid { display: none !important; }
-.region span {
-  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap;
-  color: #ece3c8; font-weight: 500; font-size: calc(9px + 2px * var(--s)); line-height: 1.15; letter-spacing: .02em;
-  text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px rgba(0, 0, 0, .9);
-}
-.region.r1 span { font-size: 17px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f3dfa8; }
-.region.r2 span { font-size: calc(11px + 2px * var(--s)); font-weight: 600; color: #f3dfa8; }
-.region.k-water span { color: #a9d4f5; font-style: italic; }
-.region.k-lava span { color: #ffb38a; font-style: italic; }
+#map.over-marker { cursor: pointer; }
 
-.leaflet-container { font: inherit; }
-.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
-.leaflet-popup-content { margin: 10px 12px; }
+/* the map's one popup (openPopup in app.js), its tip pointing at the spot */
+.popup { position: relative; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .4); margin-bottom: 10px; }
+.popup-body { margin: 10px 12px; max-width: 300px; overflow-y: auto; }
+.popup-tip { position: absolute; left: 50%; bottom: -8px; width: 14px; height: 14px; margin-left: -7px; transform: rotate(45deg);
+  background: var(--panel); border: 1px solid var(--line); border-top: 0; border-left: 0; }
+.popup-close { position: absolute; top: 2px; right: 4px; background: none; border: 0; color: var(--muted); font-size: 18px;
+  line-height: 1; padding: 2px 4px; }
+.popup-close:hover { color: var(--text); }
+.popup-close[hidden] { display: none; }
+.ol-overlay-container:has(> .popup) { z-index: 30000; }   /* over every marker */
+/* your own markers' titles under the mouse */
+.map-tip { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px;
+  font-size: 12px; white-space: nowrap; pointer-events: none; }
 .pop h3 { margin: 0 0 4px; font-size: 14px; color: var(--gold); }
+.popup .pop > h3:first-child { padding-right: 16px; }   /* clear of the × */
 .pop .row { color: var(--muted); font-size: 12px; }
 .pop .st { font-weight: 600; }
 .pop .row.hint { color: #e9d9a6; font-style: italic; }   /* how to get at a chest or shrine */
@@ -187,10 +172,12 @@ select, input[type=search] {
 .stack .sd.no { background: #ff9f8a; }
 .stack .sd.found { background: #6fd3c2; }
 .stack .sb { padding: 2px 4px 8px 32px; }
-/* !important: Leaflet puts an inline outline-style: none on the marker that was just clicked */
-.leaflet-marker-icon.stack-hl { outline: 2px solid #fff !important; outline-offset: 2px; border-radius: 50%; }
+/* an HTML marker lit up from a stacked-marker list */
+.stack-hl { outline: 2px solid #fff !important; outline-offset: 2px; border-radius: 50%; }
 .mk.stack-hl img { transform: scale(calc(var(--s) * 1.35)); }
-.leaflet-control-zoom a { background: var(--panel) !important; color: var(--text) !important; border-color: var(--line) !important; }
+.ol-zoom { top: 10px; left: 10px; }
+.ol-zoom button { background: var(--panel); color: var(--text); border: 1px solid var(--line); width: 30px; height: 30px; font-size: 18px; }
+.ol-zoom button:hover, .ol-zoom button:focus { background: var(--panel-2); color: var(--text); outline: none; }
 
 /* settings / setup */
 .title-row { display: flex; align-items: center; justify-content: space-between; }
@@ -252,14 +239,14 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
 .dot.gold { background: #e3c27a; }
 .dot.violet { background: #c79bff; }
 /* a quest's hidden goal (Quests tab: hidden quest goals) */
-.gmk { width: 22px !important; height: 22px !important; margin: -11px 0 0 -11px !important; border-radius: 50%;
+.gmk { width: 22px !important; height: 22px !important; border-radius: 50%; cursor: pointer;
   background: #c79bff; color: #1d1030; font-weight: 800; font-size: 14px; line-height: 22px; text-align: center;
   box-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 0 2px rgba(29,16,48,.6); }
 .gmk.focus { animation: pulse-violet 1.2s ease-out 3; }
 @keyframes pulse-violet { 0% { box-shadow: 0 0 0 0 rgba(199,155,255,.9); } 100% { box-shadow: 0 0 0 18px rgba(199,155,255,0); } }
 .quest .goto.goal { border-color: #c79bff; color: #c79bff; margin-left: 4px; }
 .dot.blue { background: #7fb8ff; }
-.smk { width: 22px !important; height: 22px !important; border-radius: 50% 50% 50% 4px; transform-origin: center;
+.smk { width: 22px !important; height: 22px !important; border-radius: 50% 50% 50% 4px; transform-origin: center; cursor: pointer;
   background: #7fb8ff; color: #0b1520; font-weight: 800; font-size: 14px; line-height: 22px; text-align: center;
   box-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 0 2px rgba(11,21,32,.6); }
 .smk.approx { background: #a9c9ee; opacity: .85; }
@@ -295,7 +282,7 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
 .quest .goto { margin-top: 8px; background: none; border: 1px solid var(--accent); color: var(--accent);
   border-radius: 6px; padding: 3px 10px; font-size: 12px; }
 .empty { color: var(--muted); padding: 16px 8px; font-size: 13px; }
-.qmk { width: 26px !important; height: 26px !important; margin: -13px 0 0 -13px !important; border-radius: 50%;
+.qmk { width: 26px !important; height: 26px !important; border-radius: 50%; cursor: pointer;
   background: radial-gradient(circle, #ffe9a8 0 30%, #e3c27a 31% 55%, rgba(227,194,122,.25) 56%);
   box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
 .qmk.focus { animation: pulse 1.2s ease-out 3; }
@@ -313,7 +300,7 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
   /* longer layer names (e.g. Russian, German) scroll inside the bar rather than off the screen */
   .layers { top: 56px; max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
   .layers button { padding: 6px 10px; white-space: nowrap; flex: none; }
-  .leaflet-control-zoom { display: none; }   /* pinch to zoom; frees the corner for the panel button */
+  .ol-zoom { display: none; }   /* pinch to zoom; frees the corner for the panel button */
 }
 @media (max-width: 420px) {
   .layers button { padding: 6px 7px; gap: 4px; }
@@ -344,10 +331,10 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
 /* mini map (app window only, setMini in app.js): a small window on top of the game with just the map, Link and
    the zoom buttons, and a button back to the full window */
 body.mini #panel, body.mini #layers, body.mini .share-btn, body.mini .share-pop, body.mini .panel-toggle,
-body.mini .panel-scrim, body.mini .toast, body.mini .leaflet-control-attribution { display: none !important; }
+body.mini .panel-scrim, body.mini .toast { display: none !important; }
 body.mini { display: block; }
 body.mini #main { position: fixed; inset: 0; }
-body.mini .leaflet-control-zoom { display: block; }   /* hidden at phone width otherwise */
+body.mini .ol-zoom { display: block; }   /* hidden at phone width otherwise */
 .mini-back { display: none; position: absolute; z-index: 900; top: 10px; right: 10px; width: 34px; height: 34px;
   border-radius: 8px; place-items: center; background: rgba(18,22,26,.9); color: var(--text); border: 1px solid var(--line);
   box-shadow: 0 2px 8px rgba(0,0,0,.45); }
@@ -385,7 +372,7 @@ body.mini .mini-back { display: grid; }
 .outfit .lv .ok { color: var(--done); }
 .outfit .lv .short { color: #e38a7a; }
 .outfit .lv .fairy { color: var(--muted); font-size: 11.5px; display: block; }
-.omk { width: 22px !important; height: 22px !important; border-radius: 50% 50% 50% 4px; background: #c9a6f0;
+.omk { width: 22px !important; height: 22px !important; border-radius: 50% 50% 50% 4px; background: #c9a6f0; cursor: pointer;
   color: #1a0f26; font-weight: 800; font-size: 13px; line-height: 22px; text-align: center;
   box-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 0 2px rgba(26,15,38,.6); animation: pulse-purple 1.2s ease-out 3; }
 @keyframes pulse-purple { 0% { box-shadow: 0 0 0 0 rgba(201,166,240,.9); } 100% { box-shadow: 0 0 0 18px rgba(201,166,240,0); } }
@@ -416,6 +403,7 @@ body.mini .mini-back { display: grid; }
 .target-hud button:hover { color: #ffd23f; }
 body.mini .target-hud { bottom: 6px; padding: 3px 6px 3px 8px; max-width: calc(100% - 60px); }
 body.mini .target-hud svg { width: 26px; height: 26px; }
+.tgt { pointer-events: none; }
 .tgt i { display: block; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #ffd23f; box-sizing: border-box;
   box-shadow: 0 0 0 2px rgba(0,0,0,.5), 0 0 12px #ffd23f; animation: tgtpulse 1.4s ease-in-out infinite; }
 @keyframes tgtpulse { 50% { transform: scale(.7); opacity: .6; } }
@@ -451,10 +439,8 @@ body.game-live .acts .tp { display: inline-block; }
 .acts.ctx { margin: 0; flex-direction: column; align-items: stretch; }
 .acts .mine-new { border: 1px solid #e05a4f; color: #f0a59e; display: inline-flex; align-items: center; gap: 5px; }
 .acts .mine-new:hover { background: #e05a4f; color: #fff; }
-.ctx-popup .leaflet-popup-content { margin: 8px; }
+.ctx-popup .popup-body { margin: 8px; }
 .btn.mine-place { display: inline-flex; align-items: center; gap: 6px; margin: 4px 8px 0; padding: 5px 10px; font-size: 12.5px;
   border-color: #e05a4f; color: #f0a59e; }
 .btn.mine-place:hover, .btn.mine-place.on { background: #e05a4f; color: #fff; }
-.leaflet-container.placing, .leaflet-container.placing .leaflet-interactive { cursor: crosshair; }
-.leaflet-tooltip.mine-tip { background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
-.leaflet-tooltip-top.mine-tip::before { border-top-color: var(--line); }
+#map.placing, #map.placing.over-marker { cursor: crosshair; }

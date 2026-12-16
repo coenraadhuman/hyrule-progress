@@ -1,7 +1,8 @@
 """The page in headless Chromium: how long until it has loaded everything a player waits for, how long a map move
 takes to bring its tiles, and a reload with a warm cache. Each run has a cold cache of its own.
 
-Leaflet comes from a local copy instead of the CDN (Bench.cdn), so the network stays out of the numbers."""
+The original apps load Leaflet from a CDN: it comes from a local copy instead (Bench.cdn), so the network stays out of
+the numbers. Hyrule Progress serves its own map library (OpenLayers, bundled by bun)."""
 
 import json
 import statistics
@@ -18,6 +19,19 @@ SETTLE_LIMIT_S = 30
 # never reports finished): not what a player waits for.
 POLLED = ('/api/live', '/api/update', '/api/game', '/api/prefs')
 MEDIANS = ('dom_ms', 'load_ms', 'settled_ms', 'move_ms', 'warm_reload_ms', 'requests', 'kb', 'move_requests')
+
+
+# Leaflet (the original apps) or OpenLayers (Hyrule Progress): the same zoom and pans, in screen pixels.
+MOVE_JS = """pans => {
+  if (map.panBy) {
+    map.setZoom(map.getMaxZoom() - 1, {animate: false});
+    for (const p of pans) map.panBy(p, {animate: false});
+    return;
+  }
+  const view = map.getView();
+  view.setResolution(view.getMinResolution() * 2);  // one zoom step below the closest, as in Leaflet
+  for (const [dx, dy] of pans) view.adjustCenter([dx * view.getResolution(), -dy * view.getResolution()]);
+}"""
 
 
 def counted(req: Request) -> bool:
@@ -74,9 +88,7 @@ def _local_cdn(cdn: Path):
 
 def _move_map(page: Page) -> None:
     """Zoom to the most detailed tiles and pan both ways: tiles nobody has asked for yet."""
-    page.evaluate('void map.setZoom(map.getMaxZoom() - 1, {animate: false})')
-    page.evaluate('void map.panBy([600, 300], {animate: false})')
-    page.evaluate('void map.panBy([-1200, -200], {animate: false})')
+    page.evaluate(MOVE_JS, [[600, 300], [-1200, -200]])
 
 
 def _open(page: Page, url: str, net: Network) -> dict:

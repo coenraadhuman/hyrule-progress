@@ -1,5 +1,8 @@
 'use strict';
 
+// The map library is bundled from package.json (docs/development.md): a source run without it says so.
+if (typeof ol === 'undefined') throw new Error('vendor/ol.js is missing: run bun install, then bun run build:web');
+
 // ---------- the app's own words ----------
 // In the same language as the game text (Settings -> Language; follows the PC port by default). The server merges
 // web/i18n/<code>.json over English (USen.json), the source and the fallback for anything missing, and the shown
@@ -157,8 +160,6 @@ const layerNote = y => (GAME.layers.length > 1 ? ` · ${esc(layerName(layerOf(y)
 // what setup built from the shown game's files (core/server.py asset_file): per game, so the browser's cache keeps
 // each game's own tiles and icons
 const ASSETS = `/assets/${GAME.id}`;
-const toLatLng = p => [-(SIZE / 2 + p.z / 8), SIZE / 2 + p.x / 8];
-const fromLatLng = ll => ({ x: (ll.lng - SIZE / 2) * 8, z: (-ll.lat - SIZE / 2) * 8 });
 const fmtTime = s => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? t('time.hm', { h, m }) : t('time.m', { m }); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // A button per map layer (sky, surface, depths), for a game with more than one
@@ -166,54 +167,69 @@ if (GAME.layers.length > 1) $('#play-game').insertAdjacentHTML('beforebegin', GA
   `<button data-layer="${l}"><img src="/icons/${l}.svg" data-icon="${l}" alt=""><span>${esc(layerName(l))}</span></button>`).join(''));
 
 // ---------- map ----------
-const map = L.map('map', { crs: L.CRS.Simple, minZoom: -1.5, maxZoom: 3, zoomSnap: 0.25, attributionControl: false, zoomControl: true });
-const bounds = [[-SIZE, 0], [0, SIZE]];
-const overlays = {};
-// Map built from the game's own map tiles: 12 x 10 tiles of 1000 world units = 125 units in this 1500 px space,
-// rows start 125 px down (z -5000). Three detail levels: 300 px tiles zoomed out, 840 px tiles zoomed in, and the
-// game's own 3000 px tiles closest in, cut into 4 x 4 pieces of 750 px (maptiles.PIECES). A level cut into n x n
-// pieces is a layer whose native zoom is log2(n): there a 125 px tile is one piece, and the rows start n tiles down.
-const GameTiles = L.TileLayer.extend({
-  // ?v=: a new URL after the tiles are redrawn, so the browser doesn't keep showing cached old tiles
-  getTileUrl(c) { return `${ASSETS}/tiles/${this.options.layerName}/${this.options.lod}/${c.x}-${c.y - this.options.pieces}.webp?v=${state.tileStamp}`; },
+// OpenLayers, bundled by bun from tools/ol_bundle.js into vendor/ol.js (the global `ol`). The map is a SIZE x SIZE
+// square of map units: the game's x and z divided by 8 around its middle, north up (OpenLayers' y grows up, so a
+// point's y is minus its row). Zooms here are powers of two of screen pixels per map unit (0: a pixel a unit, 3: 8
+// pixels a unit), the view's resolution being map units per pixel: zoom = -log2(resolution).
+const toXY = p => [SIZE / 2 + p.x / 8, -(SIZE / 2 + p.z / 8)];
+const fromXY = c => ({ x: (c[0] - SIZE / 2) * 8, z: (-c[1] - SIZE / 2) * 8 });
+const ZOOM_MIN = -1.5;
+const resOf = z => 2 ** -z;
+const BOUNDS = [0, -SIZE, SIZE, 0];
+const PROJ = new ol.Projection({ code: 'hyrule', units: 'pixels', extent: BOUNDS });
+// (made again once the tiles say how far in the map can zoom: setupBaseMaps)
+const makeView = (maxZoom, center = [SIZE / 2, -SIZE / 2], resolution = resOf(ZOOM_MIN)) => new ol.View({
+  projection: PROJ, center, resolution, maxResolution: resOf(ZOOM_MIN), minResolution: resOf(maxZoom),
+  constrainResolution: false, enableRotation: false, extent: ol.buffer(BOUNDS, SIZE * 0.2), showFullExtent: true });
+let view = makeView(3);
+const map = new ol.Map({ target: 'map', view, controls: ol.defaultControls({ attribution: false, rotate: false }),
+  interactions: ol.defaultInteractions({ altShiftDragRotate: false, pinchRotate: false }) });
+const mapEl = map.getTargetElement();
+const getZoom = () => -Math.log2(view.getResolution());
+const pixelOf = xy => map.getPixelFromCoordinate(xy);
+const flyTo = (xy, z, seconds) => view.animate({ center: xy, resolution: resOf(z), duration: seconds * 1000 });
+// What Leaflet called zoomend and dragstart / dragend: OpenLayers says moveend after every move and pointerdrag at
+// every step of a drag.
+const onZoomEnd = [], onDragStart = [], onDragEnd = [];
+let endZoom = null, dragging = false;
+map.on('moveend', () => {
+  if (dragging) { dragging = false; onDragEnd.forEach(f => f()); }
+  const z = getZoom();
+  if (z !== endZoom) { endZoom = z; onZoomEnd.forEach(f => f(z)); }
 });
-// Each more detailed level is added on top from its zoom on: the 840 px tiles where the 300 px ones get blurry,
-// the 3000 px pieces where the 840 px ones do (840 px per 125 units is sharp up to zoom log2(840 / 125) = 2.75).
-// Switched here, not with the layers' minZoom/maxZoom: Leaflet rounds the zoom before checking those, so with
-// quarter-step zooms both layers could be off at once (e.g. 1.25 rounds to 1) and the map went black in places.
-// The less detailed layers stay underneath, so there's no gap while detailed tiles load.
-const DETAIL_LEVELS = [{ lod: '01', from: 1.25 }, { lod: '00', from: 2.75 }];
+map.on('pointerdrag', () => { if (!dragging) { dragging = true; onDragStart.forEach(f => f()); } });
+const overlays = {};
+// The game's own map tiles, cut at setup (maptiles.py): 12 x 10 tiles of 1000 world units (125 map units here), rows
+// starting 125 units down (z -5000), at three detail levels: 300 px tiles, 840 px tiles and the game's own 3000 px
+// tiles cut into 4 x 4 pieces of 750 px (maptiles.PIECES). One tile grid has a level for each: OpenLayers takes the
+// next sharper level as soon as the one shown would be stretched (zDirection -1: 840 px from zoom 1.27, 3000 px from
+// 2.75), and keeps the blurrier tiles on screen while the sharper ones load.
+const TILE_PX = { '02': 300, '01': 840, '00': 750 };
+const TILE_LEVELS = ['02', '01', '00'];   // blurriest first
+const TILE_AREA = [0, -1375, SIZE, -125];
 // The 3000 px level is sharp to zoom log2(3000 / 125) = 4.6; without it (tiles from an older version) the map stops at 3
 const MAX_ZOOM = { withFinest: 5, without: 3 };
 function gameTileLayer(name, meta) {
-  const lods = (meta && meta.lods) || ['02', '01'];
+  const lods = TILE_LEVELS.filter(l => ((meta && meta.lods) || ['02', '01']).includes(l));
   const pieces = (meta && meta.pieces) || {};
-  const layer = (lod, zIndex) => {
-    const n = pieces[lod] || 1, native = Math.log2(n);
-    return new GameTiles('', { layerName: name, lod, pieces: n, zIndex, tileSize: 125, minNativeZoom: native,
-      maxNativeZoom: native, minZoom: -10, maxZoom: 10, noWrap: true,
-      bounds: L.latLngBounds([[-1375, 0], [-125, 1500]]), keepBuffer: 4 });
-  };
-  const group = L.layerGroup([layer('02', 1)]);
-  const detail = DETAIL_LEVELS.filter(d => lods.includes(d.lod)).map((d, i) => ({ ...d, layer: layer(d.lod, i + 2) }));
-  group.syncDetail = () => {
-    for (const d of detail) {
-      const want = map.getZoom() >= d.from;
-      if (want && !group.hasLayer(d.layer)) group.addLayer(d.layer);
-      else if (!want && group.hasLayer(d.layer)) group.removeLayer(d.layer);
-    }
-  };
-  group.maxZoom = lods.includes('00') ? MAX_ZOOM.withFinest : MAX_ZOOM.without;
-  return group;
+  const span = lod => 125 / (pieces[lod] || 1);   // map units across one tile (or piece)
+  const tileGrid = new ol.TileGrid({ origin: [0, TILE_AREA[3]], extent: TILE_AREA,
+    resolutions: lods.map(l => span(l) / TILE_PX[l]), tileSizes: lods.map(l => TILE_PX[l]) });
+  const source = new ol.TileImage({ projection: PROJ, tileGrid, zDirection: -1,
+    // ?v=: a new URL after the tiles are redrawn, so the browser doesn't keep showing cached old tiles
+    tileUrlFunction: ([z, x, y]) => `${ASSETS}/tiles/${name}/${lods[z]}/${x}-${y}.webp?v=${state.tileStamp}` });
+  const layer = new ol.TileLayer({ source, preload: 1, visible: false, zIndex: 0 });
+  layer.maxZoom = lods.includes('00') ? MAX_ZOOM.withFinest : MAX_ZOOM.without;
+  return layer;
 }
-map.on('zoomend', () => { const o = overlays[state.layer]; if (o && o.syncDetail) o.syncDetail(); });
 async function setupBaseMaps() {
   let meta = null;
   try { meta = await getJSON(`${ASSETS}/tiles/meta.json`); } catch {}
   state.tileStamp = meta ? (meta.built || meta.version || 1) : 1;
   // tiles drawn from the player's game files at setup; without them the map stays blank but markers still work
-  for (const l of GAME.layers) overlays[l] = gameTileLayer(l, meta);
-  map.setMaxZoom(overlays.surface.maxZoom);
+  for (const l of GAME.layers) { overlays[l] = gameTileLayer(l, meta); map.addLayer(overlays[l]); }
+  view = makeView(overlays.surface.maxZoom, view.getCenter(), view.getResolution());
+  map.setView(view);
   state.mapSource = meta ? 'game' : 'none';
   // Icons taken from the player's own game files (build_icons.py); the app's own SVGs otherwise.
   try {
@@ -222,21 +238,16 @@ async function setupBaseMaps() {
     state.iconStamp = m.built || 0;   // new URL after a rebuild, so the browser doesn't keep old cached icons
   } catch {}
   document.querySelectorAll('#layers img[data-icon]').forEach(img => { img.src = iconSrc(img.dataset.icon); });
+  await buildSprites();
 }
 const iconSrc = name => (state.gameIcons && state.gameIcons.has(name)
   ? `${ASSETS}/gameicons/${name}.png?v=${state.iconStamp}` : `/icons/${name}.svg`);
-map.fitBounds(bounds);
-map.setMaxBounds(L.latLngBounds(bounds).pad(0.2));
-const markerLayer = L.layerGroup().addTo(map);
-const questLayer = L.layerGroup().addTo(map);
-const scaleIcons = () => {
-  const z = map.getZoom(); // -1.5 (whole map) .. 5 (3 with tiles from an older version)
-  const s = z <= -1 ? 0.5 : z <= 0 ? 0.65 : z <= 1 ? 0.85 : z <= 2 ? 1 : 1.15;
-  map.getContainer().style.setProperty('--s', s);
-  // which place names show (style.css: #map.lt<n> shows .place.t<n>)
-  LABEL_ZOOM.forEach((from, i) => map.getContainer().classList.toggle('lt' + (i + 1), z >= from));
-  declutterLabels();
-};
+view.fit(BOUNDS);
+// the markers' size at this zoom: -1.5 (whole map) .. 5 (3 with tiles from an older version); also --s for the HTML ones
+const scaleAt = z => (z <= -1 ? 0.5 : z <= 0 ? 0.65 : z <= 1 ? 0.85 : z <= 2 ? 1 : 1.15);
+const iconScale = () => scaleAt(getZoom());
+const FONT = getComputedStyle(document.body).fontFamily;
+
 // ---------- place names ----------
 // Text on the map, like the game's own map: the big places from mid zoom, the rest as you zoom in (tier n shows from
 // LABEL_ZOOM[n - 1] on): which places and at what tier, the game's own (game.js labelCats).
@@ -246,20 +257,49 @@ const LABEL_CATS = GAME.labelCats;
 // [from, below] this map's zoom. The 8 regions only on the zoomed-out map, like the game; they win over other names
 // there (rank 0), the rest give way to the place names (rank 5).
 const REGION_ZOOM = { 1: [-Infinity, 0.5], 2: [-0.75, 1.5], 4: [0.5, Infinity], 8: [1.5, Infinity] };
-const regionShown = (m, z) => z >= m._zoom[0] && z < m._zoom[1];
-// Under the markers and never clickable: a click goes through to the marker (and the stacked-marker list) below.
-map.createPane('labels').style.zIndex = 550;
-const labelLayer = L.layerGroup().addTo(map);
+// How each kind of name looks: [weight, size in px at --s 1 (size + grow * --s), colour, italic].
+const LABEL_LOOK = {
+  t1: [700, 11, 3, '#fff6dd'], t2: [600, 10, 2, '#f6efdc'], t3: [600, 9, 2, '#f6efdc'], t4: [500, 9, 2, '#e2dccb'],
+  r1: [700, 17, 0, '#f3dfa8'], r2: [600, 11, 2, '#f3dfa8'], region: [500, 9, 2, '#ece3c8'],
+};
+const LABEL_HALO = new ol.Stroke({ color: 'rgba(0, 0, 0, 0.85)', width: 3 });
+// Places close together (Rito Village and its stable, Voo Lota Shrine by Warbler's Nest) would print their names on
+// top of each other: OpenLayers leaves out a name that overlaps one of a bigger tier (a higher zIndex), or an earlier
+// one of its own.
+// (The canvas layers here, names, paths and your own markers, are drawn again when a drag or zoom ends, as OpenLayers
+// does by default; meanwhile their last picture moves with the map. Drawing them at every frame, deciding again which
+// of ~700 names fit, made dragging slower on a slow processor than Leaflet's.)
+const labelSource = new ol.VectorSource();
+const labelLayer = new ol.VectorLayer({ source: labelSource, declutter: true, zIndex: 5, style: labelStyle });
+map.addLayer(labelLayer);
+function labelStyle(f, resolution) {
+  const lb = f.get('label'), z = -Math.log2(resolution);
+  if (lb.zoom ? !(z >= lb.zoom[0] && z < lb.zoom[1]) : z < LABEL_ZOOM[lb.tier - 1]) return null;
+  const s = scaleAt(z);
+  lb.styles = lb.styles || {};
+  if (!lb.styles[s]) {
+    const [weight, size, grow, color] = LABEL_LOOK[lb.look];
+    const italic = lb.kind === 'water' || lb.kind === 'lava';
+    const fill = lb.kind === 'water' ? '#a9d4f5' : lb.kind === 'lava' ? '#ffb38a' : color;
+    lb.styles[s] = new ol.Style({ zIndex: 10 - lb.tier, text: new ol.Text({
+      text: lb.look === 'r1' ? lb.text.toUpperCase() : lb.text, fill: new ol.Fill({ color: fill }), stroke: LABEL_HALO,
+      font: `${italic ? 'italic ' : ''}${weight} ${size + grow * s}px ${FONT}`,
+      // a place's name just under its marker (which grows with the zoom); a region's centred on its spot
+      textBaseline: lb.zoom ? 'middle' : 'top', offsetY: lb.zoom ? 0 : 11 * s + 1 }) });
+  }
+  return lb.styles[s];
+}
 let labelKey = null;
 function renderLabels() {
   const on = !!state.data && !state.off.has(NAMES);
   const key = on ? `${state.layer}|${state.mystery}|${state.progress ? `${state.progress.slot}:${state.progress.mtime}` : ''}` : 'off';
   if (key === labelKey) return;
   labelKey = key;
-  labelLayer.clearLayers();
+  labelSource.clear();
   if (!on) return;
   const done = state.progress ? state.progress.done : {};
   const found = (state.progress && state.progress.found) || {};
+  const out = [];
   for (const cat of CATS) {
     const tier = LABEL_CATS[cat.key];
     if (!tier) continue;
@@ -269,153 +309,141 @@ function renderLabels() {
       // only on its own layer (sky / surface / depths), like the markers; spoiler-free: a place not visited or
       // found yet keeps its name to itself, like its ? marker
       if (!n || !o.display_name || layerOf(o.position.y) !== state.layer || (state.mystery && !d[i] && !f[i])) return;
-      const m = L.marker(toLatLng(o.position), { pane: 'labels', interactive: false, keyboard: false,
-        icon: L.divIcon({ className: `place t${n}`, html: `<span>${esc(tData(o.display_name))}</span>`, iconSize: [0, 0] }) });
-      m._tier = n;
-      labelLayer.addLayer(m);
+      out.push(new ol.Feature({ geometry: new ol.Point(toXY(o.position)),
+        label: { text: tData(o.display_name), tier: n, look: 't' + n } }));
     });
   }
   for (const r of state.data.region_names || []) {
-    const m = L.marker(toLatLng(r.position), { pane: 'labels', interactive: false, keyboard: false,
-      icon: L.divIcon({ className: `region r${r.level} k-${r.kind}`, html: `<span>${esc(r.name)}</span>`, iconSize: [0, 0] }) });
-    m._zoom = REGION_ZOOM[r.level] || REGION_ZOOM[4];
-    m._tier = r.level === 1 ? 0 : 5;
-    labelLayer.addLayer(m);
+    out.push(new ol.Feature({ geometry: new ol.Point(toXY(r.position)), label: { text: r.name, kind: r.kind,
+      zoom: REGION_ZOOM[r.level] || REGION_ZOOM[4], tier: r.level === 1 ? 0 : 5,
+      look: r.level === 1 ? 'r1' : r.level === 2 ? 'r2' : 'region' } }));
   }
-  declutterLabels();
+  labelSource.addFeatures(out);
 }
-// Places close together (Rito Village and its stable, Voo Lota Shrine by Warbler's Nest) would print their names on
-// top of each other: at each zoom, a name that overlaps one of a bigger tier (or an earlier one of its own) is left out.
-function declutterLabels() {
-  const z = map.getZoom(), shown = [];
-  labelLayer.eachLayer(m => {
-    if (!m._icon) return;
-    m._icon.classList.remove('hid');
-    const on = m._zoom ? regionShown(m, z) : z >= LABEL_ZOOM[m._tier - 1];
-    if (m._zoom) m._icon.classList.toggle('on', on);
-    if (on) shown.push(m);
-  });
-  if (!shown.length) return;
-  shown.sort((a, b) => a._tier - b._tier);
-  const top = 11 * (parseFloat(map.getContainer().style.getPropertyValue('--s')) || 1) + 1;
-  const boxes = shown.map(m => {   // all reads first, then all writes: one layout
-    const sp = m._icon.firstChild, p = map.latLngToLayerPoint(m.getLatLng()), w = sp.offsetWidth / 2;
-    if (m._zoom) return [p.x - w, p.y - sp.offsetHeight / 2, p.x + w, p.y + sp.offsetHeight / 2];   // centred on the spot
-    return [p.x - w, p.y + top, p.x + w, p.y + top + sp.offsetHeight];
-  });
-  const kept = [];
-  shown.forEach((m, i) => {
-    const b = boxes[i];
-    if (kept.some(k => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1])) m._icon.classList.add('hid');
-    else kept.push(b);
-  });
+const pathSource = new ol.VectorSource();
+map.addLayer(new ol.VectorLayer({ source: pathSource, zIndex: 4 }));
+// a dashed line, as Leaflet's polylines were: [colour, width, opacity, dash]
+function line(xys, color, width, opacity, dash) {
+  const f = new ol.Feature(new ol.LineString(xys));
+  f.setStyle(new ol.Style({ stroke: new ol.Stroke({ color: withAlpha(color, opacity), width, lineDash: dash }) }));
+  return f;
 }
-map.on('zoomend', scaleIcons);
-scaleIcons();
-const pathLayer = L.layerGroup().addTo(map);
+// a dot on a Korok's flower trail
+const FLOWER = new ol.Style({ image: new ol.CircleStyle({ radius: 2.5, fill: new ol.Fill({ color: '#f5a3d0' }) }) });
+function flower(xy) {
+  const f = new ol.Feature(new ol.Point(xy));
+  f.setStyle(FLOWER);
+  return f;
+}
+const withAlpha = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
 // In spoiler-free mode all ? markers are shown or hidden together, under this key in state.off: one filter per
 // category would tell which ? is a Korok and which a chest. The category filters then only apply to what's found.
 const UNK = 'undiscovered';
-// All map markers (icons and ? alike) are drawn on one canvas, not as HTML elements: with every category on, the
-// thousands of markers as HTML made the map lag on every pan and zoom. Above the place names, under the quest and
-// Link markers (still HTML, and few).
-map.createPane('icons').style.zIndex = 560;
-const markerRenderer = L.canvas({ padding: 0.3, pane: 'icons' });
-const iconScale = () => parseFloat(map.getContainer().style.getPropertyValue('--s')) || 1;
-const unkRadius = () => 10 * iconScale();
-// the size markers grow to under the mouse or when lit up from a stacked-marker list
-const HOVER = 1.35;
-// icon pictures, loaded once; the canvas is redrawn when one arrives
-const iconImgs = {};
-let imgRedraw = 0;
-function iconImg(name) {
-  const src = iconSrc(name);
-  let im = iconImgs[src];
-  if (!im) {
-    im = iconImgs[src] = new Image();
-    im.onload = () => {
-      if (!imgRedraw) imgRedraw = requestAnimationFrame(() => { imgRedraw = 0; if (markerRenderer._map) markerRenderer._redraw(); });
-    };
-    im.src = src;
-  }
-  return im;
-}
-// One marker on the canvas: the category's icon at its size times the zoom's scale, faded with a ✓ when done, a …
-// when found; clicks and hovers within the icon (Leaflet's canvas hit test uses the radius, half the icon).
-const IconMarker = L.CircleMarker.extend({
-  options: { stroke: false, fill: false },
-  initialize(latlng, options) {
-    L.CircleMarker.prototype.initialize.call(this, latlng, { ...options, radius: options.size / 2 * iconScale() });
-    this.on('mouseover', () => { this._hover = true; this.bringToFront(); this.redraw(); });
-    this.on('mouseout', () => { this._hover = false; this.redraw(); });
-  },
-  // room for the hover size and the badge, so the canvas clears and redraws all of it
-  _updateBounds() {
-    const r = this._radius * HOVER + 8;
-    this._pxBounds = new L.Bounds(this._point.subtract([r, r]), this._point.add([r, r]));
-  },
-  _updatePath() {
-    const rd = this._renderer;
-    if (!rd._drawing || this._empty()) return;
-    const ctx = rd._ctx, p = this._point, o = this.options;
-    const big = this._hover || this._lit;
-    const s = this._radius * 2 * (big ? HOVER : 1);
-    const im = iconImg(o.icon);
-    if (this._lit) {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, s / 2 + 3, 0, 2 * Math.PI);
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-    if (im.complete && im.naturalWidth) {
-      ctx.globalAlpha = o.done ? 0.5 : 1;
-      ctx.drawImage(im, p.x - s / 2, p.y - s / 2, s, s);
-      ctx.globalAlpha = 1;
-    }
-    if (o.done || o.found) {
-      const br = 6, c = p.add([s / 2 - 2, s / 2 - 2]);
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, br, 0, 2 * Math.PI);
-      ctx.fillStyle = o.done ? DONE_COLOR : '#6fd3c2';
-      ctx.fill();
-      ctx.fillStyle = '#0b1a0b';
-      ctx.font = `700 ${o.done ? 9 : 10}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(o.done ? '✓' : '…', c.x, o.done ? c.y + 0.5 : c.y - 2);
-    }
-  },
-});
+
+// ---------- markers ----------
+// All collectible markers (icons and ? alike) are drawn by the GPU (a WebGL layer), each a picture from one sprite
+// sheet made here from the icons: every icon as it is, faded with a ✓ badge when done, and with a … badge when found,
+// plus the ? of spoiler-free mode. Above the place names, under your own markers and the HTML ones (quest steps,
+// outfit sources, Link, the target). A marker's size is its icon's (cat.size) times the zoom's scale (scaleAt).
+const SPRITE = 64, SPRITE_ICON = 48, SPRITE_COLS = 16;   // a picture's cell, the icon in it, cells per row
+const UNK_SIZE = 20;   // a ? marker is this size at scale 1
+const SPRITE_KINDS = ['plain', 'done', 'found'];
+const sprites = { canvas: null, at: {}, url: null };   // at: 'icon|kind' or '?' -> [x, y] in the sheet
 const DONE_COLOR = getComputedStyle(document.documentElement).getPropertyValue('--done').trim() || '#7ccf7a';
-const iconMarker = (cat, latlng, done, found) => new IconMarker(latlng, { renderer: markerRenderer, icon: cat.icon,
-  size: cat.size || 24, done, found });
-// icons and ? markers follow the zoom's scale (scaleIcons sets --s on zoomend, before this): set the sizes, then one redraw
-map.on('zoomend', () => {
-  const s = iconScale(), r = unkRadius();
-  markerLayer.eachLayer(m => {
-    m._radius = m.options.radius = m instanceof IconMarker ? m.options.size / 2 * s : r;
-    if (m._map) m._project();
+const loadImage = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+async function buildSprites() {
+  const icons = [...new Set(CATS.map(c => c.icon))];
+  const images = await Promise.all(icons.map(i => loadImage(iconSrc(i))));
+  const cells = icons.flatMap(i => SPRITE_KINDS.map(k => `${i}|${k}`)).concat('?');
+  const cv = document.createElement('canvas');
+  cv.width = SPRITE * SPRITE_COLS;
+  cv.height = SPRITE * Math.ceil(cells.length / SPRITE_COLS);
+  const ctx = cv.getContext('2d');
+  cells.forEach((cell, n) => {
+    const x = (n % SPRITE_COLS) * SPRITE, y = Math.floor(n / SPRITE_COLS) * SPRITE;
+    sprites.at[cell] = [x, y];
+    if (cell === '?') return drawUnk(ctx, x + SPRITE / 2, y + SPRITE / 2, SPRITE_ICON / 2);
+    const [icon, kind] = cell.split('|');
+    drawIcon(ctx, images[icons.indexOf(icon)], x + SPRITE / 2, y + SPRITE / 2, kind);
   });
-  if (markerRenderer._map) markerRenderer._redraw();
-});
-const UnkMarker = L.CircleMarker.extend({
-  _updatePath() {
-    const r = this._renderer;
-    r._updateCircle(this);
-    if (!r._drawing || this._empty()) return;
-    const ctx = r._ctx, p = this._point;
-    ctx.fillStyle = '#f1ead6';
-    ctx.font = `800 ${Math.round(this._radius * 1.25)}px system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('?', p.x, p.y + 1);
-  },
-});
-const unkMarker = latlng => new UnkMarker(latlng, { renderer: markerRenderer, radius: unkRadius(), color: '#c9c2ae', weight: 1.5,
-  fillColor: '#3a3f46', fillOpacity: 1 });
+  sprites.canvas = cv;
+  sprites.url = cv.toDataURL();
+  markerLayer = makeMarkerLayer();
+}
+function drawIcon(ctx, im, cx, cy, kind) {
+  const s = SPRITE_ICON, k = s / 24;   // (the badge was drawn for a 24 px icon)
+  if (im) {
+    ctx.globalAlpha = kind === 'done' ? 0.5 : 1;
+    ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s);
+    ctx.globalAlpha = 1;
+  }
+  if (kind === 'plain') return;
+  const done = kind === 'done', bx = cx + s / 2 - 2 * k, by = cy + s / 2 - 2 * k;
+  ctx.beginPath();
+  ctx.arc(bx, by, 6 * k, 0, 2 * Math.PI);
+  ctx.fillStyle = done ? DONE_COLOR : '#6fd3c2';
+  ctx.fill();
+  ctx.fillStyle = '#0b1a0b';
+  ctx.font = `700 ${(done ? 9 : 10) * k}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(done ? '✓' : '…', bx, done ? by + 0.5 * k : by - 2 * k);
+}
+function drawUnk(ctx, cx, cy, r) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 2, 0, 2 * Math.PI);
+  ctx.fillStyle = '#3a3f46';
+  ctx.fill();
+  ctx.lineWidth = 1.5 * r / 10;
+  ctx.strokeStyle = '#c9c2ae';
+  ctx.stroke();
+  ctx.fillStyle = '#f1ead6';
+  ctx.font = `800 ${Math.round(r * 1.25)}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('?', cx, cy + r / 10);
+}
+const markerSource = new ol.VectorSource();
+let markerLayer = null;
+function makeMarkerLayer() {
+  if (markerLayer) map.removeLayer(markerLayer);
+  const scale = ['*', ['var', 's'], ['get', 'k']];
+  const layer = new ol.WebGLVectorLayer({ source: markerSource, zIndex: 6, disableHitDetection: true,
+    variables: { s: iconScale() }, style: {
+      'icon-src': sprites.url, 'icon-width': sprites.canvas.width, 'icon-height': sprites.canvas.height,
+      'icon-size': [SPRITE, SPRITE], 'icon-offset': ['array', ['get', 'ax'], ['get', 'ay']],
+      'icon-scale': ['array', scale, scale] } });
+  map.addLayer(layer);
+  return layer;
+}
+// a marker's picture in the sheet and its size: what its feature carries for the WebGL layer
+function spriteFeature(xy, cell, size) {
+  const [ax, ay] = sprites.at[cell] || sprites.at['?'];
+  return new ol.Feature({ geometry: new ol.Point(xy), ax, ay, k: size / SPRITE_ICON });
+}
 const unkRows = o => `<div class="row">${esc(t('mystery.pop'))}${layerNote(o.position.y)}</div>
   <div class="row">x ${Math.round(o.position.x)} · y ${Math.round(o.position.y)} · z ${Math.round(o.position.z)}</div>`;
+// the size markers grow to under the mouse or when lit up from a stacked-marker list
+const HOVER = 1.35;
+// The marker under the mouse and the one lit up from a stacked-marker list, drawn again bigger on top (the lit one
+// with a white ring): a small canvas layer, so the GPU's marker layer never has to change for a hover.
+const hiSource = new ol.VectorSource();
+map.addLayer(new ol.VectorLayer({ source: hiSource, zIndex: 8 }));
+let hovered = null, lit = null;
+function renderHighlight() {
+  hiSource.clear();
+  for (const it of new Set([hovered, lit])) {
+    if (!it || !it.picture) continue;
+    const r = it.size * iconScale() * HOVER / 2, f = new ol.Feature(new ol.Point(it.xy));
+    const styles = [new ol.Style({ image: it.picture(it.size * iconScale() * HOVER) })];
+    if (it === lit) styles.unshift(new ol.Style({ image: new ol.CircleStyle({ radius: r + 3, stroke: new ol.Stroke({ color: '#fff', width: 2 }) }) }));
+    f.setStyle(styles);
+    hiSource.addFeature(f);
+  }
+}
+// a picture from the sprite sheet at `px` pixels across
+const spritePicture = cell => px => new ol.Icon({ img: sprites.canvas, size: [SPRITE, SPRITE],
+  offset: sprites.at[cell] || sprites.at['?'], scale: px / SPRITE_ICON });
 
 // one of a kind, for names of markers without one of their own (Korok seed: Lift the rock, ...)
 const SINGULAR = Object.fromEntries(GAME.singular.map(k => [k, t('one.' + k)]));
@@ -458,68 +486,126 @@ function popupRows(cat, o, done, found) {
     <div class="row">x ${Math.round(p.x)} · y ${Math.round(p.y)} · z ${Math.round(p.z)}</div>`;
 }
 
+// ---------- popups ----------
+// One popup at a time, as Leaflet had, in an OpenLayers overlay (style.css: .popup). It closes with its ×, a click on
+// the map or another popup, and then lets go of the marker a stacked-marker list lit up.
+const popupEl = document.createElement('div');
+popupEl.innerHTML = '<button type="button" class="popup-close" aria-label="×">×</button><div class="popup-body"></div><div class="popup-tip"></div>';
+const popupBody = popupEl.querySelector('.popup-body');
+const popup = new ol.Overlay({ element: popupEl, positioning: 'bottom-center', stopEvent: true,
+  autoPan: { animation: { duration: 250 }, margin: 20 } });
+map.addOverlay(popup);
+let popupOwner = null;   // what it shows, to keep up to date: 'player' (Link's, while he moves)
+popupEl.querySelector('.popup-close').onclick = () => closePopup();
+// `above`: how far above the spot the tip ends (a marker's radius); maxHeight scrolls a long list
+function openPopup(xy, content, { above = 0, className = '', maxHeight = 0, minWidth = 50, closeButton = true, owner = null } = {}) {
+  closePopup();
+  popupOwner = owner;
+  popupEl.className = `popup ${className}`;
+  popupEl.querySelector('.popup-close').hidden = !closeButton;
+  if (typeof content === 'string') popupBody.innerHTML = content; else popupBody.replaceChildren(content);
+  popupBody.style.maxHeight = maxHeight ? `${maxHeight}px` : '';
+  popupBody.style.minWidth = `${minWidth}px`;
+  popup.setOffset([0, -above - 1]);
+  popup.setPosition(xy);
+}
+function closePopup() {
+  if (!popup.getPosition()) return;
+  popup.setPosition(undefined);
+  popupOwner = null;
+  lightMarker(null);
+}
+// your own markers' titles, under the mouse
+const tipEl = document.createElement('div');
+tipEl.className = 'map-tip';
+const tip = new ol.Overlay({ element: tipEl, positioning: 'bottom-center', stopEvent: false });
+map.addOverlay(tip);
+function showTip(it) {
+  if (!it || !it.tip) { tip.setPosition(undefined); return; }
+  tipEl.textContent = it.tip;
+  tip.setOffset([0, -itemRadius(it) - 4]);
+  tip.setPosition(it.xy);
+}
+
 // ---------- stacked markers ----------
 // Markers that sit on top of each other (a chest on a Korok's rock, a side quest next to a shrine) can't all be
 // clicked. So a click looks for every marker drawn near the clicked one: one alone opens its own popup, several open
-// one list, a row per marker that expands to that marker's details. Each marker carries what the list needs in _st:
-// { icon: html, name, st: 'yes' | 'found' | 'no' | '' (status dot), body: () => html (details), pop?: () => html,
-//   kind?: what it is (Treasure chest), note?: what sets it apart from others of its kind (Bomb Arrow x5),
-//   at?: {x, y, z} where it is in the game (else worked out from the marker, without a height),
+// one list, a row per marker that expands to that marker's details. Every marker is an item:
+// { xy, size: px across at scale 1, st, picture?: px => its image (drawn on a canvas: the collectibles and your own
+//   markers), el?: its HTML element (quest steps, outfit sources), tip?: text under the mouse }.
+// st is what the list needs: { icon: html, name, st: 'yes' | 'found' | 'no' | '' (status dot), body: () => html
+//   (details), pop?: () => html, kind?: what it is (Treasure chest), note?: what sets it apart from others of its kind
+//   (Bomb Arrow x5), at?: {x, y, z} where it is in the game (else worked out from the marker, without a height),
 //   start?: {x, y, z} where its puzzle starts (a Korok race or flower trail) }.
-const stackLayers = () => [markerLayer, questLayer, outfitLayer, mineLayer];
-function stackable(m, st) {
-  if (!st.at) { const g = fromLatLng(m.getLatLng()); st.at = { x: g.x, y: null, z: g.z }; }
-  m._st = st;
-  return m.on('click', stackClick);
+const items = { markers: [], mine: [], quests: [], outfits: [] };
+const stackLists = () => [items.markers, items.quests, items.outfits, items.mine];
+function stackable(it, st) {
+  if (!st.at) { const g = fromXY(it.xy); st.at = { x: g.x, y: null, z: g.z }; }
+  it.st = st;
+  return it;
 }
-function popAnchor(m) {
-  if (m instanceof L.CircleMarker) return L.point(0, -m.getRadius());
-  const o = m.options.icon.options;
-  return L.point(o.popupAnchor && (o.popupAnchor[0] || o.popupAnchor[1]) ? o.popupAnchor : [0, -(o.iconSize ? o.iconSize[1] / 2 : 11)]);
+const itemRadius = it => (it.el ? it.size / 2 : it.size * iconScale() / 2);
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// The drawn marker on top at a pixel: your own markers over the collectibles, and of those the last drawn (the
+// furthest south). (The HTML ones take their own clicks.)
+function itemAt(px) {
+  for (const list of [items.mine, items.markers]) {
+    for (let i = list.length - 1; i >= 0; i--) if (distance(pixelOf(list[i].xy), px) <= itemRadius(list[i])) return list[i];
+  }
+  return null;
 }
-const openAt = (m, content, opts) =>
-  L.popup({ offset: L.point(0, 7).add(popAnchor(m)), ...opts }).setLatLng(m.getLatLng()).setContent(content).openOn(map);
-function stackClick(e) {
-  const m = e.target;
-  const c = map.latLngToContainerPoint(m.getLatLng());
-  const r = 16 * (parseFloat(map.getContainer().style.getPropertyValue('--s')) || 1);
+const openAt = (m, content, opts) => openPopup(m.xy, content, { above: itemRadius(m) - 7, ...opts });
+function stackClick(m) {
+  const c = pixelOf(m.xy), r = 16 * iconScale();
   const hits = [];
-  for (const g of stackLayers()) g.eachLayer(o => {
-    if (!o._st) return;
-    const d = map.latLngToContainerPoint(o.getLatLng()).distanceTo(c);
+  for (const list of stackLists()) for (const o of list) {
+    if (!o.st) continue;
+    const d = distance(pixelOf(o.xy), c);
     if (d <= r) hits.push([o === m ? -1 : d, o]);
-  });
-  if (hits.length < 2) return openAt(m, m._st.pop ? m._st.pop() + placeActions(m._st) : `<div class="pop"><h3>${esc(m._st.name)}</h3>${m._st.body()}${placeActions(m._st)}</div>`);
+  }
+  if (hits.length < 2) return openAt(m, m.st.pop ? m.st.pop() + placeActions(m.st) : `<div class="pop"><h3>${esc(m.st.name)}</h3>${m.st.body()}${placeActions(m.st)}</div>`);
   hits.sort((a, b) => a[0] - b[0]);
   openAt(m, stackList(hits.map(h => h[1])), { maxHeight: 360, minWidth: 220, className: 'stack-popup' });
 }
 // Hover a row (or open it) and its marker lights up on the map, so it's clear which icon the row is.
-let stackLit = null;
 function lightMarker(m) {
-  if (stackLit === m) return;
-  if (stackLit) {
-    if (stackLit instanceof IconMarker) { stackLit._lit = false; stackLit.redraw(); }
-    else if (stackLit instanceof L.CircleMarker) stackLit.setStyle({ color: '#c9c2ae', weight: 1.5 });
-    else { stackLit.setZIndexOffset(stackLit._stZ || 0); stackLit._icon && stackLit._icon.classList.remove('stack-hl'); }
-  }
-  stackLit = m;
-  if (!m) return;
-  if (m instanceof IconMarker) { m._lit = true; m.bringToFront(); m.redraw(); }
-  else if (m instanceof L.CircleMarker) { m.setStyle({ color: '#fff', weight: 3 }); m.bringToFront(); }
-  else { m._stZ = m.options.zIndexOffset; m.setZIndexOffset(20000); m._icon && m._icon.classList.add('stack-hl'); }
+  if (lit === m) return;
+  if (lit && lit.el) { lit.el.classList.remove('stack-hl'); lit.el.parentElement.style.zIndex = lit.z; }
+  lit = m;
+  if (m && m.el) { m.el.classList.add('stack-hl'); m.el.parentElement.style.zIndex = 20000; }
+  renderHighlight();
 }
-map.on('popupclose', () => lightMarker(null));
+// The mouse over a drawn marker: it grows (renderHighlight), shows its title if it has one, and the pointer says it
+// can be clicked. Looked up once a frame at most.
+let hoverFrame = 0, hoverPx = null;
+map.on('pointermove', e => {
+  if (e.dragging) return;
+  hoverPx = e.pixel;
+  if (hoverFrame) return;
+  hoverFrame = requestAnimationFrame(() => {
+    hoverFrame = 0;
+    setHovered(itemAt(hoverPx));
+  });
+});
+map.getViewport().addEventListener('pointerleave', () => setHovered(null));
+function setHovered(it) {
+  mapEl.classList.toggle('over-marker', !!it);
+  if (it === hovered) return;
+  hovered = it;
+  renderHighlight();
+  showTip(it);
+}
 // Rows that would read the same (two chests, two Koroks of one puzzle type) get a word after the name: the kind
 // when the look-alikes are different kinds of thing, else the note (a chest's contents, a Korok's height), else a
 // number. Rows with a name of their own get nothing.
 function stackQualifiers(ms) {
   const out = ms.map(() => '');
   const groups = {};
-  ms.forEach((m, i) => (groups[m._st.name] = groups[m._st.name] || []).push(i));
+  ms.forEach((m, i) => (groups[m.st.name] = groups[m.st.name] || []).push(i));
   for (const g of Object.values(groups)) {
     if (g.length < 2) continue;
-    const kinds = new Set(g.map(i => ms[i]._st.kind || ''));
-    for (const i of g) out[i] = (kinds.size > 1 ? ms[i]._st.kind : ms[i]._st.note) || '';
+    const kinds = new Set(g.map(i => ms[i].st.kind || ''));
+    for (const i of g) out[i] = (kinds.size > 1 ? ms[i].st.kind : ms[i].st.note) || '';
     const seen = {};
     for (const i of g) seen[out[i]] = (seen[out[i]] || 0) + 1;
     const n = {};
@@ -532,7 +618,7 @@ function stackList(ms) {
   const qual = stackQualifiers(ms);
   el.className = 'pop stack';
   el.innerHTML = `<h3>${esc(t('stack.title', { n: ms.length }))}</h3>` + ms.map((m, i) => `<details data-i="${i}">
-    <summary><span class="si">${m._st.icon}</span><span class="nm">${esc(m._st.name)}${qual[i] ? ` <span class="nq">· ${esc(qual[i])}</span>` : ''}</span>${m._st.st ? `<i class="sd ${m._st.st}"></i>` : ''}</summary>
+    <summary><span class="si">${m.st.icon}</span><span class="nm">${esc(m.st.name)}${qual[i] ? ` <span class="nq">· ${esc(qual[i])}</span>` : ''}</span>${m.st.st ? `<i class="sd ${m.st.st}"></i>` : ''}</summary>
     <div class="sb"></div></details>`).join('');
   const rows = [...el.querySelectorAll('details')];
   const openRow = () => rows.find(d => d.open);
@@ -540,7 +626,7 @@ function stackList(ms) {
     const m = ms[d.dataset.i];
     d.addEventListener('toggle', () => {
       if (!d.open) { if (!openRow()) lightMarker(null); return; }
-      d.querySelector('.sb').innerHTML = m._st.body() + placeActions(m._st);
+      d.querySelector('.sb').innerHTML = m.st.body() + placeActions(m.st);
       rows.forEach(o => o !== d && (o.open = false));   // one open at a time
       lightMarker(m);
     });
@@ -552,8 +638,7 @@ function stackList(ms) {
 
 // ---------- render ----------
 function render() {
-  markerLayer.clearLayers();
-  pathLayer.clearLayers();
+  pathSource.clear();
   if (!state.data) return;
   const q = state.tab === 'map' ? state.search.trim().toLowerCase() : '';
   const done = state.progress ? state.progress.done : {};
@@ -579,7 +664,10 @@ function render() {
       if (layerOf(o.position.y) !== state.layer) return;
       // a ? never matches a search: typing "Korok" would show which ones are Koroks
       if (q && (hidden || !`${objName(cat, o)} ${o.display_name || ''}`.toLowerCase().includes(q))) return;
-      const m = hidden ? unkMarker(toLatLng(o.position)) : iconMarker(cat, toLatLng(o.position), isDone, isFound);
+      const xy = toXY(o.position);
+      const m = hidden ? { xy, size: UNK_SIZE, cell: '?' }
+        : { xy, size: cat.size || 24, cell: `${cat.icon}|${isDone ? 'done' : isFound ? 'found' : 'plain'}` };
+      m.picture = spritePicture(m.cell);
       stackable(m, hidden
         ? { icon: '<b class="unk">?</b>', name: t('mystery.label'), st: '', body: () => unkRows(o), at: o.position }
         : { icon: `<img src="${iconSrc(cat.icon)}" alt="">`, name: objName(cat, o), st: cat.track === false ? '' : isDone ? 'yes' : isFound ? 'found' : 'no',
@@ -592,15 +680,20 @@ function render() {
       const path = o.path && (o.path.flowers ? o.path.flowers.map(f => f.position) : o.path.loop || (o.path.start && [o.path.start, o.path.end]));
       // a dragon's routes, in its own colour
       if (o.route && !hidden) for (const r of o.route)
-        pathLayer.addLayer(L.polyline(r.map(([x, z]) => toLatLng({ x, z })), { color: GAME.routeColors[o.kind] || '#9fd3b4', weight: 2, opacity: 0.7, dashArray: '6 6', interactive: false }));
+        pathSource.addFeature(line(r.map(([x, z]) => toXY({ x, z })), GAME.routeColors[o.kind] || '#9fd3b4', 2, 0.7, [6, 6]));
       if (path && !isDone && !hidden) {
-        pathLayer.addLayer(L.polyline(path.map(toLatLng), { color: o.path.loop ? '#f3e39a' : cat.key === 'carry_korok' ? '#e3c27a' : '#6fd3c2', weight: 2, opacity: 0.8, dashArray: '4 4', interactive: false }));
-        if (o.path.flowers) for (const f of path) pathLayer.addLayer(L.circleMarker(toLatLng(f), { radius: 2.5, color: '#f5a3d0', weight: 1, fillOpacity: 1, interactive: false }));
+        pathSource.addFeature(line(path.map(toXY), o.path.loop ? '#f3e39a' : cat.key === 'carry_korok' ? '#e3c27a' : '#6fd3c2', 2, 0.8, [4, 4]));
+        if (o.path.flowers) pathSource.addFeatures(path.map(flower));
       }
     });
   }
   // drawn north to south, so a marker further down the map is on top, as HTML markers were
-  ms.sort((a, b) => b.getLatLng().lat - a.getLatLng().lat).forEach(m => markerLayer.addLayer(m));
+  items.markers = ms.sort((a, b) => b.xy[1] - a.xy[1]);
+  markerSource.clear();
+  if (sprites.canvas) markerSource.addFeatures(ms.map(m => spriteFeature(m.xy, m.cell, m.size)));
+  hovered = null;
+  if (lit && !lit.el) lit = null;   // (it's gone: drawn again)
+  renderHighlight();
   renderMine();
   renderLabels();
   renderPlayer();
@@ -608,8 +701,18 @@ function render() {
 
 // Link's position: live from a running Savage Wind when its control port answers (pushed, see watchLive), else
 // where the game last saved (PlayerStatus.SavePos).
-const playerLayer = L.layerGroup().addTo(map);
-let playerMarker = null, playerMarkerKey = '';
+// One HTML marker (style.css: .mk.player), in an overlay that keeps it on its spot as the map moves; live, it glides
+// between the 4-a-second updates (.player-pin.live).
+const playerEl = document.createElement('div');
+playerEl.innerHTML = '<img alt="">';
+const playerPin = new ol.Overlay({ element: playerEl, positioning: 'center-center', stopEvent: true });
+map.addOverlay(playerPin);
+playerEl.parentElement.classList.add('player-pin');
+playerEl.parentElement.style.zIndex = 10000;
+const PLAYER_SIZE = 30;
+const openPlayerPopup = () => { const p = playerPos(); if (p && playerMarkerKey) openPopup(toXY(p), playerPopup(p), { above: PLAYER_SIZE / 2, owner: 'player' }); };
+playerEl.addEventListener('click', openPlayerPopup);
+let playerMarkerKey = '';
 const playerPos = () => state.live || (state.progress && state.progress.player) || null;
 function playerPopup(p) {
   const when = !state.live && state.progress && state.progress.mtime ? new Date(state.progress.mtime * 1000).toLocaleString(LOCALE) : '';
@@ -623,25 +726,20 @@ function renderPlayer() {
   const key = p && layerOf(p.y) === state.layer ? (state.live ? 'live' : 'saved') : '';
   if (!state.live) setFollow(false);
   renderTarget();
-  if (key && key === playerMarkerKey && playerMarker) {   // same marker: just move it (live updates, 4 a second)
-    playerMarker.setLatLng(toLatLng(p));
-    playerMarker.setPopupContent(playerPopup(p));
+  if (key && key === playerMarkerKey) {   // same marker: just move it (live updates, 4 a second)
+    playerPin.setPosition(toXY(p));
+    if (popupOwner === 'player') { popupBody.innerHTML = playerPopup(p); popup.setPosition(toXY(p)); }
     turnPlayer(p);
-    if (state.follow) map.panTo(toLatLng(p), { animate: true, duration: 0.25, easeLinearity: 1, noMoveStart: true });
+    if (state.follow) view.animate({ center: toXY(p), duration: 250, easing: ol.linear });
     return;
   }
-  playerLayer.clearLayers();
-  playerMarker = null;
   playerMarkerKey = key;
-  if (!key) return;
-  const s = 30;
-  playerMarker = L.marker(toLatLng(p), {
-    icon: L.divIcon({ className: 'mk player' + (state.live ? ' live' : ''), html: `<img src="${iconSrc('player')}" alt="">`,
-      iconSize: [s, s], iconAnchor: [s / 2, s / 2], popupAnchor: [0, -s / 2] }),
-    zIndexOffset: 10000, keyboard: false,
-  });
-  playerMarker.bindPopup(playerPopup(p));
-  playerLayer.addLayer(playerMarker);
+  if (popupOwner === 'player') closePopup();
+  if (!key) { playerPin.setPosition(undefined); return; }
+  playerEl.className = 'mk player' + (state.live ? ' live' : '');
+  playerEl.parentElement.classList.toggle('live', !!state.live);
+  playerEl.querySelector('img').src = iconSrc('player');
+  playerPin.setPosition(toXY(p));
   playerTurn = null;
   turnPlayer(p);
 }
@@ -651,8 +749,8 @@ function renderPlayer() {
 // facing: the arrow then points north.
 let playerTurn = null;
 function turnPlayer(p) {
-  const img = playerMarker && playerMarker.getElement() && playerMarker.getElement().querySelector('img');
-  if (!img) return;
+  if (!playerMarkerKey) return;
+  const img = playerEl.querySelector('img');
   if (typeof p.heading !== 'number') { img.style.transform = ''; playerTurn = null; return; }
   if (playerTurn === null) playerTurn = p.heading;
   else playerTurn += ((p.heading - playerTurn) % 360 + 540) % 360 - 180;
@@ -665,28 +763,34 @@ function turnPlayer(p) {
 // the map (north up). Reached while live (within TARGET_REACHED m): gone, with a note.
 const TARGET_REACHED = 15;
 const TARGET_DY_SHOWN = 15;   // a height difference smaller than this isn't shown
-const targetLayer = L.layerGroup().addTo(map);
+const targetEl = document.createElement('div');
+targetEl.className = 'tgt';
+targetEl.innerHTML = '<i></i>';
+const targetPin = new ol.Overlay({ element: targetEl, positioning: 'center-center', stopEvent: false });
+map.addOverlay(targetPin);
+const targetSource = new ol.VectorSource();
+map.addLayer(new ol.VectorLayer({ source: targetSource, zIndex: 4 }));
 state.target = store.get('target', null);
 function setTarget(tg) {
   state.target = tg;
   store.set('target', tg);
-  map.closePopup();
+  closePopup();
   renderTarget();
 }
 const fmtDist = d => d >= 1000 ? `${(d / 1000).toFixed(1)} km` : `${Math.round(d)} m`;
 function renderTarget() {
-  targetLayer.clearLayers();
+  targetSource.clear();
+  targetPin.setPosition(undefined);
   const hud = $('#target-hud'), tg = state.target;
   if (!hud) return;
   hud.hidden = !tg;
   if (!tg) return;
-  targetLayer.addLayer(L.marker(toLatLng(tg), { icon: L.divIcon({ className: 'tgt', html: '<i></i>', iconSize: [34, 34] }),
-    zIndexOffset: 9000, keyboard: false, interactive: false }));
+  targetPin.setPosition(toXY(tg));
   $('#target-name').textContent = tg.name || t('target.spot');
   const p = playerPos();
   if (!p) { $('#target-dist').textContent = $('#target-dy').textContent = ''; $('#target-arrow').style.transform = ''; return; }
   if (layerOf(p.y) === state.layer)
-    targetLayer.addLayer(L.polyline([toLatLng(p), toLatLng(tg)], { color: '#ffd23f', weight: 3, opacity: 0.9, dashArray: '8 7', interactive: false }));
+    targetSource.addFeature(line([toXY(p), toXY(tg)], '#ffd23f', 3, 0.9, [8, 7]));
   const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz);
   if (state.live && d < TARGET_REACHED) { toast(t('target.arrived', { name: tg.name || t('target.spot') })); setTarget(null); return; }
   const bearing = Math.atan2(dx, -dz) * 180 / Math.PI;   // clockwise from north (-z), like heading
@@ -705,7 +809,7 @@ async function teleport(at) {
   if (!state.live) { toast(t('tp.notLive')); return; }
   try {
     const r = await post('/api/teleport', { x: at.x, y: at.y, z: at.z });
-    if (r.ok) { map.closePopup(); toast(t('tp.going')); if (!state.follow) setFollow(true); }
+    if (r.ok) { closePopup(); toast(t('tp.going')); if (!state.follow) setFollow(true); }
     else toast(r.error === 'not_running' ? t('tp.notLive') : t('tp.failed', { error: r.error || '' }));
   } catch { toast(t('tp.notLive')); }
 }
@@ -767,46 +871,49 @@ function mineBadge(color, icon, size = 22) {
     : `<text x="16" y="17" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="800" fill="${ink}" font-family="system-ui, sans-serif">?</text>`;
   return `<svg class="mine-badge" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="${fill}" stroke="#141414" stroke-width="1.5"/>${glyph}</svg>`;
 }
-const MineMarker = L.CircleMarker.extend({
-  options: { stroke: false, fill: false },
-  initialize(latlng, options) {
-    L.CircleMarker.prototype.initialize.call(this, latlng, { ...options, radius: MINE_SIZE / 2 * iconScale() });
-    this.on('mouseover', () => { this._hover = true; this.bringToFront(); this.redraw(); });
-    this.on('mouseout', () => { this._hover = false; this.redraw(); });
-  },
-  _updateBounds: IconMarker.prototype._updateBounds,
-  _updatePath() {
-    const rd = this._renderer;
-    if (!rd._drawing || this._empty()) return;
-    const ctx = rd._ctx, p = this._point, mk = this.options.mine;
-    const s = this._radius * 2 * (this._hover || this._lit ? HOVER : 1), r = s / 2;
-    const ink = MARKER_DARK.has(mk.color) ? '#1b1b1b' : '#fff';
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r - 1, 0, 2 * Math.PI);
-    ctx.fillStyle = MARKER_COLORS[mk.color] || MARKER_COLORS.red;
-    ctx.fill();
-    ctx.lineWidth = this._lit ? 3 : 1.5;
-    ctx.strokeStyle = this._lit ? '#fff' : '#141414';
-    ctx.stroke();
-    ctx.fillStyle = ink;
-    if (MARKER_ICONS[mk.icon]) {
-      ctx.save();
-      ctx.translate(p.x - r * 0.7, p.y - r * 0.7);
-      ctx.scale(s * 0.7 / 32, s * 0.7 / 32);
-      ctx.fill(glyphPath(mk.icon));
-      ctx.restore();
-    } else {
-      ctx.font = `800 ${Math.round(s * 0.6)}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('?', p.x, p.y + 1);
-    }
-  },
-});
-const mineLayer = L.layerGroup().addTo(map);
-map.on('zoomend', () => {
-  const r = MINE_SIZE / 2 * iconScale();
-  mineLayer.eachLayer(m => { m._radius = m.options.radius = r; if (m._map) m._project(); });
+// On the map: a badge drawn once per colour and icon on a canvas (MINE_PX across), in their own canvas layer above
+// the collectibles.
+const MINE_PX = 48;
+const mineCanvases = {};
+function mineCanvas(color, icon) {
+  const key = `${color}|${icon}`;
+  if (mineCanvases[key]) return mineCanvases[key];
+  const cv = mineCanvases[key] = document.createElement('canvas');
+  cv.width = cv.height = MINE_PX;
+  const ctx = cv.getContext('2d'), r = MINE_PX / 2;
+  ctx.beginPath();
+  ctx.arc(r, r, r - 2, 0, 2 * Math.PI);
+  ctx.fillStyle = MARKER_COLORS[color] || MARKER_COLORS.red;
+  ctx.fill();
+  ctx.lineWidth = 1.5 * MINE_PX / MINE_SIZE;
+  ctx.strokeStyle = '#141414';
+  ctx.stroke();
+  ctx.fillStyle = MARKER_DARK.has(color) ? '#1b1b1b' : '#fff';
+  if (MARKER_ICONS[icon]) {
+    ctx.translate(r * 0.3, r * 0.3);
+    ctx.scale(MINE_PX * 0.7 / 32, MINE_PX * 0.7 / 32);
+    ctx.fill(glyphPath(icon));
+  } else {
+    ctx.font = `800 ${Math.round(MINE_PX * 0.6)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('?', r, r + 1);
+  }
+  return cv;
+}
+const minePicture = mk => px => new ol.Icon({ img: mineCanvas(mk.color, mk.icon), scale: px / MINE_PX });
+const mineSource = new ol.VectorSource();
+const mineLayer = new ol.VectorLayer({ source: mineSource, zIndex: 7,
+  style: f => new ol.Style({ image: f.get('item').picture(MINE_SIZE * iconScale()) }) });
+map.addLayer(mineLayer);
+// Every marker's size follows the zoom's scale (scaleAt), set when a zoom ends: the GPU's through a style variable
+// (nothing to upload again), your own markers' and the highlight's by drawing them again, the HTML ones' through --s.
+onZoomEnd.push(z => {
+  const s = scaleAt(z);
+  mapEl.style.setProperty('--s', s);
+  if (markerLayer) markerLayer.updateStyleVariables({ s });
+  mineLayer.changed();
+  renderHighlight();
 });
 state.mine = [];
 state.mineOff = store.get('mineOff', false);
@@ -819,17 +926,20 @@ function mineRows(mk) {
       <button type="button" class="mine-del">${esc(t('mine.delete'))}</button></div>`}`;
 }
 function renderMine() {
-  mineLayer.clearLayers();
+  mineSource.clear();
+  items.mine = [];
+  if (lit && lit.mine) lit = null;
   if (state.mineOff) return;
   const q = state.tab === 'map' ? state.search.trim().toLowerCase() : '';
   for (const mk of state.mine) {
     if (q && !`${mk.title} ${mk.note}`.toLowerCase().includes(q)) continue;
-    const m = new MineMarker(toLatLng(mk), { renderer: markerRenderer, mine: mk });
-    if (mk.title) m.bindTooltip(esc(mk.title), { direction: 'top', offset: [0, -MINE_SIZE / 2], className: 'mine-tip' });
+    const m = { xy: toXY(mk), size: MINE_SIZE, picture: minePicture(mk), tip: mk.title, mine: true };
     stackable(m, { icon: mineBadge(mk.color, mk.icon), name: mineName(mk), st: '', kind: t('mine.kind'), at: mineAt(mk),
       body: () => mineRows(mk) });
-    mineLayer.addLayer(m);
+    items.mine.push(m);
+    mineSource.addFeature(new ol.Feature({ geometry: new ol.Point(m.xy), item: m }));
   }
+  renderHighlight();
 }
 async function saveMine(list) {
   try {
@@ -858,7 +968,7 @@ function editMine(mk) {
     <div class="acts"><button type="submit" class="mine-save">${esc(t('mine.save'))}</button>
       <button type="button" class="mine-cancel">${esc(t('mine.cancel'))}</button></div>`;
   // (the icons are drawn again only for a new color: a button whose content is replaced while it's being clicked
-  // is no longer in the popup, and Leaflet then takes the click for one on the map and closes the popup)
+  // is no longer in the popup, and the click could then count as one somewhere else)
   const paint = recolor => {
     el.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === draft.color));
     el.querySelectorAll('[data-icon]').forEach(b => {
@@ -868,16 +978,16 @@ function editMine(mk) {
   };
   el.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { draft.color = b.dataset.color; paint(true); });
   el.querySelectorAll('[data-icon]').forEach(b => b.onclick = () => { draft.icon = b.dataset.icon; paint(false); });
-  el.querySelector('.mine-cancel').onclick = () => map.closePopup();
+  el.querySelector('.mine-cancel').onclick = () => closePopup();
   el.onsubmit = e => {
     e.preventDefault();
     draft.title = el.elements.title.value.trim();
     draft.note = el.elements.note.value.trim();
-    map.closePopup();
+    closePopup();
     saveMine(isNew ? [...state.mine, draft] : state.mine.map(o => o.id === draft.id ? draft : o));
   };
   paint(true);
-  L.popup({ minWidth: 250, className: 'mine-popup', autoPanPadding: [20, 20] }).setLatLng(toLatLng(mk)).setContent(el).openOn(map);
+  openPopup(toXY(mk), el, { minWidth: 250, className: 'mine-popup' });
   setTimeout(() => el.elements.title.focus(), 50);
 }
 document.addEventListener('click', e => {
@@ -887,7 +997,7 @@ document.addEventListener('click', e => {
   if (!mk) return;
   e.stopPropagation();
   if (b.classList.contains('mine-edit')) editMine(mk);
-  else if (confirm(t('mine.deleteConfirm', { name: mineName(mk) }))) { map.closePopup(); saveMine(state.mine.filter(o => o !== mk)); }
+  else if (confirm(t('mine.deleteConfirm', { name: mineName(mk) }))) { closePopup(); saveMine(state.mine.filter(o => o !== mk)); }
 });
 async function loadMine() {
   if (REMOTE) { try { MINE_EDIT = !!(await getJSON('/api/ping')).markers; } catch { MINE_EDIT = false; } }
@@ -899,20 +1009,26 @@ async function loadMine() {
 let placingMine = false;
 function setPlacing(on) {
   placingMine = on;
-  map.getContainer().classList.toggle('placing', on);
+  mapEl.classList.toggle('placing', on);
   renderLegend();
 }
+// A click on the map: placing a marker, else a marker's popup (stackClick), else closing the popup.
 map.on('click', e => {
-  if (!placingMine) return;
-  setPlacing(false);
-  const g = fromLatLng(e.latlng);
-  editMine({ id: newMineId(), x: g.x, y: null, z: g.z, color: 'red', icon: 'star', title: '', note: '' });
+  if (placingMine) {
+    setPlacing(false);
+    const g = fromXY(e.coordinate);
+    editMine({ id: newMineId(), x: g.x, y: null, z: g.z, color: 'red', icon: 'star', title: '', note: '' });
+    return;
+  }
+  const it = itemAt(e.pixel);
+  if (it) stackClick(it); else closePopup();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && placingMine) setPlacing(false); });
 // Right-click anywhere: a small menu there, to set a target (as before) or add a marker. A phone only reads, so
 // there it sets the target straight away.
-map.on('contextmenu', e => {
-  const g = fromLatLng(e.latlng);
+map.getViewport().addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const xy = map.getEventCoordinate(e), g = fromXY(xy);
   const target = () => setTarget({ x: g.x, y: null, z: g.z, name: t('target.spot') });
   if (!MINE_EDIT) { target(); return; }
   const el = document.createElement('div');
@@ -922,7 +1038,7 @@ map.on('contextmenu', e => {
   el.querySelector('.tgt-btn').onclick = target;
   el.querySelector('.mine-new').onclick = () =>
     editMine({ id: newMineId(), x: g.x, y: null, z: g.z, color: 'red', icon: 'star', title: '', note: '' });
-  L.popup({ className: 'ctx-popup', closeButton: false }).setLatLng(e.latlng).setContent(el).openOn(map);
+  openPopup(xy, el, { className: 'ctx-popup', closeButton: false });
 });
 
 // Live position. Savage Wind started with SAVAGEWIND_CONTROL=7777 answers `pos` on a local port; the server asks it
@@ -1038,7 +1154,31 @@ function renderSummary() {
 }
 
 // ---------- quests ----------
-const ptLatLng = p => toLatLng({ x: p[0], z: p[2] });
+const ptXY = p => toXY({ x: p[0], z: p[2] });
+// A few markers are HTML, styled in style.css (quest steps .qmk / .smk / .gmk, outfit sources .omk), each in an
+// overlay that keeps it on its spot: an item (see stackable) that takes its own clicks. z: which is on top.
+function pin(xy, className, html, size, z) {
+  const el = document.createElement('div');
+  el.className = className;
+  el.innerHTML = html;
+  const ov = new ol.Overlay({ element: el, position: xy, positioning: 'center-center', stopEvent: true });
+  map.addOverlay(ov);
+  el.parentElement.style.zIndex = z;
+  const it = { xy, size, el, ov, z };
+  el.addEventListener('click', () => stackClick(it));
+  return it;
+}
+function clearPins(list) {
+  if (list.includes(lit)) lightMarker(null);
+  for (const it of list) map.removeOverlay(it.ov);
+  list.length = 0;
+}
+// Fly to a few spots: the one, or all of them with room around.
+function flyToPoints(pts, seconds) {
+  if (pts.length === 1) { flyTo(ptXY(pts[0]), Math.max(getZoom(), 1.5), seconds); return; }
+  const box = ol.boundingExtent(pts.map(ptXY));
+  view.fit(ol.buffer(box, Math.max(box[2] - box[0], box[3] - box[1]) * 0.3), { duration: seconds * 1000, minResolution: resOf(1.5) });
+}
 const ptPos = p => ({ x: p[0], y: p[1], z: p[2] });
 const rawStatus = q => (state.progress && state.progress.quests && state.progress.quests[q.id]) || ['locked', 'NotReady'];
 // "queued": unlocked, but its giver hands out the previous quest of the series first
@@ -1145,34 +1285,34 @@ function renderQuests() {
 }
 
 function renderQuestTargets(focusId) {
-  questLayer.clearLayers();
+  clearPins(items.quests);
   if (!state.quests || !state.progress) return;
   for (const x of state.quests) {
     const [st, step] = qStatus(x);
     const focus = x.id === focusId;
     for (const p of secretPoints(x)) {   // (none unless the hidden-goals toggle is on)
       if (layerOf(p[1]) !== state.layer) continue;
-      const m = L.marker(ptLatLng(p), { icon: L.divIcon({ className: 'gmk' + (focus ? ' focus' : ''), html: '?', iconSize: [22, 22] }), zIndexOffset: 1050 });
+      const m = pin(ptXY(p), 'gmk' + (focus ? ' focus' : ''), '?', 22, 1050);
       stackable(m, { icon: '<b class="g">?</b>', name: x.name, st: '', at: ptPos(p), body: () => `<div class="row">${esc(t('quest.goal'))}</div>` });
-      questLayer.addLayer(m);
+      items.quests.push(m);
     }
     if (st === 'active' && (state.qtargets || focus)) {
       for (const p of targetPoints(x)) {
         if (layerOf(p[1]) !== state.layer) continue;
-        const m = L.marker(ptLatLng(p), { icon: L.divIcon({ className: 'qmk' + (focus ? ' focus' : ''), iconSize: [26, 26] }), zIndexOffset: 1000 });
+        const m = pin(ptXY(p), 'qmk' + (focus ? ' focus' : ''), '', 26, 1000);
         stackable(m, { icon: '<b class="q"></b>', name: x.name, st: '', at: ptPos(p), body: () => `<div class="row">${esc(t('quest.inProgress'))}</div>
           <div class="row">${esc([x.giver, x.region].filter(Boolean).join(' · '))}</div>` });
-        questLayer.addLayer(m);
+        items.quests.push(m);
       }
     } else if ((st === 'available' && state.qstarts) || (['available', 'queued', 'locked'].includes(st) && focus)) {
       const approx = x.start && !x.start.exact;
       for (const p of startPoints(x).slice(0, approx ? 1 : 4)) {
         if (layerOf(p[1]) !== state.layer) continue;
-        const m = L.marker(ptLatLng(p), { icon: L.divIcon({ className: 'smk' + (approx ? ' approx' : '') + (focus ? ' focus' : ''), html: '!', iconSize: [22, 22] }), zIndexOffset: 900 });
+        const m = pin(ptXY(p), 'smk' + (approx ? ' approx' : '') + (focus ? ' focus' : ''), '!', 22, 900);
         stackable(m, { icon: '<b class="s">!</b>', name: x.name, st: '', at: ptPos(p), body: () => `
           <div class="row">${QSTATUS[st]}${x.giver ? ` · ${esc(x.giver)}` : ''}${x.region ? ` · ${esc(x.region)}` : ''}</div>
           <div class="row">${esc(approx ? t('quest.approx') : t('quest.giverSpot'))}</div>` });
-        questLayer.addLayer(m);
+        items.quests.push(m);
       }
     }
   }
@@ -1186,7 +1326,7 @@ function showQuestOnMap(id, goal) {
   const p = pts[0];
   if (layerOf(p[1]) !== state.layer) setLayer(layerOf(p[1]));
   renderQuestTargets(id);
-  map.flyTo(ptLatLng(p), Math.max(map.getZoom(), 1.5), { duration: 0.6 });
+  flyTo(ptXY(p), Math.max(getZoom(), 1.5), 0.6);
   if (window.innerWidth <= 760) document.body.classList.remove('panel-open');
 }
 
@@ -1206,7 +1346,6 @@ $('#quests').addEventListener('toggle', e => {
 // Definitions from /data/outfits.json (build_outfits.py): sets of pieces, each with its upgrade levels (one actor
 // and IsGet flag per level, the materials and rupees each takes) and where to get it. The save gives, per piece,
 // [best level ever had, level carried now] (-1: none) and the material counts in the inventory.
-const outfitLayer = L.layerGroup().addTo(map);
 const pieces = () => (state.outfits || []).flatMap(s => s.pieces);
 const oState = p => (state.progress && state.progress.outfits && state.progress.outfits[p.id]) || [-1, -1];
 const maxLevel = p => p.levels.length - 1;
@@ -1312,16 +1451,16 @@ function renderOutfits() {
 // The source picked with "Show on map": its markers on the layer shown (sky, surface or depths)
 let outfitShown = null;
 function renderOutfitMarkers() {
-  outfitLayer.clearLayers();
+  clearPins(items.outfits);
   const p = outfitShown && pieces().find(x => x.id === outfitShown.id);
   const s = p && p.sources[outfitShown.i];
   if (!s) return;
   for (const pt of s.points || []) {
     if (layerOf(pt[1]) !== state.layer) continue;
-    const m = L.marker(ptLatLng(pt), { icon: L.divIcon({ className: 'omk', html: '★', iconSize: [22, 22] }), zIndexOffset: 1100 });
+    const m = pin(ptXY(pt), 'omk', '★', 22, 1100);
     stackable(m, { icon: '<b class="o">★</b>', name: p.name, kind: t('tab.outfits'), st: '', at: ptPos(pt), body: () => `<div class="row">${esc(sourceWhere(s))}</div>`,
       pop: () => `<div class="pop opop">${outfitImg(p, 'pimg')}<div><h3>${esc(p.name)}</h3><div class="row">${esc(sourceWhere(s))}</div></div></div>` });
-    outfitLayer.addLayer(m);
+    items.outfits.push(m);
   }
 }
 
@@ -1337,8 +1476,7 @@ function showOutfitSource(id, i) {
   const layer = Object.keys(count).sort((a, b) => count[b] - count[a] || (b === state.layer) - (a === state.layer))[0];
   const pts = s.points.filter(pt => layerOf(pt[1]) === layer);
   if (layer !== state.layer) setLayer(layer); else renderOutfitMarkers();
-  if (pts.length === 1) map.flyTo(ptLatLng(pts[0]), Math.max(map.getZoom(), 1.5), { duration: 0.6 });
-  else map.flyToBounds(L.latLngBounds(pts.map(ptLatLng)).pad(0.3), { duration: 0.6, maxZoom: 1.5 });
+  flyToPoints(pts, 0.6);
   if (window.innerWidth <= 760) document.body.classList.remove('panel-open');
 }
 
@@ -1449,10 +1587,7 @@ function onJob(j) {
 // ---------- UI wiring ----------
 function setLayer(l) {
   state.layer = l; store.set('layer', l);
-  for (const k in overlays) map.hasLayer(overlays[k]) && map.removeLayer(overlays[k]);
-  overlays[l].addTo(map);
-  if (overlays[l].syncDetail) overlays[l].syncDetail();
-  if (overlays[l].bringToBack) overlays[l].bringToBack();
+  for (const k in overlays) overlays[k].setVisible(k === l);
   document.querySelectorAll('#layers button[data-layer]').forEach(b => b.classList.toggle('on', b.dataset.layer === l));
   render();
   renderQuestTargets();
@@ -1472,16 +1607,15 @@ function focusLink() {
   if (!p) return;
   if (state.follow) { setFollow(false); return; }
   if (layerOf(p.y) !== state.layer) setLayer(layerOf(p.y));
-  map.flyTo(toLatLng(p), Math.max(map.getZoom(), 1.5), { duration: 0.8 });
+  flyTo(toXY(p), Math.max(getZoom(), 1.5), 0.8);
   if (state.live) map.once('moveend', () => { if (state.live) setFollow(true); });
-  else setTimeout(() => playerMarker && playerMarker.openPopup(), 900);
+  else setTimeout(openPlayerPopup, 900);
 }
 $('#find-link').onclick = focusLink;
-map.on('dragstart', () => setFollow(false));
-// (style.css: the live arrow's glide is off while the map moves, so it doesn't trail behind during a fly or zoom;
-// follow mode's own pans pass noMoveStart and keep it)
-map.on('movestart zoomstart', () => map.getContainer().classList.add('map-moving'));
-map.on('moveend zoomend', () => map.getContainer().classList.remove('map-moving'));
+onDragStart.push(() => setFollow(false));
+// (style.css: the live arrow's glide is off while the map moves, so it doesn't trail behind during a fly or zoom)
+map.on('movestart', () => mapEl.classList.add('map-moving'));
+map.on('moveend', () => mapEl.classList.remove('map-moving'));
 document.querySelectorAll('#mode button').forEach(b => {
   b.classList.toggle('on', b.dataset.mode === state.mode);
   b.onclick = () => {
@@ -1880,13 +2014,13 @@ async function setMini(on) {
   if (miniBusy || isMini() === on) return;
   miniBusy = true;
   clearTimeout(miniTimer);
-  map.closePopup();
+  closePopup();
   showMini(on);
   try { await post('/api/window', { mode: on ? 'mini' : 'normal' }); }
   catch (e) { showMini(!on); toast(tMsg(e.message)); }
   finally { miniBusy = false; }
   // the window has its new size now: let the map fill it, then go to Link
-  setTimeout(() => { map.invalidateSize(); if (isMini()) miniFollow(); }, 200);
+  setTimeout(() => { map.updateSize(); if (isMini()) miniFollow(); }, 200);
 }
 const miniKey = p => `${p.x},${p.y},${p.z}`;
 let miniAt = null, miniDragged = 0;
@@ -1898,7 +2032,8 @@ function miniFollow() {
   miniAt = miniKey(p);
   const moved = layerOf(p.y) !== state.layer;
   if (moved) setLayer(layerOf(p.y));
-  map.setView(toLatLng(p), Math.max(map.getZoom(), 1), { animate: false });
+  view.setCenter(toXY(p));
+  view.setResolution(resOf(Math.max(getZoom(), 1)));
   if (state.live) setFollow(true);
   return moved;
 }
@@ -1913,8 +2048,8 @@ function miniTrack() {
   if (wait > 0) { miniTimer = setTimeout(renderPlayer, wait); return false; }
   return miniFollow();
 }
-map.on('dragstart', () => { miniDragged = Date.now(); });
-map.on('dragend', () => {
+onDragStart.push(() => { miniDragged = Date.now(); });
+onDragEnd.push(() => {
   miniDragged = Date.now();
   clearTimeout(miniTimer);
   if (isMini() && state.live) miniTimer = setTimeout(() => { if (isMini() && state.live && !state.follow) miniFollow(); }, MINI_REFOLLOW_MS);

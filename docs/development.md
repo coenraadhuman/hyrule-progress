@@ -2,12 +2,18 @@
 
 ## Run from source
 
-Needs [uv](https://docs.astral.sh/uv/getting-started/installation/). It gets the Python in `.python-version` and
-the packages in `pyproject.toml` (pinned in `uv.lock`) into `.venv` on the first run. In the repository folder:
+Needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and [bun](https://bun.sh). uv gets the Python
+in `.python-version` and the packages in `pyproject.toml` (pinned in `uv.lock`) into `.venv` on the first run; bun
+bundles the map library, [OpenLayers](https://openlayers.org/) (pinned in `package.json` and `bun.lock`), into
+`src/hyrule_progress/core/web/vendor/` (not committed). In the repository folder:
 
 ```
+bun install --frozen-lockfile
+bun run build:web         # again after changing package.json or tools/ol_bundle.js
 uv run hyrule-progress    # opens the app window (or http://localhost:8788/) and walks you through setup
 ```
+
+The map draws its markers with WebGL, so the browser uses the graphics card when it has one.
 
 The code is the `hyrule_progress` package in `src/hyrule_progress/`:
 
@@ -114,6 +120,18 @@ is read from where: [How it works](how-it-works.md).
 
 Test changes against real game files in a scratch folder (`uv run hyrule-progress --port 8791 --save-dir <saves>` from a
 copy of the repository), and never commit what is built from them.
+
+## Screenshots
+
+`tools/screenshots.py` takes every picture in `docs/screenshots/` again (the rules are in
+[`CLAUDE.md`](../CLAUDE.md)), for both games, from a scratch copy that runs with your game files and real saves:
+
+```
+uv run --group bench python tools/screenshots.py http://localhost:8791 docs/screenshots
+```
+
+It switches that copy to each game in turn, and frames every shot around where Link last saved. The page's settings and
+your own markers are made up in the browser and never written back.
 
 ## Benchmarks
 

@@ -1,6 +1,6 @@
 # Hyrule Progress
 
-![The map around Fort Hateno: what's still missing, with place names and a shrine's popup](docs/screenshots/map.webp)
+![The map around Gerudo Tower: what's still missing, with place names and a shrine's popup](docs/screenshots/map.webp)
 
 A live progress map and quest tracker for the Zelda the native PC ports:
 

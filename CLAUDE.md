@@ -49,9 +49,12 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 
 ## Bun tooling
 
-- semantic-release and jscpd (for habit-hooks) run with [bun](https://bun.sh), not Node.js or npm: `package.json` +
-  `bun.lock` (commit both), `bun add -d` to change them, `bun --bun run release` to run semantic-release
-  (`docs/development.md`). `node_modules/` is never committed.
+- semantic-release, jscpd (for habit-hooks) and the page's map library run with [bun](https://bun.sh), not Node.js
+  or npm: `package.json` + `bun.lock` (commit both), `bun add -d` to change them, `bun --bun run release` to run
+  semantic-release (`docs/development.md`). `node_modules/` is never committed.
+- The map is [OpenLayers](https://openlayers.org/), bundled by `bun run build:web` (from `tools/ol_bundle.js`) into
+  `core/web/vendor/`, which is never committed: run it after `bun install`, and again when either changes. A new
+  OpenLayers class the page uses is added to `tools/ol_bundle.js`.
 
 ## Testing
 
@@ -103,9 +106,10 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 - Each feature's section in `docs/` shows it in a screenshot: `docs/screenshots/<feature>.webp`, 1400 x 860 (a
   1400 x 860 browser viewport), WebP at quality 80 (about 100-200 KB), with alt text saying what it shows.
 - Take it from the running app as for testing (a scratch copy with data built from your own game files and a real
-  save), in a headless browser at 1400 x 860, set up by a script so it can be taken again: the save slot, *Missing*,
-  the legend's default layers (not *Show all*), spoiler-free off and no target unless the shot is about them. Show
-  the feature in use, at a zoom where it reads well, its popup or form open, with nothing covering it.
+  save), in a headless browser at 1400 x 860, by `tools/screenshots.py`, so it can be taken again: the save slot,
+  *Missing*, the legend's default layers (not *Show all*), spoiler-free off and no target unless the shot is about
+  them. Show the feature in use, at a zoom where it reads well, its popup or form open, with nothing covering it. A
+  new shot is a new step in that script.
 - What you type into a shot (marker titles, notes) is made up. Nothing personal: no folder paths, user names or save
   details beyond the slot and play time (Settings and setup show paths: leave them out of shots).
 - When a change alters what an existing screenshot shows, take that one again too.

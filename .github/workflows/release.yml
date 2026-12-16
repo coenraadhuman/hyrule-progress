@@ -110,6 +110,12 @@ jobs:
       - name: Set the version
         if: needs.version.outputs.version != ''
         run: python tools/set_version.py ${{ needs.version.outputs.version }}
+      # The map library (OpenLayers, from package.json) bundled into core/web/vendor/, which the spec ships.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build:web
       - name: Build (hyrule-progress.spec)
         run: uv run --locked --group build pyinstaller --noconfirm --clean hyrule-progress.spec
       - name: Make the AppImage
@@ -133,6 +139,7 @@ jobs:
           "$APP" --no-browser --port 8798 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8798/api/ping && break; sleep 1; done
           curl -sf http://127.0.0.1:8798/api/ping | grep -q hyrule-progress
+          curl -sf http://127.0.0.1:8798/vendor/ol.js > /dev/null   # the map library made it into the build
           curl -sf http://127.0.0.1:8798/ | grep -q 'Hyrule Progress'
           if [ -n "$VERSION" ]; then curl -sf http://127.0.0.1:8798/api/ping | grep -q "\"$VERSION\""; fi
           kill %1 || true

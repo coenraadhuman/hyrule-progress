@@ -23,5 +23,6 @@ webview/
 # Test coverage output (the Ruff, ty and pytest caches ignore themselves)
 .coverage
 htmlcov/
-# semantic-release and its plugins (bun install, from package.json and bun.lock)
+# bun install (package.json, bun.lock), and the map library bundled from it (bun run build:web)
 node_modules/
+src/hyrule_progress/core/web/vendor/
