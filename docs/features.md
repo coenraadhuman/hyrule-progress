@@ -9,6 +9,9 @@ found: Korok seeds, shrines (including ones you found but haven't finished), She
 Fairies, locations, Hinoxes, Taluses, Moldugas, Lynels, armor chests and every other treasure chest (with what's
 inside). A yellow arrow marks where Link was when the game last saved; the **Link** button jumps there.
 
+The button at the top of the panel says which save the map and lists show: the latest one (the default) or a slot
+you pick from its list, each with its play time and when it was saved.
+
 The map starts with Koroks, shrines, towers, Divine Beasts, Great Fairies and armor chests; turn on more in the
 legend. Your choices (legend, filters, tab) are kept by the app. The map updates on its own the moment the game
 saves.

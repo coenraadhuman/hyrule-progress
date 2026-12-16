@@ -8,6 +8,7 @@ import { layerName, t } from '../i18n.ts';
 import { iconSrc } from '../icons.ts';
 import { findPlaces, MIN_LETTERS, type PlaceHit } from '../places.ts';
 import { search, tab } from '../state.ts';
+import { useListKeys } from '../ui/listKeys.ts';
 
 const SEARCH_AFTER_MS = 150;
 const PLACEHOLDER: Record<string, string> = { quests: 'search.quests', outfits: 'search.outfits' };
@@ -38,28 +39,6 @@ function Hits({ hits, sel, pick }: { hits: PlaceHit[]; sel: number; pick: (h: Pl
   return <ul id="search-hits" class="search-hits" role="listbox">{hits.map((h, k) => <Hit key={`${h.cat.key}${h.i}`} h={h} on={k === sel} pick={pick} />)}</ul>;
 }
 
-interface KeyActions { step: (by: number) => void; pick: (h: PlaceHit) => void; close: () => void; }
-
-// the list's choice: the arrow keys move it, Enter shows it (the first when none is chosen), Escape closes the list
-const placeKeys = (hits: PlaceHit[], sel: number, act: KeyActions): Record<string, () => void> => ({
-  ArrowDown: () => act.step(1), ArrowUp: () => act.step(-1), Escape: act.close,
-  Enter: () => { if (hits.length) act.pick(hits[Math.max(sel, 0)]); },
-});
-
-const onlyThese = (keys: Record<string, () => void>) => (e: KeyboardEvent) => {
-  const run = keys[e.key];
-  if (!run) return;
-  e.preventDefault();
-  run();
-};
-
-function usePlaceKeys(hits: PlaceHit[], pick: (h: PlaceHit) => void, close: () => void) {
-  const [sel, setSel] = useState(-1);
-  useEffect(() => setSel(-1), [hits.length, hits[0]?.name]);
-  const step = (by: number) => setSel((k) => Math.max(0, Math.min(hits.length - 1, k + by)));
-  return { sel, onKeyDown: onlyThese(placeKeys(hits, sel, { step, pick, close })) };
-}
-
 // the typed text, whether its list is open, and what a pick does: show the place and empty the box
 function useMapSearch() {
   const [text, setText] = useTyped();
@@ -69,7 +48,7 @@ function useMapSearch() {
   const type = (typed: string) => { setText(typed); setOpen(true); };
   const close = () => setOpen(false);
   const shown = open && text.trim().length >= MIN_LETTERS;
-  return { text, hits, pick, type, close, shown, ...usePlaceKeys(hits, pick, close) };
+  return { text, hits, pick, type, close, shown, ...useListKeys(hits, { pick, close, idOf: (h) => `${h.cat.key}${h.i}` }) };
 }
 
 function MapSearch() {
