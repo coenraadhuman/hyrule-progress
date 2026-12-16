@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.1.0...1.2.0) (2026-12-16)
+
+### Features
+
+* the panel says which game is shown, with a button to switch to the other ([5cf9883](https://github.com/coenraadhuman/hyrule-progress/commit/5cf9883a8d4a8b505d12b9e89d94900108bf12d45fb3eb5d2cf1acc0fc11120e))
+
+### Bug Fixes
+
+* the save picker looks like the rest of the panel ([8265b73](https://github.com/coenraadhuman/hyrule-progress/commit/8265b731ab823a2fdad7c2e9ddd6a58177bd1e49be8f1184d117cfb3c44352ca))
+
 ## [1.1.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.0.3...1.1.0) (2026-12-16)
 
 ### Features
