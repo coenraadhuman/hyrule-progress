@@ -1,8 +1,11 @@
-'use strict';
+// Breath of the Wild's part of the page (core/game.ts says what each field is), built into its own game.js that
+// the server sends when it is the game shown.
+import type { Game } from '../../core/game.ts';
 
-// Breath of the Wild's part of the page (core/app.js reads it; the server sends it as /game.js). Words are keys
-// in core/i18n: they are looked up when used, in the language of the game text.
-const GAME = {
+// a location's name tier by its kind (build_mapdata.place_kind): from which zoom it shows
+const PLACE_TIERS: Record<string, number> = { Village: 1, Castle: 1, Hatago: 2, Labo: 2, CheckPoint: 2, StartPoint: 2, Spot: 3, Detail: 4 };
+
+const game: Game = {
   id: 'botw',
   port: 'Savage Wind',   // the PC port, as the setup page's badge names it
   live: true,            // Savage Wind's control port: live position, Play and teleport
@@ -51,17 +54,19 @@ const GAME = {
   // plus shrines, towers and Divine Beasts
   labelCats: {
     divine_beast: 1, tower: 2, stable: 2, tech_lab: 2, shrine: 3,
-    location: o => ({ Village: 1, Castle: 1, Hatago: 2, Labo: 2, CheckPoint: 2, StartPoint: 2, Spot: 3, Detail: 4 }[o.kind] || 0),
+    location: (o) => (PLACE_TIERS[o.kind ?? ''] ?? 0),
   },
   // a dragon's route colour, by the kind in its actor's name (Enemy_Dragon_Fire)
   routeColors: { Electric: '#d6e34a', Fire: '#ef6a3a', Ice: '#7cc8f2' },
   qcats: ['main', 'side_quest', 'shrine'],
   outfitQuests: true,   // the DLC's EX treasure quests are named after the outfit piece they lead to
-  // [label, done, of how many] for the summary at the top of the map tab
-  summary: (cnt, all) => [
-    [t('sum.korokSeeds'), cnt('korok'), all('koroks') || 900],
-    [t('sum.shrines'), cnt('shrine'), all('shrines') || 120],
-    [t('sum.towers'), cnt('tower'), all('towers') || 15],
-    [t('sum.beasts'), cnt('divine_beast'), all('divine_beasts') || 4],
+  // [label's key, done, of how many] for the summary at the top of the map tab
+  summary: (done, all) => [
+    ['sum.korokSeeds', done('korok'), all('koroks') || 900],
+    ['sum.shrines', done('shrine'), all('shrines') || 120],
+    ['sum.towers', done('tower'), all('towers') || 15],
+    ['sum.beasts', done('divine_beast'), all('divine_beasts') || 4],
   ],
 };
+
+globalThis.HYRULE_GAME = game;

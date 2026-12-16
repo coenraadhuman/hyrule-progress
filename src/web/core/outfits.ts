@@ -1,0 +1,66 @@
+// The outfit list (build_outfits.py): sets of pieces, each with its upgrade levels (one actor and IsGet flag per
+// level, the materials and rupees each takes) and where to get it. The save gives, per piece, [best level ever had,
+// level carried now] (-1: none) and the material counts in the inventory.
+import { GAME } from './game.ts';
+import { t } from './i18n.ts';
+import { omode, outfits, progress, quests, search } from './state.ts';
+import type { OutfitSet, Piece, Source } from './types.ts';
+
+export const GREAT_FAIRIES = 4;
+const NONE: [number, number] = [-1, -1];
+
+export const pieces = (): Piece[] => (outfits.value ?? []).flatMap((s) => s.pieces);
+export const pieceById = (id: string): Piece | undefined => pieces().find((p) => p.id === id);
+export const oState = (p: Piece): [number, number] => progress.value?.outfits?.[p.id] ?? NONE;
+export const maxLevel = (p: Piece): number => p.levels.length - 1;
+export const fairiesRestored = (): number => (progress.value?.done.great_fairy ?? []).filter(Boolean).length;
+const had = (p: Piece) => oState(p)[0] >= 0;
+
+export function oStatus(p: Piece): 'missing' | 'have' | 'stored' | 'max' {
+  const [ever, now] = oState(p);
+  if (ever < 0) return 'missing';
+  if (ever >= maxLevel(p) && maxLevel(p) > 0) return 'max';
+  return now < 0 ? 'stored' : 'have';
+}
+
+// The Adventure Log quest named after the piece (the DLC's EX treasure quests), if there is one
+export const outfitQuest = (p: Piece) =>
+  GAME.outfitQuests ? (quests.value ?? []).find((q) => q.name.includes(p.name) && q.category === 'side_quest') : undefined;
+
+// where a source is: a shop and its keeper, a chest, a shrine, an amiibo, or the game's own words
+export function sourceWhere(s: Source): string {
+  if (s.type === 'shop') return s.place ? t('outfit.shop', { who: s.who ?? '', place: s.place }) : t('outfit.shopNoPlace', { who: s.who ?? '' });
+  if (s.type === 'chest') return t('outfit.chest', { place: s.place ?? '' });
+  if (s.type === 'shrine') return t('outfit.shrine', { place: s.place ?? '' });
+  if (s.type === 'amiibo') return t('outfit.amiibo', { name: s.text ?? '' });
+  return s.place || s.text || '';
+}
+
+export function outfitCounts() {
+  const all = pieces();
+  const upgradable = all.filter((p) => maxLevel(p) > 0);
+  const sets = outfits.value ?? [];
+  return {
+    have: all.filter(had).length,
+    all: all.length,
+    sets: sets.filter((s) => s.pieces.every(had)).length,
+    setsAll: sets.length,
+    max: upgradable.filter((p) => oStatus(p) === 'max').length,
+    upgradable: upgradable.length,
+  };
+}
+
+const SHOWN: Record<string, (p: Piece) => boolean> = {
+  missing: (p) => oStatus(p) === 'missing',
+  have: (p) => oStatus(p) !== 'missing',
+  upgrade: (p) => ['have', 'stored'].includes(oStatus(p)) && maxLevel(p) > 0,
+  all: () => true,
+};
+const haystack = (set: OutfitSet, p: Piece) =>
+  [p.name, set.name, p.effect, ...p.sources.map((s) => `${s.who || ''} ${s.place || ''} ${s.text || ''}`)].join(' ').toLowerCase();
+// a set's pieces in the filter chosen (Missing, Have, Upgrade, All) that match the search
+export function piecesIn(set: OutfitSet): Piece[] {
+  const q = search.value.trim().toLowerCase();
+  const shown = SHOWN[omode.value] ?? SHOWN.all;
+  return set.pieces.filter((p) => shown(p) && (!q || haystack(set, p).includes(q)));
+}

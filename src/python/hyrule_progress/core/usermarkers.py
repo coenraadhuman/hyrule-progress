@@ -10,8 +10,8 @@ import math
 import os
 from pathlib import Path
 
-# The page has a picker for each (app.js MARKER_COLORS, MARKER_ICONS). One it doesn't know (from a newer version)
-# becomes the first.
+# The page has a picker for each (src/web/core/mine.ts MARKER_COLORS, MARKER_ICONS). One it doesn't know (from a
+# newer version) becomes the first.
 COLORS = ('red', 'orange', 'yellow', 'green', 'blue', 'purple', 'white')
 ICONS = ('star', 'mushroom', 'plant', 'animal', 'ore', 'chest', 'weapon', 'question')
 TITLE_MAX = 80

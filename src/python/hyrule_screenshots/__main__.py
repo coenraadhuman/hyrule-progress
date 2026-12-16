@@ -14,7 +14,7 @@ from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
 
-from .page import GPU_ARGS, SETTLE_MS, click, go, open_page, save
+from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, click, go, open_page, save, screen_xy
 
 MARKER_TITLE = 'Farm spot: swift carrots'
 MARKER_NOTE = 'A field of them by the stable.'
@@ -28,7 +28,7 @@ MINE = [
 
 def popup_on(page: Page, key: str, zoom: float, layer: str = '') -> None:
     """The nearest not-found `key` to Link, its popup open."""
-    xy = go(page, f'shot.near({json.dumps(key)}, {json.dumps(layer or None)})', zoom)
+    xy = go(page, f'hyrule.nearest({json.dumps(key)}, {json.dumps(layer or None)} ?? undefined)', zoom)
     click(page, xy)
     stacked = page.locator('.stack-popup details summary')
     if stacked.count():  # others on the same spot: the list, with this one (the first row) open
@@ -38,8 +38,8 @@ def popup_on(page: Page, key: str, zoom: float, layer: str = '') -> None:
 
 def add_marker(page: Page) -> None:
     """Right-click next to Link, Add a marker, and fill the form in."""
-    page.evaluate('list => shot.mine(list)', MINE)
-    link = go(page, 'shot.link()', 2)
+    page.evaluate(MINE_JS, MINE)
+    link = go(page, 'hyrule.link()', 2)
     click(page, link, 'right')
     page.locator('.mine-new').click()
     page.locator('.mine-form input[name=title]').fill(MARKER_TITLE)
@@ -51,24 +51,24 @@ def add_marker(page: Page) -> None:
 
 def target_spot(page: Page) -> None:
     """Right-click a spot away from Link and set it as the target."""
-    link = go(page, 'shot.link()', 1)
-    x, y = page.evaluate('xy => shot.px(xy)', link)
+    link = go(page, 'hyrule.link()', 1)
+    x, y = screen_xy(page, link)
     page.mouse.click(x + 420, y - 160, button='right')
     page.locator('.ctx .tgt-btn').click()
-    page.evaluate('shot.toTarget()')
+    page.evaluate(TO_TARGET_JS)
     page.wait_for_timeout(SETTLE_MS)
 
 
 def botw(page: Page, out: Path) -> None:
     popup_on(page, 'shrine', 2.5)
     save(page, out, 'map')
-    page.evaluate('closePopup()')
+    page.evaluate('hyrule.closePopup()')
     go(page, '[750, -750]', -0.4)
     save(page, out, 'overview')
     popup_on(page, 'dragon', 2)
     save(page, out, 'dragons')
     page.locator('#mystery').check()
-    go(page, 'shot.link()', 1)
+    go(page, 'hyrule.link()', 1)
     save(page, out, 'spoiler_free')
     page.locator('#mystery').uncheck()
     add_marker(page)

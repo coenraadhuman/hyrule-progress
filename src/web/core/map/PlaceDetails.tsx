@@ -1,0 +1,74 @@
+// A collectible's details in its popup or stacked-list row: what it is, where, whether it's done, and what the game
+// files say about it (a chest's contents and how to reach it, a memory's photo, a dragon's drops).
+import type { Cat } from '../game.ts';
+import { ASSETS, GAME } from '../game.ts';
+import { doneWords, label } from '../cats.ts';
+import { coords } from '../format.ts';
+import { layerName, t } from '../i18n.ts';
+import { data } from '../state.ts';
+import type { Place, Spot } from '../types.ts';
+
+// " · Sky": which layer, for a game with more than one
+export const layerNote = (y: number): string => (GAME.layers.length > 1 ? ` · ${layerName(GAME.layerOf(y))}` : '');
+const Row = ({ children, cls }: { children: preact.ComponentChildren; cls?: string }) => <div class={cls ? `row ${cls}` : 'row'}>{children}</div>;
+export const Where = ({ at }: { at: Spot }) => <Row>{coords(at)}</Row>;
+
+export function Unknown({ o }: { o: Place }) {
+  return <><Row>{t('mystery.pop')}{layerNote(o.position.y)}</Row><Where at={o.position} /></>;
+}
+
+function Status({ cat, done, found }: { cat: Cat; done: boolean; found: boolean }) {
+  if (cat.service) return null;
+  if (cat.track === false) return <Row>{t(cat.note || 'pop.lynel')}</Row>;
+  const [yes, no] = doneWords(cat);
+  return <Row>{t('pop.status')} <span class={`st ${done ? 'yes' : found ? 'found' : 'no'}`}>{done ? yes : found ? t('pop.found') : no}</span></Row>;
+}
+
+// a Captured Memory: its photo from the Sheikah Slate album (copied from the game files at setup)
+function Photo({ o }: { o: Place }) {
+  if (!o.photo) return null;
+  const built = data.value?.meta?.built ?? 0;
+  return (
+    <>
+      <img class="pop-photo" src={`${ASSETS}/memories/${encodeURIComponent(o.photo)}?v=${built}`} alt="" loading="lazy" />
+      {o.place && <Row>{t('pop.photo', { place: o.place })}</Row>}
+    </>
+  );
+}
+
+// a dragon: the spring or lake it rises from, the parts it drops, and a tip
+function Dragon({ o }: { o: Place }) {
+  if (!o.drops) return null;
+  return (
+    <>
+      {o.place && <Row>{t('pop.dragonRises', { place: o.place })}</Row>}
+      {o.drops.length > 0 && <Row>{t('pop.dragonDrops', { items: o.drops.join(', ') })}</Row>}
+      <Row cls="hint">{t('hint.dragon')}</Row>
+    </>
+  );
+}
+
+function Extra({ o, done }: { o: Place; done: boolean }) {
+  return (
+    <>
+      {o.drop ? <Row>{t('pop.contains', { item: o.display_name || o.drop })}</Row> : o.subtitle && <Row><i>{o.subtitle}</i></Row>}
+      <Photo o={o} />
+      {/* how to get at it, from the game files (build_mapdata.chest_hint, ShrineSeals): only while it's still to do */}
+      {o.hint && !done && <Row cls="hint">{t(`hint.chest.${o.hint}`)}</Row>}
+      {o.seal && !done && <Row cls="hint">{t(`hint.shrine.${o.seal}`, { quest: o.seal_quest ?? '' })}</Row>}
+      {o.necklace && <Row>{t('pop.necklace', { items: o.necklace.join(', ') })}</Row>}
+      <Dragon o={o} />
+    </>
+  );
+}
+
+export function PlaceDetails({ cat, o, done, found }: { cat: Cat; o: Place; done: boolean; found: boolean }) {
+  return (
+    <>
+      <Row>{label(cat)}{layerNote(o.position.y)}</Row>
+      <Extra o={o} done={done} />
+      <Status cat={cat} done={done} found={found} />
+      <Where at={o.position} />
+    </>
+  );
+}

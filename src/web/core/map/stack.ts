@@ -1,0 +1,38 @@
+// A click on a marker: one alone opens its own popup, several drawn near it open one list (StackList.tsx).
+import { Fragment, h } from 'preact';
+import { distance } from '../coords.ts';
+import { iconScale, pixelOf } from './view.ts';
+import { type Item, itemRadius, stackLists } from './items.ts';
+import { PlaceActions } from './PlaceActions.tsx';
+import { openPopup } from './popup.ts';
+import { StackList } from './StackList.tsx';
+
+const NEAR_PX = 16; // at scale 1
+const LIST = { maxHeight: 360, minWidth: 220, className: 'stack-popup' };
+const TIP_INSET = 7;
+
+function single(m: Item) {
+  const st = m.st;
+  if (!st) return h(Fragment, null);
+  if (st.pop) return h(Fragment, null, st.pop(), h(PlaceActions, { st }));
+  return h('div', { class: 'pop' }, h('h3', null, st.name), st.body(), h(PlaceActions, { st }));
+}
+
+export function stackClick(m: Item): void {
+  const c = pixelOf(m.xy);
+  const r = NEAR_PX * iconScale();
+  const hits: [number, Item][] = [];
+  for (const list of stackLists()) {
+    for (const o of list) {
+      const d = distance(pixelOf(o.xy), c);
+      if (o.st && d <= r) hits.push([o === m ? -1 : d, o]);
+    }
+  }
+  const above = itemRadius(m) - TIP_INSET;
+  if (hits.length < 2) {
+    openPopup(m.xy, single(m), { above });
+    return;
+  }
+  hits.sort((a, b) => a[0] - b[0]);
+  openPopup(m.xy, h(StackList, { ms: hits.map((x) => x[1]) }), { above, ...LIST });
+}

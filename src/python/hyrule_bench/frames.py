@@ -12,6 +12,9 @@ DRAG_STEPS, DRAG_DX, DRAG_DY, STEP_MS = 60, 6, 3, 16
 ZOOM_MS = 700  # the zoom animation and its last frames
 PAUSE_MS = 1500  # tiles and markers drawn again before the next move
 
+# The map: Hyrule Progress's OpenLayers map from its test hook (window.hyrule), else the original apps' Leaflet map
+# (their global `map`). Each snippet starts with it.
+MAP_JS = 'const m = window.hyrule ? window.hyrule.map : map;'
 # Counts frames from now until STOP; STOP gives frames a second over that time.
 RECORD = """() => {
   window.__frames = []; window.__recording = true;
@@ -24,14 +27,16 @@ STOP = """() => {
   const gaps = __frames.slice(1);
   return 1000 * gaps.length / gaps.reduce((a, b) => a + b, 0);
 }"""
-START = """() => {
-  if (map.panBy) map.setView(map.getCenter(), 0, {animate: false});
-  else map.getView().setResolution(1);
-}"""
-ZOOM_IN = """() => {
-  if (map.panBy) map.zoomIn(1);
-  else map.getView().animate({resolution: map.getView().getResolution() / 2, duration: 250});
-}"""
+START = f"""() => {{
+  {MAP_JS}
+  if (m.panBy) m.setView(m.getCenter(), 0, {{animate: false}});
+  else m.getView().setResolution(1);
+}}"""
+ZOOM_IN = f"""() => {{
+  {MAP_JS}
+  if (m.panBy) m.zoomIn(1);
+  else m.getView().animate({{resolution: m.getView().getResolution() / 2, duration: 250}});
+}}"""
 
 
 def _drag(page: Page) -> float:

@@ -1,15 +1,15 @@
-'use strict';
+// Tears of the Kingdom's part of the page (core/game.ts says what each field is), built into its own game.js that
+// the server sends when it is the game shown.
+import type { Game } from '../../core/game.ts';
 
-// Tears of the Kingdom's part of the page (core/app.js reads it; the server sends it as /game.js). Words are keys
-// in core/i18n: they are looked up when used, in the language of the game text.
 const SKY_Y = 750, DEPTHS_Y = -50;   // heights where the sky starts and the Depths end
-const GAME = {
+const game: Game = {
   id: 'totk',
   port: 'TotK Recomp',
   live: false,
   storage: 'totkp.',
   layers: ['sky', 'surface', 'depths'],
-  layerOf: y => (y >= SKY_Y ? 'sky' : y < DEPTHS_Y ? 'depths' : 'surface'),
+  layerOf: (y) => (y >= SKY_Y ? 'sky' : y < DEPTHS_Y ? 'depths' : 'surface'),
   // key must match savefile.CATEGORIES; data = map_data.json key; label t('cat.<key>'), group t('group.<group>'). `on`:
   // shown the first time (showing all ~2,000 markers at once is slow); the rest is a click away in the legend, or
   // "Show all". `phone`: the even smaller first set on phones and tablets opening the map over the network.
@@ -54,19 +54,21 @@ const GAME = {
   // have the same name, so none.
   labelCats: {
     skyview_tower: 2, shrine: 3, lightroot: 3,
-    location: o => (/^(City|Dungeon|SkyArchipelago)$/.test(o.kind) ? 1 : /^(Stable|SpotBig)/.test(o.kind) ? 2
-      : /^SpotMiddle/.test(o.kind) ? 3 : o.kind === 'Marker' ? 4 : 0),
+    location: (o) => (/^(City|Dungeon|SkyArchipelago)$/.test(o.kind ?? '') ? 1 : /^(Stable|SpotBig)/.test(o.kind ?? '') ? 2
+      : /^SpotMiddle/.test(o.kind ?? '') ? 3 : o.kind === 'Marker' ? 4 : 0),
   },
   // names the map data has in English with a number in them (build_mapdata.py)
   dataPatterns: [[/^Old map \((\d+)\)$/, 'data.oldMap'], [/^Dragon's Tear (\d+)$/, 'data.dragonTear']],
   routeColors: {},
   qcats: ['main', 'side_adventure', 'side_quest', 'shrine'],
   outfitQuests: false,
-  summary: (cnt, all) => [
-    [t('sum.korokSeeds'), cnt('hidden_korok') + cnt('carry_korok'), 900],
-    [t('cat.shrine'), cnt('shrine'), 152],
-    [t('cat.lightroot'), cnt('lightroot'), 120],
-    [t('cat.skyview_tower'), cnt('skyview_tower'), all('skyview_towers') || 15],
-    [t('cat.dragon_tear'), cnt('dragon_tear'), all('dragon_tears') || 12],
+  summary: (done, all) => [
+    ['sum.korokSeeds', done('hidden_korok') + done('carry_korok'), 900],
+    ['cat.shrine', done('shrine'), 152],
+    ['cat.lightroot', done('lightroot'), 120],
+    ['cat.skyview_tower', done('skyview_tower'), all('skyview_towers') || 15],
+    ['cat.dragon_tear', done('dragon_tear'), all('dragon_tears') || 12],
   ],
 };
+
+globalThis.HYRULE_GAME = game;

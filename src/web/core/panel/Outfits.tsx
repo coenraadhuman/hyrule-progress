@@ -1,0 +1,78 @@
+// The Outfits tab: its summary, and the pieces in the chosen filter by set, each set opened or closed as the player
+// left it.
+import { t } from '../i18n.ts';
+import { GREAT_FAIRIES, fairiesRestored, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn } from '../outfits.ts';
+import { qStatus } from '../quests.ts';
+import { oopen, openOutfit, outfits, search } from '../state.ts';
+import type { OutfitSet, Piece } from '../types.ts';
+import { Big } from '../ui/Big.tsx';
+import { Html } from '../ui/Html.tsx';
+import { OutfitImg, SourceRow, Stars, Upgrades } from './OutfitParts.tsx';
+
+export function OutfitSummary() {
+  if (!outfits.value) return null;
+  const c = outfitCounts();
+  return (
+    <>
+      <Big label={t('osum.have')} n={c.have} of={c.all} />
+      <Big label={t('osum.sets')} n={c.sets} of={c.setsAll} />
+      <Big label={t('osum.max')} n={c.max} of={c.upgradable} />
+      <Big label={t('osum.fairies')} n={fairiesRestored()} of={GREAT_FAIRIES} />
+    </>
+  );
+}
+
+function carriedNote(p: Piece): string {
+  const [ever, now] = oState(p);
+  if (now > 0) return t('outfit.carried', { n: now });
+  return oStatus(p) === 'stored' && maxLevel(p) > 0 ? t('outfit.everHad', { n: ever }) : '';
+}
+
+function OutfitCard({ p }: { p: Piece }) {
+  const st = oStatus(p);
+  const quest = outfitQuest(p);
+  const open = openOutfit.value === p.id;
+  const meta = [t(`oslot.${p.slot}`), p.effect, p.bonus ? t('outfit.bonus') : ''].filter(Boolean).join(' · ');
+  const carried = carriedNote(p);
+  return (
+    <div class={`quest outfit ${st}${open ? ' open' : ''}`} data-id={p.id} onClick={() => { openOutfit.value = open ? null : p.id; }}>
+      <div class="orow">
+        <OutfitImg p={p} cls="oimg" />
+        <div class="ocol">
+          <div class="t"><b>{p.name}</b><Stars n={oState(p)[0]} max={maxLevel(p)} /><span class={`chip ${st}`}>{t(`ost.${st}`)}</span></div>
+          <div class="meta">{meta}</div>
+        </div>
+      </div>
+      <div class="body">
+        {p.icon && <OutfitImg p={p} cls="obig" />}
+        {carried && <div class="need">{carried}</div>}
+        <div class="sec">{t('outfit.howTo')}</div>
+        {p.sources.length ? p.sources.map((s, i) => <SourceRow key={i} p={p} s={s} i={i} />) : <div class="src">{t('outfit.unknown')}</div>}
+        {quest && <div class="src">{t('outfit.quest', { quest: quest.name, status: t(`qs.${qStatus(quest)[0]}`) })}</div>}
+        <Upgrades p={p} />
+      </div>
+    </div>
+  );
+}
+
+function Set({ set }: { set: OutfitSet }) {
+  const list = piecesIn(set);
+  if (!list.length) return null;
+  const got = set.pieces.filter((p) => oState(p)[0] >= 0).length;
+  const kept = (e: Event) => {
+    oopen.value = { ...oopen.value, [set.name]: (e.currentTarget as HTMLDetailsElement).open };
+  };
+  return (
+    <details class="qgroup" data-set={set.name} open={oopen.value[set.name] !== false} onToggle={kept}>
+      <summary>{set.name}<span class="n">{t('outfits.groupHave', { have: got, all: set.pieces.length })}</span></summary>
+      {list.map((p) => <OutfitCard key={p.id} p={p} />)}
+    </details>
+  );
+}
+
+export function Outfits() {
+  const sets = outfits.value;
+  if (!sets) return <Html tag="div" class="empty" k="outfits.noData" />;
+  if (!sets.some((s) => piecesIn(s).length)) return <div class="empty">{t(search.value.trim() ? 'outfits.noneSearch' : 'outfits.none')}</div>;
+  return <>{sets.map((s) => <Set key={s.name} set={s} />)}</>;
+}

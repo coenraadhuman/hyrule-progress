@@ -135,7 +135,7 @@ def test_the_pages_script_and_style(tmp_path: Path, games: dict[str, Game]):
     app = make(tmp_path, games)
 
     js = app.local.get('/app.js')
-    css = app.local.get('/style.css')
+    css = app.local.get('/app.css')
 
     assert js.headers['content-type'] == 'text/javascript; charset=utf-8'
     assert css.headers['content-type'] == 'text/css; charset=utf-8'

@@ -1,0 +1,35 @@
+// One quest in the Quests tab: its name, status, giver and region; open, what to do next and Show on map.
+import { commands } from '../commands.ts';
+import { t } from '../i18n.ts';
+import { questText, qStatus } from '../quests.ts';
+import { openQuest } from '../state.ts';
+import type { Quest } from '../types.ts';
+
+function Goto({ q, words, goal }: { q: Quest; words?: string; goal: boolean }) {
+  if (!words) return null;
+  const show = (e: Event) => {
+    e.stopPropagation();
+    commands.showQuest(q.id, goal);
+  };
+  return <button type="button" class={goal ? 'goto goal' : 'goto'} onClick={show}>{words}</button>;
+}
+
+export function QuestCard({ q }: { q: Quest }) {
+  const [st] = qStatus(q);
+  const x = questText(q);
+  const open = openQuest.value === q.id;
+  return (
+    <div class={`quest${open ? ' open' : ''}`} data-id={q.id} onClick={() => { openQuest.value = open ? null : q.id; }}>
+      <div class="t"><b>{q.name}</b><span class={`chip ${st}`}>{t(`qs.${st}`)}</span></div>
+      <div class="meta">{[q.giver, q.region].filter(Boolean).join(' · ')}</div>
+      <div class="body">
+        <div class="step">{x.label}</div>
+        {x.need && <div class="need">{x.need}</div>}
+        {x.text && <div class="txt">{x.text}</div>}
+        {x.hint && <div class="hint">{x.hint}</div>}
+        <Goto q={q} words={x.goto} goal={false} />
+        <Goto q={q} words={x.gotoGoal} goal />
+      </div>
+    </div>
+  );
+}

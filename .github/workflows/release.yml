@@ -139,7 +139,9 @@ jobs:
           "$APP" --no-browser --port 8798 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8798/api/ping && break; sleep 1; done
           curl -sf http://127.0.0.1:8798/api/ping | grep -q hyrule-progress
-          curl -sf http://127.0.0.1:8798/vendor/ol.js > /dev/null   # the map library made it into the build
+          curl -sf http://127.0.0.1:8798/app.js > /dev/null   # the page (with the map library) made it into the build
+          curl -sf http://127.0.0.1:8798/app.css > /dev/null
+          curl -sf http://127.0.0.1:8798/game.js | grep -q HYRULE_GAME   # and the game's part
           curl -sf http://127.0.0.1:8798/ | grep -q 'Hyrule Progress'
           if [ -n "$VERSION" ]; then curl -sf http://127.0.0.1:8798/api/ping | grep -q "\"$VERSION\""; fi
           kill %1 || true

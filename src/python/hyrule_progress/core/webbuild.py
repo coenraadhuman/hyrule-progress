@@ -1,7 +1,7 @@
 """Running from source, the page is built from src/web by bun (`bun run build:web`) into core/web, which isn't
 committed. Before the app starts, it builds the page again if what it is built from changed (the page's source,
-package.json, bun.lock), so `uv run hyrule-progress` always serves the page as written. The packaged app has the page
-built in and builds nothing."""
+package.json, bun.lock, tsconfig.json), so `uv run hyrule-progress` always serves the page as written. The packaged
+app has the page built in and builds nothing."""
 
 import os
 import shutil
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .paths import FROZEN, ROOT, WEB
 
-SOURCES = ('src/web', 'package.json', 'bun.lock')  # what the page is built from, in the repository
+SOURCES = ('src/web', 'package.json', 'bun.lock', 'tsconfig.json')  # what the page is built from, in the repository
 BUN_SITE = 'https://bun.sh'
 Runner = Callable[[list[str], Path], int]  # (command, folder) -> exit code
 

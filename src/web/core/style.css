@@ -45,6 +45,7 @@ select, input[type=search] {
   border-bottom: 1px solid var(--line); }
 .summary .big { display: flex; flex-direction: column; }
 .summary .big b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.summary .big small.of { color: var(--muted); font-size: 12px; }
 .summary .big span { color: var(--muted); font-size: 12px; }
 
 .legend { flex: 1; overflow-y: auto; padding: 6px 8px 12px; }
@@ -79,6 +80,7 @@ select, input[type=search] {
 .hint { margin-left: auto; color: var(--muted); font-size: 12px; }
 
 #main { flex: 1; position: relative; height: 100%; }
+#chrome { display: contents; }   /* (what sits over the map is drawn in here: placed against #main) */
 #map { position: absolute; inset: 0; background: #0b0e10; }
 .layers {
   position: absolute; z-index: 900; top: 12px; left: 50%; transform: translateX(-50%);

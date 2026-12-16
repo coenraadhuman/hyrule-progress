@@ -8,14 +8,14 @@ game's `src/python/hyrule_progress/games/<id>/`) into `assets/`, which is never 
 goes in the repository, not even small tables. The one exception is the screenshots in `docs/screenshots/` (see
 Screenshots): pictures of the app for the docs, never data the app reads.
 
-- Never hard-code game data (positions, place or item names, flag names, CRC32 hashes) in Python, `src/web/core/app.js`,
-  a game's `src/web/games/<id>/game.js`, JSON or anywhere. Find where the game keeps it (placed actors, `Static.smubin`,
-  `Location.smubin`, `gamedata.ssarc`, message files...) and extract it in the `build_*.py` step, so it comes out in
-  the user's language. Tears of the Kingdom came over with some such tables: `docs/totk.md` lists them, to be
-  rebuilt from the game files.
+- Never hard-code game data (positions, place or item names, flag names, CRC32 hashes) in Python, the page
+  (`src/web/core/`), a game's `src/web/games/<id>/game.ts`, JSON or anywhere. Find where the game keeps it (placed
+  actors, `Static.smubin`, `Location.smubin`, `gamedata.ssarc`, message files...) and extract it in the `build_*.py`
+  step, so it comes out in the user's language. Tears of the Kingdom came over with some such tables: `docs/totk.md`
+  lists them, to be rebuilt from the game files.
 - Taking a feature from a fork that hard-codes such data (e.g. Hyrule Compass's chest and shrine hints, Hinox
-  necklaces, Stables, Goddess Statues and cooking pots in `app.js`): take the idea, rebuild the data from the game
-  files; their comments usually say how it was found.
+  necklaces, Stables, Goddess Statues and cooking pots in their `app.js`): take the idea, rebuild the data from
+  the game files; their comments usually say how it was found.
 - Allowed in source: how to find things (actor name patterns, parameter names, paths in the game files) and the
   app's own words (`src/web/core/i18n/`, short hints written for this app).
 - Changing what the build writes: bump the game's `DATA_VERSION` (`games/<id>/game.py`: map data, quests,
@@ -49,13 +49,13 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 
 ## Bun tooling
 
-- semantic-release, jscpd (for habit-hooks) and the page's map library run with [bun](https://bun.sh), not Node.js
-  or npm: `package.json` + `bun.lock` (commit both), `bun add -d` to change them, `bun --bun run release` to run
+- semantic-release, jscpd (for habit-hooks) and the page's build, types and tests run with [bun](https://bun.sh), not
+  Node.js or npm: `package.json` + `bun.lock` (commit both), `bun add -d` to change them, `bun --bun run release` to run
   semantic-release (`docs/development.md`). `node_modules/` is never committed.
 - The page's source is `src/web/` (`core/`, and each game's part in `games/<id>/`). `bun run build:web`
   (`src/web/build.ts`) builds it into `src/python/hyrule_progress/core/web/`, where the app serves it from, which is
-  never committed. The map is [OpenLayers](https://openlayers.org/), bundled into it from `src/web/core/ol_bundle.js`:
-  a new OpenLayers class the page uses is added there.
+  never committed. The page is TypeScript (`tsconfig.json`; `bun run typecheck` runs tsc): Preact components and
+  signals, the map [OpenLayers](https://openlayers.org/), imported where it is used (`src/web/core/map/`).
 
 ## Testing
 
@@ -66,17 +66,20 @@ Screenshots): pictures of the app for the docs, never data the app reads.
   call to it, so a test reaches every decision without a server.
 - Tests use made-up data in `tmp_path`: never game files, real saves or anything built from them, no network, no
   real clock. A new module is fully covered (`uv run pytest --cov`).
-- The page (`src/web/core/app.js`) has no automated tests: check every change in a real browser. Run the app from a scratch
-  copy of the repository whose data folder holds data built from your own game files (never the repository folder
-  itself), with `--port` and `--save-dir`. A headless browser (Playwright) can drive it: do what a player would
-  (click, right-click, fill in, reload) and check the result and that the console shows no errors. Also check what
-  the change touches: stacked-marker lists, spoiler-free mode, search, the target, and the phone view (read-only,
-  and with *Other devices can add and edit my markers* on). Other devices may only ever change the markers
-  (`post_allowed` in `core/api/guard.py`): never open another request to them.
+- A change to the page gets a `bun test` test beside its module (`panel/Quests.test.tsx` for `panel/Quests.tsx`),
+  written first, with the made-up game and server answers in `src/web/test/`; the types pass `bun run typecheck`.
+  Scripts that drive the page (`hyrule_screenshots`, `hyrule_bench`) go through `window.hyrule` (`core/testing.ts`).
+- Check every change to the page in a real browser too. Run the app from a scratch copy of the repository whose data
+  folder holds data built from your own game files (never the repository folder itself), with `--port` and `--save-dir`.
+  A headless browser (Playwright) can drive it: do what a player would (click, right-click, fill in, reload) and check
+  the result and that the console shows no errors. Also check what the change touches: stacked-marker lists,
+  spoiler-free mode, search, the target, and the phone view (read-only, and with *Other devices can add and edit my
+  markers* on). Other devices may only ever change the markers (`post_allowed` in `core/api/guard.py`): never open
+  another request to them.
 - Changes to the build (`hyrule-progress.spec`, `hyrule_release/appimage.py`, the release workflow): build locally with the
   spec and start what it made (`--no-browser --port <n>`, then `/api/ping`); the release workflow smoke-tests every
   system the same way.
-- Done means the checks pass (Ruff, ty, pytest, habit-hooks) and the change is seen working.
+- Done means the checks pass (Ruff, ty, pytest, tsc, bun test, habit-hooks) and the change is seen working.
 
 ## Commits
 

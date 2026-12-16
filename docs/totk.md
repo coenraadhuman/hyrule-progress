@@ -44,7 +44,7 @@ over hard-coded and must be read from the game files instead, so they come out i
 - `koroks.py`: the English Korok puzzle names in `HIDE_TYPES`.
 - `outfitnames.py`: the English set names in `SETS`, the sets of pieces without a series name in `GROUPS`, and
   the English effect names in `EFFECTS`.
-- `src/web/games/totk/game.js`: the summary's totals of Korok seeds (900), shrines (152) and lightroots (120) are fixed numbers.
+- `src/web/games/totk/game.ts`: the summary's totals of Korok seeds (900), shrines (152) and lightroots (120) are fixed numbers.
   They match the real game files, but count them from the built map data, as the Skyview Towers and Dragon's Tears
   already are (and as Breath of the Wild's are).
 

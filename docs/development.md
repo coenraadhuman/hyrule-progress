@@ -25,9 +25,15 @@ and `hyrule_artwork` (the app's icon and map icons). Tests are in `tests/python/
 (`tests/python/hyrule_progress/core/test_saves.py` tests `core/saves.py`), with the made-up games and files they share
 in `tests/python/hyrule_progress/`.
 
-The page is in `src/web/`, laid out like the app: `core/` (`index.html`, `app.js`, `style.css`, the words in `i18n/`,
-the icons, and `ol_bundle.js`, the parts of OpenLayers it uses) and each game's part in `games/<id>/`. `build.ts`
-builds it into the app's package.
+The page is in `src/web/`, in TypeScript, laid out like the app: `core/` (`index.html`, `main.tsx` that starts it,
+`style.css`, the words in `i18n/`, the icons, and its modules) and each game's part in `games/<id>/`. `build.ts`
+builds it with bun into the app's package (`app.js` and `app.css`, and each game's `game.js`). In `core/`, the state
+is signals ([Preact Signals](https://preactjs.com/guide/v10/signals/), `state.ts`); the side panel, the setup and the
+buttons on the map are [Preact](https://preactjs.com/) components (`panel/`, `settings/`, `ui/`); the map is
+[OpenLayers](https://openlayers.org/), imported where it is used, in `map/`, which draws from the state. The panel
+never reaches into the map: it asks through `commands.ts`, which `map/` fills in. `testing.ts` gives scripts
+(`hyrule_screenshots`, `hyrule_bench`) `window.hyrule`: the map, where things are on the screen, and when the page is
+ready.
 
 The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`:
 
@@ -52,7 +58,7 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
   and building the map data, quests, outfits, icons and tiles from them (`build_*.py`, `maptiles.py`; Tears of the
   Kingdom's builders hand parts to modules of their own, such as `mapplaces.py`, `koroks.py`, `armory.py` and
   `prerequisites.py`, each saying what it reads in its first lines). Its part of
-  the page is in `src/web/games/<id>/`: `game.js` (its layers, categories, words and summary), its icons and its own
+  the page is in `src/web/games/<id>/`: `game.ts` (its layers, categories, words and summary), its icons and its own
   words in `i18n/`, served before the core's.
 
 The core never imports a game's own modules: `games/__init__.py` lists the games and the core reaches each through
@@ -78,7 +84,16 @@ uv run ruff format          # format: 120 columns, single quotes
 uv run ty check             # types (ty), for Windows and Linux code alike
 uv run pytest --cov         # tests in tests/python/, with coverage
 uv run habit-hooks          # code habits (habit-hooks); run bun install once first, for jscpd
+bun run typecheck           # the page's types (tsc)
+bun test                    # the page's tests, beside its code in src/web
 ```
+
+The page's tests sit beside what they test (`panel/Quests.test.tsx` for `panel/Quests.tsx`) and run in bun with
+[happy-dom](https://github.com/capricorn86/happy-dom) for a page, components rendered with
+[Testing Library](https://testing-library.com/docs/preact-testing-library/intro/). `src/web/test/` holds what they
+share: a made-up game (`fake-game.ts`) and answers in place of the server (`fake-api.ts`), so no test needs the app,
+the network or anything from the game. `bun test --coverage` shows what they reach. The map itself is checked in a
+real browser (see Testing in `CLAUDE.md`).
 
 [habit-hooks](https://github.com/habit-hooks/habit-hooks) looks for structural smells: functions that are too long
 or too complex, too many parameters, deep nesting, oversized files, unused code and dependencies, duplicated code.

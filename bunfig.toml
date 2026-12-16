@@ -1,0 +1,6 @@
+# The page's tests (src/web: Quests.test.tsx beside Quests.tsx), run by `bun test` in a made-up browser (happy-dom,
+# set up in src/web/test/ with a made-up game and its words). docs/development.md: Tests.
+[test]
+root = "src/web"
+preload = ["./src/web/test/dom.ts", "./src/web/test/setup.ts"]
+coverageSkipTestFiles = true

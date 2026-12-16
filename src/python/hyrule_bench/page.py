@@ -28,17 +28,18 @@ POLLED = ('/api/live', '/api/update', '/api/game', '/api/prefs')
 MEDIANS = ('dom_ms', 'load_ms', 'settled_ms', 'move_ms', 'warm_reload_ms', 'requests', 'kb', 'move_requests')
 
 
-# Leaflet (the original apps) or OpenLayers (Hyrule Progress): the same zoom and pans, in screen pixels.
-MOVE_JS = """pans => {
-  if (map.panBy) {
-    map.setZoom(map.getMaxZoom() - 1, {animate: false});
-    for (const p of pans) map.panBy(p, {animate: false});
+# Leaflet or OpenLayers: the same zoom and pans, in screen pixels.
+MOVE_JS = f"""pans => {{
+  {frames.MAP_JS}
+  if (m.panBy) {{
+    m.setZoom(m.getMaxZoom() - 1, {{animate: false}});
+    for (const p of pans) m.panBy(p, {{animate: false}});
     return;
-  }
-  const view = map.getView();
+  }}
+  const view = m.getView();
   view.setResolution(view.getMinResolution() * 2);  // one zoom step below the closest, as in Leaflet
   for (const [dx, dy] of pans) view.adjustCenter([dx * view.getResolution(), -dy * view.getResolution()]);
-}"""
+}}"""
 
 
 def counted(req: Request) -> bool:

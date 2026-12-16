@@ -24,7 +24,7 @@ class FakeRunner:
 def repo(tmp_path: Path, *, built: bool = True, installed: bool = True) -> tuple[Path, Path]:
     """A repository with the page's source and, when `built`, a page built after it."""
     (tmp_path / 'src' / 'web' / 'core').mkdir(parents=True)
-    for name in ('src/web/core/app.js', 'package.json', 'bun.lock'):
+    for name in ('src/web/core/main.tsx', 'package.json', 'bun.lock', 'tsconfig.json'):
         (tmp_path / name).write_text('x')
         os.utime(tmp_path / name, (BUILT_AT - 10, BUILT_AT - 10))
     if installed:
@@ -46,8 +46,8 @@ def test_a_page_built_after_its_source_needs_no_build(tmp_path):
     assert not needs_build(root, marker)
 
 
-@pytest.mark.parametrize('changed', ['src/web/core/app.js', 'package.json', 'bun.lock'])
-def test_a_change_to_the_source_or_the_packages_needs_a_build(tmp_path, changed):
+@pytest.mark.parametrize('changed', ['src/web/core/main.tsx', 'package.json', 'bun.lock', 'tsconfig.json'])
+def test_a_change_to_the_source_the_packages_or_the_compiler_settings_needs_a_build(tmp_path, changed):
     root, marker = repo(tmp_path)
     touch(root / changed)
     assert needs_build(root, marker)
@@ -60,7 +60,7 @@ def test_a_page_never_built_needs_a_build(tmp_path):
 
 def test_a_new_file_in_the_source_needs_a_build(tmp_path):
     root, marker = repo(tmp_path)
-    new = root / 'src' / 'web' / 'games' / 'botw' / 'game.js'
+    new = root / 'src' / 'web' / 'games' / 'botw' / 'game.ts'
     new.parent.mkdir(parents=True)
     new.write_text('x')
     touch(new)
@@ -76,7 +76,7 @@ def test_nothing_runs_when_the_page_is_current(tmp_path):
 
 def test_a_changed_page_is_built_with_bun(tmp_path):
     root, marker = repo(tmp_path)
-    touch(root / 'src' / 'web' / 'core' / 'app.js')
+    touch(root / 'src' / 'web' / 'core' / 'main.tsx')
     run = FakeRunner()
     assert build_if_changed(root, marker, Bun('bun', run))
     assert run.calls == [(['bun', 'run', 'build:web'], root)]

@@ -18,31 +18,22 @@ GPU_ARGS = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-bloc
 SETTLE_MS = 2500  # tiles and labels drawn after a move
 HEADERS = {'X-Hyrule-Progress': '1', 'Content-Type': 'application/json'}
 
-# Helpers on the page, in map coordinates: Link, the nearest not-found thing of a kind, moving there, clicking it.
-HELPERS = """() => {
-  const near = (key, from, layer) => {
-    const cat = CATS.find(c => c.key === key), flags = state.progress.done[key] || [];
-    const left = (state.data[cat.data] || []).filter((o, i) => !flags[i] && layerOf(o.position.y) === layer);
-    return left.map(o => toXY(o.position)).sort((a, b) => distance(a, from) - distance(b, from))[0];
-  };
-  window.shot = {
-    link: () => toXY(playerPos()),
-    near: (key, layer) => near(key, toXY(playerPos()), layer || state.layer),
-    // the spot a bit below the middle, so a popup above it fits
-    go: (xy, z) => { view.setResolution(resOf(z)); view.setCenter([xy[0], xy[1] + 110 * resOf(z)]); },
-    px: xy => { const p = pixelOf(xy), r = mapEl.getBoundingClientRect(); return [p[0] + r.left, p[1] + r.top]; },
-    // both ends of the target's line in view
-    toTarget: () => {
-      const a = toXY(playerPos()), b = toXY(state.target);
-      view.setCenter([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
-    },
-    mine: list => {
-      const [x, y] = toXY(playerPos());
-      state.mine = list.map(({ dx, dy, ...mk }) => ({ ...mk, ...fromXY([x + dx, y + dy]), y: null, note: '' }));
-      renderMine();
-      renderLegend();
-    },
-  };
+# On the page, in map coordinates, through its test hook (window.hyrule, src/web/core/testing.ts): the spot a bit
+# below the middle of the view, so a popup above it fits.
+GO_JS = """([xy, z]) => {
+  const view = hyrule.view(), res = 2 ** -z;
+  view.setResolution(res);
+  view.setCenter([xy[0], xy[1] + 110 * res]);
+}"""
+# both ends of the target's line in view
+TO_TARGET_JS = """() => {
+  const a = hyrule.link(), b = hyrule.target();
+  hyrule.view().setCenter([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+}"""
+# your own markers, made up at offsets from Link (map units), shown and never saved
+MINE_JS = """list => {
+  const [x, y] = hyrule.link();
+  hyrule.setMine(list.map(({ dx, dy, ...mk }) => ({ ...mk, ...hyrule.fromXY([x + dx, y + dy]), y: null, note: '' })));
 }"""
 
 
@@ -71,23 +62,27 @@ def open_page(browser: Browser, base: str, game: str) -> Page:
     page.route('**/api/markers', _made_up)
     page.route('**/api/update', _made_up)
     page.goto(base + '/')
-    page.wait_for_function('state.data && state.progress && sprites.canvas && markerLayer')
-    page.evaluate(HELPERS)
+    page.wait_for_function('window.hyrule && hyrule.ready()')
     page.wait_for_timeout(SETTLE_MS)
     return page
 
 
 def go(page: Page, where: str, zoom: float) -> list[float]:
-    """Move to `where` (a JS expression for a map spot) and return it."""
-    xy = page.evaluate(f'(() => {{ const xy = {where}; shot.go(xy, {zoom}); return xy; }})()')
+    """Move to `where` (a JS expression for a map spot, such as `hyrule.link()`) and return it."""
+    xy = page.evaluate(where)
+    page.evaluate(GO_JS, [xy, zoom])
     page.wait_for_timeout(SETTLE_MS)
     return xy
 
 
 def click(page: Page, xy: list[float], button: Literal['left', 'right'] = 'left') -> None:
-    x, y = page.evaluate('xy => shot.px(xy)', xy)
+    x, y = screen_xy(page, xy)
     page.mouse.click(x, y, button=button)
     page.wait_for_timeout(800)
+
+
+def screen_xy(page: Page, xy: list[float]) -> list[float]:
+    return page.evaluate('xy => hyrule.screenXY(xy)', xy)
 
 
 def save(page: Page, out: Path, name: str) -> None:
