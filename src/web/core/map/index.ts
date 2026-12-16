@@ -11,6 +11,7 @@ import { drawMarkers, remakeMarkers, scaleMarkers } from './markers.tsx';
 import { drawMine, mineLayer } from './mine.tsx';
 import { setMini, watchMini } from './mini.ts';
 import { drawOutfitPins, drawQuestPins, showOutfitSource, showQuest } from './pins.tsx';
+import { showPlace } from './place.ts';
 import { drawPlayer, focusLink, unfollowWhenNotLive } from './player.tsx';
 import { closePopup, whenClosed } from './popup.ts';
 import { buildSprites } from './sprites.ts';
@@ -30,7 +31,7 @@ function rescale(z: number): void {
 
 // what the panel asks of the map, and what the map watches for
 function wireUp(): void {
-  Object.assign(commands, { showQuest, showOutfitSource, focusLink, closePopup, setMini });
+  Object.assign(commands, { showQuest, showOutfitSource, showPlace, focusLink, closePopup, setMini });
   whenClosed(() => lightMarker(null));
   onZoomEnd.push(rescale);
   onDragStart.push(() => { follow.value = false; });

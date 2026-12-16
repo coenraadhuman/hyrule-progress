@@ -14,18 +14,19 @@ const game: Game = {
   layerOf: () => 'surface',
   // key must match savefile.CATEGORIES; data = map_data.json key; label t('cat.<key>'), group t('group.<group>'). `on`:
   // shown the first time (all ~2,500 markers at once are slow); the rest is a click away in the legend, or "Show all".
-  // `phone`: the even smaller first set on phones and tablets opening the map over the network.
+  // `phone`: the even smaller first set on phones and tablets opening the map over the network. `find`: a place worth
+  // going to, which the search suggests by name.
   cats: [
     { key: 'korok', data: 'koroks', icon: 'korok', group: 'collectibles', size: 20, on: true },
-    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'collectibles', on: true, phone: true },
-    { key: 'tower', data: 'towers', icon: 'tower', group: 'places', on: true, phone: true },
-    { key: 'divine_beast', data: 'divine_beasts', icon: 'divine_beast', group: 'places', on: true, phone: true },
-    { key: 'great_fairy', data: 'great_fairies', icon: 'great_fairy', group: 'places', on: true },
-    { key: 'location', data: 'locations', icon: 'location', group: 'places' },
-    { key: 'stable', data: 'stables', icon: 'stable', group: 'places', on: true },
-    { key: 'tech_lab', data: 'tech_labs', icon: 'tech_lab', group: 'places', on: true },
+    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'collectibles', on: true, phone: true, find: true },
+    { key: 'tower', data: 'towers', icon: 'tower', group: 'places', on: true, phone: true, find: true },
+    { key: 'divine_beast', data: 'divine_beasts', icon: 'divine_beast', group: 'places', on: true, phone: true, find: true },
+    { key: 'great_fairy', data: 'great_fairies', icon: 'great_fairy', group: 'places', on: true, find: true },
+    { key: 'location', data: 'locations', icon: 'location', group: 'places', find: true },
+    { key: 'stable', data: 'stables', icon: 'stable', group: 'places', on: true, find: true },
+    { key: 'tech_lab', data: 'tech_labs', icon: 'tech_lab', group: 'places', on: true, find: true },
     // Malanya brings back a horse that died: a place to go, nothing to complete
-    { key: 'horse_god', data: 'horse_gods', icon: 'horse_god', group: 'places', on: true, track: false, note: 'pop.horse_god' },
+    { key: 'horse_god', data: 'horse_gods', icon: 'horse_god', group: 'places', on: true, track: false, note: 'pop.horse_god', find: true },
     // Farosh, Dinraal and Naydra where they rise, with the routes they fly (build_mapdata.dragons)
     { key: 'dragon', data: 'dragons', icon: 'dragon', group: 'places', on: true, track: false, note: 'pop.dragon' },
     // the 13th memory (`last`) is the one the twelve lead to: shown once they're all recalled, like in the game

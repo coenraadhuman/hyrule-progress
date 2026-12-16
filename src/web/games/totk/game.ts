@@ -12,19 +12,20 @@ const game: Game = {
   layerOf: (y) => (y >= SKY_Y ? 'sky' : y < DEPTHS_Y ? 'depths' : 'surface'),
   // key must match savefile.CATEGORIES; data = map_data.json key; label t('cat.<key>'), group t('group.<group>'). `on`:
   // shown the first time (showing all ~2,000 markers at once is slow); the rest is a click away in the legend, or
-  // "Show all". `phone`: the even smaller first set on phones and tablets opening the map over the network.
+  // "Show all". `phone`: the even smaller first set on phones and tablets opening the map over the network. `find`: a
+  // place worth going to, which the search suggests by name.
   cats: [
     { key: 'hidden_korok', data: 'hidden_koroks', icon: 'korok_hidden', group: 'koroks', size: 20 },
     { key: 'carry_korok', data: 'carry_koroks', icon: 'korok_carry', group: 'koroks', size: 22 },
-    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'koroks', on: true, phone: true },
-    { key: 'lightroot', data: 'lightroots', icon: 'lightroot', group: 'koroks', on: true, phone: true },
-    { key: 'cave', data: 'caves', icon: 'cave', group: 'places', on: true, phone: true },
+    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'koroks', on: true, phone: true, find: true },
+    { key: 'lightroot', data: 'lightroots', icon: 'lightroot', group: 'koroks', on: true, phone: true, find: true },
+    { key: 'cave', data: 'caves', icon: 'cave', group: 'places', on: true, phone: true, find: true },
     { key: 'bubbul', data: 'bubbuls', icon: 'bubbul', group: 'places', on: true, phone: true },
-    { key: 'well', data: 'wells', icon: 'well', group: 'places' },
-    { key: 'chasm', data: 'chasms', icon: 'chasm', group: 'places' },
-    { key: 'location', data: 'locations', icon: 'location', group: 'places' },
-    { key: 'skyview_tower', data: 'skyview_towers', icon: 'skyview_tower', group: 'places', on: true, phone: true, added: 1 },
-    { key: 'great_fairy', data: 'great_fairies', icon: 'great_fairy', group: 'places', on: true, added: 1 },
+    { key: 'well', data: 'wells', icon: 'well', group: 'places', find: true },
+    { key: 'chasm', data: 'chasms', icon: 'chasm', group: 'places', find: true },
+    { key: 'location', data: 'locations', icon: 'location', group: 'places', find: true },
+    { key: 'skyview_tower', data: 'skyview_towers', icon: 'skyview_tower', group: 'places', on: true, phone: true, added: 1, find: true },
+    { key: 'great_fairy', data: 'great_fairies', icon: 'great_fairy', group: 'places', on: true, added: 1, find: true },
     // The same bosses as in the other game's table by chance: each game's table is its own (snoozed in habit-hooks)
     { key: 'hinox', data: 'hinoxes', icon: 'hinox', group: 'bosses' },
     { key: 'talus', data: 'taluses', icon: 'talus', group: 'bosses' },

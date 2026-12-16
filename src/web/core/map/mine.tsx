@@ -10,7 +10,6 @@ import Style from 'ol/style/Style.js';
 import { toXY } from '../coords.ts';
 import { t } from '../i18n.ts';
 import { fillOf, inkOf, MARKER_ICONS, mine, mineEdit, mineName, mineOff, saveMine } from '../mine.ts';
-import { search, tab } from '../state.ts';
 import type { Mine } from '../types.ts';
 import { MineBadge } from '../ui/MineBadge.tsx';
 import { forget } from './highlight.ts';
@@ -104,9 +103,7 @@ const itemOf = (mk: Mine): Item => stackable({ xy: toXY(mk), size: MINE_SIZE, pi
   body: () => <MineDetails mk={mk} />,
 });
 export const drawMine = () => effect(() => {
-  const q = tab.value === 'map' ? search.value.trim().toLowerCase() : '';
-  const shown = mineOff.value ? [] : mine.value.filter((mk) => !q || `${mk.title} ${mk.note}`.toLowerCase().includes(q));
-  items.mine = shown.map(itemOf);
+  items.mine = mineOff.value ? [] : mine.value.map(itemOf);
   mineSource.clear();
   mineSource.addFeatures(items.mine.map((m) => new Feature({ geometry: new Point(m.xy), item: m })));
   forget(items.mine);

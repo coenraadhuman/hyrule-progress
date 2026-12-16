@@ -12,7 +12,7 @@ import { toXY } from '../coords.ts';
 import { type Cat, GAME } from '../game.ts';
 import { t } from '../i18n.ts';
 import { iconSrc } from '../icons.ts';
-import { data, hidden, layer, mode, mystery, progress, search, tab } from '../state.ts';
+import { data, hidden, layer, mode, mystery, progress } from '../state.ts';
 import type { Place } from '../types.ts';
 import { forget } from './highlight.ts';
 import { type Item, items, stackable } from './items.ts';
@@ -64,15 +64,13 @@ interface Off {
 }
 const visible = (s: Shown, off: Off, finale: boolean) =>
   !(s.o.last && !finale && !s.done) && !(s.secret ? off.unk : off.cat) && passesMode(s.done) && GAME.layerOf(s.o.position.y) === layer.value;
-// a ? never matches a search: typing "Korok" would show which ones are Koroks
-const matches = (s: Shown, q: string) => !q || (!s.secret && `${objName(s.cat, s.o)} ${s.o.display_name ?? ''}`.toLowerCase().includes(q));
-function shownOf(cat: Cat, q: string): Shown[] {
+function shownOf(cat: Cat): Shown[] {
   const off = { unk: hidden.value.has(UNK), cat: hidden.value.has(cat.key) };
   if (off.cat && (!mystery.value || off.unk)) return [];
   const all = placesShown(cat);
   // a finale (the 13th memory) is the one the others lead to: shown once they're all done, like in the game
   const finale = !!cat.finale && all.every((s) => s.o.last || s.done);
-  return all.filter((s) => visible(s, off, finale) && matches(s, q));
+  return all.filter((s) => visible(s, off, finale));
 }
 
 const STATUS_DOT = { done: 'yes', found: 'found', plain: 'no' } as const;
@@ -94,6 +92,11 @@ function placeMarker(s: Shown): Item {
   });
 }
 const markerOf = (s: Shown): Item => (s.secret ? secretMarker(s) : placeMarker(s));
+// one place as its marker would be, whatever the legend and filter hide (a place picked in the search)
+export function placeItem(cat: Cat, i: number): Item | null {
+  const s = placesShown(cat)[i];
+  return s ? placeMarker(s) : null;
+}
 
 function spriteFeature(m: Item): Feature {
   const [ax, ay] = cellAt(m.cell ?? '?');
@@ -102,8 +105,7 @@ function spriteFeature(m: Item): Feature {
 
 export const drawMarkers = () => effect(() => {
   if (!spritesReady.value) return;
-  const q = tab.value === 'map' ? search.value.trim().toLowerCase() : '';
-  const shown = CATS.flatMap((cat) => shownOf(cat, q));
+  const shown = CATS.flatMap(shownOf);
   // drawn north to south, so a marker further down the map is on top
   items.markers = shown.map(markerOf).sort((a, b) => b.xy[1] - a.xy[1]);
   pathSource.clear();

@@ -10,8 +10,8 @@ export const fakeGame: Game = {
   layerOf: (y) => (y < 0 ? 'below' : 'surface'),
   cats: [
     { key: 'gem', data: 'gems', icon: 'gem', group: 'finds', size: 20, on: true, phone: true },
-    { key: 'beacon', data: 'beacons', icon: 'beacon', group: 'places', on: true },
-    { key: 'camp', data: 'camps', icon: 'camp', group: 'places' },
+    { key: 'beacon', data: 'beacons', icon: 'beacon', group: 'places', on: true, find: true },
+    { key: 'camp', data: 'camps', icon: 'camp', group: 'places', find: true },
     { key: 'beast', data: 'beasts', icon: 'beast', group: 'foes', track: false, note: 'pop.beast' },
     { key: 'well', data: 'wells', icon: 'well', group: 'services', track: false, service: true, added: 1 },
     { key: 'memory', data: 'memories', icon: 'memory', group: 'finds', finale: true, on: true },

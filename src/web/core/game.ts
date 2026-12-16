@@ -16,6 +16,7 @@ export interface Cat {
   service?: true; // a place to use, never a ? in spoiler-free mode
   finale?: true; // its `last` one shows once all the others are done
   added?: number; // came in a later version: starts as a new user would see it
+  find?: true; // a place worth going to: the search suggests it by name
 }
 
 type LabelTier = number | ((o: Place) => number);

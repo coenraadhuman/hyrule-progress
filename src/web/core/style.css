@@ -36,6 +36,17 @@ select, input[type=search] {
   width: 100%; background: var(--panel-2); color: var(--text);
   border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit;
 }
+/* the map tab's search: the places with that name, in a list over the panel under the box */
+.search-box { position: relative; }
+.search-hits { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; margin: 0; padding: 4px;
+  list-style: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45); max-height: 320px; overflow-y: auto; }
+.search-hits.empty { color: var(--muted); padding: 8px 10px; }
+.search-hits .hit { display: grid; grid-template-columns: 20px 1fr; column-gap: 8px; align-items: center; width: 100%;
+  background: none; border: 0; border-radius: 6px; padding: 6px 8px; color: var(--text); text-align: left; font: inherit; }
+.search-hits .hit img { width: 20px; height: 20px; grid-row: span 2; }
+.search-hits .hit .kind { color: var(--muted); font-size: 12px; }
+.search-hits .hit:hover, .search-hits .hit.on { background: var(--line); }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel-2);
   border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
 .seg button { background: none; border: 0; padding: 6px 0; border-radius: 6px; color: var(--muted); }

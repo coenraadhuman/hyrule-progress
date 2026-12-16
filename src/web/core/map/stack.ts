@@ -32,9 +32,12 @@ function nearby(m: Item): Item[] {
   return hits.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 }
 
+const aboveOf = (m: Item) => itemRadius(m) - TIP_INSET;
+// one marker's own popup (a place picked in the search: on its own even where others are drawn near it)
+export const openItem = (m: Item): void => openPopup(m.xy, single(m), { above: aboveOf(m) });
+
 export function stackClick(m: Item): void {
   const hits = nearby(m);
-  const above = itemRadius(m) - TIP_INSET;
-  if (hits.length < 2) openPopup(m.xy, single(m), { above });
-  else openPopup(m.xy, h(StackList, { ms: hits }), { above, ...LIST });
+  if (hits.length < 2) openItem(m);
+  else openPopup(m.xy, h(StackList, { ms: hits }), { above: aboveOf(m), ...LIST });
 }

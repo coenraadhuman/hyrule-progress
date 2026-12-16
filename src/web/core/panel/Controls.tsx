@@ -1,13 +1,10 @@
 // Under the tabs: the save slot, each tab's filter and the search.
-import { useEffect, useState } from 'preact/hooks';
 import { locale, t } from '../i18n.ts';
 import { fmtTime } from '../format.ts';
-import { mode, omode, qmode, search, slot, tab } from '../state.ts';
+import { mode, omode, qmode, slot } from '../state.ts';
 import { type Slots, slots } from '../sync.ts';
 import { Seg } from '../ui/Seg.tsx';
-
-const SEARCH_AFTER_MS = 150;
-const PLACEHOLDER: Record<string, string> = { quests: 'search.quests', outfits: 'search.outfits' };
+import { Search } from './Search.tsx';
 
 function SlotOption({ save }: { save: Slots['slots'][number] }) {
   const info = save.error ? t('slot.unreadable') : fmtTime(save.playtime);
@@ -25,20 +22,6 @@ function SlotSelect() {
         {s.slots.map((x) => <SlotOption key={x.slot} save={x} />)}
       </select>
     </label>
-  );
-}
-
-// what is typed, searched for once the typing stops (emptied when the tab changes)
-function Search() {
-  const [text, setText] = useState(search.value);
-  useEffect(() => setText(search.value), [search.value]);
-  useEffect(() => {
-    const timer = setTimeout(() => { search.value = text; }, SEARCH_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [text]);
-  return (
-    <input id="search" type="search" autocomplete="off" placeholder={t(PLACEHOLDER[tab.value] ?? 'search.map')} value={text}
-      onInput={(e) => setText(e.currentTarget.value)} />
   );
 }
 

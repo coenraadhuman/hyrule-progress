@@ -40,8 +40,18 @@ the game files.
 **Stacked markers:** where markers sit on top of each other (a chest on a Korok's rock, a quest next to a shrine),
 a click opens one list of all of them.
 
+**Search** (the box at the top of the panel): type two letters or more of a place's name and a list of matching
+places drops down as you type: shrines, towers, Great Fairies, stables, locations and the like (in Tears of the
+Kingdom also lightroots, caves, wells and chasms, with whether each is in the Sky, on the Surface or in the Depths).
+Names that start with what you typed come first. Click one, or pick it with the arrow keys and Enter, and the map
+flies there and opens its popup (switching to its layer in Tears of the Kingdom); Esc closes the list. Search finds
+places, not every marker: no cooking pots, chests or Koroks, and your own markers aren't searched. On the Quests and
+Outfits tabs the box filters their list instead.
+
+![Searching for a tower: the matching places listed under the search box](screenshots/search.webp)
+
 **Spoiler-free mode** (checkbox at the top of the legend) shows everything you haven't found yet as a plain **?**:
-no type, name or chest contents, all under one "Undiscovered" filter. A **?** never matches a search.
+no type, name or chest contents, all under one "Undiscovered" filter. Search only lists places you have found.
 
 ![Spoiler-free mode: everything not found yet is a ?](screenshots/spoiler_free.webp)
 
@@ -49,8 +59,8 @@ no type, name or chest contents, all under one "Undiscovered" filter. A **?** ne
 markers* at the bottom of the legend, then click the map where it goes (Esc cancels); or right-click the map there and
 choose *Add a marker*. Give it a title, a note if you like, a color and an icon (star, mushroom, plant, animal, ore,
 treasure, weapon or question mark). Hover a marker to see its title; click it for the note, *Edit* and *Delete*. They
-have their own switch at the bottom of the legend: *Show all*, *Hide all* and spoiler-free mode leave them as they are,
-and a search finds them by title or note. They're kept in `markers.json` in the app's data folder, so they stay between
+have their own switch at the bottom of the legend: *Show all*, *Hide all* and spoiler-free mode leave them as they are.
+They're kept in `markers.json` in the app's data folder, so they stay between
 sessions and are the same in the app window and the browser; your phone shows them, and can change them only if you
 allow it (see [On your phone](#on-your-phone)).
 

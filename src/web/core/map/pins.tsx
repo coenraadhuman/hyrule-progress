@@ -98,7 +98,7 @@ function flyToPoints(pts: Pt[]): void {
   const box = boundingExtent(pts.map(ptXY));
   view().fit(buffer(box, Math.max(box[2] - box[0], box[3] - box[1]) * ROOM), { duration: FLY_S * 1000, minResolution: resOf(FOCUS_ZOOM) });
 }
-const closeOnPhone = () => {
+export const closeOnPhone = (): void => {
   if (window.innerWidth <= PHONE_PX) panelOpen.value = false;
 };
 export function showQuest(id: string, goal: boolean): void {

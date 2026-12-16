@@ -27,6 +27,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **Both games in one app:** pick the game in Settings; each keeps its own data, markers and settings.
 - **The map** at the game's full detail: Korok seeds (with their puzzle), shrines, towers, Great Fairies, locations,
   bosses and every chest (with what's inside), found or not. Place names show as you zoom in.
+- **Search:** type a place's name and pick it from the list to fly there on the map.
 - **Quests:** all of them, with their status, the adventure log text and where to go next.
 - **Outfits:** every armor piece, where to buy or find it, and what upgrading takes.
 - **Spoiler-free mode:** everything not found yet is a plain **?**.

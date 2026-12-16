@@ -3,6 +3,7 @@
 export const commands = {
   showQuest: (_id: string, _goal: boolean): void => {},
   showOutfitSource: (_id: string, _source: number): void => {},
+  showPlace: (_cat: string, _i: number): void => {},
   focusLink: (): void => {},
   closePopup: (): void => {},
   setMini: (_on: boolean): void => {},

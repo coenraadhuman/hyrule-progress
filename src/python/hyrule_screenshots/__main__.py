@@ -16,6 +16,7 @@ from playwright.sync_api import Page, sync_playwright
 
 from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, click, go, open_page, save, screen_xy
 
+SEARCH_FOR = 'Tower'  # the app's own word for a kind of place, typed into the search box
 MARKER_TITLE = 'Farm spot: swift carrots'
 MARKER_NOTE = 'A field of them by the stable.'
 # Your own markers already on the map in the marker shot: made up, at these offsets from Link (map pixels).
@@ -49,6 +50,13 @@ def add_marker(page: Page) -> None:
     page.locator('#legend .mine-place').scroll_into_view_if_needed()
 
 
+def search(page: Page) -> None:
+    """Type into the search box: the places it suggests drop down over the panel."""
+    go(page, 'hyrule.link()', 1)
+    page.locator('#search').fill(SEARCH_FOR)
+    page.locator('#search-hits').wait_for()
+
+
 def target_spot(page: Page) -> None:
     """Right-click a spot away from Link and set it as the target."""
     link = go(page, 'hyrule.link()', 1)
@@ -67,6 +75,10 @@ def botw(page: Page, out: Path) -> None:
     save(page, out, 'overview')
     popup_on(page, 'dragon', 2)
     save(page, out, 'dragons')
+    search(page)
+    save(page, out, 'search')
+    page.locator('#search').press('Escape')
+    page.locator('#search').fill('')
     page.locator('#mystery').check()
     go(page, 'hyrule.link()', 1)
     save(page, out, 'spoiler_free')
