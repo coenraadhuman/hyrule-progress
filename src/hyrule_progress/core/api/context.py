@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Annotated, Any, Protocol
 
 from fastapi import Depends, Request
+from fastapi.requests import HTTPConnection
 from fastapi.responses import JSONResponse
 
 from ..state import State
@@ -68,8 +69,8 @@ class Context:
     remote: bool  # another device on the network (read-only, markers when allowed)
 
 
-async def _context(request: Request) -> Context:
-    return request.app.state.context
+async def _context(connection: HTTPConnection) -> Context:  # (a request or a WebSocket)
+    return connection.app.state.context
 
 
 Ctx = Annotated[Context, Depends(_context)]

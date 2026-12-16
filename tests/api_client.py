@@ -75,10 +75,11 @@ class FakeLauncher:
 
 @dataclass
 class FakeLive:
+    x: float = 1.0
     teleports: list[tuple[Any, Any, Any]] = field(default_factory=list)
 
     def status(self) -> dict[str, Any]:
-        return {'live': True, 'x': 1.0, 'y': 2.0, 'z': 3.0}
+        return {'live': True, 'x': self.x, 'y': 2.0, 'z': 3.0}
 
     def teleport(self, x: Any, y: Any, z: Any) -> dict[str, Any]:
         self.teleports.append((x, y, z))

@@ -18,7 +18,7 @@ class Saves:
         self.game, self.folder, self.built = game, folder, built
         self.lock = threading.Lock()
         self.cache: dict[int, tuple[tuple[int, int], dict]] = {}
-        self.infos = FileCache(game.save_info)  # slot list: polled every few seconds
+        self.infos = FileCache(game.save_info)  # slot list: read again whenever a save changes
         self.answers: dict[str, tuple[tuple, Any]] = {}  # question: (the save files' key, answer)
 
     def slots(self) -> list[dict[str, Any]]:
@@ -51,9 +51,9 @@ class Saves:
             self.cache[slot] = (key, result)
         return result
 
-    # The page polls the slot list and the progress. What they answered last is kept while no save file changes, and
-    # checking that costs only a stat of each file: the routes answer from here without leaving the event loop, and
-    # read the saves on a thread when they changed (listing, progress_of).
+    # The page asks for the slot list and the progress, and is sent them when a save changes. What they answered last is
+    # kept while no save file changes, and checking that costs only a stat of each file: the routes answer from here
+    # without leaving the event loop, and read the saves on a thread when they changed (listing, progress_of).
 
     def listing(self) -> dict[str, Any]:
         """The slots and which one is the latest."""

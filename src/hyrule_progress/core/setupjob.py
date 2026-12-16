@@ -1,5 +1,5 @@
 """The setup job: build a game's data from its game files into its assets folder, reporting progress in a job dict
-the setup page polls, and tell when that build is out of date."""
+the setup page is sent, and tell when that build is out of date."""
 
 import json
 import logging

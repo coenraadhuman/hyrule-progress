@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from fake_games import SyncState, config, install
 
+from hyrule_progress.core import prefs
 from hyrule_progress.core.game import Game
 
 
@@ -71,12 +72,12 @@ def test_view_settings_are_kept_per_game(tmp_path: Path, games: dict[str, Game])
     data = tmp_path / 'data'
     state = SyncState(games, data)
 
-    kept = state.set_prefs({'tab': 'quests', 'not_a_pref': 1})
-    state.set_ui('mini', [1, 2, 3, 4])
+    kept = prefs.keep(state, {'tab': 'quests', 'not_a_pref': 1})
+    prefs.keep_one(state, 'mini', [1, 2, 3, 4])
 
     assert kept == {'tab': 'quests'}
     assert config(data)['games']['botw']['ui'] == {'tab': 'quests', 'mini': [1, 2, 3, 4]}
     with pytest.raises(ValueError, match='object'):
-        state.set_prefs(['tab'])
+        prefs.keep(state, ['tab'])
     with pytest.raises(ValueError, match='too large'):
-        state.set_prefs({'off': 'x' * 30000})
+        prefs.keep(state, {'off': 'x' * 30000})

@@ -147,3 +147,18 @@ def test_setup_runs_in_the_background(tmp_path: Path):
     assert state.job['done']
     assert 'warning' not in state.job
     assert state.saves.progress(1)['found'] == 1
+
+
+def test_the_pages_hear_the_job_move_and_end_and_the_save_folder_is_followed(tmp_path: Path, games: dict[str, Game]):
+    state = SyncState(games, tmp_path / 'data')
+    running: list[bool] = []
+    followed: list[Path | None] = []
+    state.changes.notify = lambda: running.append(state.job['running'])
+    state.follow_saves = followed.append
+
+    state.start_setup(str(install(tmp_path, 'botw', {0: {'playtime': 1, 'found': 2}})))
+
+    assert running[0] is True
+    assert running[-1] is False
+    assert state.save_dir is not None
+    assert followed[-1] == state.save_dir

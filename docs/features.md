@@ -10,8 +10,8 @@ Fairies, locations, Hinoxes, Taluses, Moldugas, Lynels, armor chests and every o
 inside). A yellow arrow marks where Link was when the game last saved; the **Link** button jumps there.
 
 The map starts with Koroks, shrines, towers, Divine Beasts, Great Fairies and armor chests; turn on more in the
-legend. Your choices (legend, filters, tab) are kept by the app. It re-reads the save every few seconds, so the map
-updates on its own whenever the game saves.
+legend. Your choices (legend, filters, tab) are kept by the app. The map updates on its own the moment the game
+saves.
 
 ![Zoomed out: everything still missing in Hyrule](screenshots/overview.webp)
 

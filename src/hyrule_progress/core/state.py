@@ -3,10 +3,12 @@ setup job. Every game's part goes through its Game (core/game.py); the HTTP hand
 
 import logging
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from . import language, prefs, setupjob
+from . import language, setupjob
+from .changes import Changes
 from .config import game_dir, game_settings, load_config, migrate, save_config, set_up
 from .game import Assets, BuildJob, Game, detect_all, inspect_any
 from .saves import Saves
@@ -28,6 +30,8 @@ class State:
         self.save_override = save_override
         self.job: dict[str, Any] = dict(IDLE_JOB)
         self.live: Any = None  # the live position, for a game whose PC port reports it (set by the server)
+        self.changes = Changes()  # tells the open pages (core/api/push.py)
+        self.follow_saves: Callable[[Path | None], None] = lambda _folder: None  # (the server's FolderWatch.follow)
         self.install: dict[str, Any] | None = None
         self.save_dir: Path | None = None
         self.built = Assets()
@@ -71,6 +75,8 @@ class State:
         self.save_dir = Path(sd) if sd else None
         self.built = setupjob.read_built(self.assets)
         self.saves = Saves(self.game, self.save_dir, self.built)
+        self.follow_saves(self.save_dir)
+        self.changes.notify()
 
     def ready(self) -> bool:
         return bool(self.save_dir) and self.built.map_data is not None and have_assets(self.assets)
@@ -140,10 +146,16 @@ class State:
 
     def _setup_job(self, info: dict[str, Any]) -> None:
         job, assets = self.job, self.assets
-        request = BuildJob(
-            info, assets, self.effective_lang(), setupjob.reporter(job), setupjob.keeps_tiles(job, self.game, assets)
-        )
+        report = setupjob.reporter(job)
+
+        def progress(frac: float, msg: str) -> None:
+            report(frac, msg)
+            self.changes.notify()
+
+        request = BuildJob(info, assets, self.effective_lang(), progress, setupjob.keeps_tiles(job, self.game, assets))
+        self.changes.notify()
         setupjob.run(self.game, request, job, self.reload)
+        self.changes.notify()  # (done or failed: run marks it after reloading)
 
     def needs_game_build(self) -> bool:
         """True when game files are available but the map or its data is missing or from an older version (e.g.
@@ -181,18 +193,3 @@ class State:
         if self.ready() and self.needs_game_build():
             self.start_upgrade('Switching the language of names and quests…')
         return self.lang_info()
-
-    # ---- the page's view settings
-    def set_prefs(self, values: Any) -> dict[str, Any]:
-        """The page's view settings, kept per game in config.json (core/prefs.py)."""
-        ui = prefs.merged(dict(self.settings.get('ui') or {}), values)
-        with self.lock:
-            self.settings['ui'] = ui
-            self.save()
-        return ui
-
-    def set_ui(self, key: str, value: Any) -> None:
-        """A ui pref the server itself keeps (where the mini map window was), next to the page's own."""
-        with self.lock:
-            self.settings['ui'] = {**(self.settings.get('ui') or {}), key: value}
-            self.save()

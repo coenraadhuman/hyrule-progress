@@ -1,7 +1,9 @@
 # How it works
 
 At setup the app reads the user's own game files (`build_mapdata.py`, `build_quests.py`, `build_outfits.py`,
-`build_icons.py`, `maptiles.py`) into its data folder, then reads the save (`savefile.py`) every few seconds.
+`build_icons.py`, `maptiles.py`) into its data folder, then reads the save (`savefile.py`) whenever the game saves:
+the operating system tells it of each write in the save folder (`core/changes.py`, through watchfiles), and it
+pushes what changed to the page over a WebSocket (`core/api/push.py`).
 Nothing taken from the game is in this repository.
 
 This page is about *Breath of the Wild* (`src/hyrule_progress/games/botw/`). The readers it shares with *Tears of
@@ -98,10 +100,10 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
 ## Live position (`server.LiveGame`)
 
 - Savage Wind started with `SAVAGEWIND_CONTROL=<port>` answers text commands on 127.0.0.1, one JSON line each; a
-  connection that starts with an HTTP request is closed. The poller sends only `pos`: 4 Hz while a page polls
-  `/api/live`, stopping 6 s after the last one; 1.5 s timeout; backoff 1 to 10 s. A reply counts only with a `swr:`
-  place line, and only the exact error `No world loaded` means no save yet: TotK's recomp speaks the same protocol
-  on the same default port.
+  connection that starts with an HTTP request is closed. The poller sends only `pos`: 4 Hz while a page watches it
+  (over its WebSocket, or `/api/live`), stopping 6 s after the last ask; 1.5 s timeout; backoff 1 to 10 s. A reply
+  counts only with a `swr:` place line, and only the exact error `No world loaded` means no save yet: TotK's recomp
+  speaks the same protocol on the same default port.
 - `pos` gives Link's x/y/z (same frame as the save position) and, in its `place` line, the camera's yaw (0 along +z,
   90 along +x). heading = 180 - yaw, clockwise from map north.
 - Teleport sends `goto <x> <y+2> <z>` on its own connection, only from this PC (`/api/teleport`).

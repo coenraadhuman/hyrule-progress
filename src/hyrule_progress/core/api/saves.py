@@ -1,5 +1,6 @@
-"""The shown game's saves: the slots and the progress in one, once the app is set up. The page polls both: while no
-save changed they are answered from what Saves keeps, without a thread; a changed save is read on one."""
+"""The shown game's saves: the slots and the progress in one, once the app is set up. The page asks for both as it opens
+(then they're pushed, push.py): while no save changed they are answered from what Saves keeps, without a thread; a
+changed save is read on one."""
 
 from fastapi import APIRouter
 from fastapi.concurrency import run_in_threadpool

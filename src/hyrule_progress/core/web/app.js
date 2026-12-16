@@ -68,7 +68,6 @@ const CATS = GAME.cats.map(c => ({ ...c, label: t('cat.' + c.key), group: t('gro
 const NAMES = 'names';
 const LEGEND = [...CATS, { key: NAMES, on: true, phone: true }];
 const SIZE = 1500;
-const POLL_MS = 4000;
 
 // View settings (legend, filters, layer, tab, ...) are kept by the app in config.json (/api/prefs), so they
 // survive restarts and a port change, and are the same in the app window and the browser. Read once,
@@ -607,7 +606,7 @@ function render() {
   renderPlayer();
 }
 
-// Link's position: live from a running Savage Wind when its control port answers (/api/live, see pollLive), else
+// Link's position: live from a running Savage Wind when its control port answers (pushed, see watchLive), else
 // where the game last saved (PlayerStatus.SavePos).
 const playerLayer = L.layerGroup().addTo(map);
 let playerMarker = null, playerMarkerKey = '';
@@ -927,13 +926,10 @@ map.on('contextmenu', e => {
 });
 
 // Live position. Savage Wind started with SAVAGEWIND_CONTROL=7777 answers `pos` on a local port; the server asks it
-// four times a second for /api/live. Fast polls here while it answers, slow ones while it doesn't (game closed or
-// started without the variable), and none while switched off.
-const LIVE_MS = 250, LIVE_IDLE_MS = 2000;
+// four times a second while a page watches it and pushes where Link is when it changes (see connectPush).
 state.liveOn = store.get('live', true);
 state.live = null;
 state.liveReason = 'missing';
-let liveTimer = null;
 function setLive(p, reason) {
   const was = state.live;
   state.live = p;
@@ -943,15 +939,14 @@ function setLive(p, reason) {
   if (p && !was && isMini()) miniFollow();   // the game came up while the mini map is open
   renderLiveStatus();
 }
-async function pollLive() {
-  clearTimeout(liveTimer);
+function showLive(r) {
+  if (!state.liveOn) return;   // (sent before the server heard it was switched off)
+  setLive(r.live ? { x: r.x, y: r.y, z: r.z, heading: r.heading } : null, r.reason);
+}
+function watchLive() {   // switched on or off, or ▶ Play: the server sends where Link is while it's watched
   if (!GAME.live) return;   // the PC port doesn't say where Link is: the map shows where the game saved
-  if (!state.liveOn) { setLive(null, 'off'); return; }
-  try {
-    const r = await getJSON('/api/live');
-    setLive(r.live ? { x: r.x, y: r.y, z: r.z, heading: r.heading } : null, r.reason);
-  } catch { setLive(null, 'missing'); }
-  if (state.liveOn) liveTimer = setTimeout(pollLive, state.live ? LIVE_MS : LIVE_IDLE_MS);
+  if (!state.liveOn) setLive(null, 'off');
+  sendWatch();
 }
 function renderLiveStatus() {
   const el = $('#live-msg');
@@ -1383,45 +1378,72 @@ async function getJSON(url) {
 }
 
 async function loadSlots() {
-  const s = await getJSON('/api/slots');
+  renderSlots(await getJSON('/api/slots'));
+}
+function renderSlots(s) {
   const sel = $('#slot');
   const cur = state.slot;
   sel.innerHTML = `<option value="latest">${esc(t('slot.latest', { n: s.latest ?? '–' }))}</option>` +
     s.slots.map(x => `<option value="${x.slot}" ${x.error ? 'disabled' : ''}>${esc(t('slot.item', { n: x.slot,
       info: x.error ? t('slot.unreadable') : fmtTime(x.playtime), date: new Date(x.mtime * 1000).toLocaleString(LOCALE) }))}</option>`).join('');
   sel.value = [...sel.options].some(o => o.value === String(cur)) ? String(cur) : 'latest';
-  state.slot = sel.value;
-  return s;
+  if (state.slot !== sel.value) { state.slot = sel.value; sendWatch(); }   // (its save is gone)
 }
 
 async function loadProgress() {
-  const p = await getJSON('/api/progress?slot=' + encodeURIComponent(state.slot));
-  state.progress = p;
-  state.lastMtime = p.mtime;
-  renderSummary(); renderLegend(); render(); renderQuests(); renderQuestTargets(); renderOutfits();
+  showProgress(await getJSON('/api/progress?slot=' + encodeURIComponent(state.slot)));
+}
+function showProgress(p) {
+  const same = state.progress && p.slot === state.progress.slot && p.mtime === state.lastMtime;
+  if (!same) {   // (sent again on reconnecting)
+    state.progress = p;
+    state.lastMtime = p.mtime;
+    renderSummary(); renderLegend(); render(); renderQuests(); renderQuestTargets(); renderOutfits();
+  }
   setStatus(t('status.live', { n: p.slot, time: new Date(p.mtime * 1000).toLocaleTimeString(LOCALE) }), 'live');
 }
 
-async function poll() {
-  let again = true;
-  try {
-    const s = await loadSlots();
-    const slotNo = state.slot === 'latest' ? s.latest : Number(state.slot);
-    const info = s.slots.find(x => x.slot === slotNo);
-    if (info && (info.mtime !== state.lastMtime || !state.progress || state.progress.slot !== slotNo)) await loadProgress();
-    // background update of the map data (e.g. first start after an app update)
-    if (s.job && s.job.upgrade) {
-      if (s.job.running) setStatus(`${tMsg(s.job.message)} ${Math.round(s.job.progress * 100)}%`);
-      else if (state.upgrading && s.job.done) { location.reload(); return; }
-      state.upgrading = s.job.running;
-    }
-  } catch (e) {
-    if (e instanceof TypeError) setStatus(t('status.notRunning'), 'err');
-    else if (/setup required/.test(e.message)) { again = false; setStatus(t('status.setup')); openSetup(true); }
-    else setStatus(t('status.cannotRead', { error: tMsg(e.message) }), 'err');
-  } finally {
-    if (again) setTimeout(poll, POLL_MS);
-  }
+// What the page shows is pushed over one WebSocket (/ws, core/api/push.py) as it changes: the save slots, the
+// progress in the chosen slot, Link's live position and the setup job. The page says what it watches: in the address
+// as it connects, then in a message whenever that changes. Gone (the app closed or restarting): try again, slower.
+const RECONNECT_MS = [500, 1000, 2000, 4000];
+const push = { socket: null, tries: 0 };
+const watching = () => ({ slot: state.slot, live: !!(state.liveOn && GAME.live) });
+function sendWatch() {
+  if (push.socket && push.socket.readyState === WebSocket.OPEN) push.socket.send(JSON.stringify(watching()));
+}
+function connectPush() {
+  const w = watching();
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?` +
+    new URLSearchParams({ slot: w.slot, live: w.live ? '1' : '0' }));
+  push.socket = ws;
+  ws.onopen = () => { push.tries = 0; };
+  ws.onmessage = e => onPush(JSON.parse(e.data));
+  ws.onclose = () => {
+    push.socket = null;
+    setStatus(t('status.notRunning'), 'err');
+    if (GAME.live && state.liveOn) setLive(null, 'missing');
+    setTimeout(connectPush, RECONNECT_MS[Math.min(push.tries++, RECONNECT_MS.length - 1)]);
+  };
+}
+const PUSHED = {
+  slots: renderSlots,
+  progress: showProgress,
+  live: showLive,
+  job: onJob,
+  error: m => setStatus(t('status.cannotRead', { error: tMsg(m.error) }), 'err'),
+  setup: () => { if (!REMOTE && $('#setup').hidden) { setStatus(t('status.setup')); openSetup(true); } },
+};
+function onPush(m) {
+  const show = PUSHED[m.type];
+  if (show) show(m);
+}
+function onJob(j) {
+  if (setup.watching) { setup.pushed = true; showJob(j); }
+  if (!j.upgrade) return;   // a background update of the map data (e.g. first start after an app update)
+  if (j.running) setStatus(`${tMsg(j.message)} ${Math.round(j.progress * 100)}%`);
+  else if (state.upgrading && j.done) { location.reload(); return; }
+  state.upgrading = j.running;
 }
 
 // ---------- UI wiring ----------
@@ -1468,7 +1490,7 @@ document.querySelectorAll('#mode button').forEach(b => {
     render();
   };
 });
-$('#slot').onchange = e => { state.slot = e.target.value; store.set('slot', state.slot); loadProgress().catch(err => setStatus(tMsg(err.message), 'err')); };
+$('#slot').onchange = e => { state.slot = e.target.value; store.set('slot', state.slot); sendWatch(); };   // (its progress comes at once)
 let searchTimer;
 $('#search').oninput = e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.search = e.target.value; render(); renderQuests(); renderOutfits(); }, 150); };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -1511,7 +1533,7 @@ async function post(url, body) {
   return j;
 }
 
-const setup = { selected: null, candidates: [], firstRun: false, polling: null };
+const setup = { selected: null, candidates: [], firstRun: false, watching: false, pushed: false };
 
 function badgeHtml(info) {
   const b = [];
@@ -1621,7 +1643,7 @@ async function playGame() {
     state.game = await post('/api/game/start', {});
     if (!state.liveOn) { state.liveOn = true; store.set('live', true); $('#live-on').checked = true; }
     toast(t('game.starting'));
-    pollLive();
+    watchLive();
     setTimeout(() => { state.gameStarting = false; state.gameMsg = ''; renderGame(); }, 20000);   // time to load
   } catch (e) {
     state.gameStarting = false; state.gameMsg = tMsg(e.message); toast(state.gameMsg);
@@ -1643,7 +1665,7 @@ $('#live-on').checked = state.liveOn;
 $('#live-on').onchange = e => {
   state.liveOn = e.target.checked;
   store.set('live', state.liveOn);
-  pollLive();
+  watchLive();
 };
 renderLiveStatus();
 
@@ -1776,30 +1798,31 @@ $('#browse').onclick = async () => {
   $('#browse-note').textContent = '';
 };
 
-function watchJob() {
+function watchJob() {   // the setup dialog shows the job pushed (onJob) until it ends
   $('#job').hidden = false;
   $('#setup-go').disabled = true;
   $('#rebuild').disabled = true;
-  clearInterval(setup.polling);
-  setup.polling = setInterval(async () => {
-    let st;
-    try { st = await getJSON('/api/setup'); } catch { return; }
-    const j = st.job;
-    $('#job-bar').style.width = `${Math.round(j.progress * 100)}%`;
-    $('#job-msg').textContent = tMsg(j.message) || '';
-    if (j.running) return;
-    clearInterval(setup.polling);
-    if (j.error) {
-      $('#setup-error').hidden = false;
-      $('#setup-error').textContent = tMsg(j.error);
-      $('#setup-go').disabled = false;
-      $('#setup-go').textContent = t('setup.retry');
-      $('#rebuild').disabled = false;
-    } else if (j.done) {
-      $('#job-msg').textContent = j.warning ? t('setup.readyWarn', { warning: tMsg(j.warning) }) : t('setup.ready');
-      setTimeout(() => location.reload(), j.warning ? 2500 : 700);
-    }
-  }, 500);
+  setup.watching = true;
+  setup.pushed = false;
+  if (!push.socket) connectPush();
+  // where it is now, in case it ended before this was called (the socket sends a job only when it changes)
+  getJSON('/api/setup').then(st => { if (setup.watching && !setup.pushed) showJob(st.job); }).catch(() => {});
+}
+function showJob(j) {
+  $('#job-bar').style.width = `${Math.round(j.progress * 100)}%`;
+  $('#job-msg').textContent = tMsg(j.message) || '';
+  if (j.running) return;
+  setup.watching = false;
+  if (j.error) {
+    $('#setup-error').hidden = false;
+    $('#setup-error').textContent = tMsg(j.error);
+    $('#setup-go').disabled = false;
+    $('#setup-go').textContent = t('setup.retry');
+    $('#rebuild').disabled = false;
+  } else if (j.done) {
+    $('#job-msg').textContent = j.warning ? t('setup.readyWarn', { warning: tMsg(j.warning) }) : t('setup.ready');
+    setTimeout(() => location.reload(), j.warning ? 2500 : 700);
+  }
 }
 
 // Rebuild: the whole setup again with the folder already set up (e.g. after the game files changed).
@@ -1922,7 +1945,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && isMini()) setMini(f
   } catch (e) {
     setStatus(t('status.error', { error: tMsg(e.message) }), 'err');
   }
-  setTimeout(poll, POLL_MS);
-  pollLive();
+  connectPush();
+  watchLive();
   loadGame();
 })();

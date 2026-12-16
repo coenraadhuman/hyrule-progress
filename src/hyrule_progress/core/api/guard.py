@@ -2,8 +2,10 @@
 (the phone view) only read and save markers when allowed, and errors come back as {'error': ...}."""
 
 from typing import cast
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, WebSocketException, status
+from fastapi.requests import HTTPConnection
 
 from .context import ApiError, Ctx, Json
 
@@ -41,8 +43,20 @@ def remote_get_allowed(path: str) -> bool:
     return not path.startswith('/api/') or path in REMOTE_READS
 
 
-async def guard(request: Request, c: Ctx) -> None:
-    """Refuses a request this device or website may not make (every route depends on it)."""
+def same_site(connection: HTTPConnection) -> bool:
+    """Was it opened by a page this server served? Browsers let any website open a WebSocket to any address and
+    don't keep its answers from it, as they do for fetch: they only say in Origin where the page came from."""
+    origin = connection.headers.get('origin')
+    return origin is not None and urlsplit(origin).netloc == connection.headers.get('host')
+
+
+async def guard(connection: HTTPConnection, c: Ctx) -> None:
+    """Refuses a request or WebSocket this device or website may not open (every route depends on it)."""
+    if connection.scope['type'] == 'websocket':
+        if not same_site(connection):
+            raise WebSocketException(status.WS_1008_POLICY_VIOLATION)
+        return
+    request = cast(Request, connection)
     path = request.url.path
     if request.method != 'POST':
         if c.remote and not remote_get_allowed(path):

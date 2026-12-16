@@ -26,9 +26,11 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
+from . import prefs
 from .api import Services, make_app
 from .api.files import static_folders
 from .api.guard import CSRF_HEADER
+from .changes import FolderWatch
 from .config import move_old_data
 from .embedded import EmbeddedServer
 from .paths import (
@@ -124,7 +126,7 @@ class Ui:
             return
         try:
             w = cls.window
-            cls.state.set_ui('mini', {'x': w.x, 'y': w.y, 'w': w.width, 'h': w.height})
+            prefs.keep_one(cls.state, 'mini', {'x': w.x, 'y': w.y, 'w': w.width, 'h': w.height})
         except Exception:
             traceback.print_exc()
 
@@ -349,10 +351,10 @@ def live_port(cfg):
 class LiveGame:
     """Link's position right now, from a running Savage Wind's local control socket (127.0.0.1, only when the game
     was started with SAVAGEWIND_CONTROL=<port>). Text in, one JSON line out. That port also takes developer
-    commands: the poller only ever sends `pos`, which only reads, and teleport() sends `goto` when the person asks
-    for it on this PC (a Teleport button; /api/teleport refuses other devices like every POST). A thread asks four
-    times a second while a page wants the live position (it polls /api/live) and nothing at all otherwise; while the
-    game isn't there it tries again after 1, 2, 4 ... up to 10 seconds. A connection that stops answering is closed
+    commands: the poller only ever sends `pos`, which only reads, and teleport() sends `goto` when the person asks for
+    it on this PC (a Teleport button; /api/teleport refuses other devices like every POST). A thread asks four times a
+    second while a page wants the live position (its WebSocket or /api/live asks) and nothing at all otherwise; while
+    the game isn't there it tries again after 1, 2, 4 ... up to 10 seconds. A connection that stops answering is closed
     and opened anew."""
 
     REQUEST = b'pos\n'  # the one command the poller sends
@@ -1014,6 +1016,9 @@ def listen(games, args):
             srv.start()
         except OSError:
             continue
+        saves = FolderWatch(state.changes)  # (the pages hear of a new save as the game writes it)
+        state.follow_saves = saves.follow
+        saves.follow(state.save_dir)
         return state, srv
     print('No free port found.')
     return None

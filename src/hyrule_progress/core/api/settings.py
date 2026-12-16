@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from .. import usermarkers
+from ..prefs import keep as keep_prefs
 from .context import Body, Ctx, Json
 
 router = APIRouter()
@@ -16,7 +17,7 @@ async def prefs(c: Ctx) -> Json:
 
 @router.post('/api/prefs')
 def set_prefs(c: Ctx, body: Body) -> Json:
-    return Json({'ok': True, 'ui': c.state.set_prefs(body)})
+    return Json({'ok': True, 'ui': keep_prefs(c.state, body)})
 
 
 @router.get('/api/markers')
