@@ -3,15 +3,18 @@
 ## Run from source
 
 Needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and [bun](https://bun.sh). uv gets the Python
-in `.python-version` and the packages in `pyproject.toml` (pinned in `uv.lock`) into `.venv` on the first run; bun
-bundles the map library, [OpenLayers](https://openlayers.org/) (pinned in `package.json` and `bun.lock`), into
-`src/python/hyrule_progress/core/web/vendor/` (not committed). In the repository folder:
+in `.python-version` and the packages in `pyproject.toml` (pinned in `uv.lock`) into `.venv` on the first run. bun
+builds the page from `src/web/` (with its map library, [OpenLayers](https://openlayers.org/), pinned in `package.json`
+and `bun.lock`) into `src/python/hyrule_progress/core/web/` (not committed), where the app serves it from. In the
+repository folder:
 
 ```
-bun install --frozen-lockfile
-bun run build:web         # again after changing package.json or tools/ol_bundle.js
 uv run hyrule-progress    # opens the app window (or http://localhost:8788/) and walks you through setup
 ```
+
+Started from source, the app builds the page first when it changed (`core/webbuild.py`: `bun install` the first time,
+then `bun run build:web`), so a change to `src/web/` shows the next time it starts; while it runs, `bun run build:web`
+and a reload show it. The packaged app has the page built in. The tests don't need bun.
 
 The map draws its markers with WebGL, so the browser uses the graphics card when it has one.
 
@@ -21,6 +24,10 @@ Benchmarks), `hyrule_screenshots` (see Screenshots), `hyrule_release` (the versi
 and `hyrule_artwork` (the app's icon and map icons). Tests are in `tests/python/<package>/`, laid out like the package
 (`tests/python/hyrule_progress/core/test_saves.py` tests `core/saves.py`), with the made-up games and files they share
 in `tests/python/hyrule_progress/`.
+
+The page is in `src/web/`, laid out like the app: `core/` (`index.html`, `app.js`, `style.css`, the words in `i18n/`,
+the icons, and `ol_bundle.js`, the parts of OpenLayers it uses) and each game's part in `games/<id>/`. `build.ts`
+builds it into the app's package.
 
 The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`:
 
@@ -35,7 +42,8 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
   readers both games' files use (`gamefiles.py`: Yaz0, SARC, MSBT, BYML; `texture.py`: BNTX textures), the map
   tiles' grid and pieces (`tiles.py`), drawing map icons (`icons.py`), locale tags to game languages
   (`gamelang.py`), what both read alike from a save (`progress.py`), where things live (`paths.py`), your own
-  markers (`usermarkers.py`), the file cache and the page (`web/`). `state.py` is what the server asks: the game
+  markers (`usermarkers.py`), the file cache, building the page when run from source (`webbuild.py`) and the
+  built page it serves (`web/`). `state.py` is what the server asks: the game
   shown, setup and its build job, the language; with the build job itself and whether a build is current in
   `setupjob.py`, the language of names and quests in `language.py`, the saves in `saves.py`, the page's view
   settings in `prefs.py`, config.json in `config.py` and JSON files read and written whole in `jsonfile.py`.
@@ -44,8 +52,8 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
   and building the map data, quests, outfits, icons and tiles from them (`build_*.py`, `maptiles.py`; Tears of the
   Kingdom's builders hand parts to modules of their own, such as `mapplaces.py`, `koroks.py`, `armory.py` and
   `prerequisites.py`, each saying what it reads in its first lines). Its part of
-  the page is `web/`: `game.js` (its layers, categories, words and summary), its icons and its own words in
-  `i18n/`, served before the core's.
+  the page is in `src/web/games/<id>/`: `game.js` (its layers, categories, words and summary), its icons and its own
+  words in `i18n/`, served before the core's.
 
 The core never imports a game's own modules: `games/__init__.py` lists the games and the core reaches each through
 its `Game`. Each game keeps its data, markers and settings apart (`games/<id>/` in the data folder, `games.<id>` in

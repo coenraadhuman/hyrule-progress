@@ -22,10 +22,8 @@ MACOS = sys.platform == 'darwin'
 LINUX = not (WINDOWS or MACOS)
 ARCH = {'amd64': 'x86_64', 'arm64': 'aarch64'}.get(platform.machine().lower(), platform.machine().lower())
 
-# The core's page in web/; each game's own part of it (game.js, its icons and words) where its Game looks for it,
-# next to its modules (games/<id>/web).
+# The page, built from src/web by `bun run build:web` into core/web (each game's part in games/<id> there).
 datas = [(str(PACKAGE / 'core' / 'web'), 'web')]
-datas += [(str(web), f'hyrule_progress/games/{web.parent.name}/web') for web in sorted(PACKAGE.glob('games/*/web'))]
 binaries = []
 hiddenimports = ['texture2ddecoder', 'zstandard', 'PIL.WebPImagePlugin', 'PIL.PngImagePlugin', 'segno', 'certifi']
 excludes = []
@@ -83,7 +81,7 @@ if MACOS:
     BUNDLE(
         folder,
         name='Hyrule Progress.app',
-        icon=str(PACKAGE / 'core' / 'web' / 'app-icon.png'),  # made into an .icns by PyInstaller (with Pillow)
+        icon=str(ROOT / 'src' / 'web' / 'core' / 'app-icon.png'),  # made into an .icns by PyInstaller (with Pillow)
         bundle_identifier='local.hyrule-progress',
         info_plist={
             'CFBundleShortVersionString': VERSION,

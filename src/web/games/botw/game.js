@@ -1,7 +1,7 @@
 'use strict';
 
-// Breath of the Wild's part of the page (core/web/app.js reads it; the server sends it as /game.js). Words are keys
-// in web/i18n: they are looked up when used, in the language of the game text.
+// Breath of the Wild's part of the page (core/app.js reads it; the server sends it as /game.js). Words are keys
+// in core/i18n: they are looked up when used, in the language of the game text.
 const GAME = {
   id: 'botw',
   port: 'Savage Wind',   // the PC port, as the setup page's badge names it

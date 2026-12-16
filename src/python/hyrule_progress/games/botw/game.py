@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from ...core.game import Assets, BuildJob, Progress
+from ...core.paths import WEB
 from ...core.port import GameCode, PortedGame, optional, read_meta, stage
 from . import gamelang, install, savefile
 
@@ -25,7 +26,7 @@ class BotW(PortedGame):
     name = 'Breath of the Wild'
     data_version = DATA_VERSION
     code = GameCode(install, savefile, gamelang)
-    web = Path(__file__).resolve().parent / 'web'
+    web = WEB / 'games' / id  # its part of the page, built from src/web/games/<id>
     live = True
 
     def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:

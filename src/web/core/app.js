@@ -5,8 +5,8 @@ if (typeof ol === 'undefined') throw new Error('vendor/ol.js is missing: run bun
 
 // ---------- the app's own words ----------
 // In the same language as the game text (Settings -> Language; follows the PC port by default). The server merges
-// web/i18n/<code>.json over English (USen.json), the source and the fallback for anything missing, and the shown
-// game's own words (games/<id>/web/i18n) over the core's.
+// core/i18n/<code>.json over English (USen.json), the source and the fallback for anything missing, and the shown
+// game's own words (games/<id>/i18n) over the core's.
 const I18N = (() => {
   try {
     const x = new XMLHttpRequest();
@@ -64,7 +64,7 @@ function applyI18n() {
 applyI18n();
 const layerName = l => t('layer.' + l);
 
-// The shown game's map layers (games/<id>/web/game.js, loaded before this page), named in the game text's language.
+// The shown game's map layers (games/<id>/game.js, loaded before this page), named in the game text's language.
 // groupKey: the group's own key ('places'), group its name.
 const CATS = GAME.cats.map(c => ({ ...c, label: t('cat.' + c.key), group: t('group.' + c.group), groupKey: c.group }));
 // Not a marker layer, but switched on and off in the legend the same way (its key in state.off): place names
@@ -167,7 +167,7 @@ if (GAME.layers.length > 1) $('#play-game').insertAdjacentHTML('beforebegin', GA
   `<button data-layer="${l}"><img src="/icons/${l}.svg" data-icon="${l}" alt=""><span>${esc(layerName(l))}</span></button>`).join(''));
 
 // ---------- map ----------
-// OpenLayers, bundled by bun from tools/ol_bundle.js into vendor/ol.js (the global `ol`). The map is a SIZE x SIZE
+// OpenLayers, bundled by bun from ol_bundle.js into vendor/ol.js (the global `ol`). The map is a SIZE x SIZE
 // square of map units: the game's x and z divided by 8 around its middle, north up (OpenLayers' y grows up, so a
 // point's y is minus its row). Zooms here are powers of two of screen pixels per map unit (0: a pixel a unit, 3: 8
 // pixels a unit), the view's resolution being map units per pixel: zoom = -log2(resolution).

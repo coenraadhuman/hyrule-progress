@@ -85,7 +85,7 @@ class LocationIndex:
         self.tear_areas[name] = (display, entry['Trans'][0])
 
     def _place(self, cat, name, entry):
-        """kind: the LocationArea category, for the zoom its name shows from (web/game.js)."""
+        """kind: the LocationArea category, for the zoom its name shows from (src/web/games/totk/game.js)."""
         self.data['locations'].append(
             {
                 'display_name': self._display(name),

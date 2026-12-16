@@ -1,10 +1,10 @@
 {
   "name": "hyrule-progress-release",
   "private": true,
-  "description": "Tooling run with bun: bundling the map library the page uses (OpenLayers, tools/ol_bundle.js), semantic-release (.github/workflows/release.yml) and jscpd for habit-hooks (.github/workflows/check.yml); the app is Python (pyproject.toml).",
+  "description": "Tooling run with bun: building the page (src/web, with its map library OpenLayers: src/web/build.ts), semantic-release (.github/workflows/release.yml) and jscpd for habit-hooks (.github/workflows/check.yml); the app is Python (pyproject.toml).",
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "build:web": "bun build tools/ol_bundle.js --minify --format=iife --target=browser --outdir src/python/hyrule_progress/core/web/vendor --entry-naming=ol.[ext] --asset-naming=[name].[ext]",
+    "build:web": "bun run src/web/build.ts",
     "release": "semantic-release"
   },
   "devDependencies": {

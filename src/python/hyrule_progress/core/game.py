@@ -50,7 +50,7 @@ class Game(ABC):
     languages: ClassVar[dict[str, str]]  # {game language code: name} the game has text in
     default_lang: ClassVar[str]
     locales: ClassVar[dict[str, str]]  # {game language code: BCP 47 locale} for the page's numbers and plurals
-    web: ClassVar[Path]  # the game's part of the page (game.js, its icons and words), next to the core's
+    web: ClassVar[Path]  # the game's part of the page (game.js, its icons and words): core/web/games/<id>, built
     live: ClassVar[bool] = False  # the PC port reports Link's position while it runs (Savage Wind's control port)
 
     @property

@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]  # the repository (src/python/hyrule_release/...)
 PACKAGING = ROOT / 'packaging' / 'linux'
-ICON = ROOT / 'src' / 'python' / 'hyrule_progress' / 'core' / 'web' / 'app-icon.png'
+ICON = ROOT / 'src' / 'web' / 'core' / 'app-icon.png'
 NAME = 'hyrule-progress'  # the .desktop file and icon names
 
 

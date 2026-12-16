@@ -1,16 +1,17 @@
-"""The page's own words (web/i18n/<code>.json, and each game's games/<id>/web/i18n), for /api/i18n."""
+"""The page's own words (built from src/web: core/web/i18n/<code>.json, and each game's core/web/games/<id>/i18n), for
+/api/i18n."""
 
 import json
 
 from .paths import WEB, WINDOWS
 
-# The page's own words (web/i18n/<code>.json). A language without its own file, or a key it doesn't have,
+# The page's own words (i18n/<code>.json). A language without its own file, or a key it doesn't have,
 # falls back along this chain and finally to English (USen), the source.
 I18N_PARENT = {'EUen': 'USen', 'USfr': 'EUfr', 'USes': 'EUes'}
 
 
 def ui_strings(lang, game):
-    """The page's words in `lang`: the core's (web/i18n) with the game's own on top (games/<id>/web/i18n)."""
+    """The page's words in `lang`: the core's (i18n/) with the game's own on top (games/<id>/i18n/)."""
     chain = [lang]
     while chain[-1] != game.default_lang:
         chain.append(I18N_PARENT.get(chain[-1], game.default_lang))

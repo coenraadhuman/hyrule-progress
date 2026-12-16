@@ -1,6 +1,6 @@
 """Map icons taken from your own TotK files: the game's map UI icons, item icons and Hyrule Compendium
 pictures, written as PNGs to assets/gameicons/ (plus meta.json listing them). Icons the game has no
-picture for keep this project's own SVG (web/icons/).
+picture for keep this project's own SVG (src/web/core/icons/).
 
 Sources:
 - UI/LayoutArchive/Common.*.blarc.zs -> timg/__Combined.bntx: map UI icons. `^w` textures are white

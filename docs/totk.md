@@ -44,7 +44,7 @@ over hard-coded and must be read from the game files instead, so they come out i
 - `koroks.py`: the English Korok puzzle names in `HIDE_TYPES`.
 - `outfitnames.py`: the English set names in `SETS`, the sets of pieces without a series name in `GROUPS`, and
   the English effect names in `EFFECTS`.
-- `web/game.js`: the summary's totals of Korok seeds (900), shrines (152) and lightroots (120) are fixed numbers.
+- `src/web/games/totk/game.js`: the summary's totals of Korok seeds (900), shrines (152) and lightroots (120) are fixed numbers.
   They match the real game files, but count them from the built map data, as the Skyview Towers and Dragon's Tears
   already are (and as Breath of the Wild's are).
 
@@ -53,6 +53,6 @@ over hard-coded and must be read from the game files instead, so they come out i
 - **Live position, target arrow and teleport:** TotK Recomp has no control port like Savage Wind's; Link is shown
   where the game last saved.
 - **Translations:** the app's own words for Tears of the Kingdom are in English only
-  (`games/totk/web/i18n/USen.json`).
+  (`src/web/games/totk/i18n/USen.json`).
 - **`--save-dir`** applies to whichever game is shown, not to one game.
 - **Screenshots:** the docs show Breath of the Wild only; Tears of the Kingdom's need its real game files.

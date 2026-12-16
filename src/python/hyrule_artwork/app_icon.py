@@ -1,5 +1,5 @@
 """Draws the app icon (this project's own artwork): a folded map with a dotted trail ending at a pin.
-Writes src/python/hyrule_progress/core/web/app-icon.png (256 px, window / browser tab) and app.ico (16-256 px, the exe).
+Writes src/web/core/app-icon.png (256 px, window / browser tab) and app.ico (16-256 px, the exe).
 Run: uv run python -m hyrule_artwork.app_icon"""
 
 from pathlib import Path
@@ -59,10 +59,10 @@ def draw():
 def main():
     big = draw()
     png = big.resize((256, 256), Image.Resampling.LANCZOS)
-    png.save(ROOT / 'src' / 'python' / 'hyrule_progress' / 'core' / 'web' / 'app-icon.png', optimize=True)
+    png.save(ROOT / 'src' / 'web' / 'core' / 'app-icon.png', optimize=True)
     sizes = [(n, n) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)]
     big.resize((256, 256), Image.Resampling.LANCZOS).save(ROOT / 'app.ico', sizes=sizes)
-    print('src/python/hyrule_progress/core/web/app-icon.png, app.ico')
+    print('src/web/core/app-icon.png, app.ico')
 
 
 if __name__ == '__main__':

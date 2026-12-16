@@ -1,5 +1,6 @@
-"""Files: the built map data and the page's own files (the core's web/ and each game's games/<id>/web). Granian
-serves /assets/<game id>/ itself (core/embedded.py); the route here is the same for any other server, and tests."""
+"""Files: the built map data and the page's own files (core/web, built from src/web, each game's part in
+core/web/games/<id>). Granian serves /assets/<game id>/ itself (core/embedded.py); the route here is the same for any
+other server, and tests."""
 
 import mimetypes
 from pathlib import Path
@@ -47,7 +48,7 @@ def static_folders(state: State) -> dict[str, Path]:
 
 
 def web_file(game, rel):
-    """A file of the page: the game's own (games/<id>/web: game.js, its icons) before the core's."""
+    """A file of the page: the game's own (core/web/games/<id>: game.js, its icons) before the core's."""
     own = game.web / rel
     return own if own.is_file() else WEB / rel
 

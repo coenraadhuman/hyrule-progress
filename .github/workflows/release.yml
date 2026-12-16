@@ -110,7 +110,7 @@ jobs:
       - name: Set the version
         if: needs.version.outputs.version != ''
         run: python src/python/hyrule_release/set_version.py ${{ needs.version.outputs.version }}
-      # The map library (OpenLayers, from package.json) bundled into core/web/vendor/, which the spec ships.
+      # The page built from src/web (with OpenLayers, from package.json) into core/web/, which the spec ships.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json

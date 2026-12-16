@@ -123,10 +123,10 @@ def placed_actors(rf, log=print, rails=None):
 
 
 def place_kind(m):
-    """What sort of place a location is, for the zoom level its name shows from on the map (web/app.js LABEL_TIER):
-    the marker's icon (Village, Castle, Hatago = stable, Labo, CheckPoint, StartPoint; Kingdom = the one icon-less
-    marker, "Hyrule Kingdom"), or for the plain name pointers 'Spot' (ShowLevel 4) / 'Detail' (8: the castle's rooms,
-    small bridges), as the game shows them when zoomed in."""
+    """What sort of place a location is, for the zoom level its name shows from on the map (src/web/core/app.js
+    LABEL_TIER): the marker's icon (Village, Castle, Hatago = stable, Labo, CheckPoint, StartPoint; Kingdom = the one
+    icon-less marker, "Hyrule Kingdom"), or for the plain name pointers 'Spot' (ShowLevel 4) / 'Detail' (8: the
+    castle's rooms, small bridges), as the game shows them when zoomed in."""
     if 'ShowLevel' in m or 'PointerType' in m:
         return 'Detail' if (m.get('ShowLevel') or 0) > 4 else 'Spot'
     return m.get('Icon') or 'Kingdom'
@@ -373,7 +373,7 @@ def memories(rf, objs, text, flags, photo_dir):
 ZORA_MONUMENT = re.compile(r'FldObj_RockZoraRelief_A_M_(\d\d)_ma')  # ZoraRelief_Check_NN: monument NN was read
 
 
-# ---- hints: how a chest is hidden, what keeps a shrine hidden or sealed. Keys, worded by the page (web/i18n
+# ---- hints: how a chest is hidden, what keeps a shrine hidden or sealed. Keys, worded by the page (src/web/core/i18n
 # hint.chest.<key>, hint.shrine.<key>).
 def chest_hint(o, links):
     """`links`: KorokPuzzles (who links to what). A chest stacked on a lookout tower, frozen (a Freeze link or an

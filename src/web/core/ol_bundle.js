@@ -1,5 +1,5 @@
-// The parts of OpenLayers the page uses (core/web/app.js), bundled by bun into one script that sets the global `ol`:
-// `bun run build:web` writes core/web/vendor/ol.js and ol.css (generated, not committed; the release build makes them).
+// The parts of OpenLayers the page uses (app.js), bundled by bun into one script that sets the global `ol`:
+// `bun run build:web` (src/web/build.ts) writes core/web/vendor/ol.js and ol.css in the Python package.
 // Only what is imported here goes into the bundle, so add a part here before using it in the page.
 import 'ol/ol.css';
 import Feature from 'ol/Feature.js';

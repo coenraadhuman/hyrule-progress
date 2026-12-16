@@ -8,8 +8,8 @@ game's `src/python/hyrule_progress/games/<id>/`) into `assets/`, which is never 
 goes in the repository, not even small tables. The one exception is the screenshots in `docs/screenshots/` (see
 Screenshots): pictures of the app for the docs, never data the app reads.
 
-- Never hard-code game data (positions, place or item names, flag names, CRC32 hashes) in Python, `web/app.js`,
-  a game's `web/game.js`, JSON or anywhere. Find where the game keeps it (placed actors, `Static.smubin`,
+- Never hard-code game data (positions, place or item names, flag names, CRC32 hashes) in Python, `src/web/core/app.js`,
+  a game's `src/web/games/<id>/game.js`, JSON or anywhere. Find where the game keeps it (placed actors, `Static.smubin`,
   `Location.smubin`, `gamedata.ssarc`, message files...) and extract it in the `build_*.py` step, so it comes out in
   the user's language. Tears of the Kingdom came over with some such tables: `docs/totk.md` lists them, to be
   rebuilt from the game files.
@@ -17,7 +17,7 @@ Screenshots): pictures of the app for the docs, never data the app reads.
   necklaces, Stables, Goddess Statues and cooking pots in `app.js`): take the idea, rebuild the data from the game
   files; their comments usually say how it was found.
 - Allowed in source: how to find things (actor name patterns, parameter names, paths in the game files) and the
-  app's own words (`web/i18n/`, short hints written for this app).
+  app's own words (`src/web/core/i18n/`, short hints written for this app).
 - Changing what the build writes: bump the game's `DATA_VERSION` (`games/<id>/game.py`: map data, quests,
   outfits), `TILES_VERSION` (`games/<id>/maptiles.py`, tiles) or the icon set's `VERSION` (`build_icons.py`) so
   existing installs rebuild. A change to a shared reader in `core/` bumps every game it changes the output of.
@@ -52,9 +52,10 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 - semantic-release, jscpd (for habit-hooks) and the page's map library run with [bun](https://bun.sh), not Node.js
   or npm: `package.json` + `bun.lock` (commit both), `bun add -d` to change them, `bun --bun run release` to run
   semantic-release (`docs/development.md`). `node_modules/` is never committed.
-- The map is [OpenLayers](https://openlayers.org/), bundled by `bun run build:web` (from `tools/ol_bundle.js`) into
-  `core/web/vendor/`, which is never committed: run it after `bun install`, and again when either changes. A new
-  OpenLayers class the page uses is added to `tools/ol_bundle.js`.
+- The page's source is `src/web/` (`core/`, and each game's part in `games/<id>/`). `bun run build:web`
+  (`src/web/build.ts`) builds it into `src/python/hyrule_progress/core/web/`, where the app serves it from, which is
+  never committed. The map is [OpenLayers](https://openlayers.org/), bundled into it from `src/web/core/ol_bundle.js`:
+  a new OpenLayers class the page uses is added there.
 
 ## Testing
 
@@ -65,7 +66,7 @@ Screenshots): pictures of the app for the docs, never data the app reads.
   call to it, so a test reaches every decision without a server.
 - Tests use made-up data in `tmp_path`: never game files, real saves or anything built from them, no network, no
   real clock. A new module is fully covered (`uv run pytest --cov`).
-- The page (`web/app.js`) has no automated tests: check every change in a real browser. Run the app from a scratch
+- The page (`src/web/core/app.js`) has no automated tests: check every change in a real browser. Run the app from a scratch
   copy of the repository whose data folder holds data built from your own game files (never the repository folder
   itself), with `--port` and `--save-dir`. A headless browser (Playwright) can drive it: do what a player would
   (click, right-click, fill in, reload) and check the result and that the console shows no errors. Also check what

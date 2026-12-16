@@ -1,6 +1,6 @@
 """Map icons taken from your own BotW files: the game's map UI icons and Hyrule Compendium pictures, written
 as PNGs to assets/gameicons/ (plus meta.json listing them). Icons the game has no picture for keep this
-project's own SVG (web/icons/).
+project's own SVG (src/web/core/icons/).
 
 Sources:
 - Pack/Bootup.pack -> Layout/Common.sblarc -> timg/__Combined.bntx: map UI icons. `^t` textures are colour
