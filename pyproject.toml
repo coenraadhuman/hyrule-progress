@@ -9,6 +9,8 @@ license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
     "certifi",                # HTTPS for the update check in the packaged app
+    "fastapi>=0.168.1",       # the local web server's routes
+    "granian==2.8.10",        # serves them and the map tiles (Rust); embedded mode is experimental, so pinned
     "pillow>=10",             # map tiles and pictures to WebP
     "pywebview>=5",           # the app window (the Linux build leaves it out and uses the browser)
     "segno>=1.5",             # the phone view's QR code
@@ -28,6 +30,8 @@ build = ["pyinstaller>=6.10"]
 dev = [
     "deptry>=0.25.1",
     "habit-hooks[python]>=1.5.0",
+    # FastAPI's TestClient
+    "httpx2>=2.18.1",         # FastAPI's TestClient
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.7",

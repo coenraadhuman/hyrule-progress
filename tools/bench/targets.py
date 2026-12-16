@@ -53,8 +53,9 @@ class Bench:
 
 
 def _path(base: Path, value: str) -> Path:
-    """A path from the config: relative ones are relative to the config file."""
-    return (base / value).resolve()
+    """A path from the config: relative ones are relative to the config file. Not resolved: that would follow a
+    venv's python link to the system's Python, which then starts without the venv's packages."""
+    return Path(os.path.normpath(base / value))
 
 
 def _maybe(base: Path, value: str | None) -> Path | None:

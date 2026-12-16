@@ -65,3 +65,60 @@ def test_without_a_save_folder_there_are_no_slots(games: dict[str, Game]):
 
     assert saves.slots() == []
     assert saves.latest_slot() is None
+
+
+def test_the_answers_are_known_until_a_save_changes(tmp_path: Path, games: dict[str, Game]):
+    state = SyncState(games, tmp_path / 'data')
+    folder = install(tmp_path, 'botw', {0: {'playtime': 5, 'found': 1}, 1: {'playtime': 9, 'found': 2}})
+    state.start_setup(str(folder))
+    saves = state.saves
+
+    before = (saves.known_listing(), saves.known_progress('latest'))
+    listing, progress = saves.listing(), saves.progress_of('latest')
+    after = (saves.known_listing(), saves.known_progress('latest'), saves.known_progress('0'))
+    (folder / 'saves' / '0.sav').write_text('{"playtime": 50, "found": 3}')
+    changed = (saves.known_listing(), saves.known_progress('latest'))
+
+    assert before == (None, None)
+    assert after == (listing, progress, None)
+    assert changed == (None, None)
+    assert (saves.progress_of('latest') or {}).get('found') == 3
+
+
+def test_a_new_save_is_a_change(tmp_path: Path, games: dict[str, Game]):
+    state = SyncState(games, tmp_path / 'data')
+    folder = install(tmp_path, 'botw', {0: {'playtime': 5, 'found': 1}})
+    state.start_setup(str(folder))
+    state.saves.listing()
+
+    (folder / 'saves' / '1.sav').write_text('{"playtime": 9, "found": 2}')
+
+    assert state.saves.known_listing() is None
+    assert [s['slot'] for s in state.saves.listing()['slots']] == [0, 1]
+
+
+def test_progress_of_a_chosen_slot_or_none_without_a_save(tmp_path: Path, games: dict[str, Game]):
+    state = SyncState(games, tmp_path / 'data')
+    folder = install(tmp_path, 'botw')
+    state.start_setup(str(folder))
+
+    assert state.saves.progress_of('') is None
+    (folder / 'saves' / '2.sav').write_text('{"playtime": 9, "found": 2}')
+    assert (state.saves.progress_of('2') or {}).get('slot') == 2
+
+
+def test_nothing_is_known_without_a_save_folder(games: dict[str, Game]):
+    saves = Saves(games['botw'], None, Assets())
+    saves.listing()
+
+    assert (saves.known_listing(), saves.known_progress('latest')) == (None, None)
+
+
+def test_a_save_gone_while_looking_is_a_change(tmp_path: Path, games: dict[str, Game]):
+    folder = install(tmp_path, 'botw', {0: {'playtime': 5, 'found': 1}})
+    saves = Saves(games['botw'], folder / 'saves', Assets())
+    saves.listing()
+
+    (folder / 'saves' / '3.sav').symlink_to(tmp_path / 'gone.sav')
+
+    assert saves.known_listing() is None

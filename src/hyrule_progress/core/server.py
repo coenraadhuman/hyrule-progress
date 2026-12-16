@@ -11,9 +11,7 @@ it draws the map and builds the collectibles and quest list from your own game f
 """
 
 import argparse
-import contextlib
 import json
-import mimetypes
 import os
 import re
 import shutil
@@ -25,14 +23,16 @@ import time
 import traceback
 import urllib.request
 import webbrowser
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlparse
 
-from . import usermarkers
-from .config import game_dir, move_old_data
+from .api import Services, make_app
+from .api.files import static_folders
+from .api.guard import CSRF_HEADER
+from .config import move_old_data
+from .embedded import EmbeddedServer
 from .paths import (
+    APP_ID,
     APP_NAME,
     DATA,
     DATA_NOTE,
@@ -41,77 +41,11 @@ from .paths import (
     PORTABLE,
     PORTABLE_NOTE,
     VERSION,
-    WEB,
     WINDOWS,
 )
 from .state import State
 
-APP_ID = 'hyrule-progress'
-# The types of the files the page loads, fixed here instead of guessed: mimetypes asks the Windows registry,
-# which often doesn't know .webp (and Python only knows it from 3.13 on), so the map tiles were sent as
-# application/octet-stream. Download managers such as IDM then take each tile for a file download.
-CONTENT_TYPES = {
-    '.html': 'text/html; charset=utf-8',
-    '.js': 'text/javascript; charset=utf-8',
-    '.css': 'text/css; charset=utf-8',
-    '.json': 'application/json',
-    '.webp': 'image/webp',
-    '.png': 'image/png',
-    '.svg': 'image/svg+xml',
-    '.jpg': 'image/jpeg',
-    '.ico': 'image/x-icon',
-}
-# The page's own words (web/i18n/<code>.json). A language without its own file, or a key it doesn't have,
-# falls back along this chain and finally to English (USen), the source.
-I18N_PARENT = {'EUen': 'USen', 'USfr': 'EUfr', 'USes': 'EUes'}
-
-
-def ui_strings(lang, game):
-    """The page's words in `lang`: the core's (web/i18n) with the game's own on top (games/<id>/web/i18n)."""
-    chain = [lang]
-    while chain[-1] != game.default_lang:
-        chain.append(I18N_PARENT.get(chain[-1], game.default_lang))
-    out = {}
-    for code in reversed(chain):
-        for folder in (WEB, game.web):
-            _merge_words(out, folder / 'i18n' / f'{code}.json')
-    if not WINDOWS:
-        out = _platform_strings(out, game)
-    return {'lang': lang, 'locale': game.locales.get(lang, 'en-US'), 'strings': out}
-
-
-def _merge_words(out, path):
-    try:
-        d = json.loads(path.read_text(encoding='utf-8'))
-    except OSError, ValueError:
-        return
-    for k, v in d.items():
-        if isinstance(v, dict):  # nested tables: messages from the server, labels in the map data
-            out[k] = {**out.get(k, {}), **v}
-        elif not k.startswith('_'):
-            out[k] = v
-
-
-def _platform_strings(strings, game):
-    """The texts are written for Windows. Elsewhere they name this system's game binary (also in the keys
-    of the `server` table, which are this app's own English messages), and the Windows firewall prompt becomes
-    the firewall hint (`share.firewall.linux`), on its own and inside `lan.note`."""
-
-    def fix(s):
-        return game.platform_text(s)
-
-    out = {}
-    for k, v in strings.items():
-        if isinstance(v, dict):
-            out[k] = {fix(a): (fix(b) if isinstance(b, str) else b) for a, b in v.items()}
-        else:
-            out[k] = fix(v) if isinstance(v, str) else v
-    prompt, hint = out.get('share.firewall'), out.get('share.firewall.linux')
-    if isinstance(prompt, str) and isinstance(hint, str):
-        if isinstance(out.get('lan.note'), str):
-            out['lan.note'] = out['lan.note'].replace(prompt, hint)
-        out['share.firewall'] = hint
-    return out
+QUIT_DELAY_S = 0.3  # quitting from the page waits this long, so the page gets its answer first
 
 
 class Ui:
@@ -121,6 +55,7 @@ class Ui:
     mode = 'browser'
     window: Any = None  # the pywebview window, once there is one
     url = ''  # the app's own address, set at start
+    server: Any = None  # the app's EmbeddedServer, set at start
 
     @classmethod
     def focus(cls):
@@ -335,14 +270,20 @@ class Ui:
             time.sleep(cls.MENU_GUARD_S)
 
     @classmethod
-    def quit(cls, server):
+    def quit(cls):
         if cls.window:
             cls.window.destroy()  # ends webview.start(); main() then stops the server
         else:
-            server.shutdown()
+            cls.server.stop()
 
+    @classmethod
+    def open_browser(cls):
+        webbrowser.open(cls.url)
 
-CSRF_HEADER = 'X-Hyrule-Progress'  # POSTs must carry it, so other websites can't drive this local app
+    @classmethod
+    def quit_soon(cls):
+        """Quit from the page: on a thread of its own, after the answer has gone out."""
+        threading.Timer(QUIT_DELAY_S, cls.quit).start()
 
 
 # ---------------------------------------------------------------- live position
@@ -921,261 +862,6 @@ class Updates:
         return cls.status(state)
 
 
-def markers_editable(remote, cfg):
-    """May this page add, edit and delete the player's own markers? Always on this device; on other devices (the
-    network view) only when Settings -> Open on your phone -> 'Other devices can add and edit my markers' is on."""
-    return not remote or cfg.get('lan_markers') is True
-
-
-def post_allowed(path, remote, cfg):
-    """May a request change something? Everything from this device; from other devices only the markers, and only
-    with that switch on: settings, setup, Play, teleport and the rest stay on this device."""
-    return not remote or (path == '/api/markers' and markers_editable(remote, cfg))
-
-
-def asset_file(state, rel):
-    """A built file: /assets/<game id>/... (cached by the browser per game), or the shown game's /assets/..."""
-    game_id, _, rest = rel.partition('/')
-    if game_id in state.games:
-        return game_dir(state.data, game_id) / 'assets' / rest
-    return state.assets / rel
-
-
-def web_file(game, rel):
-    """A file of the page: the game's own (games/<id>/web: game.js, its icons) before the core's."""
-    own = game.web / rel
-    return own if own.is_file() else WEB / rel
-
-
-def make_handler(state, server_ref, remote=False):
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, format, *args):
-            pass
-
-        def send_json(self, obj, code=200):
-            body = json.dumps(obj, separators=(',', ':')).encode()
-            self.send_response(code)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Cache-Control', 'no-store')
-            self.send_header('Content-Length', str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def send_file(self, path, cache=False):
-            try:
-                # Only files under the web or data folder, compared without resolving: on some setups (a
-                # redirected or junctioned AppData, e.g. when started from a packaged app) resolve() maps the
-                # file somewhere else than the folder, and every asset would answer 404.
-                path = Path(path).absolute()
-                bases = (WEB, state.game.web, state.data / 'games')
-                inside = any(path.is_relative_to(base.absolute()) for base in bases)
-                if '..' in path.parts or not inside or not path.is_file():
-                    raise FileNotFoundError
-            except FileNotFoundError, OSError, ValueError:
-                self.send_error(404)
-                return
-            data = path.read_bytes()
-            ctype = (
-                CONTENT_TYPES.get(path.suffix.lower())
-                or mimetypes.guess_type(path.name)[0]
-                or 'application/octet-stream'
-            )
-            self.send_response(200)
-            self.send_header('Content-Type', ctype)
-            self.send_header('Content-Length', str(len(data)))
-            self.send_header('Cache-Control', 'max-age=86400' if cache else 'no-cache')
-            self.end_headers()
-            self.wfile.write(data)
-
-        def do_GET(self):
-            url = urlparse(self.path)
-            q = parse_qs(url.query)
-            p = url.path
-            try:
-                if remote and not self.remote_get_allowed(p):
-                    self.send_json({'error': 'not available on other devices'}, 403)
-                elif remote and p == '/api/setup':  # what a phone needs, without folder paths
-                    self.send_json(
-                        {
-                            'version': VERSION,
-                            'ready': state.ready(),
-                            'remote': True,
-                            'job': {'running': state.job['running']},
-                            'lang': {'effective': state.effective_lang()},
-                            'game': {'id': state.game.id, 'name': state.game.name, 'live': state.game.live},
-                        }
-                    )
-                elif p == '/api/i18n':  # the page's own words, in the language of the game text
-                    self.send_json(ui_strings(state.effective_lang(), state.game))
-                elif remote and p == '/api/prefs':  # a phone keeps its own view settings
-                    self.send_json({})
-                elif p == '/api/ping':
-                    self.send_json(
-                        {
-                            'app': APP_ID,
-                            'version': VERSION,
-                            'mode': Ui.mode,
-                            'remote': remote,
-                            'markers': markers_editable(remote, state.cfg),
-                        }
-                    )
-                elif p == '/api/lan':
-                    self.send_json({**Lan.status(), 'markers': state.cfg.get('lan_markers') is True})
-                elif p == '/api/update':
-                    self.send_json(Updates.status(state))
-                elif p == '/api/prefs':
-                    self.send_json(state.settings.get('ui') or {})
-                elif p == '/api/markers':  # the player's own markers (#11); phones see them too
-                    self.send_json({'markers': usermarkers.load(state.markers)})
-                elif p == '/api/window':  # mini map or normal (only in the app window)
-                    self.send_json({'view': Ui.view, 'window': Ui.window is not None})
-                elif p == '/api/setup':
-                    self.send_json(state.setup_status(with_candidates=q.get('scan', ['0'])[0] == '1'))
-                elif p in ('/api/slots', '/api/progress') and not state.ready():
-                    self.send_json({'error': 'setup required', 'setup': True}, 409)
-                elif p == '/api/games':  # the games this app shows, and which are set up
-                    self.send_json({'games': state.game_list()})
-                elif p == '/api/live':  # Link's position right now (Savage Wind's control port, `pos` only)
-                    self.send_json(state.live.status() if state.game.live else {'live': False, 'reason': 'none'})
-                elif p == '/api/game':  # which game the Play button starts (not for phones)
-                    self.send_json(Launcher.status(state))
-                elif p == '/api/slots':
-                    self.send_json(
-                        {
-                            'save_dir': None if remote else str(state.save_dir),
-                            'latest': state.saves.latest_slot(),
-                            'slots': state.saves.slots(),
-                            'job': state.job,
-                        }
-                    )
-                elif p == '/api/progress':
-                    slot = q.get('slot', [''])[0]
-                    slot = state.saves.latest_slot() if slot in ('', 'latest') else int(slot)
-                    if slot is None:
-                        self.send_json({'error': 'no readable save yet'}, 404)
-                    else:
-                        self.send_json(state.saves.progress(slot))
-                elif p == '/data/map_data.json':
-                    self.send_file(state.assets / 'map_data.json')
-                elif p == '/data/quests.json':
-                    if state.built.quests is None:
-                        self.send_json({'error': 'quest list not built'}, 404)
-                    else:
-                        self.send_file(state.assets / 'quests.json')
-                elif p == '/data/outfits.json':
-                    if state.built.outfits is None:
-                        self.send_json({'error': 'outfit list not built'}, 404)
-                    else:
-                        self.send_file(state.assets / 'outfits.json')
-                elif p.startswith('/assets/'):
-                    self.send_file(asset_file(state, p[len('/assets/') :]), cache=True)
-                elif p in ('/', '/index.html'):
-                    self.send_file(WEB / 'index.html')
-                else:
-                    self.send_file(web_file(state.game, p.lstrip('/')))
-            except (ValueError, OSError, *state.game.save_errors) as e:
-                self.send_json({'error': str(e)}, 500)
-
-        def remote_get_allowed(self, p):
-            """Phones and other devices on the network only read: the page, the map data and the progress."""
-            if p.startswith('/api/'):
-                return p in (
-                    '/api/ping',
-                    '/api/setup',
-                    '/api/slots',
-                    '/api/progress',
-                    '/api/prefs',
-                    '/api/i18n',
-                    '/api/live',
-                    '/api/markers',
-                    '/api/games',
-                )
-            return True
-
-        def do_POST(self):
-            if not post_allowed(urlparse(self.path).path, remote, state.cfg):  # other devices: markers at most
-                self.send_json({'error': 'not available on other devices'}, 403)
-                return
-            if self.headers.get(CSRF_HEADER) != '1':
-                self.send_json({'error': 'forbidden'}, 403)
-                return
-            try:
-                length = int(self.headers.get('Content-Length') or 0)
-                body = json.loads(self.rfile.read(length) or b'{}') if length else {}
-            except ValueError:
-                self.send_json({'error': 'bad request'}, 400)
-                return
-            p = urlparse(self.path).path
-            try:
-                if p == '/api/setup/browse':
-                    start = body.get('initial') or (state.install or {}).get('path')
-                    chosen = pick_folder(start, state.game.exe)
-                    self.send_json({'path': chosen, 'info': state.inspect(chosen) if chosen else None})
-                elif p == '/api/setup/check':
-                    self.send_json(state.inspect(body.get('path', '')))
-                elif p == '/api/games/show':  # show another game (the page reloads with its map)
-                    state.show_game(str(body.get('id', '')))
-                    self.send_json({'ok': True, 'games': state.game_list()})
-                elif p == '/api/setup/apply':
-                    info = state.start_setup(body.get('path', ''))
-                    self.send_json({'ok': True, 'info': info})
-                elif p == '/api/setup/rebuild':
-                    state.rebuild()
-                    self.send_json({'ok': True})
-                elif p == '/api/game/choose':  # file window on this PC; the page never sends a path
-                    self.send_json(Launcher.choose(state))
-                elif p == '/api/game/start':
-                    self.send_json(Launcher.start(state))
-                elif p == '/api/teleport' and state.game.live:  # Savage Wind's `goto` (this PC only)
-                    self.send_json(state.live.teleport(body.get('x'), body.get('y'), body.get('z')))
-                elif p == '/api/quit':
-                    self.send_json({'ok': True})
-                    threading.Thread(target=lambda: (time.sleep(0.3), Ui.quit(server_ref[0])), daemon=True).start()
-                elif p == '/api/prefs':
-                    self.send_json({'ok': True, 'ui': state.set_prefs(body)})
-                elif p == '/api/markers':  # the whole list, after every change on the page
-                    with state.lock:
-                        markers = body.get('markers') if isinstance(body, dict) else None
-                        kept = usermarkers.save(state.markers, markers)
-                    self.send_json({'ok': True, 'markers': kept})
-                elif p == '/api/lan':
-                    self.send_json(
-                        {
-                            **Lan.set_enabled(state, bool(body.get('enabled'))),
-                            'markers': state.cfg.get('lan_markers') is True,
-                        }
-                    )
-                elif p == '/api/lan/markers':  # other devices may add and edit markers (this device only)
-                    state.cfg['lan_markers'] = body.get('enabled') is True
-                    state.save()
-                    self.send_json({**Lan.status(), 'markers': state.cfg['lan_markers']})
-                elif p == '/api/update':
-                    self.send_json(Updates.set_enabled(state, bool(body.get('enabled'))))
-                elif p == '/api/lang':
-                    self.send_json({'ok': True, 'lang': state.set_lang(body.get('lang', 'auto'))})
-                elif p == '/api/focus':
-                    Ui.focus()
-                    self.send_json({'ok': True, 'mode': Ui.mode})
-                elif p == '/api/window':
-                    self.send_json({'ok': True, 'view': Ui.set_view(body.get('mode'), state)})
-                elif p == '/api/open-browser':
-                    webbrowser.open(Ui.url)
-                    self.send_json({'ok': True})
-                else:
-                    self.send_json({'error': 'not found'}, 404)
-            except ValueError as e:
-                self.send_json({'error': str(e)}, 400)
-
-    return Handler
-
-
-class Server(ThreadingHTTPServer):
-    # On Windows SO_REUSEADDR would let a second copy share the port. On Linux it doesn't, and without it a
-    # restart right after quitting can find the port still held by closed connections.
-    allow_reuse_address = not WINDOWS
-    daemon_threads = True
-
-
 def lan_ip():
     """This PC's address on the local network (the one with the default route), or None."""
     import socket
@@ -1198,6 +884,7 @@ class Lan:
     srv = None
     url = None
     port = 0  # set at start
+    services: Any = None  # the routes' Services, set at start
     error = None
 
     @classmethod
@@ -1208,14 +895,12 @@ class Lan:
         if not ip:
             cls.error = 'No network connection found. Connect this PC to your Wi-Fi or network first.'
             return
+        srv = EmbeddedServer(make_app(state, cls.services, remote=True), ip, cls.port, static_folders(state))
         try:
-            ref = [None]
-            srv = Server((ip, cls.port), make_handler(state, ref, remote=True))
-            ref[0] = srv
+            srv.start()
         except OSError as e:
             cls.error = f'Could not open port {cls.port} on {ip}: {e}'
             return
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
         cls.srv, cls.url, cls.error = srv, f'http://{ip}:{cls.port}/', None
         print(f'Also serving {cls.url} (read-only, local network)')
 
@@ -1223,7 +908,7 @@ class Lan:
     def stop(cls):
         if cls.srv:
             srv, cls.srv, cls.url = cls.srv, None, None
-            threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True).start()
+            threading.Thread(target=srv.stop, daemon=True).start()
 
     @classmethod
     def set_enabled(cls, state, enabled):
@@ -1277,27 +962,11 @@ def main(games):
     print(f'--- {APP_NAME} {VERSION} starting {time.ctime()}')
     moved = move_old_data(DATA)
 
-    browse_host = 'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host
-    srv = None
-    for port in range(args.port, args.port + 10):
-        if already_running('127.0.0.1', port):  # second launch: bring the running app to the front
-            print(f'Already running on {port}')
-            if not args.no_browser:
-                focus_running(port, f'http://{browse_host}:{port}/')
-            return
-        try:
-            server_ref = [None]
-            state = State(games, DATA, args.save_dir)
-            state.live = LiveGame(live_port(state.cfg))
-            srv = Server((args.host, port), make_handler(state, server_ref))
-            server_ref[0] = srv
-            break
-        except OSError:
-            continue
-    if srv is None:
-        print('No free port found.')
+    found = listen(games, args)
+    if found is None:
         return
-    url = f'http://{browse_host}:{port}/'
+    state, srv = found
+    url = f'http://{browse_host(args.host)}:{srv.port}/'
     for note in (PORTABLE_NOTE, DATA_NOTE, moved):
         if note:
             print(note)
@@ -1308,23 +977,46 @@ def main(games):
         state.start_upgrade()
     elif state.ready() and state.needs_icons():
         threading.Thread(target=state.build_icons, daemon=True).start()
-    Ui.url = url
-    Lan.port = port
+    Ui.url, Ui.server = url, srv
+    Lan.port, Lan.services = srv.port, SERVICES
     if state.cfg.get('lan') and args.host == '127.0.0.1':
         Lan.start(state)
     Updates.start(state)
     print(f'Serving {url}', flush=True)
     if args.no_browser:
-        serve(srv)
+        srv.wait()
     elif args.browser or not run_window(srv, url):
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
-        serve(srv)
+        srv.wait()
     print('Stopped.')
 
 
-def serve(srv):
-    with contextlib.suppress(KeyboardInterrupt):
-        srv.serve_forever()
+PORTS_TRIED = 10  # from --port on
+
+
+def browse_host(host):
+    return 'localhost' if host in ('127.0.0.1', '0.0.0.0') else host
+
+
+def listen(games, args):
+    """The app on the first free port from --port on: (state, server), or None when none is free or the app
+    already runs on one of them (a second launch: that one is brought to the front)."""
+    for port in range(args.port, args.port + PORTS_TRIED):
+        if already_running('127.0.0.1', port):
+            print(f'Already running on {port}')
+            if not args.no_browser:
+                focus_running(port, f'http://{browse_host(args.host)}:{port}/')
+            return None
+        state = State(games, DATA, args.save_dir)
+        state.live = LiveGame(live_port(state.cfg))
+        srv = EmbeddedServer(make_app(state, SERVICES), args.host, port, static_folders(state))
+        try:
+            srv.start()
+        except OSError:
+            continue
+        return state, srv
+    print('No free port found.')
+    return None
 
 
 def run_window(srv, url):
@@ -1342,8 +1034,6 @@ def run_window(srv, url):
     except Exception:
         traceback.print_exc()
         return False
-    thread = threading.Thread(target=srv.serve_forever, daemon=True)
-    thread.start()
     try:
         webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
         window = webview.create_window(
@@ -1367,14 +1057,21 @@ def run_window(srv, url):
         print('No app window: using the browser')
         Ui.window, Ui.mode = None, 'browser'
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
-        try:
-            while thread.is_alive():
-                thread.join(0.5)
-        except KeyboardInterrupt:
-            pass
+        srv.wait()
         return True
-    srv.shutdown()  # window closed
+    srv.stop()  # window closed
     return True
+
+
+SERVICES = Services(
+    window=Ui,
+    lan=Lan,
+    updates=Updates,
+    launcher=Launcher,
+    pick_folder=pick_folder,
+    quit=Ui.quit_soon,
+    open_browser=Ui.open_browser,
+)
 
 
 def focus_running(port, url):

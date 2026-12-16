@@ -4,12 +4,60 @@ How fast Hyrule Progress sets up, starts and serves the map, measured against th
 Progress Map and TotK Progress Map) on the same machine, game files and saves. The tool is in `tools/bench/`; the
 results of each run are kept in `docs/benchmarks/`.
 
+## 16-12-2026: FastAPI and Granian
+
+Hyrule Progress now serves its routes with FastAPI and the map tiles with Granian, the Rust web server, embedded in
+the app (`hyrule-granian`). The same run measured it before the move (`hyrule-http.server`, the baseline's code,
+`57e09dc`) and the two originals, on the same machine, game files and saves as the baseline. Setup was not measured
+again: the server takes no part in it. Results:
+[`2026-12-16-fastapi-granian.json`](benchmarks/2026-12-16-fastapi-granian.json).
+
+| | botw-progress | hyrule-http.server:botw | hyrule-granian:botw | totk-progress | hyrule-http.server:totk | hyrule-granian:totk |
+|---|---|---|---|---|---|---|
+| Start until it answers (ms) | 346 | 407 | 1171 | 384 | 398 | 1181 |
+| Start until the latest save is read (ms) | 875 | 939 | 1719 | 551 | 542 | 1338 |
+| Page: open until loaded (ms) | 2116 | 2101 | 1911 | 1983 | 2005 | 1864 |
+| Page: zoom in and pan until the tiles are in (ms) | 480 | 456 | 439 | 744 | 308 | 293 |
+| Page: reload with a warm cache (ms) | 2059 | 2006 | 1974 | 2069 | 1869 | 1729 |
+| Page: requests, KB | 158, 1137 | 159, 1127 | 159, 1232 | 169, 1378 | 171, 1357 | 171, 1468 |
+| tiles, one at a time | 418/s, p50 2.16 ms, p99 6.15 ms | 366/s, p50 2.52 ms, p99 5.6 ms | 2914/s, p50 0.32 ms, p99 0.66 ms | 385/s, p50 2.51 ms, p99 4.03 ms | 356/s, p50 2.63 ms, p99 4.25 ms | 3032/s, p50 0.29 ms, p99 0.7 ms |
+| tiles, 16 at once | 569/s, p50 11.65 ms, p99 1027.44 ms | 494/s, p50 13.45 ms, p99 1037.43 ms | 4453/s, p50 3.35 ms, p99 9.1 ms | 542/s, p50 11.93 ms, p99 1033.37 ms | 483/s, p50 13.71 ms, p99 1034.24 ms | 4566/s, p50 3.22 ms, p99 8.96 ms |
+| /api/progress, one at a time | 354/s, p50 2.58 ms, p99 5.34 ms | 261/s, p50 3.5 ms, p99 7.23 ms | 285/s, p50 3.49 ms, p99 4.17 ms | 329/s, p50 2.9 ms, p99 4.56 ms | 305/s, p50 3.09 ms, p99 4.91 ms | 317/s, p50 3.12 ms, p99 3.84 ms |
+| /api/progress, 16 at once | 454/s, p50 14.1 ms, p99 1038.91 ms | 319/s, p50 22.67 ms, p99 1050.08 ms | 349/s, p50 44.56 ms, p99 75.22 ms | 410/s, p50 15.65 ms, p99 1042.05 ms | 365/s, p50 19.35 ms, p99 1055.4 ms | 409/s, p50 37.97 ms, p99 61.6 ms |
+| /api/slots, one at a time | 190/s, p50 4.41 ms, p99 9.74 ms | 184/s, p50 4.91 ms, p99 9.73 ms | 349/s, p50 2.87 ms, p99 3.47 ms | 19/s, p50 51.5 ms, p99 66.73 ms | 372/s, p50 2.6 ms, p99 3.78 ms | 446/s, p50 2.27 ms, p99 2.84 ms |
+| /api/slots, 16 at once | 217/s, p50 43.02 ms, p99 1097.02 ms | 221/s, p50 42.38 ms, p99 1092.78 ms | 459/s, p50 33.37 ms, p99 69.95 ms | 17/s, p50 810.83 ms, p99 2984.99 ms | 416/s, p50 18.97 ms, p99 1044.89 ms | 663/s, p50 23.7 ms, p99 43.07 ms |
+| /api/setup, one at a time | 369/s, p50 2.46 ms, p99 5.38 ms | 340/s, p50 2.73 ms, p99 5.91 ms | 228/s, p50 4.79 ms, p99 5.69 ms | 113/s, p50 8.84 ms, p99 11.84 ms | 105/s, p50 8.94 ms, p99 14.19 ms | 128/s, p50 7.93 ms, p99 10.71 ms |
+| /api/setup, 16 at once | 442/s, p50 15.67 ms, p99 1038.18 ms | 429/s, p50 16.29 ms, p99 1037.24 ms | 388/s, p50 39.64 ms, p99 78.54 ms | 171/s, p50 44.04 ms, p99 1116.77 ms | 127/s, p50 63.68 ms, p99 1299.08 ms | 92/s, p50 171.27 ms, p99 329.2 ms |
+| page (/), one at a time | 518/s, p50 1.8 ms, p99 3.94 ms | 507/s, p50 1.84 ms, p99 4.12 ms | 475/s, p50 2.06 ms, p99 2.8 ms | 530/s, p50 1.83 ms, p99 2.67 ms | 535/s, p50 1.8 ms, p99 2.65 ms | 445/s, p50 2.22 ms, p99 2.81 ms |
+| page (/), 16 at once | 652/s, p50 9.99 ms, p99 1018.93 ms | 654/s, p50 10.21 ms, p99 1022.72 ms | 666/s, p50 23.27 ms, p99 42.29 ms | 639/s, p50 9.9 ms, p99 1023.47 ms | 643/s, p50 9.95 ms, p99 1027.73 ms | 648/s, p50 24.01 ms, p99 41.79 ms |
+| app.js, one at a time | 435/s, p50 2.11 ms, p99 5.4 ms | 419/s, p50 2.19 ms, p99 4.68 ms | 379/s, p50 2.62 ms, p99 3.29 ms | 481/s, p50 1.98 ms, p99 3.43 ms | 426/s, p50 2.33 ms, p99 3.09 ms | 364/s, p50 2.74 ms, p99 3.31 ms |
+| app.js, 16 at once | 608/s, p50 10.92 ms, p99 1026.51 ms | 573/s, p50 11.81 ms, p99 1031.23 ms | 546/s, p50 28.66 ms, p99 50.28 ms | 592/s, p50 10.91 ms, p99 1028.7 ms | 562/s, p50 11.88 ms, p99 1027.27 ms | 520/s, p50 29.43 ms, p99 57.31 ms |
+| New save: read and matched (ms) | 68 | 74 | 69 | 72 | 71 | 71 |
+| Progress from the cache (ms) | 3.41 | 4.0 | 7.43 | 3.55 | 4.45 | 4.87 |
+| Memory idle / after the page / under load (MB) | 55.4 / 57.8 / 59.1 | 57.4 / 59.9 / 61.0 | 94.4 / 99.5 / 106.9 | 51.4 / 52.7 / 103.1 | 51.5 / 54.0 / 56.0 | 88.1 / 93.2 / 102.5 |
+
+- **The second's wait under load is gone.** 16 requests at once came back within 40 to 80 ms at the 99th
+  percentile instead of about a second, on every route (TotK's `/api/setup`, the slowest route, within 330 ms).
+  Granian keeps connections open (HTTP/1.1) and queues 128 of them, where `http.server` queued 5.
+- **Granian serves the map tiles itself, without Python:** eight times as many one at a time (366 → 2,914 a
+  second for BotW), nine times as many 16 at once (494 → 4,453), and the 99th percentile from 1,037 to 9 ms.
+- **The routes take as long as before one at a time:** `/api/progress` 3.5 ms in both. The slot list is faster
+  (BotW 4.9 → 2.9 ms), as what it answered is now kept while no save changes; the page's own files are 0.2 to
+  0.4 ms slower.
+- **The page opens 0.1 to 0.2 seconds sooner** (BotW 2,101 → 1,911 ms, TotK 2,005 → 1,864 ms). Moving the map
+  takes as long as before: the browser's own drawing is most of it.
+- **What it costs:** starting takes 1.2 seconds instead of 0.4 (importing FastAPI and Pydantic takes about 0.6
+  seconds on this machine), and the app uses about 37 MB more memory (BotW idle 57 → 94 MB).
+- BotW's "progress from the cache" took 7.4 ms against 4.0 before (TotK 4.9 against 4.5), while the same request
+  one at a time under oha took 3.5 ms in both. It opens a new connection for each request; this is still to be
+  explained.
+
 ## 15-12-2026: before the move to FastAPI and Granian
 
 The baseline for the server move: all three apps still serve with Python's `http.server`. The originals are the
-`botw-progress` and `totk-progress` folders the app was made from (TotK Progress Map 1.9.1); Hyrule Progress is
-commit `57e09dc`. Game files: BotW from Savage Wind, TotK 1.4.3 from TotK Recomp; one save each. Machine: AMD
-GX-420GI (4 cores), 7 GB, Linux; Python 3.14. Results:
+`botw-progress` and `totk-progress` folders the app was made from (BotW Progress Map 1.0.0, TotK Progress Map
+1.10.0); Hyrule Progress is commit `57e09dc`. Game files: BotW from Savage Wind, TotK 1.4.3 from TotK Recomp; one
+save each. Machine: AMD GX-420GI (4 cores), 7 GB, Linux; Python 3.14. Results:
 [`2026-12-15-before-fastapi.json`](benchmarks/2026-12-15-before-fastapi.json).
 
 ### Setup from the game files

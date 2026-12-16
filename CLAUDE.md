@@ -58,7 +58,7 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 - New features get a test (written first), docs and a screenshot. Small fixes only need the checks to pass and the
   fix seen working.
 - A feature's Python logic gets a pytest test in `tests/`, written first: watch it fail, then make it pass. Keep
-  the logic in plain functions in its own module (like `usermarkers.py`) and the HTTP handler in `server.py` a thin
+  the logic in plain functions in its own module (like `usermarkers.py`) and the route in `core/api/` a thin
   call to it, so a test reaches every decision without a server.
 - Tests use made-up data in `tmp_path`: never game files, real saves or anything built from them, no network, no
   real clock. A new module is fully covered (`uv run pytest --cov`).
@@ -68,7 +68,7 @@ Screenshots): pictures of the app for the docs, never data the app reads.
   (click, right-click, fill in, reload) and check the result and that the console shows no errors. Also check what
   the change touches: stacked-marker lists, spoiler-free mode, search, the target, and the phone view (read-only,
   and with *Other devices can add and edit my markers* on). Other devices may only ever change the markers
-  (`post_allowed` in `server.py`): never open another request to them.
+  (`post_allowed` in `core/api/guard.py`): never open another request to them.
 - Changes to the build (`hyrule-progress.spec`, `tools/make_appimage.py`, the release workflow): build locally with the
   spec and start what it made (`--no-browser --port <n>`, then `/api/ping`); the release workflow smoke-tests every
   system the same way.

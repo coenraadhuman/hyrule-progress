@@ -1,6 +1,7 @@
 import pytest
 
-from hyrule_progress.core.server import State, markers_editable, post_allowed
+from hyrule_progress.core.api.guard import markers_editable, post_allowed
+from hyrule_progress.core.server import State
 
 
 class RecordingState(State):

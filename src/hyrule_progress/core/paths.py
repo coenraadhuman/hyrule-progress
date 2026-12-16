@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = 'HyruleProgress'
+APP_ID = 'hyrule-progress'  # what /api/ping answers, so a second launch knows the app on the port is this one
 OLD_APP_NAME = 'BotWProgressMap'  # the name up to 1.0.0: its data folder moves to APP_NAME on first start
 VERSION = '0.0.0'
 FROZEN = getattr(sys, 'frozen', False)

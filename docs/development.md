@@ -11,7 +11,11 @@ uv run hyrule-progress    # opens the app window (or http://localhost:8788/) and
 
 The code is the `hyrule_progress` package in `src/hyrule_progress/`:
 
-- `core/`: what every game shares: the server and window (`server.py`), what the core needs from a game (`game.py`:
+- `core/`: what every game shares: starting the app, its window, the live position, the game launcher, the update
+  check and the phone view (`server.py`); the page's routes (`api/`, FastAPI: one module per part of the page, thin
+  calls into `state.py`, with the checks every request passes in `api/guard.py`), served with the built map files by
+  Granian, the Rust web server, from a thread of its own (`embedded.py`: its embedded mode is marked experimental,
+  so `pyproject.toml` pins its version); the page's words (`i18n.py`); what the core needs from a game (`game.py`:
   `Game`) and what the two PC ports share of it (`port.py`: `PortedGame`, finding installs, saves and languages
   through the game's own modules, and the build order: tiles, icons, then map data, quests and outfits). Also the
   readers both games' files use (`gamefiles.py`: Yaz0, SARC, MSBT, BYML; `texture.py`: BNTX textures), the map
