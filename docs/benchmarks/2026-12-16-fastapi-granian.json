@@ -1,4 +1,23 @@
 {
+  "about": {
+    "run": "After the server move: Hyrule Progress on FastAPI and Granian (embedded), measured in one session with Hyrule Progress before the move and both originals. Setup not measured again: the server takes no part in it.",
+    "apps": {
+      "botw-progress": "BotW Progress Map 1.0.0",
+      "totk-progress": "TotK Progress Map 1.10.0",
+      "hyrule-http.server": "Hyrule Progress before the move: the baseline's code, 57e09dc",
+      "hyrule-granian": "Hyrule Progress on FastAPI 0.168.1 and Granian 2.8.10 (embedded mode)"
+    },
+    "game_files": "BotW from Savage Wind, TotK 1.4.3 from TotK Recomp; one save each",
+    "findings": [
+      "The second's wait under load is gone: 16 requests at once come back within 40 to 80 ms at the 99th percentile on every route (TotK's /api/setup, the slowest, within 330 ms). Granian keeps connections open (HTTP/1.1) and queues 128.",
+      "Granian serves the map tiles itself, without Python: 8 times as many one at a time (366 -> 2,914 a second, BotW), 9 times as many 16 at once (494 -> 4,453), p99 1,037 -> 9 ms.",
+      "Routes take as long as before one at a time (/api/progress 3.5 ms); the slot list is faster (BotW 4.9 -> 2.9 ms) as its answer is kept while no save changes; the page's own files are 0.2 to 0.4 ms slower.",
+      "The page opens 0.1 to 0.2 s sooner (BotW 2,101 -> 1,911 ms, TotK 2,005 -> 1,864 ms); moving the map takes as long as before.",
+      "Cost: starting takes 1.2 s instead of 0.4 (importing FastAPI and Pydantic, about 0.6 s on this machine) and about 37 MB more memory (BotW idle 57 -> 94 MB).",
+      "A FastAPI route or dependency that is a plain def runs on a worker thread, which cost 1 to 3 ms a request on this machine: routes answering from memory are async.",
+      "Unexplained: BotW's progress from the cache (a new connection per request) took 7.4 ms against 4.0 before, while oha measured 3.5 ms for both."
+    ]
+  },
   "machine": {
     "cpu": "AMD Embedded G-Series GX-420GI Radeon R7E",
     "cores": 4,

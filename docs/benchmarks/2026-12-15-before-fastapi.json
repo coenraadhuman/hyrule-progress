@@ -1,4 +1,19 @@
 {
+  "about": {
+    "run": "Baseline before the server move: all three apps serve with http.server",
+    "apps": {
+      "botw-progress": "BotW Progress Map 1.0.0 (the local folder the app was made from)",
+      "totk-progress": "TotK Progress Map 1.10.0 (the local folder the app was made from)",
+      "hyrule-progress": "Hyrule Progress, commit 57e09dc"
+    },
+    "game_files": "BotW from Savage Wind, TotK 1.4.3 from TotK Recomp; one save each",
+    "findings": [
+      "Setup takes as long in Hyrule Progress as in the originals: drawing the map tiles is most of it (TotK 855 of 990 s), then BotW's outfit list (130 s).",
+      "16 requests at once wait about a second at the 99th percentile in every app: http.server speaks HTTP/1.0 and queues only 5 connections, so the rest are retried a second later. A map move asks for 20 to 50 tiles at once.",
+      "Opening the page takes about 2.1 s in every app: the page asks for what it needs one request after another.",
+      "Hyrule Progress reads TotK's slot list 20 times faster than TotK Progress Map (49 -> 2.5 ms) and its first save sooner (1,356 -> 544 ms), with a fifth of the memory (306 -> 55 MB); its /api/progress for BotW under load is slower than BotW Progress Map's (446 -> 313 a second)."
+    ]
+  },
   "machine": {
     "cpu": "AMD Embedded G-Series GX-420GI Radeon R7E",
     "cores": 4,
