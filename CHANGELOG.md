@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.0.1...1.0.2) (2026-12-16)
+
+### Performance Improvements
+
+* the map pans and zooms smoothly with every marker shown ([7b454ee](https://github.com/coenraadhuman/hyrule-progress/commit/7b454eea89a1d37a05de0e1601fa435486e61aaf50c1996b35886285139b1bfc))
+
 ## [1.0.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.0.0...1.0.1) (2026-12-16)
 
 ### Performance Improvements
