@@ -4,7 +4,7 @@ import { locale, t } from './i18n.ts';
 import { progress, slot, status } from './state.ts';
 import type { Progress } from './types.ts';
 
-export interface SlotInfo {
+interface SlotInfo {
   slot: number;
   playtime: number;
   mtime: number;

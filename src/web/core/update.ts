@@ -4,8 +4,8 @@ import { getJSON, post } from './api.ts';
 import { REMOTE } from './env.ts';
 import { store } from './prefs.ts';
 
-export const CHECK_AFTER_MS = 4000; // the app's own check runs in the background first
-export const CHECK_EVERY_MS = 30 * 60 * 1000;
+const CHECK_AFTER_MS = 4000; // the app's own check runs in the background first
+const CHECK_EVERY_MS = 30 * 60 * 1000;
 export interface UpdateInfo {
   enabled: boolean;
   newer?: boolean;

@@ -21,32 +21,30 @@ describe('a marker', () => {
   });
 });
 
-describe('the list', () => {
-  test("is the app's after saving", async () => {
-    answer({ '/api/markers': [200, { ok: true, markers: [MK] }] });
+test("the list is the app's after saving", async () => {
+  answer({ '/api/markers': [200, { ok: true, markers: [MK] }] });
 
-    await saveMine([MK]);
+  await saveMine([MK]);
 
-    expect(mine.value).toEqual([MK]);
-  });
+  expect(mine.value).toEqual([MK]);
+});
 
-  test('stays as it was when saving fails, and says so', async () => {
-    answer({ '/api/markers': [500, { error: 'disk full' }] });
+test('the list stays as it was when saving fails, and says so', async () => {
+  answer({ '/api/markers': [500, { error: 'disk full' }] });
 
-    await saveMine([MK]);
+  await saveMine([MK]);
 
-    expect(mine.value).toEqual([]);
-    expect(toastText.value).toBe('mine.saveFailed');
-  });
+  expect(mine.value).toEqual([]);
+  expect(toastText.value).toBe('mine.saveFailed');
+});
 
-  test("is loaded from the app, empty when it can't be", async () => {
-    answer({ '/api/markers': [200, { markers: [MK] }] });
-    await loadMine();
-    expect(mine.value).toEqual([MK]);
+test("the list is loaded from the app, empty when it can't be", async () => {
+  answer({ '/api/markers': [200, { markers: [MK] }] });
+  await loadMine();
+  expect(mine.value).toEqual([MK]);
 
-    answer({});
-    await loadMine();
-    expect(mine.value).toEqual([]);
-    expect(mineEdit.value).toBe(true);
-  });
+  answer({});
+  await loadMine();
+  expect(mine.value).toEqual([]);
+  expect(mineEdit.value).toBe(true);
 });

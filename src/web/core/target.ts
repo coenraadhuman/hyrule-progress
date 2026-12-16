@@ -8,8 +8,9 @@ import { t } from './i18n.ts';
 import { live, playerPos } from './live.ts';
 import { target } from './state.ts';
 import { toast } from './toast.ts';
+import type { Player, Spot } from './types.ts';
 
-export const TARGET_REACHED = 15;
+const TARGET_REACHED = 15;
 const DY_SHOWN = 15; // a height difference smaller than this isn't shown
 const DEG = 180 / Math.PI;
 
@@ -21,20 +22,26 @@ export interface TargetView {
   live: boolean; // turned with the camera
   metres: number;
 }
+// a spot picked on the map has no height: none shown
+const rise = (tg: Spot, p: Player): number => (tg.y === null || tg.y === undefined ? 0 : Math.round(tg.y - p.y));
+function heightNote(dy: number): string {
+  if (Math.abs(dy) < DY_SHOWN) return '';
+  return dy > 0 ? `▲ ${dy} m` : `▼ ${-dy} m`;
+}
+function viewFrom(p: Player, tg: Spot, name: string): TargetView {
+  const dx = tg.x - p.x;
+  const dz = tg.z - p.z;
+  const bearing = Math.atan2(dx, -dz) * DEG; // clockwise from north (-z), like heading
+  const turned = !!live.value && typeof p.heading === 'number';
+  const metres = Math.hypot(dx, dz);
+  return { name, dist: fmtDist(metres), dy: heightNote(rise(tg, p)), turn: turned ? bearing - (p.heading ?? 0) : bearing, live: turned, metres };
+}
 export const targetView = computed<TargetView | null>(() => {
   const tg = target.value;
   if (!tg) return null;
   const name = tg.name || t('target.spot');
   const p = playerPos.value;
-  if (!p) return { name, dist: '', dy: '', turn: null, live: false, metres: Infinity };
-  const dx = tg.x - p.x;
-  const dz = tg.z - p.z;
-  const bearing = Math.atan2(dx, -dz) * DEG; // clockwise from north (-z), like heading
-  const turned = !!live.value && typeof p.heading === 'number';
-  const dy = tg.y != null ? Math.round(tg.y - p.y) : 0;
-  const height = Math.abs(dy) >= DY_SHOWN ? (dy > 0 ? `▲ ${dy} m` : `▼ ${-dy} m`) : '';
-  const metres = Math.hypot(dx, dz);
-  return { name, dist: fmtDist(metres), dy: height, turn: turned ? bearing - (p.heading ?? 0) : bearing, live: turned, metres };
+  return p ? viewFrom(p, tg, name) : { name, dist: '', dy: '', turn: null, live: false, metres: Infinity };
 });
 export const watchArrival = () => effect(() => {
   const v = targetView.value;

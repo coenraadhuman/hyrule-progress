@@ -5,7 +5,7 @@ import Overlay from 'ol/Overlay.js';
 import type { XY } from '../coords.ts';
 import { map } from './view.ts';
 
-export const POPUP_PAN_MS = 250;
+const POPUP_PAN_MS = 250;
 const el = document.createElement('div');
 el.innerHTML = '<button type="button" class="popup-close" aria-label="×">×</button><div class="popup-body"></div><div class="popup-tip"></div>';
 const body = el.querySelector('.popup-body') as HTMLElement;

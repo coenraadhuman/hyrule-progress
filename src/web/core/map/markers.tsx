@@ -7,10 +7,9 @@ import Point from 'ol/geom/Point.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import WebGLVectorLayer from 'ol/layer/WebGLVector.js';
 import VectorSource from 'ol/source/Vector.js';
-import type { Cat } from '../game.ts';
 import { CATS, objName, oneOf, placesOf, stackNote, UNK } from '../cats.ts';
 import { toXY } from '../coords.ts';
-import { GAME } from '../game.ts';
+import { type Cat, GAME } from '../game.ts';
 import { t } from '../i18n.ts';
 import { iconSrc } from '../icons.ts';
 import { data, hidden, layer, mode, mystery, progress, search, tab } from '../state.ts';
@@ -51,41 +50,50 @@ interface Shown {
   secret: boolean; // spoiler-free: a plain ?
 }
 const passesMode = (done: boolean) => (mode.value === 'missing' ? !done : mode.value === 'done' ? done : true);
-function shownOf(cat: Cat, q: string): Shown[] {
-  const unkOff = hidden.value.has(UNK);
-  const catOff = hidden.value.has(cat.key);
-  if (catOff && (!mystery.value || unkOff)) return [];
-  const list = placesOf(data.value, cat);
+function placesShown(cat: Cat): Shown[] {
   const flags = progress.value?.done[cat.key] ?? [];
   const found = progress.value?.found?.[cat.key] ?? [];
-  // a finale (the 13th memory) is the one the others lead to: shown once they're all done, like in the game
-  const finale = !!cat.finale && list.every((o, i) => o.last || flags[i]);
-  return list.flatMap((o, i) => {
+  return placesOf(data.value, cat).map((o, i) => {
     const done = !!flags[i];
-    const s = { cat, o, done, found: !done && !!found[i], secret: mystery.value && !cat.service && !done && !found[i] };
-    if ((o.last && !finale && !done) || (s.secret ? unkOff : catOff) || !passesMode(done)) return [];
-    if (GAME.layerOf(o.position.y) !== layer.value) return [];
-    // a ? never matches a search: typing "Korok" would show which ones are Koroks
-    const match = !q || (!s.secret && `${objName(cat, o)} ${o.display_name ?? ''}`.toLowerCase().includes(q));
-    return match ? [s] : [];
+    return { cat, o, done, found: !done && !!found[i], secret: mystery.value && !cat.service && !done && !found[i] };
   });
 }
+interface Off {
+  unk: boolean;
+  cat: boolean;
+}
+const visible = (s: Shown, off: Off, finale: boolean) =>
+  !(s.o.last && !finale && !s.done) && !(s.secret ? off.unk : off.cat) && passesMode(s.done) && GAME.layerOf(s.o.position.y) === layer.value;
+// a ? never matches a search: typing "Korok" would show which ones are Koroks
+const matches = (s: Shown, q: string) => !q || (!s.secret && `${objName(s.cat, s.o)} ${s.o.display_name ?? ''}`.toLowerCase().includes(q));
+function shownOf(cat: Cat, q: string): Shown[] {
+  const off = { unk: hidden.value.has(UNK), cat: hidden.value.has(cat.key) };
+  if (off.cat && (!mystery.value || off.unk)) return [];
+  const all = placesShown(cat);
+  // a finale (the 13th memory) is the one the others lead to: shown once they're all done, like in the game
+  const finale = !!cat.finale && all.every((s) => s.o.last || s.done);
+  return all.filter((s) => visible(s, off, finale) && matches(s, q));
+}
 
-function markerOf({ cat, o, done, found, secret }: Shown): Item {
-  const xy = toXY(o.position);
-  if (secret) {
-    return stackable({ xy, size: UNK_SIZE, cell: '?', picture: spritePicture('?') }, {
-      icon: <b class="unk">?</b>, name: t('mystery.label'), st: '', body: () => <Unknown o={o} />, at: o.position });
-  }
-  const cell = `${cat.icon}|${done ? 'done' : found ? 'found' : 'plain'}`;
-  const details = () => <PlaceDetails cat={cat} o={o} done={done} found={found} />;
-  return stackable({ xy, size: cat.size ?? ICON_SIZE, cell, picture: spritePicture(cell) }, {
-    icon: <img src={iconSrc(cat.icon)} alt="" />, name: objName(cat, o), st: cat.track === false ? '' : done ? 'yes' : found ? 'found' : 'no',
-    body: details, kind: oneOf(cat), note: stackNote(o), at: o.position, start: o.path?.start ?? o.path?.flowers?.[0].position,
+const STATUS_DOT = { done: 'yes', found: 'found', plain: 'no' } as const;
+const stateOf = ({ done, found }: Shown) => (done ? 'done' : found ? 'found' : 'plain');
+const puzzleStart = (o: Place) => o.path?.start ?? o.path?.flowers?.[0].position;
+function secretMarker({ o }: Shown): Item {
+  return stackable({ xy: toXY(o.position), size: UNK_SIZE, cell: '?', picture: spritePicture('?') }, {
+    icon: <b class="unk">?</b>, name: t('mystery.label'), st: '', body: () => <Unknown o={o} />, at: o.position });
+}
+function placeMarker(s: Shown): Item {
+  const { cat, o } = s;
+  const cell = `${cat.icon}|${stateOf(s)}`;
+  const details = () => <PlaceDetails cat={cat} o={o} done={s.done} found={s.found} />;
+  return stackable({ xy: toXY(o.position), size: cat.size ?? ICON_SIZE, cell, picture: spritePicture(cell) }, {
+    icon: <img src={iconSrc(cat.icon)} alt="" />, name: objName(cat, o), st: cat.track === false ? '' : STATUS_DOT[stateOf(s)],
+    body: details, kind: oneOf(cat), note: stackNote(o), at: o.position, start: puzzleStart(o),
     // a memory's photo needs the wider popup
     pop: o.photo ? () => <div class="pop wide"><h3>{objName(cat, o)}</h3>{details()}</div> : undefined,
   });
 }
+const markerOf = (s: Shown): Item => (s.secret ? secretMarker(s) : placeMarker(s));
 
 function spriteFeature(m: Item): Feature {
   const [ax, ay] = cellAt(m.cell ?? '?');

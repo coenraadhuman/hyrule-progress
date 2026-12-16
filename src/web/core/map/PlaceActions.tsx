@@ -16,20 +16,27 @@ export function setTarget(tg: typeof target.value): void {
   closePopup();
 }
 
+interface TeleportReply {
+  ok?: boolean;
+  error?: string;
+}
+const refusal = (r: TeleportReply) => (r.error === 'not_running' ? t('tp.notLive') : t('tp.failed', { error: r.error ?? '' }));
+function onTeleport(r: TeleportReply): void {
+  if (!r.ok) {
+    toast(refusal(r));
+    return;
+  }
+  closePopup();
+  toast(t('tp.going'));
+  follow.value = true;
+}
 async function teleport(at: Pos): Promise<void> {
   if (!live.value) {
     toast(t('tp.notLive'));
     return;
   }
   try {
-    const r = await post<{ ok?: boolean; error?: string }>('/api/teleport', { x: at.x, y: at.y, z: at.z });
-    if (!r.ok) {
-      toast(r.error === 'not_running' ? t('tp.notLive') : t('tp.failed', { error: r.error ?? '' }));
-      return;
-    }
-    closePopup();
-    toast(t('tp.going'));
-    follow.value = true;
+    onTeleport(await post<TeleportReply>('/api/teleport', { x: at.x, y: at.y, z: at.z }));
   } catch {
     toast(t('tp.notLive'));
   }
@@ -44,18 +51,25 @@ export function TargetIcon() {
   );
 }
 
-export function PlaceActions({ st }: { st: Stackable }) {
+const goTo = (to: Pos) => (e: Event) => {
+  e.stopPropagation();
+  void teleport(to);
+};
+function TeleportButtons({ st }: { st: Stackable }) {
   const at = st.at;
-  const tp = at.y != null && !REMOTE;
-  const go = (to: Pos) => (e: Event) => {
-    e.stopPropagation();
-    void teleport(to);
-  };
+  if (at.y === null || at.y === undefined || REMOTE) return null;
+  return (
+    <>
+      <button type="button" class="tp" title={t('tp.warn')} onClick={goTo({ ...at, y: at.y })}>{t('tp.here')}</button>
+      {st.start && <button type="button" class="tp" title={t('tp.warn')} onClick={goTo(st.start)}>{t('tp.start')}</button>}
+    </>
+  );
+}
+export function PlaceActions({ st }: { st: Stackable }) {
   return (
     <div class="acts">
-      <button type="button" class="tgt-btn" onClick={() => setTarget({ ...at, name: st.name })}><TargetIcon />{t('target.set')}</button>
-      {tp && <button type="button" class="tp" title={t('tp.warn')} onClick={go({ ...at, y: at.y ?? 0 })}>{t('tp.here')}</button>}
-      {tp && st.start && <button type="button" class="tp" title={t('tp.warn')} onClick={go(st.start)}>{t('tp.start')}</button>}
+      <button type="button" class="tgt-btn" onClick={() => setTarget({ ...st.at, name: st.name })}><TargetIcon />{t('target.set')}</button>
+      <TeleportButtons st={st} />
     </div>
   );
 }

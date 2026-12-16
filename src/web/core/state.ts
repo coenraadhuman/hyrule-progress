@@ -4,6 +4,7 @@ import { type Signal, signal } from '@preact/signals';
 import { LEGEND } from './cats.ts';
 import { REMOTE } from './env.ts';
 import { GAME } from './game.ts';
+import { firstHidden, withNewLayers } from './legend.ts';
 import { store } from './prefs.ts';
 import type { MapData, OutfitSet, Progress, Quest, Spot } from './types.ts';
 
@@ -25,15 +26,6 @@ export function persisted<T, K = T>(key: string, fallback: T, shape?: Shape<T, K
 const asSet = { read: (v: string[]) => new Set(v), write: (s: Set<string>) => [...s] };
 
 // ---------- the legend: which layers are hidden (kept as `off`)
-export const firstHidden = (phone: boolean): Set<string> =>
-  new Set(LEGEND.filter((c) => !(phone ? c.phone : c.on)).map((c) => c.key));
-// Layers added after the legend was kept start the way a new player would see them (most are on, the ~1,200
-// treasure chests are off), instead of all showing because they aren't in the kept list. null: nothing new.
-export function withNewLayers(off: Set<string>, known: string[], phone: boolean): Set<string> | null {
-  const added = LEGEND.filter((c) => !known.includes(c.key));
-  if (!added.length) return null;
-  return new Set([...off, ...added.filter((c) => !(phone ? c.phone : c.on)).map((c) => c.key)]);
-}
 export const hidden = persisted('off', firstHidden(REMOTE), asSet);
 const known = persisted('known', LEGEND.filter((c) => !c.added).map((c) => c.key));
 const migrated = withNewLayers(hidden.value, known.value, REMOTE);

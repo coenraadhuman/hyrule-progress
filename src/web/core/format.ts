@@ -18,7 +18,7 @@ export function withAlpha(hex: string, a: number): string {
 
 // "x 12 · y 30 · z -40": where something is in the game
 export const coords = (p: { x: number; y: number | null; z: number }): string =>
-  [`x ${Math.round(p.x)}`, p.y == null ? '' : `y ${Math.round(p.y)}`, `z ${Math.round(p.z)}`].filter(Boolean).join(' · ');
+  [`x ${Math.round(p.x)}`, p.y === null || p.y === undefined ? '' : `y ${Math.round(p.y)}`, `z ${Math.round(p.z)}`].filter(Boolean).join(' · ');
 
 // for the few words of our own that hold markup (ui/Html.tsx) and have something filled in
 export const esc = (s: string): string =>

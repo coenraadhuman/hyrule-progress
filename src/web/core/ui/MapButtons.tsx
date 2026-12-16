@@ -35,15 +35,19 @@ function FindLink() {
   );
 }
 
+function LayerButton({ name }: { name: string }) {
+  return (
+    <button type="button" data-layer={name} class={layer.value === name ? 'on' : undefined} onClick={() => { layer.value = name; }}>
+      <img src={iconSrc(name)} alt="" /><span>{layerName(name)}</span>
+    </button>
+  );
+}
+
 export function MapButtons() {
   const layers = GAME.layers.length > 1 ? GAME.layers : [];
   return (
     <nav class="layers" id="layers">
-      {layers.map((l) => (
-        <button key={l} type="button" data-layer={l} class={layer.value === l ? 'on' : undefined} onClick={() => { layer.value = l; }}>
-          <img src={iconSrc(l)} alt="" /><span>{layerName(l)}</span>
-        </button>
-      ))}
+      {layers.map((l) => <LayerButton key={l} name={l} />)}
       <PlayChip />
       <FindLink />
     </nav>

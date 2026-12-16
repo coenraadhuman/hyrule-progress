@@ -370,6 +370,9 @@ wheels = [
 python = [
     { name = "habit-hooks-python" },
 ]
+typescript = [
+    { name = "habit-hooks-typescript" },
+]
 
 [[package]]
 name = "habit-hooks-generic"
@@ -387,6 +390,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/b8/a0/895638bdbdc449660f2a4117a8eefa571496b0a1905c95684fb86ff1ee78/habit_hooks_python-1.5.0.tar.gz", hash = "sha256:6d62079e2d44f4f2b886c12b2c13326876fc7907c13711a0b1b96e93b0338c9c", size = 13087, upload-time = "2026-09-05T17:04:22.399Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c4/93/79fe7dedfb3061ecbb1d29d199a8a06845808fead696929556955ec97141/habit_hooks_python-1.5.0-py3-none-any.whl", hash = "sha256:a113b9492bbaa106f8314b69b2f76430b5e5c34a693aff23233e8af7d081f51c", size = 9184, upload-time = "2026-09-05T17:04:21.31Z" },
+]
+
+[[package]]
+name = "habit-hooks-typescript"
+version = "1.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ad/51/1e9e8f017d9e56a67725a45979d57c4d64df8d748ad5ddb74f18e7d85ae2/habit_hooks_typescript-1.5.0.tar.gz", hash = "sha256:70d9fe4a95ad811e4d4cfa199090194ff90d52000604e540614eb3cc733d9d2c", size = 54237, upload-time = "2026-09-05T17:04:23.032Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5e/00/6a8095d620ca190db0da7b8a6ef1755834aa409ac359b5e6a71ef661a4e8/habit_hooks_typescript-1.5.0-py3-none-any.whl", hash = "sha256:685816ab73fe96be3ead9d1993df4a2f271a0238f8058e88aa85aa6420890995", size = 28892, upload-time = "2026-09-05T17:04:21.773Z" },
 ]
 
 [[package]]
@@ -449,7 +461,7 @@ build = [
 ]
 dev = [
     { name = "deptry" },
-    { name = "habit-hooks", extra = ["python"] },
+    { name = "habit-hooks", extra = ["python", "typescript"] },
     { name = "httpx2" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -478,7 +490,7 @@ requires-dist = [
 build = [{ name = "pyinstaller", specifier = ">=6.10" }]
 dev = [
     { name = "deptry", specifier = ">=0.25.1" },
-    { name = "habit-hooks", extras = ["python"], specifier = ">=1.5.0" },
+    { name = "habit-hooks", extras = ["python", "typescript"], specifier = ">=1.5.0" },
     { name = "httpx2", specifier = ">=2.18.1" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-cov", specifier = ">=7.1.0" },

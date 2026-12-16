@@ -6,6 +6,7 @@ import { questCounts, questsIn, qStatus } from '../quests.ts';
 import { qopen, quests, search } from '../state.ts';
 import { Big } from '../ui/Big.tsx';
 import { Html } from '../ui/Html.tsx';
+import { keepOpen } from './keepOpen.ts';
 import { QuestCard } from './QuestCard.tsx';
 
 export function QuestSummary() {
@@ -20,17 +21,18 @@ export function QuestSummary() {
   );
 }
 
+function GroupDone({ cat }: { cat: string }) {
+  const all = (quests.value ?? []).filter((x) => x.category === cat);
+  const done = all.filter((x) => qStatus(x)[0] === 'done').length;
+  return <span class="n">{t('quests.groupDone', { done, all: all.length })}</span>;
+}
+
 function Group({ cat }: { cat: string }) {
   const list = questsIn(cat);
   if (!list.length) return null;
-  const all = (quests.value ?? []).filter((x) => x.category === cat);
-  const done = all.filter((x) => qStatus(x)[0] === 'done').length;
-  const kept = (e: Event) => {
-    qopen.value = { ...qopen.value, [cat]: (e.currentTarget as HTMLDetailsElement).open };
-  };
   return (
-    <details class="qgroup" data-cat={cat} open={qopen.value[cat] !== false} onToggle={kept}>
-      <summary>{t(`qcat.${cat}`)}<span class="n">{t('quests.groupDone', { done, all: all.length })}</span></summary>
+    <details class="qgroup" data-cat={cat} open={qopen.value[cat] !== false} onToggle={keepOpen(qopen, cat)}>
+      <summary>{t(`qcat.${cat}`)}<GroupDone cat={cat} /></summary>
       {list.map((q) => <QuestCard key={q.id} q={q} />)}
     </details>
   );

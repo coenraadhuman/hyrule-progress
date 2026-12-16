@@ -1,1 +1,16 @@
-plugins = ["python", "generic"]
+# Code habits (docs/development.md). The order is a priority: a language plugin's coaching before the generic one's.
+plugins = ["python", "typescript", "generic"]
+
+# What counts as source: the Python packages and their tests, and the page (built by bun into core/web, which is
+# never scanned). Naming files replaces the plugins' own globs, exclusions and all.
+files = ["src/python/**/*.py", "tests/python/**/*.py", "src/web/**/*.ts", "src/web/**/*.tsx"]
+
+# Every sensor gets `files` unless it names its own: each language's linter reads only its own language.
+[sensors.ruff]
+files = ["src/python/**/*.py", "tests/python/**/*.py"]
+
+[sensors.eslint]
+files = ["src/web/**/*.ts", "src/web/**/*.tsx"]
+
+[sensors.comment]
+files = ["src/web/**/*.ts", "src/web/**/*.tsx"]

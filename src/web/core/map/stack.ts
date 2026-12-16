@@ -18,7 +18,8 @@ function single(m: Item) {
   return h('div', { class: 'pop' }, h('h3', null, st.name), st.body(), h(PlaceActions, { st }));
 }
 
-export function stackClick(m: Item): void {
+// every marker drawn near this one: it first, then the nearest
+function nearby(m: Item): Item[] {
   const c = pixelOf(m.xy);
   const r = NEAR_PX * iconScale();
   const hits: [number, Item][] = [];
@@ -28,11 +29,12 @@ export function stackClick(m: Item): void {
       if (o.st && d <= r) hits.push([o === m ? -1 : d, o]);
     }
   }
+  return hits.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+}
+
+export function stackClick(m: Item): void {
+  const hits = nearby(m);
   const above = itemRadius(m) - TIP_INSET;
-  if (hits.length < 2) {
-    openPopup(m.xy, single(m), { above });
-    return;
-  }
-  hits.sort((a, b) => a[0] - b[0]);
-  openPopup(m.xy, h(StackList, { ms: hits.map((x) => x[1]) }), { above, ...LIST });
+  if (hits.length < 2) openPopup(m.xy, single(m), { above });
+  else openPopup(m.xy, h(StackList, { ms: hits }), { above, ...LIST });
 }

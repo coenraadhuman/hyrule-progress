@@ -10,8 +10,8 @@ import { connectPush, pushOpen } from '../push.ts';
 import { status } from '../state.ts';
 import { checkUpdate } from '../update.ts';
 
-export const READY_RELOAD_MS = 700;
-export const WARNING_RELOAD_MS = 2500; // time to read the warning
+const READY_RELOAD_MS = 700;
+const WARNING_RELOAD_MS = 2500; // time to read the warning
 export interface Install {
   path: string;
   ok?: boolean;
@@ -66,18 +66,22 @@ let pushed = false;
 
 export const current = (): string | null => (info.value?.ready && info.value.install ? info.value.install.path : null);
 
-export async function openSetup(first: boolean): Promise<void> {
+function resetDialog(first: boolean): void {
   firstRun.value = first;
   setupOpen.value = true;
   setupError.value = '';
   scanError.value = '';
   job.value = null;
   info.value = null;
+}
+function refreshOtherSteps(first: boolean): void {
   if (!first) {
     void loadGame();
     void loadLan();
   }
   void checkUpdate();
+}
+async function scanFolders(): Promise<void> {
   try {
     const st = await getJSON<SetupState>('/api/setup?scan=1');
     info.value = st;
@@ -86,6 +90,11 @@ export async function openSetup(first: boolean): Promise<void> {
   } catch (e) {
     scanError.value = tMsg((e as Error).message);
   }
+}
+export async function openSetup(first: boolean): Promise<void> {
+  resetDialog(first);
+  refreshOtherSteps(first);
+  await scanFolders();
 }
 
 // the dialog shows the job pushed (onJob) until it ends
@@ -97,7 +106,7 @@ export function watchJob(): void {
   // where it is now, in case it ended before this was called (the socket sends a job only when it changes)
   getJSON<SetupState>('/api/setup').then((st) => { if (watching && !pushed) showJob(st.job); }, () => {});
 }
-export function showJob(j: Job): void {
+function showJob(j: Job): void {
   job.value = j;
   if (j.running) return;
   watching = false;

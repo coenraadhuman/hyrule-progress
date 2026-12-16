@@ -10,7 +10,7 @@ import { persisted, progress } from './state.ts';
 import { toast } from './toast.ts';
 import type { Player } from './types.ts';
 
-export const GAME_LOAD_MS = 20000; // Starting… until then, or until the game answers
+const GAME_LOAD_MS = 20000; // Starting… until then, or until the game answers
 export const liveOn = persisted('live', true);
 export const live = signal<Player | null>(null);
 export const liveReason = signal('missing'); // live, missing, not_in_world, off
@@ -67,24 +67,31 @@ export async function chooseGame(): Promise<boolean> {
   }
   return !!gameInfo.value?.exe;
 }
-export async function playGame(): Promise<void> {
+// not known yet: pick it once, then start
+async function knownGame(): Promise<boolean> {
   if (!gameInfo.value) await loadGame();
-  if (!gameInfo.value?.exe) {
-    toast(t('game.pickFirst')); // not known yet: pick it once, then start
-    if (!(await chooseGame())) return;
-  }
-  gameStarting.value = true;
-  gameMsg.value = t('game.starting');
+  if (gameInfo.value?.exe) return true;
+  toast(t('game.pickFirst'));
+  return chooseGame();
+}
+const startingOver = () => {
+  gameStarting.value = false;
+  gameMsg.value = '';
+};
+async function startGame(): Promise<void> {
   try {
     gameInfo.value = await post('/api/game/start');
     liveOn.value = true;
     toast(t('game.starting'));
-    setTimeout(() => {
-      gameStarting.value = false;
-      gameMsg.value = '';
-    }, GAME_LOAD_MS);
+    setTimeout(startingOver, GAME_LOAD_MS);
   } catch (e) {
     gameStarting.value = false;
     failed(e);
   }
+}
+export async function playGame(): Promise<void> {
+  if (!(await knownGame())) return;
+  gameStarting.value = true;
+  gameMsg.value = t('game.starting');
+  await startGame();
 }

@@ -8,17 +8,41 @@ import { PanelFoot } from './PanelFoot.tsx';
 import { QuestSummary, Quests } from './Quests.tsx';
 import { Summary } from './Summary.tsx';
 
+function MapTab() {
+  return (
+    <>
+      <section id="summary" class="summary view-map"><Summary /></section>
+      <section id="legend" class="legend view-map"><Legend /></section>
+    </>
+  );
+}
+
+function QuestsTab() {
+  return (
+    <>
+      <section id="qsummary" class="summary view-quests"><QuestSummary /></section>
+      <section id="quests" class="quests view-quests"><Quests /></section>
+    </>
+  );
+}
+
+function OutfitsTab() {
+  return (
+    <>
+      <section id="osummary" class="summary view-outfits"><OutfitSummary /></section>
+      <section id="outfits" class="quests outfits view-outfits"><Outfits /></section>
+    </>
+  );
+}
+
 export function Panel() {
   return (
     <>
       <Header />
       <Controls />
-      <section id="summary" class="summary view-map"><Summary /></section>
-      <section id="legend" class="legend view-map"><Legend /></section>
-      <section id="qsummary" class="summary view-quests"><QuestSummary /></section>
-      <section id="quests" class="quests view-quests"><Quests /></section>
-      <section id="osummary" class="summary view-outfits"><OutfitSummary /></section>
-      <section id="outfits" class="quests outfits view-outfits"><Outfits /></section>
+      <MapTab />
+      <QuestsTab />
+      <OutfitsTab />
       <PanelFoot />
     </>
   );

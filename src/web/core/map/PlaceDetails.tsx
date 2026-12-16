@@ -1,7 +1,6 @@
 // A collectible's details in its popup or stacked-list row: what it is, where, whether it's done, and what the game
 // files say about it (a chest's contents and how to reach it, a memory's photo, a dragon's drops).
-import type { Cat } from '../game.ts';
-import { ASSETS, GAME } from '../game.ts';
+import { ASSETS, type Cat, GAME } from '../game.ts';
 import { doneWords, label } from '../cats.ts';
 import { coords } from '../format.ts';
 import { layerName, t } from '../i18n.ts';
@@ -48,14 +47,23 @@ function Dragon({ o }: { o: Place }) {
   );
 }
 
+// how to get at it, from the game files (build_mapdata.chest_hint, ShrineSeals): only while it's still to do
+function Hints({ o, done }: { o: Place; done: boolean }) {
+  if (done) return null;
+  return (
+    <>
+      {o.hint && <Row cls="hint">{t(`hint.chest.${o.hint}`)}</Row>}
+      {o.seal && <Row cls="hint">{t(`hint.shrine.${o.seal}`, { quest: o.seal_quest ?? '' })}</Row>}
+    </>
+  );
+}
+
 function Extra({ o, done }: { o: Place; done: boolean }) {
   return (
     <>
       {o.drop ? <Row>{t('pop.contains', { item: o.display_name || o.drop })}</Row> : o.subtitle && <Row><i>{o.subtitle}</i></Row>}
       <Photo o={o} />
-      {/* how to get at it, from the game files (build_mapdata.chest_hint, ShrineSeals): only while it's still to do */}
-      {o.hint && !done && <Row cls="hint">{t(`hint.chest.${o.hint}`)}</Row>}
-      {o.seal && !done && <Row cls="hint">{t(`hint.shrine.${o.seal}`, { quest: o.seal_quest ?? '' })}</Row>}
+      <Hints o={o} done={done} />
       {o.necklace && <Row>{t('pop.necklace', { items: o.necklace.join(', ') })}</Row>}
       <Dragon o={o} />
     </>

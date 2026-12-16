@@ -24,62 +24,79 @@ const loadImage = (src: string) => new Promise<HTMLImageElement | null>((ok) => 
   im.src = src;
 });
 
-function drawBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number, done: boolean) {
-  const k = SPRITE_ICON / BADGE_PX;
-  const bx = cx + SPRITE_ICON / 2 - 2 * k;
-  const by = cy + SPRITE_ICON / 2 - 2 * k;
+// where to draw on the sheet: a cell's centre, or a spot near it
+interface Pen {
+  ctx: CanvasRenderingContext2D;
+  cx: number;
+  cy: number;
+}
+function disc({ ctx, cx, cy }: Pen, r: number, color: string) {
   ctx.beginPath();
-  ctx.arc(bx, by, 6 * k, 0, 2 * Math.PI);
-  ctx.fillStyle = done ? DONE_COLOR : FOUND_COLOR;
+  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.fillStyle = color;
   ctx.fill();
-  ctx.fillStyle = '#0b1a0b';
-  ctx.font = `700 ${(done ? 9 : 10) * k}px system-ui, sans-serif`;
+}
+function write({ ctx, cx, cy }: Pen, text: string, font: string) {
+  ctx.font = font;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(done ? '✓' : '…', bx, done ? by + 0.5 * k : by - 2 * k);
+  ctx.fillText(text, cx, cy);
 }
-function drawIcon(ctx: CanvasRenderingContext2D, im: HTMLImageElement | null, cx: number, cy: number, kind: string) {
+function drawBadge(pen: Pen, done: boolean) {
+  const k = SPRITE_ICON / BADGE_PX;
+  const at = { ...pen, cx: pen.cx + SPRITE_ICON / 2 - 2 * k, cy: pen.cy + SPRITE_ICON / 2 - 2 * k };
+  disc(at, 6 * k, done ? DONE_COLOR : FOUND_COLOR);
+  pen.ctx.fillStyle = '#0b1a0b';
+  write({ ...at, cy: done ? at.cy + 0.5 * k : at.cy - 2 * k }, done ? '✓' : '…', `700 ${(done ? 9 : 10) * k}px system-ui, sans-serif`);
+}
+function drawIcon(pen: Pen, im: HTMLImageElement | null, kind: string) {
+  const { ctx, cx, cy } = pen;
   const s = SPRITE_ICON;
   if (im) {
     ctx.globalAlpha = kind === 'done' ? DONE_FADE : 1;
     ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s);
     ctx.globalAlpha = 1;
   }
-  if (kind !== 'plain') drawBadge(ctx, cx, cy, kind === 'done');
+  if (kind !== 'plain') drawBadge(pen, kind === 'done');
 }
-function drawUnk(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 2, 0, 2 * Math.PI);
-  ctx.fillStyle = '#3a3f46';
-  ctx.fill();
+function drawUnk(pen: Pen, r: number) {
+  const { ctx } = pen;
+  disc(pen, r - 2, '#3a3f46');
   ctx.lineWidth = (1.5 * r) / 10;
   ctx.strokeStyle = '#c9c2ae';
   ctx.stroke();
   ctx.fillStyle = '#f1ead6';
-  ctx.font = `800 ${Math.round(r * 1.25)}px system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('?', cx, cy + r / 10);
+  write({ ...pen, cy: pen.cy + r / 10 }, '?', `800 ${Math.round(r * 1.25)}px system-ui, sans-serif`);
+}
+
+const cellsOf = (icons: string[]) => [...icons.flatMap((i) => KINDS.map((k) => `${i}|${k}`)), '?'];
+function blankSheet(cells: number): CanvasRenderingContext2D {
+  const cv = document.createElement('canvas');
+  cv.width = SPRITE * SPRITE_COLS;
+  cv.height = SPRITE * Math.ceil(cells / SPRITE_COLS);
+  return cv.getContext('2d') as CanvasRenderingContext2D;
+}
+// the n-th cell's spot on the sheet, kept for the markers
+function placeCell(ctx: CanvasRenderingContext2D, cell: string, n: number): Pen {
+  const x = (n % SPRITE_COLS) * SPRITE;
+  const y = Math.floor(n / SPRITE_COLS) * SPRITE;
+  sprites.at[cell] = [x, y];
+  return { ctx, cx: x + SPRITE / 2, cy: y + SPRITE / 2 };
+}
+function drawCell(pen: Pen, cell: string, imageOf: (icon: string) => HTMLImageElement | null) {
+  const [icon, kind] = cell.split('|');
+  if (cell === '?') drawUnk(pen, SPRITE_ICON / 2);
+  else drawIcon(pen, imageOf(icon), kind);
 }
 
 export async function buildSprites(): Promise<void> {
   const icons = [...new Set(CATS.map((c) => c.icon))];
   const images = await Promise.all(icons.map((i) => loadImage(iconSrc(i))));
-  const cells = [...icons.flatMap((i) => KINDS.map((k) => `${i}|${k}`)), '?'];
-  const cv = document.createElement('canvas');
-  cv.width = SPRITE * SPRITE_COLS;
-  cv.height = SPRITE * Math.ceil(cells.length / SPRITE_COLS);
-  const ctx = cv.getContext('2d') as CanvasRenderingContext2D;
-  cells.forEach((cell, n) => {
-    const x = (n % SPRITE_COLS) * SPRITE;
-    const y = Math.floor(n / SPRITE_COLS) * SPRITE;
-    sprites.at[cell] = [x, y];
-    const [icon, kind] = cell.split('|');
-    if (cell === '?') drawUnk(ctx, x + SPRITE / 2, y + SPRITE / 2, SPRITE_ICON / 2);
-    else drawIcon(ctx, images[icons.indexOf(icon)], x + SPRITE / 2, y + SPRITE / 2, kind);
-  });
-  sprites.canvas = cv;
-  sprites.url = cv.toDataURL();
+  const cells = cellsOf(icons);
+  const ctx = blankSheet(cells.length);
+  cells.forEach((cell, n) => drawCell(placeCell(ctx, cell, n), cell, (icon) => images[icons.indexOf(icon)]));
+  sprites.canvas = ctx.canvas;
+  sprites.url = ctx.canvas.toDataURL();
   spritesReady.value++;
 }
 export const cellAt = (cell: string): [number, number] => sprites.at[cell] ?? sprites.at['?'];

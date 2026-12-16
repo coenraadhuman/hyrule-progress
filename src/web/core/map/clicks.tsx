@@ -21,28 +21,32 @@ function ContextMenu({ x, z }: { x: number; z: number }) {
   );
 }
 
+function clickAt(coordinate: number[], pixel: number[]): void {
+  if (placing.value) {
+    placing.value = false;
+    const g = fromXY(coordinate);
+    editMine(newMine(g.x, g.z));
+    return;
+  }
+  const it = itemAt(pixel);
+  if (it) stackClick(it);
+  else closePopup();
+}
+function openContextMenu(e: MouseEvent): void {
+  e.preventDefault();
+  const xy = map.getEventCoordinate(e);
+  const g = fromXY(xy);
+  if (mineEdit.value) openPopup([xy[0], xy[1]], <ContextMenu x={g.x} z={g.z} />, { className: 'ctx-popup', closeButton: false });
+  else setTarget({ x: g.x, y: null, z: g.z, name: t('target.spot') });
+}
+function stopPlacingOnEscape(e: KeyboardEvent): void {
+  if (e.key === 'Escape' && placing.value) placing.value = false;
+}
+
 export function watchClicks(): void {
-  map.on('click', (e) => {
-    if (placing.value) {
-      placing.value = false;
-      const g = fromXY(e.coordinate);
-      editMine(newMine(g.x, g.z));
-      return;
-    }
-    const it = itemAt(e.pixel);
-    if (it) stackClick(it);
-    else closePopup();
-  });
-  viewport.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
-    const xy = map.getEventCoordinate(e);
-    const g = fromXY(xy);
-    if (mineEdit.value) openPopup([xy[0], xy[1]], <ContextMenu x={g.x} z={g.z} />, { className: 'ctx-popup', closeButton: false });
-    else setTarget({ x: g.x, y: null, z: g.z, name: t('target.spot') });
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && placing.value) placing.value = false;
-  });
+  map.on('click', (e) => clickAt(e.coordinate, e.pixel));
+  viewport.addEventListener('contextmenu', openContextMenu);
+  document.addEventListener('keydown', stopPlacingOnEscape);
   effect(() => {
     mapEl.classList.toggle('placing', placing.value);
   });

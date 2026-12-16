@@ -17,6 +17,10 @@ class FakeSocket {
   send(s: string) {
     this.sent.push(s);
   }
+  open() {
+    this.readyState = FakeSocket.OPEN;
+    this.onopen();
+  }
 }
 const realSocket = globalThis.WebSocket;
 globalThis.WebSocket = FakeSocket as unknown as typeof WebSocket;
@@ -32,8 +36,7 @@ test('says what it watches as it connects, and whenever that changes', () => {
   const stop = watchChanges();
 
   expect(ws.url).toBe('ws://localhost:8790/ws?slot=2&live=1');
-  ws.readyState = FakeSocket.OPEN;
-  ws.onopen();
+  ws.open();
   liveOn.value = false;
   expect(ws.sent.at(-1)).toBe('{"slot":"2","live":false}');
   stop();

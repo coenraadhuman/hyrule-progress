@@ -22,23 +22,34 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 
 ## Features
 
-- **Both games in one app:** pick the game in Settings; each keeps its own data, markers and settings. Tears of the
-  Kingdom's map has the Sky, Surface and Depths.
-- **The map** at the game's full detail: Korok seeds (with their puzzle), shrines, towers, Divine Beasts, Great
-  Fairies, locations, bosses and every chest (with what's inside), found or not. Place names show as you zoom in.
-- **More layers** in Breath of the Wild: Captured Memories with their photos, Zora Stone Monuments, Tech Labs,
-  Stables, Malanya, the dragons and the routes they fly, Goddess Statues and cooking pots. Popups say how a chest or
-  shrine is hidden. In Tears of the Kingdom: lightroots, caves, wells, chasms, Bubbuls, Skyview Towers, Sage's
-  Wills, old maps, schematics, Addison's signs and Dragon's Tears.
-- **Quests:** all of them (152 in Breath of the Wild), with their status, the adventure log text and where to go next.
+### Shared
+
+- **Both games in one app:** pick the game in Settings; each keeps its own data, markers and settings.
+- **The map** at the game's full detail: Korok seeds (with their puzzle), shrines, towers, Great Fairies, locations,
+  bosses and every chest (with what's inside), found or not. Place names show as you zoom in.
+- **Quests:** all of them, with their status, the adventure log text and where to go next.
 - **Outfits:** every armor piece, where to buy or find it, and what upgrading takes.
 - **Spoiler-free mode:** everything not found yet is a plain **?**.
 - **My markers:** mark your own spots on the map (*Add a marker* in the legend), with a title, a note, a color and an
   icon.
-- **Live position** (Breath of the Wild): start the game from the app and the map follows Link while you play.
-  Set a **target** and an arrow shows the way; **teleport** to any spot on the map.
 - **Mini map** on top of the game, and a view on your **phone** or another computer (read-only, or adding markers
   if you allow it).
+
+### Breath of the Wild
+
+- **More layers:** Divine Beasts, Captured Memories with their photos, Zora Stone Monuments, Tech Labs, Stables,
+  Malanya, the dragons and the routes they fly, Goddess Statues and cooking pots. Popups say how a chest or shrine is
+  hidden.
+- **Quests:** all 152.
+- **Live position:** start the game from the app and the map follows Link while you play. Set a **target** and an
+  arrow shows the way; **teleport** to any spot on the map.
+
+### Tears of the Kingdom
+
+- **The Sky, Surface and Depths**, each its own map.
+- **More layers:** lightroots, caves, wells, chasms, Bubbuls, Skyview Towers, Sage's Wills, old maps, schematics,
+  Addison's signs and Dragon's Tears.
+- No live position yet: Link is shown where the game last saved.
 
 More in [Features](docs/features.md) and [Live position, target and teleport](docs/live.md).
 

@@ -18,9 +18,9 @@ export interface Cat {
   added?: number; // came in a later version: starts as a new user would see it
 }
 
-export type LabelTier = number | ((o: Place) => number);
+type LabelTier = number | ((o: Place) => number);
 // [the label's key, how many done, of how many] for the map tab's summary
-export type SummaryRow = [string, number, number];
+type SummaryRow = [string, number, number];
 
 export interface Game {
   id: string;

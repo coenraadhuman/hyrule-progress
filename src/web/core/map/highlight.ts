@@ -7,8 +7,7 @@ import VectorSource from 'ol/source/Vector.js';
 import CircleStyle from 'ol/style/Circle.js';
 import Stroke from 'ol/style/Stroke.js';
 import Style from 'ol/style/Style.js';
-import type { Item } from './items.ts';
-import { itemAt, itemRadius } from './items.ts';
+import { type Item, itemAt, itemRadius } from './items.ts';
 import { showTip } from './popup.ts';
 import { iconScale, map, mapEl, viewport } from './view.ts';
 
@@ -31,19 +30,18 @@ export function renderHighlight(): void {
     hiSource.addFeature(f);
   }
 }
+// an HTML marker lit up: ringed, and on top of the others
+function markLit(m: Item | null, on: boolean): void {
+  if (!m?.el?.parentElement) return;
+  m.el.classList.toggle('stack-hl', on);
+  m.el.parentElement.style.zIndex = String(on ? LIT_Z : m.z);
+}
 // Hover a row (or open it) and its marker lights up on the map, so it's clear which icon the row is.
 export function lightMarker(m: Item | null): void {
-  const was = marks.lit;
-  if (was === m) return;
-  if (was?.el?.parentElement) {
-    was.el.classList.remove('stack-hl');
-    was.el.parentElement.style.zIndex = String(was.z);
-  }
+  if (marks.lit === m) return;
+  markLit(marks.lit, false);
   marks.lit = m;
-  if (m?.el?.parentElement) {
-    m.el.classList.add('stack-hl');
-    m.el.parentElement.style.zIndex = String(LIT_Z);
-  }
+  markLit(m, true);
   renderHighlight();
 }
 // drawn again: the old items are gone (an HTML one stays lit)

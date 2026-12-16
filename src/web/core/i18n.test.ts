@@ -20,36 +20,34 @@ const WORDS = {
 
 afterEach(() => setWords({ lang: 'USen', locale: 'en-US', strings: {} }));
 
-describe('t', () => {
-  test('fills in the words it has, and gives the key back for one it lacks', () => {
-    setWords(WORDS);
+test('t fills in the words it has, and gives the key back for one it lacks', () => {
+  setWords(WORDS);
 
-    expect(t('hello', { name: 'Zelda' })).toBe('Hallo Zelda');
-    expect(t('hello')).toBe('Hallo {name}');
-    expect(t('missing.key')).toBe('missing.key');
-  });
+  expect(t('hello', { name: 'Zelda' })).toBe('Hallo Zelda');
+  expect(t('hello')).toBe('Hallo {name}');
+  expect(t('missing.key')).toBe('missing.key');
+});
 
-  test('leaves a blank it has nothing for as it is', () => {
-    setWords(WORDS);
+test('t leaves a blank it has nothing for as it is', () => {
+  setWords(WORDS);
 
-    expect(t('hello', { other: 1 })).toBe('Hallo {name}');
-  });
+  expect(t('hello', { other: 1 })).toBe('Hallo {name}');
+});
 
-  test('picks the plural form for the number, falling back to other', () => {
-    setWords(WORDS);
+test('t picks the plural form for the number, falling back to other', () => {
+  setWords(WORDS);
 
-    expect(tn('badge.slots', 1)).toBe('1 slot');
-    expect(tn('badge.slots', 3)).toBe('3 slots');
-    expect(tn('no.such', 2)).toBe('no.such.other');
-  });
+  expect(tn('badge.slots', 1)).toBe('1 slot');
+  expect(tn('badge.slots', 3)).toBe('3 slots');
+  expect(tn('no.such', 2)).toBe('no.such.other');
+});
 
-  test('names a map layer and says which locale it is in', () => {
-    setWords(WORDS);
+test('the words name a map layer and say which locale they are in', () => {
+  setWords(WORDS);
 
-    expect(layerName('below')).toBe('Beneden');
-    expect(locale()).toBe('nl-NL');
-    expect(document.documentElement.lang).toBe('nl-NL');
-  });
+  expect(layerName('below')).toBe('Beneden');
+  expect(locale()).toBe('nl-NL');
+  expect(document.documentElement.lang).toBe('nl-NL');
 });
 
 describe('tMsg', () => {

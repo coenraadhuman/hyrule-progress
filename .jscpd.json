@@ -1,0 +1,7 @@
+{
+  "path": ["src", "tests"],
+  "ignore": ["**/node_modules/**", "**/__pycache__/**", "src/python/hyrule_progress/core/web/**"],
+  "threshold": 0,
+  "minLines": 5,
+  "minTokens": 50
+}

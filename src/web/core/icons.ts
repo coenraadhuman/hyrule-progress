@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import { getJSON } from './api.ts';
 import { ASSETS } from './game.ts';
 
-export const gameIcons = signal<Set<string> | null>(null);
+const gameIcons = signal<Set<string> | null>(null);
 const iconStamp = signal(0); // ?v=: a new address after a rebuild, so the browser doesn't keep old cached icons
 
 export const iconSrc = (name: string): string =>

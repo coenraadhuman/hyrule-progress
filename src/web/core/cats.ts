@@ -11,11 +11,6 @@ export const NAMES = 'names';
 export const UNK = 'undiscovered';
 export const LEGEND: Pick<Cat, 'key' | 'on' | 'phone' | 'added'>[] = [...CATS, { key: NAMES, on: true, phone: true }];
 
-export function catByKey(key: string): Cat {
-  const cat = CATS.find((c) => c.key === key);
-  if (!cat) throw new Error(`no category ${key}`);
-  return cat;
-}
 export const label = (cat: Cat): string => t(`cat.${cat.key}`);
 export const groupLabel = (cat: Cat): string => t(`group.${cat.group}`);
 // one of a kind, for markers without a name of their own (Korok seed: Lift the rock, ...)

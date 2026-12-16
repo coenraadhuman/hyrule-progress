@@ -55,21 +55,30 @@ async function loadLists(): Promise<void> {
   outfitStamp.value = o?.built ?? 0;
   outfits.value = o?.sets ?? null;
 }
-// false: not set up yet (the setup dialog is open, or the phone says so)
-async function load(): Promise<boolean> {
-  const st = await getJSON<{ ready: boolean }>('/api/setup');
-  if (!st.ready) {
-    status.value = REMOTE ? { text: t('status.remoteNotSetUp'), cls: 'err' } : { text: t('status.setup') };
-    if (!REMOTE) await openSetup(true);
-    return false;
-  }
+async function waitForSetup(): Promise<void> {
+  status.value = REMOTE ? { text: t('status.remoteNotSetUp'), cls: 'err' } : { text: t('status.setup') };
+  if (!REMOTE) await openSetup(true);
+}
+async function loadProgress(): Promise<void> {
+  applySlots(await getJSON<Slots>('/api/slots'));
+  applyProgress(await getJSON<Progress>(`/api/progress?slot=${encodeURIComponent(slot.value)}`));
+}
+async function loadMap(): Promise<void> {
   await startMap();
   data.value = await getJSON<MapData>('/data/map_data.json');
   await loadLists();
   await loadMine();
-  applySlots(await getJSON<Slots>('/api/slots'));
-  applyProgress(await getJSON<Progress>(`/api/progress?slot=${encodeURIComponent(slot.value)}`));
+  await loadProgress();
   if (IN_APP && !REMOTE) await keepMini();
+}
+// false: not set up yet (the setup dialog is open, or the phone says so)
+async function load(): Promise<boolean> {
+  const st = await getJSON<{ ready: boolean }>('/api/setup');
+  if (!st.ready) {
+    await waitForSetup();
+    return false;
+  }
+  await loadMap();
   return true;
 }
 

@@ -24,5 +24,5 @@ export const drawTarget = () => effect(() => {
   const p = playerPos.value;
   lineSource.clear();
   pin.setPosition(tg ? toXY(tg) : undefined);
-  if (tg && p && GAME.layerOf(p.y) === layer.value) lineSource.addFeature(line([toXY(p), toXY(tg)], LINE.color, LINE.width, LINE.opacity, LINE.dash));
+  if (tg && p && GAME.layerOf(p.y) === layer.value) lineSource.addFeature(line([toXY(p), toXY(tg)], LINE));
 });

@@ -97,7 +97,11 @@ real browser (see Testing in `CLAUDE.md`).
 
 [habit-hooks](https://github.com/habit-hooks/habit-hooks) looks for structural smells: functions that are too long
 or too complex, too many parameters, deep nesting, oversized files, unused code and dependencies, duplicated code.
-It runs Ruff and deptry from the dev group and jscpd from `package.json`, settings in `.habit-hooks/config.toml`.
+It runs Ruff and deptry (from the dev group) on the Python in `src/python/` and `tests/python/`; eslint, knip and
+ts-morph (from `package.json`, run by node) on the page's TypeScript in `src/web/`; and jscpd on both. Settings are
+in `.habit-hooks/config.toml` (which folders each tool reads), `knip.json` (where the page starts, so it can tell
+unused code) and `.jscpd.json`. `typescript` in `package.json` is the TypeScript 6 API that typescript-eslint and
+ts-morph read, since TypeScript 7 ships none yet; `tsc` is TypeScript 7 (`@typescript/native`).
 Each finding comes with advice on how to fix it. The smells already in the code when it was added are snoozed:
 `.habit-hooks/snooze.json` lists their files, so only new ones fail the check. After refactoring a snoozed file, take
 its snooze out again:

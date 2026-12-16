@@ -16,6 +16,12 @@ const quit = async () => {
   bye.value = true;
 };
 
+// in the app's window the page can also open in the browser; in a browser, the app can be stopped
+function AppButton() {
+  if (IN_APP) return <button type="button" id="open-browser" class="btn quiet" title={t('openBrowser.title')} onClick={() => post('/api/open-browser').catch(() => {})}>{t('openBrowser')}</button>;
+  return <button type="button" id="quit" class="btn quiet" title={t('quit.title')} onClick={quit}>{t('quit')}</button>;
+}
+
 function Actions() {
   const first = firstRun.value;
   const words = setupError.value ? 'setup.retry' : first ? 'setup.go' : 'setup.save';
@@ -24,8 +30,7 @@ function Actions() {
       <button type="button" id="setup-go" class="btn primary" disabled={!selected.value?.ok || !!job.value?.running} onClick={apply}>{t(words)}</button>
       {!first && <button type="button" id="setup-close" class="btn" onClick={() => { setupOpen.value = false; }}>{t('close')}</button>}
       <span class="spacer" />
-      {IN_APP && <button type="button" id="open-browser" class="btn quiet" title={t('openBrowser.title')} onClick={() => post('/api/open-browser').catch(() => {})}>{t('openBrowser')}</button>}
-      {!IN_APP && <button type="button" id="quit" class="btn quiet" title={t('quit.title')} onClick={quit}>{t('quit')}</button>}
+      <AppButton />
     </div>
   );
 }
@@ -36,26 +41,43 @@ function Foot() {
   return <div class="setup-foot muted" id="setup-foot">{t('setup.version', { v: st.version }) + (st.install ? t('setup.folder', { path: st.install.path }) : '')}</div>;
 }
 
-export function Setup() {
-  if (!setupOpen.value) return null;
-  const first = firstRun.value;
+function MapSteps() {
   return (
-    <div id="setup" class="setup">
-      <div class="setup-card" role="dialog" aria-labelledby="setup-title">
-        <h2 id="setup-title">{t(first ? 'setup.title' : 'settings')}</h2>
-        <Html tag="p" class="lead" k="setup.lead" />
-        <GameStep />
-        <FolderStep />
-        <DataStep />
-        <LangStep />
-        <UpdateStep />
-        {!first && GAME.live && <LiveStep />}
-        {!first && <LanStep />}
-        <Actions />
-        <Foot />
-      </div>
+    <>
+      <GameStep />
+      <FolderStep />
+      <DataStep />
+    </>
+  );
+}
+
+function OtherSteps({ first }: { first: boolean }) {
+  return (
+    <>
+      <LangStep />
+      <UpdateStep />
+      {!first && GAME.live && <LiveStep />}
+      {!first && <LanStep />}
+    </>
+  );
+}
+
+function SetupCard({ first }: { first: boolean }) {
+  return (
+    <div class="setup-card" role="dialog" aria-labelledby="setup-title">
+      <h2 id="setup-title">{t(first ? 'setup.title' : 'settings')}</h2>
+      <Html tag="p" class="lead" k="setup.lead" />
+      <MapSteps />
+      <OtherSteps first={first} />
+      <Actions />
+      <Foot />
     </div>
   );
+}
+
+export function Setup() {
+  if (!setupOpen.value) return null;
+  return <div id="setup" class="setup"><SetupCard first={firstRun.value} /></div>;
 }
 
 export function Bye() {

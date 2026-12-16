@@ -7,7 +7,7 @@ import { panelOpen, search, status, tab } from '../state.ts';
 import { skipped, skipUpdate, update } from '../update.ts';
 
 const TABS = ['map', 'quests', 'outfits'];
-export function setTab(name: string): void {
+function setTab(name: string): void {
   tab.value = name;
   search.value = '';
 }
@@ -25,21 +25,33 @@ function UpdateBanner() {
   );
 }
 
+function TitleRow() {
+  return (
+    <div class="title-row">
+      <h1>Hyrule Progress</h1>
+      {!REMOTE && <button type="button" id="open-settings" class="icon-btn" title={t('settings')} aria-label={t('settings')} onClick={() => openSetup(false)}>⚙</button>}
+      <button type="button" id="panel-close" class="icon-btn panel-close" title={t('close')} aria-label={t('panel.close')} onClick={() => { panelOpen.value = false; }}>×</button>
+    </div>
+  );
+}
+
+function Tabs() {
+  return (
+    <div class="tabs" id="tabs" role="tablist">
+      {TABS.map((name) => (
+        <button key={name} type="button" data-tab={name} role="tab" class={tab.value === name ? 'on' : undefined} onClick={() => setTab(name)}>{t(`tab.${name}`)}</button>
+      ))}
+    </div>
+  );
+}
+
 export function Header() {
   return (
     <header class="panel-head">
-      <div class="title-row">
-        <h1>Hyrule Progress</h1>
-        {!REMOTE && <button type="button" id="open-settings" class="icon-btn" title={t('settings')} aria-label={t('settings')} onClick={() => openSetup(false)}>⚙</button>}
-        <button type="button" id="panel-close" class="icon-btn panel-close" title={t('close')} aria-label={t('panel.close')} onClick={() => { panelOpen.value = false; }}>×</button>
-      </div>
+      <TitleRow />
       <div id="status" class={`status${status.value.cls ? ` ${status.value.cls}` : ''}`}>{status.value.text || t('loading')}</div>
       <UpdateBanner />
-      <div class="tabs" id="tabs" role="tablist">
-        {TABS.map((name) => (
-          <button key={name} type="button" data-tab={name} role="tab" class={tab.value === name ? 'on' : undefined} onClick={() => setTab(name)}>{t(`tab.${name}`)}</button>
-        ))}
-      </div>
+      <Tabs />
     </header>
   );
 }

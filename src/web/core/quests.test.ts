@@ -32,67 +32,61 @@ describe('qStatus', () => {
   });
 });
 
-describe('points', () => {
-  test("go to the next step's places, and the hidden goal only with spoilers on", () => {
-    expect(targetPoints(quest('first'))).toEqual([P2]);
-    expect(secretPoints(quest('first'))).toEqual([]);
-    qsecrets.value = true;
-    progress.value = saved({ first: ['active', 's2', null, 's1'] });
-    expect(secretPoints(quest('first'))).toEqual([P2]);
-    expect(secretPoints(quest('second'))).toEqual([]);
-  });
-
-  test("of where to start are the giver's, none when unknown", () => {
-    expect(startPoints(quest('second'))).toEqual([P1, P2]);
-    expect(startPoints(quest('first'))).toEqual([]);
-  });
+test("points go to the next step's places, and the hidden goal only with spoilers on", () => {
+  expect(targetPoints(quest('first'))).toEqual([P2]);
+  expect(secretPoints(quest('first'))).toEqual([]);
+  qsecrets.value = true;
+  progress.value = saved({ first: ['active', 's2', null, 's1'] });
+  expect(secretPoints(quest('first'))).toEqual([P2]);
+  expect(secretPoints(quest('second'))).toEqual([]);
 });
 
-describe('questText', () => {
-  test('says what a locked quest waits for and where to go', () => {
-    const text = questText(quest('third'));
-
-    expect([text.label, text.need, text.goto, text.kind]).toEqual(['qs.locked', 'quest.needs', 'goto.area', 'start']);
-  });
-
-  test('says who hands out a queued quest, and how to start an available one', () => {
-    expect(questText(quest('second')).need).toBe('quest.queuedBy');
-    progress.value = saved({ first: ['done', 's2'], second: ['available', 'x'] });
-    expect(questText(quest('second'))).toMatchObject({ label: 'qs.available', need: 'quest.startWho', goto: 'goto.giver' });
-    progress.value = saved({ first: ['available', 'x'] });
-    expect(questText(quest('first'))).toMatchObject({ label: 'quest.mainNotStarted', hint: '', goto: '' });
-  });
-
-  test("gives an active quest's step, its places and its hidden goal", () => {
-    qsecrets.value = true;
-    progress.value = saved({ first: ['active', 's1', null, 's1'], fourth: ['done', 'end'] });
-
-    expect(questText(quest('first'))).toMatchObject({ label: 'quest.inProgress', text: 'Climb', points: [P1], goal: [P2], gotoGoal: 'goto.goal' });
-    expect(questText(quest('fourth'))).toEqual({ label: 'quest.completed', text: 'All done' });
-  });
-
-  test('says when nothing is known about what a locked quest needs', () => {
-    progress.value = saved({ first: ['done', 's2'] });
-
-    expect(questText(quest('third')).need).toBe('quest.later');
-  });
+test("points of where to start are the giver's, none when unknown", () => {
+  expect(startPoints(quest('second'))).toEqual([P1, P2]);
+  expect(startPoints(quest('first'))).toEqual([]);
 });
 
-describe('the list', () => {
-  test('counts the quests by status', () => {
-    expect(questCounts()).toEqual({ active: 1, available: 0, queued: 1, done: 1, locked: 1 });
-  });
+test('questText says what a locked quest waits for and where to go', () => {
+  const text = questText(quest('third'));
 
-  test("shows a category's quests in the chosen status that match the search", () => {
-    expect(questsIn('side').map((q) => q.id)).toEqual(['second', 'third', 'fourth']);
-    qmode.value = 'available';
-    expect(questsIn('side').map((q) => q.id)).toEqual(['second', 'third']);
-    qmode.value = 'done';
-    expect(questsIn('side').map((q) => q.id)).toEqual(['fourth']);
-    qmode.value = 'active';
-    expect(questsIn('main').map((q) => q.id)).toEqual(['first']);
-    qmode.value = 'all';
-    search.value = 'lake';
-    expect(questsIn('side').map((q) => q.id)).toEqual(['third']);
-  });
+  expect([text.label, text.need, text.goto, text.kind]).toEqual(['qs.locked', 'quest.needs', 'goto.area', 'start']);
+});
+
+test('questText says who hands out a queued quest, and how to start an available one', () => {
+  expect(questText(quest('second')).need).toBe('quest.queuedBy');
+  progress.value = saved({ first: ['done', 's2'], second: ['available', 'x'] });
+  expect(questText(quest('second'))).toMatchObject({ label: 'qs.available', need: 'quest.startWho', goto: 'goto.giver' });
+  progress.value = saved({ first: ['available', 'x'] });
+  expect(questText(quest('first'))).toMatchObject({ label: 'quest.mainNotStarted', hint: '', goto: '' });
+});
+
+test("questText gives an active quest's step, its places and its hidden goal", () => {
+  qsecrets.value = true;
+  progress.value = saved({ first: ['active', 's1', null, 's1'], fourth: ['done', 'end'] });
+
+  expect(questText(quest('first'))).toMatchObject({ label: 'quest.inProgress', text: 'Climb', points: [P1], goal: [P2], gotoGoal: 'goto.goal' });
+  expect(questText(quest('fourth'))).toEqual({ label: 'quest.completed', text: 'All done' });
+});
+
+test('questText says when nothing is known about what a locked quest needs', () => {
+  progress.value = saved({ first: ['done', 's2'] });
+
+  expect(questText(quest('third')).need).toBe('quest.later');
+});
+
+test('the list counts the quests by status', () => {
+  expect(questCounts()).toEqual({ active: 1, available: 0, queued: 1, done: 1, locked: 1 });
+});
+
+test("the list shows a category's quests in the chosen status that match the search", () => {
+  expect(questsIn('side').map((q) => q.id)).toEqual(['second', 'third', 'fourth']);
+  qmode.value = 'available';
+  expect(questsIn('side').map((q) => q.id)).toEqual(['second', 'third']);
+  qmode.value = 'done';
+  expect(questsIn('side').map((q) => q.id)).toEqual(['fourth']);
+  qmode.value = 'active';
+  expect(questsIn('main').map((q) => q.id)).toEqual(['first']);
+  qmode.value = 'all';
+  search.value = 'lake';
+  expect(questsIn('side').map((q) => q.id)).toEqual(['third']);
 });

@@ -20,10 +20,18 @@ const FOCUS_ZOOM = 1.5;
 const FLY_S = 0.6;
 const ROOM = 0.3; // around several spots, of their spread
 const PHONE_PX = 760; // narrower: the panel covers the map, so it closes
-const Z = { goal: 1050, step: 1000, start: 900, outfit: 1100 };
+interface PinLook {
+  text: string;
+  size: number;
+  z: number;
+}
+const LOOK = {
+  goal: { text: '?', size: 22, z: 1050 }, step: { text: '', size: 26, z: 1000 },
+  start: { text: '!', size: 22, z: 900 }, outfit: { text: '★', size: 22, z: 1100 },
+};
 const START_SPOTS = 4;
 
-function pin(xy: XY, className: string, text: string, size: number, z: number): Item {
+function pin(xy: XY, className: string, { text, size, z }: PinLook): Item {
   const el = document.createElement('div');
   el.className = className;
   el.textContent = text;
@@ -43,20 +51,28 @@ const onLayer = (p: Pt) => GAME.layerOf(p[1]) === layer.value;
 const giverRow = (q: Quest) => [q.giver, q.region].filter(Boolean).join(' · ');
 
 const questFocus = signal<string | null>(null); // the quest last shown with Show on map: its spots stand out
+function goalPins(q: Quest, focus: string): Item[] {
+  return secretPoints(q).filter(onLayer).map((p) => stackable(pin(ptXY(p), `gmk${focus}`, LOOK.goal), {
+    icon: <b class="g">?</b>, name: q.name, st: '', at: ptPos(p), body: () => <div class="row">{t('quest.goal')}</div> }));
+}
+function stepPins(q: Quest, focus: string): Item[] {
+  return targetPoints(q).filter(onLayer).map((p) => stackable(pin(ptXY(p), `qmk${focus}`, LOOK.step), {
+    icon: <b class="q" />, name: q.name, st: '', at: ptPos(p), body: () => <><div class="row">{t('quest.inProgress')}</div><div class="row">{giverRow(q)}</div></> }));
+}
+function startPins(q: Quest, st: string, focus: string): Item[] {
+  const approx = !!q.start && !q.start.exact;
+  return startPoints(q).slice(0, approx ? 1 : START_SPOTS).filter(onLayer).map((p) => stackable(pin(ptXY(p), `smk${approx ? ' approx' : ''}${focus}`, LOOK.start), {
+    icon: <b class="s">!</b>, name: q.name, st: '', at: ptPos(p),
+    body: () => <><div class="row">{[t(`qs.${st}`), q.giver, q.region].filter(Boolean).join(' · ')}</div><div class="row">{t(approx ? 'quest.approx' : 'quest.giverSpot')}</div></> }));
+}
+const showsSteps = (st: string, focus: string) => st === 'active' && (qtargets.value || !!focus);
+const showsStart = (st: string, focus: string) => (st === 'available' && qstarts.value) || (['available', 'queued', 'locked'].includes(st) && !!focus);
 function questPins(q: Quest): Item[] {
   const [st] = qStatus(q);
   const focus = q.id === questFocus.value ? ' focus' : '';
-  const out = secretPoints(q).filter(onLayer).map((p) => stackable(pin(ptXY(p), `gmk${focus}`, '?', 22, Z.goal), {
-    icon: <b class="g">?</b>, name: q.name, st: '', at: ptPos(p), body: () => <div class="row">{t('quest.goal')}</div> }));
-  if (st === 'active' && (qtargets.value || focus)) {
-    return [...out, ...targetPoints(q).filter(onLayer).map((p) => stackable(pin(ptXY(p), `qmk${focus}`, '', 26, Z.step), {
-      icon: <b class="q" />, name: q.name, st: '', at: ptPos(p), body: () => <><div class="row">{t('quest.inProgress')}</div><div class="row">{giverRow(q)}</div></> }))];
-  }
-  if (!((st === 'available' && qstarts.value) || (['available', 'queued', 'locked'].includes(st) && focus))) return out;
-  const approx = !!q.start && !q.start.exact;
-  return [...out, ...startPoints(q).slice(0, approx ? 1 : START_SPOTS).filter(onLayer).map((p) => stackable(pin(ptXY(p), `smk${approx ? ' approx' : ''}${focus}`, '!', 22, Z.start), {
-    icon: <b class="s">!</b>, name: q.name, st: '', at: ptPos(p),
-    body: () => <><div class="row">{[t(`qs.${st}`), q.giver, q.region].filter(Boolean).join(' · ')}</div><div class="row">{t(approx ? 'quest.approx' : 'quest.giverSpot')}</div></> }))];
+  const goals = goalPins(q, focus);
+  if (showsSteps(st, focus)) return [...goals, ...stepPins(q, focus)];
+  return showsStart(st, focus) ? [...goals, ...startPins(q, st, focus)] : goals;
 }
 export const drawQuestPins = () => effect(() => {
   clearPins(items.quests);
@@ -71,7 +87,7 @@ export const drawOutfitPins = () => effect(() => {
   const p = shown && outfits.value ? pieceById(shown.id) : undefined;
   const s = p?.sources[shown?.i ?? 0];
   if (!p || !s) return;
-  items.outfits.push(...(s.points ?? []).filter(onLayer).map((pt) => stackable(pin(ptXY(pt), 'omk', '★', 22, Z.outfit), {
+  items.outfits.push(...(s.points ?? []).filter(onLayer).map((pt) => stackable(pin(ptXY(pt), 'omk', LOOK.outfit), {
     icon: <b class="o">★</b>, name: p.name, kind: t('tab.outfits'), st: '', at: ptPos(pt), body: () => <div class="row">{sourceWhere(s)}</div>,
     pop: () => <div class="pop opop"><OutfitImg p={p} cls="pimg" /><div><h3>{p.name}</h3><div class="row">{sourceWhere(s)}</div></div></div> })));
 });

@@ -7,8 +7,8 @@ import { defaults as defaultInteractions } from 'ol/interaction/defaults.js';
 import Projection from 'ol/proj/Projection.js';
 import { resOf, scaleAt, SIZE, type XY, zoomOf } from '../coords.ts';
 
-export const ZOOM_MIN = -1.5;
-export const BOUNDS = [0, -SIZE, SIZE, 0];
+const ZOOM_MIN = -1.5;
+const BOUNDS = [0, -SIZE, SIZE, 0];
 const ROOM_AROUND = 0.2; // how far past the map's edge it can be dragged, of its size
 export const PROJ = new Projection({ code: 'hyrule', units: 'pixels', extent: BOUNDS });
 

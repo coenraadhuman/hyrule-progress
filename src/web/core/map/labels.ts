@@ -3,8 +3,7 @@
 // (names, paths and your own markers) are drawn again when a drag or zoom ends; meanwhile their last picture moves
 // with the map. Drawing them at every frame, deciding again which of ~700 names fit, was slower on a slow processor.
 import { computed, effect } from '@preact/signals';
-import Feature from 'ol/Feature.js';
-import type { FeatureLike } from 'ol/Feature.js';
+import Feature, { type FeatureLike } from 'ol/Feature.js';
 import Point from 'ol/geom/Point.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import VectorSource from 'ol/source/Vector.js';
@@ -14,7 +13,7 @@ import Style from 'ol/style/Style.js';
 import Text from 'ol/style/Text.js';
 import { CATS, NAMES, placesOf } from '../cats.ts';
 import { scaleAt, toXY, zoomOf } from '../coords.ts';
-import { GAME } from '../game.ts';
+import { type Cat, GAME } from '../game.ts';
 import { tData } from '../i18n.ts';
 import { data, hidden, layer, mystery, progress } from '../state.ts';
 import type { Region } from '../types.ts';
@@ -66,21 +65,19 @@ const labelSource = new VectorSource();
 map.addLayer(new VectorLayer({ source: labelSource, declutter: true, zIndex: 5, style: labelStyle }));
 
 const feature = (position: { x: number; z: number }, label: Label) => new Feature({ geometry: new Point(toXY(position)), label });
-function placeLabels(): Feature[] {
-  const done = progress.value?.done ?? {};
-  const found = progress.value?.found ?? {};
-  return CATS.flatMap((cat) => {
-    const tier = GAME.labelCats[cat.key];
-    if (!tier) return [];
-    return placesOf(data.value, cat).flatMap((o, i) => {
-      const n = typeof tier === 'function' ? tier(o) : tier;
-      // only on its own layer, like the markers; spoiler-free: a place not visited or found yet keeps its name to itself
-      const secret = mystery.value && !done[cat.key]?.[i] && !found[cat.key]?.[i];
-      if (!n || !o.display_name || GAME.layerOf(o.position.y) !== layer.value || secret) return [];
-      return [feature(o.position, { text: tData(o.display_name), tier: n, look: `t${n}` })];
-    });
+// spoiler-free: a place not visited or found yet keeps its name to itself
+const isSecret = (cat: Cat, i: number) => mystery.value && !progress.value?.done[cat.key]?.[i] && !progress.value?.found?.[cat.key]?.[i];
+function catLabels(cat: Cat): Feature[] {
+  const tier = GAME.labelCats[cat.key];
+  if (!tier) return [];
+  return placesOf(data.value, cat).flatMap((o, i) => {
+    const n = typeof tier === 'function' ? tier(o) : tier;
+    // only on its own layer, like the markers
+    if (!n || !o.display_name || GAME.layerOf(o.position.y) !== layer.value || isSecret(cat, i)) return [];
+    return [feature(o.position, { text: tData(o.display_name), tier: n, look: `t${n}` })];
   });
 }
+const placeLabels = (): Feature[] => CATS.flatMap(catLabels);
 const regionLabel = (r: Region) => feature(r.position, {
   text: r.name, kind: r.kind, zoom: REGION_ZOOM[r.level] ?? REGION_ZOOM[4], tier: r.level === 1 ? 0 : 5,
   look: r.level === 1 ? 'r1' : r.level === 2 ? 'r2' : 'region',

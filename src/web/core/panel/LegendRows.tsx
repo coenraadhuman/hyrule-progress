@@ -20,22 +20,24 @@ export function Row({ off, onClick, class: cls = '', children }: RowProps) {
   );
 }
 
+function CatCount({ n, total }: { n: number; total: number }) {
+  return (
+    <>
+      <span class="n">{n} / {total}</span>
+      <span class="bar"><i style={{ width: `${total ? ((100 * n) / total).toFixed(1) : 0}%` }} /></span>
+    </>
+  );
+}
+
 export function CatRow({ cat }: { cat: Cat }) {
   const total = placesOf(data.value, cat).length;
   const n = (progress.value?.done[cat.key] ?? []).filter(Boolean).length;
-  const complete = cat.track !== false && total > 0 && n === total;
+  const tracked = cat.track !== false;
   return (
-    <Row off={hidden.value.has(cat.key)} class={complete ? ' complete' : ''} onClick={() => toggleHidden(cat.key)}>
+    <Row off={hidden.value.has(cat.key)} class={tracked && total > 0 && n === total ? ' complete' : ''} onClick={() => toggleHidden(cat.key)}>
       <img src={iconSrc(cat.icon)} alt="" />
       <span>{label(cat)}</span>
-      {cat.track === false ? (
-        <span class="n">{total}</span>
-      ) : (
-        <>
-          <span class="n">{n} / {total}</span>
-          <span class="bar"><i style={{ width: `${total ? ((100 * n) / total).toFixed(1) : 0}%` }} /></span>
-        </>
-      )}
+      {tracked ? <CatCount n={n} total={total} /> : <span class="n">{total}</span>}
     </Row>
   );
 }
@@ -49,19 +51,22 @@ export function NamesRow() {
   );
 }
 
-// spoiler-free mode: everything not found yet in one row, as one kind of ?
-export function UnknownRow({ cats }: { cats: Cat[] }) {
+function leftToFind(cats: Cat[]): number {
   const done = progress.value?.done ?? {};
   const found = progress.value?.found ?? {};
-  const left = cats
+  return cats
     .filter((c) => !c.service)
     .reduce((sum, c) => sum + placesOf(data.value, c).filter((_, i) => !done[c.key]?.[i] && !found[c.key]?.[i]).length, 0);
+}
+
+// spoiler-free mode: everything not found yet in one row, as one kind of ?
+export function UnknownRow({ cats }: { cats: Cat[] }) {
   return (
     <>
       <Row off={hidden.value.has(UNK)} onClick={() => toggleHidden(UNK)}>
         <span class="unk-ico">?</span>
         <span>{t('mystery.label')}</span>
-        <span class="n">{left}</span>
+        <span class="n">{leftToFind(cats)}</span>
       </Row>
       <p class="mystery-note">{t('mystery.note')}</p>
     </>

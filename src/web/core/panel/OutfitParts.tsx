@@ -18,26 +18,38 @@ export function Stars({ n, max }: { n: number; max: number }) {
   return <span class="stars">{'★'.repeat(had)}<i>{'★'.repeat(max - had)}</i></span>;
 }
 
+function spotCount(s: Source): number {
+  return s.points?.length ?? 0;
+}
+
+// the same goods in many places (TotK's Bargainer Statues): how many
+function spotsNote(s: Source): string {
+  return spotCount(s) > 1 && !s.place ? tn('outfit.spots', spotCount(s)) : '';
+}
+
+function priceNote(s: Source): string {
+  if (!s.price) return '';
+  return t(s.currency === 'poe' ? 'outfit.poes' : 'outfit.price', { n: s.price.toLocaleString(locale()) });
+}
+
 function shopNotes(s: Source): string[] {
-  const sub: string[] = [];
-  // the same goods in many places (TotK's Bargainer Statues): how many
-  if ((s.points?.length ?? 0) > 1 && !s.place) sub.push(tn('outfit.spots', s.points?.length ?? 0));
-  if (s.price) sub.push(t(s.currency === 'poe' ? 'outfit.poes' : 'outfit.price', { n: s.price.toLocaleString(locale()) }));
-  if (s.rebuy) sub.push(t('outfit.rebuy'));
-  if (s.later) sub.push(t('outfit.later'));
-  return sub;
+  return [spotsNote(s), priceNote(s), s.rebuy ? t('outfit.rebuy') : '', s.later ? t('outfit.later') : ''].filter(Boolean);
+}
+
+function SourceWhere({ s }: { s: Source }) {
+  const sub = s.type === 'shop' ? shopNotes(s) : [];
+  return <span>{sourceWhere(s)}{sub.length > 0 && <><br /><span class="sub">{sub.join(' · ')}</span></>}</span>;
 }
 
 export function SourceRow({ p, s, i }: { p: Piece; s: Source; i: number }) {
-  const sub = s.type === 'shop' ? shopNotes(s) : [];
   const show = (e: Event) => {
     e.stopPropagation();
     commands.showOutfitSource(p.id, i);
   };
   return (
     <div class="src">
-      <span>{sourceWhere(s)}{sub.length > 0 && <><br /><span class="sub">{sub.join(' · ')}</span></>}</span>
-      {(s.points?.length ?? 0) > 0 && <button type="button" class="goto" onClick={show}>{t('goto.outfit')}</button>}
+      <SourceWhere s={s} />
+      {spotCount(s) > 0 && <button type="button" class="goto" onClick={show}>{t('goto.outfit')}</button>}
     </div>
   );
 }
@@ -51,24 +63,24 @@ function Mats({ p, level, done }: { p: Piece; level: number; done: boolean }) {
   return <>{mats.flatMap((m, i) => (i ? [', ', m] : [m]))}</>;
 }
 
+function UpgradeLevel({ p, level, done }: { p: Piece; level: number; done: boolean }) {
+  return (
+    <div class={`lv${done ? ' done' : ''}`}>
+      <b>{t('outfit.level', { n: level })}</b>
+      {done && `${t('outfit.levelDone')} · `}
+      <Mats p={p} level={level} done={done} />
+      {!done && <span class="fairy">{tn('outfit.fairiesNeeded', level, { have: fairiesRestored() })}</span>}
+    </div>
+  );
+}
+
 export function Upgrades({ p }: { p: Piece }) {
   if (maxLevel(p) < 1) return null;
   const [ever] = oState(p);
   return (
     <>
       <div class="sec">{t('outfit.upgrades')}</div>
-      {p.levels.slice(1).map((_, k) => {
-        const level = k + 1;
-        const done = ever >= level;
-        return (
-          <div key={level} class={`lv${done ? ' done' : ''}`}>
-            <b>{t('outfit.level', { n: level })}</b>
-            {done && `${t('outfit.levelDone')} · `}
-            <Mats p={p} level={level} done={done} />
-            {!done && <span class="fairy">{tn('outfit.fairiesNeeded', level, { have: fairiesRestored() })}</span>}
-          </div>
-        );
-      })}
+      {p.levels.slice(1).map((_, k) => <UpgradeLevel key={k + 1} p={p} level={k + 1} done={ever >= k + 1} />)}
     </>
   );
 }

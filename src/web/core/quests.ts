@@ -4,7 +4,7 @@ import { t } from './i18n.ts';
 import { progress, qmode, qsecrets, quests, search } from './state.ts';
 import type { Pt, Quest, QuestState } from './types.ts';
 
-export const STATUSES = ['active', 'available', 'queued', 'locked', 'done'] as const;
+const STATUSES = ['active', 'available', 'queued', 'locked', 'done'] as const;
 const WAITING = ['available', 'queued', 'locked'];
 const LOCKED: QuestState = ['locked', 'NotReady'];
 
@@ -52,22 +52,31 @@ export interface QuestText {
   gotoGoal?: string;
 }
 
-function waitingText(q: Quest, st: string): QuestText {
-  const sp = startPoints(q);
-  const approx = q.start && !q.start.exact;
+// the Show on map button of a quest not started yet: to its giver, or only to the area when the start isn't exact
+function startGoto(q: Quest, st: string): Pick<QuestText, 'points' | 'goto' | 'kind'> {
+  const points = startPoints(q);
+  if (!points.length) return { points, goto: '', kind: 'start' };
   const area = st === 'available' ? 'goto.startArea' : 'goto.area';
-  const base = { points: sp, goto: sp.length ? t(approx ? area : 'goto.giver') : '', kind: 'start' as const };
-  if (st === 'queued') return { ...base, label: t('qs.queued'), need: t('quest.queuedBy', { who: q.giver || t('quest.theGiver'), quest: questName(q.after ?? '') }) };
-  if (st === 'available') {
-    const main = q.category === 'main';
-    return { ...base, label: main ? t('quest.mainNotStarted') : t('qs.available'), need: startText(q), hint: main ? '' : t('quest.appearHint') };
-  }
-  const needs = (q.requires?.quests ?? []).filter((id) => id !== q.id).filter((id) => {
-    const s = byId(id);
-    return !s || qStatus(s)[0] !== 'done';
-  });
-  return { ...base, label: t('qs.locked'), need: needs.length ? t('quest.needs', { list: needs.map(questName).join(t('list.sep')) }) : t('quest.later') };
+  return { points, goto: t(q.start && !q.start.exact ? area : 'goto.giver'), kind: 'start' };
 }
+const queuedText = (q: Quest): QuestText => ({
+  label: t('qs.queued'),
+  need: t('quest.queuedBy', { who: q.giver || t('quest.theGiver'), quest: questName(q.after ?? '') }),
+});
+function availableText(q: Quest): QuestText {
+  const main = q.category === 'main';
+  return { label: main ? t('quest.mainNotStarted') : t('qs.available'), need: startText(q), hint: main ? '' : t('quest.appearHint') };
+}
+function notDone(id: string): boolean {
+  const s = byId(id);
+  return !s || qStatus(s)[0] !== 'done';
+}
+function lockedText(q: Quest): QuestText {
+  const needs = (q.requires?.quests ?? []).filter((id) => id !== q.id && notDone(id));
+  return { label: t('qs.locked'), need: needs.length ? t('quest.needs', { list: needs.map(questName).join(t('list.sep')) }) : t('quest.later') };
+}
+const WAITING_TEXT: Record<string, (q: Quest) => QuestText> = { queued: queuedText, available: availableText, locked: lockedText };
+const waitingText = (q: Quest, st: string): QuestText => ({ ...startGoto(q, st), ...WAITING_TEXT[st](q) });
 
 export function questText(q: Quest): QuestText {
   const [st, step] = qStatus(q);
@@ -80,7 +89,7 @@ export function questText(q: Quest): QuestText {
 }
 
 export function questCounts(): Record<string, number> {
-  const counts: Record<string, number> = { active: 0, available: 0, queued: 0, done: 0, locked: 0 };
+  const counts: Record<string, number> = Object.fromEntries(STATUSES.map((st) => [st, 0]));
   for (const q of quests.value ?? []) counts[qStatus(q)[0]]++;
   return counts;
 }

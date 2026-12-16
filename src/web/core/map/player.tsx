@@ -43,7 +43,7 @@ function PlayerPopup({ p }: { p: Player }) {
   );
 }
 let shown = ''; // 'live', 'saved' or '' (not on this layer)
-export function openPlayerPopup(): void {
+function openPlayerPopup(): void {
   const p = playerPos.value;
   if (p && shown) openPopup(toXY(p), <PlayerPopup p={p} />, { above: PLAYER_SIZE / 2, owner: 'player' });
 }
@@ -71,18 +71,23 @@ function move(p: Player) {
   turnPlayer(p);
   if (follow.value) view().animate({ center: xy, duration: GLIDE_MS, easing: linear });
 }
-export const drawPlayer = () => effect(() => {
-  const p = playerPos.value;
-  const key = p && GAME.layerOf(p.y) === layer.value ? (live.value ? 'live' : 'saved') : '';
-  if (p && key && key === shown) return move(p); // same marker: just move it (live updates, 4 a second)
-  shown = key;
-  if (popupOwner() === 'player') closePopup();
-  if (!p || !key) return pin.setPosition(undefined);
+// 'live' or 'saved' while Link is on the layer shown, else ''
+const keyOf = (p: Player | null) => (p && GAME.layerOf(p.y) === layer.value ? (live.value ? 'live' : 'saved') : '');
+function showPlayer(p: Player) {
   el.className = `mk player${live.value ? ' live' : ''}`;
   holder.classList.toggle('live', !!live.value);
   img.src = iconSrc('player');
   turn = null;
   move(p);
+}
+export const drawPlayer = () => effect(() => {
+  const p = playerPos.value;
+  const key = keyOf(p);
+  if (p && key && key === shown) return move(p); // same marker: just move it (live updates, 4 a second)
+  shown = key;
+  if (popupOwner() === 'player') closePopup();
+  if (!p || !key) return pin.setPosition(undefined);
+  showPlayer(p);
 });
 
 // The Link button: fly to Link. While the game is live it also keeps the map on him as he moves (the button stays

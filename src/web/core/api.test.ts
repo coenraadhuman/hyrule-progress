@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 import { getJSON, post } from './api.ts';
 
 const realFetch = globalThis.fetch;
@@ -14,33 +14,29 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-describe('getJSON', () => {
-  test("gives the app's answer, never from the browser's cache", async () => {
-    answer(200, { ok: 1 });
+test("getJSON gives the app's answer, never from the browser's cache", async () => {
+  answer(200, { ok: 1 });
 
-    expect(await getJSON('/api/x')).toEqual({ ok: 1 });
-    expect(asked[0][1]?.cache).toBe('no-store');
-  });
-
-  test("fails with the app's error, else the status", async () => {
-    answer(404, { error: 'not found' });
-    expect(getJSON('/api/x')).rejects.toThrow('not found');
-    answer(500, {});
-    expect(getJSON('/api/x')).rejects.toThrow('Nope');
-  });
+  expect(await getJSON('/api/x')).toEqual({ ok: 1 });
+  expect(asked[0][1]?.cache).toBe('no-store');
 });
 
-describe('post', () => {
-  test("sends JSON with the header the app's guard asks for", async () => {
-    answer(200, { ok: true });
+test("getJSON fails with the app's error, else the status", async () => {
+  answer(404, { error: 'not found' });
+  expect(getJSON('/api/x')).rejects.toThrow('not found');
+  answer(500, {});
+  expect(getJSON('/api/x')).rejects.toThrow('Nope');
+});
 
-    await post('/api/x', { a: 1 });
-    await post('/api/y');
+test("post sends JSON with the header the app's guard asks for", async () => {
+  answer(200, { ok: true });
 
-    const [url, init] = asked[0];
-    expect(url).toBe('/api/x');
-    expect(init?.headers).toMatchObject({ 'X-Hyrule-Progress': '1' });
-    expect(init?.body).toBe('{"a":1}');
-    expect(asked[1][1]?.body).toBe('{}');
-  });
+  await post('/api/x', { a: 1 });
+  await post('/api/y');
+
+  const [url, init] = asked[0];
+  expect(url).toBe('/api/x');
+  expect(init?.headers).toMatchObject({ 'X-Hyrule-Progress': '1' });
+  expect(init?.body).toBe('{"a":1}');
+  expect(asked[1][1]?.body).toBe('{}');
 });

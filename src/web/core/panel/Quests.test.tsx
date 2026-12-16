@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
+import { beforeEach, expect, spyOn, test } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { commands } from '../commands.ts';
 import { openQuest, progress, qmode, qopen, quests, search } from '../state.ts';
@@ -20,65 +20,64 @@ beforeEach(() => {
   search.value = '';
 });
 
-describe('the list', () => {
-  test('says when there is no quest list', () => {
-    quests.value = null;
-    render(<Quests />);
+test('the list says when there is no quest list', () => {
+  quests.value = null;
+  render(<Quests />);
 
-    expect(screen.getByText('quests.noData')).toBeTruthy();
-  });
-
-  test('groups the quests by category, each with its status', () => {
-    render(<Quests />);
-
-    const groups = [...document.querySelectorAll('details.qgroup')].map((d) => d.getAttribute('data-cat'));
-    expect(groups).toEqual(['main', 'side']);
-    expect(screen.getByText('Climb High').nextElementSibling?.textContent).toBe('qs.active');
-    expect(screen.getByText('Elder · Hills')).toBeTruthy();
-  });
-
-  test('says when nothing is in the chosen status, or nothing matches the search', () => {
-    qmode.value = 'done';
-    const { rerender } = render(<Quests />);
-    expect(screen.getByText('quests.none')).toBeTruthy();
-
-    search.value = 'zzz';
-    rerender(<Quests />);
-    expect(screen.getByText('quests.noneSearch')).toBeTruthy();
-  });
-
-  test('keeps which groups are open', () => {
-    render(<Quests />);
-    const side = document.querySelector('details[data-cat=side]') as HTMLDetailsElement;
-
-    side.open = false;
-    fireEvent(side, new Event('toggle'));
-
-    expect(qopen.value.side).toBe(false);
-  });
+  expect(screen.getByText('quests.noData')).toBeTruthy();
 });
 
-describe('a card', () => {
-  test('opens with a click, and shows the quest on the map from its buttons', () => {
-    const show = spyOn(commands, 'showQuest');
-    progress.value = { slot: 1, mtime: 1, playtime: 1, done: {}, quests: { a: ['active', 's', null, 's'], b: ['available', 'x'] } };
-    render(<Quests />);
+test('the list groups the quests by category, each with its status', () => {
+  render(<Quests />);
 
-    fireEvent.click(screen.getByText('Climb High'));
-    expect(openQuest.value).toBe('a');
-    fireEvent.click(screen.getByText('goto.step'));
-    expect(show).toHaveBeenLastCalledWith('a', false);
-    expect(openQuest.value).toBe('a');
-    fireEvent.click(screen.getByText('Climb High'));
-    expect(openQuest.value).toBeNull();
-  });
+  const groups = [...document.querySelectorAll('details.qgroup')].map((d) => d.getAttribute('data-cat'));
+  expect(groups).toEqual(['main', 'side']);
+  expect(screen.getByText('Climb High').nextElementSibling?.textContent).toBe('qs.active');
+  expect(screen.getByText('Elder · Hills')).toBeTruthy();
 });
 
-describe('the summary', () => {
-  test('counts active, done, ready and waiting quests', () => {
-    render(<QuestSummary />);
+test('the list says when nothing is in the chosen status, or nothing matches the search', () => {
+  qmode.value = 'done';
+  const { rerender } = render(<Quests />);
+  expect(screen.getByText('quests.none')).toBeTruthy();
 
-    const numbers = [...document.querySelectorAll('.big b')].map((b) => b.textContent);
-    expect(numbers).toEqual(['1', '0 / 2', '1', '0']);
-  });
+  search.value = 'zzz';
+  rerender(<Quests />);
+  expect(screen.getByText('quests.noneSearch')).toBeTruthy();
+});
+
+test('the list keeps which groups are open', () => {
+  render(<Quests />);
+  const side = document.querySelector('details[data-cat=side]') as HTMLDetailsElement;
+
+  side.open = false;
+  fireEvent(side, new Event('toggle'));
+
+  expect(qopen.value.side).toBe(false);
+});
+
+function renderWithAStepToShow() {
+  const show = spyOn(commands, 'showQuest');
+  progress.value = { slot: 1, mtime: 1, playtime: 1, done: {}, quests: { a: ['active', 's', null, 's'], b: ['available', 'x'] } };
+  render(<Quests />);
+  return show;
+}
+
+test('a card opens with a click, and shows the quest on the map from its buttons', () => {
+  const show = renderWithAStepToShow();
+
+  fireEvent.click(screen.getByText('Climb High'));
+  expect(openQuest.value).toBe('a');
+  fireEvent.click(screen.getByText('goto.step'));
+  expect(show).toHaveBeenLastCalledWith('a', false);
+  expect(openQuest.value).toBe('a');
+  fireEvent.click(screen.getByText('Climb High'));
+  expect(openQuest.value).toBeNull();
+});
+
+test('the summary counts active, done, ready and waiting quests', () => {
+  render(<QuestSummary />);
+
+  const numbers = [...document.querySelectorAll('.big b')].map((b) => b.textContent);
+  expect(numbers).toEqual(['1', '0 / 2', '1', '0']);
 });

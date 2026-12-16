@@ -9,8 +9,8 @@ import type { OutfitSet, Piece, Source } from './types.ts';
 export const GREAT_FAIRIES = 4;
 const NONE: [number, number] = [-1, -1];
 
-export const pieces = (): Piece[] => (outfits.value ?? []).flatMap((s) => s.pieces);
-export const pieceById = (id: string): Piece | undefined => pieces().find((p) => p.id === id);
+const allPieces = (): Piece[] => (outfits.value ?? []).flatMap((s) => s.pieces);
+export const pieceById = (id: string): Piece | undefined => allPieces().find((p) => p.id === id);
 export const oState = (p: Piece): [number, number] => progress.value?.outfits?.[p.id] ?? NONE;
 export const maxLevel = (p: Piece): number => p.levels.length - 1;
 export const fairiesRestored = (): number => (progress.value?.done.great_fairy ?? []).filter(Boolean).length;
@@ -28,25 +28,24 @@ export const outfitQuest = (p: Piece) =>
   GAME.outfitQuests ? (quests.value ?? []).find((q) => q.name.includes(p.name) && q.category === 'side_quest') : undefined;
 
 // where a source is: a shop and its keeper, a chest, a shrine, an amiibo, or the game's own words
-export function sourceWhere(s: Source): string {
-  if (s.type === 'shop') return s.place ? t('outfit.shop', { who: s.who ?? '', place: s.place }) : t('outfit.shopNoPlace', { who: s.who ?? '' });
-  if (s.type === 'chest') return t('outfit.chest', { place: s.place ?? '' });
-  if (s.type === 'shrine') return t('outfit.shrine', { place: s.place ?? '' });
-  if (s.type === 'amiibo') return t('outfit.amiibo', { name: s.text ?? '' });
-  return s.place || s.text || '';
-}
+const WHERE = new Map<string, (s: Source) => string>([
+  ['shop', (s) => (s.place ? t('outfit.shop', { who: s.who ?? '', place: s.place }) : t('outfit.shopNoPlace', { who: s.who ?? '' }))],
+  ['chest', (s) => t('outfit.chest', { place: s.place ?? '' })],
+  ['shrine', (s) => t('outfit.shrine', { place: s.place ?? '' })],
+  ['amiibo', (s) => t('outfit.amiibo', { name: s.text ?? '' })],
+]);
+export const sourceWhere = (s: Source): string => WHERE.get(s.type)?.(s) ?? (s.place || s.text || '');
 
+const fullSet = (s: OutfitSet) => s.pieces.every(had);
+const atBest = (p: Piece) => oStatus(p) === 'max';
 export function outfitCounts() {
-  const all = pieces();
+  const all = allPieces();
   const upgradable = all.filter((p) => maxLevel(p) > 0);
   const sets = outfits.value ?? [];
   return {
-    have: all.filter(had).length,
-    all: all.length,
-    sets: sets.filter((s) => s.pieces.every(had)).length,
-    setsAll: sets.length,
-    max: upgradable.filter((p) => oStatus(p) === 'max').length,
-    upgradable: upgradable.length,
+    have: all.filter(had).length, all: all.length,
+    sets: sets.filter(fullSet).length, setsAll: sets.length,
+    max: upgradable.filter(atBest).length, upgradable: upgradable.length,
   };
 }
 

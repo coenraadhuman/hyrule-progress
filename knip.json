@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/web/core/main.tsx!",
+    "src/web/games/*/game.ts!",
+    "src/web/build.ts",
+    "src/web/test/*.ts"
+  ],
+  "project": ["src/web/**/*.ts!", "src/web/**/*.tsx!"],
+  "ignoreDependencies": ["@semantic-release/.*", "semantic-release", "jscpd", "eslint", "ts-morph", "@typescript-eslint/.*"]
+}

@@ -12,6 +12,12 @@ PROMPT = 'Windows may ask once to allow the app on private networks.'
 HINT = "If it doesn't open, allow the app in this PC's firewall."
 
 
+@pytest.fixture(autouse=True)
+def core_words(page: Path):
+    """The core's firewall words, as the page's own English has them."""
+    (page / 'i18n' / 'USen.json').write_text(json.dumps({'share.firewall': PROMPT, 'share.firewall.linux': HINT}))
+
+
 def game_with_words(tmp_path: Path, words: dict) -> FakeBotW:
     (tmp_path / 'i18n').mkdir()
     (tmp_path / 'i18n' / 'USen.json').write_text(json.dumps(words))

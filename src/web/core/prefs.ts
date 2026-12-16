@@ -3,7 +3,7 @@
 // itself up (boot.ts); the browser's localStorage is only a fallback. A phone (the network view) keeps its own, in
 // its browser only.
 
-export const SEND_AFTER_MS = 300;
+const SEND_AFTER_MS = 300;
 type Prefs = Record<string, unknown>;
 
 export interface StoreOptions {
@@ -23,33 +23,39 @@ export interface Store {
 function readLocal<T>(key: string, fallback: T): T {
   try {
     const v = localStorage.getItem(key);
-    return v == null ? fallback : (JSON.parse(v) as T);
+    return v === null ? fallback : (JSON.parse(v) as T);
   } catch {
     return fallback;
   }
 }
 
+// Changes wait until the clicks stop for SEND_AFTER_MS, then go to the app together.
+interface Outbox extends Pick<StoreOptions, 'send' | 'schedule'> {
+  pending: Prefs;
+  cancel: () => void;
+}
+function sendNow(out: Outbox): void {
+  out.cancel();
+  const body = out.pending;
+  out.pending = {};
+  if (Object.keys(body).length) out.send(body);
+}
+function sendSoon(out: Outbox, key: string, value: unknown): void {
+  out.pending[key] = value;
+  out.cancel();
+  out.cancel = out.schedule(() => sendNow(out), SEND_AFTER_MS);
+}
+
 export function createStore({ prefs, prefix, remote, send, schedule }: StoreOptions): Store {
-  let pending: Prefs = {};
-  let cancel = () => {};
-  const flush = () => {
-    cancel();
-    if (!Object.keys(pending).length) return;
-    const body = pending;
-    pending = {};
-    send(body);
-  };
+  const out: Outbox = { pending: {}, cancel: () => {}, send, schedule };
   return {
     get: <T>(key: string, fallback: T) => (key in prefs ? (prefs[key] as T) : readLocal(prefix + key, fallback)),
     set(key, value) {
       prefs[key] = value;
       localStorage.setItem(prefix + key, JSON.stringify(value));
-      if (remote) return;
-      pending[key] = value;
-      cancel();
-      cancel = schedule(flush, SEND_AFTER_MS);
+      if (!remote) sendSoon(out, key, value);
     },
-    flush,
+    flush: () => sendNow(out),
   };
 }
 

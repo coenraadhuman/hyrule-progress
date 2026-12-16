@@ -15,7 +15,7 @@ export interface Spot {
 // a spot in the quest and outfit lists: [x, y, z]
 export type Pt = [number, number, number];
 
-export interface KorokPath {
+interface KorokPath {
   start?: Pos;
   end?: Pos;
   loop?: Pos[];
@@ -55,7 +55,7 @@ export type MapData = Record<string, unknown> & { region_names?: Region[]; meta?
 
 // [status, step reached, ..., the step after it (BotW's saves say which)]
 export type QuestState = [string, string, unknown?, string?];
-export type Flags = (boolean | number)[];
+type Flags = (boolean | number)[];
 
 export interface Player extends Pos {
   heading?: number;
@@ -73,7 +73,7 @@ export interface Progress {
   materials?: Record<string, number>;
 }
 
-export interface QuestStep {
+interface QuestStep {
   name: string;
   text?: string;
   points?: Pt[];
@@ -104,7 +104,7 @@ export interface Source {
   later?: boolean;
 }
 
-export interface Level {
+interface Level {
   mats: [string, string, number][];
   rupees?: number;
 }

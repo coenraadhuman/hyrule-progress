@@ -3,11 +3,17 @@ import { useEffect, useState } from 'preact/hooks';
 import { locale, t } from '../i18n.ts';
 import { fmtTime } from '../format.ts';
 import { mode, omode, qmode, search, slot, tab } from '../state.ts';
-import { slots } from '../sync.ts';
+import { type Slots, slots } from '../sync.ts';
 import { Seg } from '../ui/Seg.tsx';
 
-export const SEARCH_AFTER_MS = 150;
+const SEARCH_AFTER_MS = 150;
 const PLACEHOLDER: Record<string, string> = { quests: 'search.quests', outfits: 'search.outfits' };
+
+function SlotOption({ save }: { save: Slots['slots'][number] }) {
+  const info = save.error ? t('slot.unreadable') : fmtTime(save.playtime);
+  const date = new Date(save.mtime * 1000).toLocaleString(locale());
+  return <option value={String(save.slot)} disabled={!!save.error}>{t('slot.item', { n: save.slot, info, date })}</option>;
+}
 
 function SlotSelect() {
   const s = slots.value;
@@ -16,11 +22,7 @@ function SlotSelect() {
       <span>{t('slot.label')}</span>
       <select id="slot" value={slot.value} onChange={(e) => { slot.value = e.currentTarget.value; }}>
         <option value="latest">{t('slot.latest', { n: s.latest ?? '–' })}</option>
-        {s.slots.map((x) => (
-          <option key={x.slot} value={String(x.slot)} disabled={!!x.error}>
-            {t('slot.item', { n: x.slot, info: x.error ? t('slot.unreadable') : fmtTime(x.playtime), date: new Date(x.mtime * 1000).toLocaleString(locale()) })}
-          </option>
-        ))}
+        {s.slots.map((x) => <SlotOption key={x.slot} save={x} />)}
       </select>
     </label>
   );

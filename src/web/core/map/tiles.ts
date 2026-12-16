@@ -28,17 +28,21 @@ const TILE_AREA = [0, -1375, SIZE, -125];
 const MAX_ZOOM = { withFinest: 5, without: 3 };
 const layers: Record<string, TileLayer> = {};
 
-function gameTileLayer(name: string, meta: TilesMeta | null): TileLayer {
-  const lods = TILE_LEVELS.filter((l) => (meta?.lods ?? OLD_LEVELS).includes(l));
+function tileGridOf(lods: string[], meta: TilesMeta | null): TileGrid {
   const span = (lod: string) => TILE_UNITS / (meta?.pieces?.[lod] ?? 1); // map units across one tile (or piece)
+  return new TileGrid({ origin: [0, TILE_AREA[3]], extent: TILE_AREA, resolutions: lods.map((l) => span(l) / TILE_PX[l]), tileSizes: lods.map((l) => TILE_PX[l]) });
+}
+function tileSource(name: string, lods: string[], meta: TilesMeta | null): TileImage {
   // ?v=: a new address after the tiles are drawn again, so the browser doesn't keep showing cached old tiles
   const stamp = meta ? (meta.built ?? meta.version ?? 1) : 1;
-  const tileGrid = new TileGrid({ origin: [0, TILE_AREA[3]], extent: TILE_AREA, resolutions: lods.map((l) => span(l) / TILE_PX[l]), tileSizes: lods.map((l) => TILE_PX[l]) });
-  const source = new TileImage({
-    projection: PROJ, tileGrid, zDirection: -1,
+  return new TileImage({
+    projection: PROJ, tileGrid: tileGridOf(lods, meta), zDirection: -1,
     tileUrlFunction: ([z, x, y]) => `${ASSETS}/tiles/${name}/${lods[z]}/${x}-${y}.webp?v=${stamp}`,
   });
-  const tiles = new TileLayer({ source, preload: 1, visible: false, zIndex: 0 });
+}
+function gameTileLayer(name: string, meta: TilesMeta | null): TileLayer {
+  const lods = TILE_LEVELS.filter((l) => (meta?.lods ?? OLD_LEVELS).includes(l));
+  const tiles = new TileLayer({ source: tileSource(name, lods, meta), preload: 1, visible: false, zIndex: 0 });
   tiles.set('maxZoom', lods.includes('00') ? MAX_ZOOM.withFinest : MAX_ZOOM.without);
   return tiles;
 }

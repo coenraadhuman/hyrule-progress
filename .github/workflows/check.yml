@@ -30,11 +30,15 @@ jobs:
         run: uv run ty check --output-format github
       - name: pytest
         run: uv run pytest --cov
-      # habit-hooks (.habit-hooks/config.toml) runs ruff and deptry from the dev group and jscpd from package.json;
+      # habit-hooks (.habit-hooks/config.toml) runs ruff and deptry from the dev group, and eslint, knip, ts-morph and
+      # jscpd from package.json, run by node;
       # the smells already in the code are snoozed (.habit-hooks/snooze.json), anything new fails the check.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
+      - uses: actions/setup-node@v6   # eslint and knip need a recent node: not whatever the runner image has
+        with:
+          node-version: 22
       - run: bun install --frozen-lockfile
       - name: tsc (the page's types)
         run: bun run typecheck

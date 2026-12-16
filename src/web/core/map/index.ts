@@ -28,7 +28,8 @@ function rescale(z: number): void {
   renderHighlight();
 }
 
-export async function startMap(): Promise<void> {
+// what the panel asks of the map, and what the map watches for
+function wireUp(): void {
   Object.assign(commands, { showQuest, showOutfitSource, focusLink, closePopup, setMini });
   whenClosed(() => lightMarker(null));
   onZoomEnd.push(rescale);
@@ -37,9 +38,14 @@ export async function startMap(): Promise<void> {
   watchClicks();
   watchMini();
   unfollowWhenNotLive();
+}
+const DRAWS = [remakeMarkers, drawMarkers, drawLabels, drawMine, drawPlayer, drawTarget, drawQuestPins, drawOutfitPins];
+
+export async function startMap(): Promise<void> {
+  wireUp();
   await setupTiles();
   showLayer();
   await loadIcons();
   await buildSprites();
-  for (const draw of [remakeMarkers, drawMarkers, drawLabels, drawMine, drawPlayer, drawTarget, drawQuestPins, drawOutfitPins]) draw();
+  for (const draw of DRAWS) draw();
 }

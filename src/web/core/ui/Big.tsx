@@ -9,7 +9,7 @@ export function Big({ label, n, of }: Props) {
     <div class="big">
       <b>
         {n}
-        {of != null && <small class="of"> / {of}</small>}
+        {of !== null && of !== undefined && <small class="of"> / {of}</small>}
       </b>
       <span>{label}</span>
     </div>

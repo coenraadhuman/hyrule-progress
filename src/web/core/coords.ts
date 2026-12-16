@@ -4,7 +4,7 @@
 import type { Pt } from './types.ts';
 
 export const SIZE = 1500;
-export const UNITS_PER_MAP_UNIT = 8;
+const UNITS_PER_MAP_UNIT = 8;
 export type XY = [number, number];
 
 export const toXY = (p: { x: number; z: number }): XY => [SIZE / 2 + p.x / UNITS_PER_MAP_UNIT, -(SIZE / 2 + p.z / UNITS_PER_MAP_UNIT)];

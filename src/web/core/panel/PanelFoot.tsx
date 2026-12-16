@@ -13,20 +13,32 @@ function Check({ id, value, dot, words }: { id: string; value: Signal<boolean>; 
   );
 }
 
-export function PanelFoot() {
+function MapFoot() {
+  return (
+    <footer class="panel-foot view-map">
+      <button type="button" id="all-on" class="link" onClick={() => { hidden.value = new Set(); }}>{t('legend.showAll')}</button>
+      <button type="button" id="all-off" class="link" onClick={() => { hidden.value = new Set([...LEGEND.map((c) => c.key), UNK]); }}>{t('legend.hideAll')}</button>
+      <span class="hint">{t('legend.hint')}</span>
+    </footer>
+  );
+}
+
+function QuestsFoot() {
   const goals = (quests.value ?? []).some((q) => q.steps.some((s) => s.goal));
   return (
+    <footer class="panel-foot view-quests">
+      <Check id="qtargets" value={qtargets} dot="gold" words="quests.targets" />
+      <Check id="qstarts" value={qstarts} dot="blue" words="quests.starts" />
+      {goals && <Check id="qsecrets" value={qsecrets} dot="violet" words="quests.secrets" />}
+    </footer>
+  );
+}
+
+export function PanelFoot() {
+  return (
     <>
-      <footer class="panel-foot view-map">
-        <button type="button" id="all-on" class="link" onClick={() => { hidden.value = new Set(); }}>{t('legend.showAll')}</button>
-        <button type="button" id="all-off" class="link" onClick={() => { hidden.value = new Set([...LEGEND.map((c) => c.key), UNK]); }}>{t('legend.hideAll')}</button>
-        <span class="hint">{t('legend.hint')}</span>
-      </footer>
-      <footer class="panel-foot view-quests">
-        <Check id="qtargets" value={qtargets} dot="gold" words="quests.targets" />
-        <Check id="qstarts" value={qstarts} dot="blue" words="quests.starts" />
-        {goals && <Check id="qsecrets" value={qsecrets} dot="violet" words="quests.secrets" />}
-      </footer>
+      <MapFoot />
+      <QuestsFoot />
       <footer class="panel-foot view-outfits">
         <span class="hint">{t('outfits.hint')}</span>
       </footer>
