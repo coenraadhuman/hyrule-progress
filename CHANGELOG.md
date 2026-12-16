@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.2.0...1.3.0) (2026-12-16)
+
+### Features
+
+* the app's own words in every language the games have ([c46d022](https://github.com/coenraadhuman/hyrule-progress/commit/c46d022464796f10bb3baa947ea28a6ed1a6919e38a22e57a38307ea55eb60a7))
+
 ## [1.2.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.1.0...1.2.0) (2026-12-16)
 
 ### Features
