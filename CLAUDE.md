@@ -102,12 +102,12 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 - The version (`pyproject.toml`, `uv.lock`, `src/python/hyrule_progress/core/paths.py`) is written by the release commit with the
   changelog (`hyrule_release/set_version.py`): never change it by hand.
 - Every new feature a player sees is documented in the same change: a line in the README's feature list, its
-  section in `docs/features/README.md` (or `docs/features/live.md` for live position, target and teleport) saying what it does and
-  how to use it, and a screenshot.
+  own page in `docs/features/` (`<feature>.md`) saying what it does and how to use it, with a screenshot; the README
+  line's title links to that page, and `docs/features/README.md` lists it.
 
 ## Screenshots
 
-- Each feature's section in `docs/` shows it in a screenshot: `docs/screenshots/<feature>.webp`, 1400 x 860 (a
+- Each feature's page in `docs/features/` shows it in a screenshot: `docs/screenshots/<feature>.webp`, 1400 x 860 (a
   1400 x 860 browser viewport), WebP at quality 80 (about 100-200 KB), with alt text saying what it shows.
 - Take it from the running app as for testing (a scratch copy with data built from your own game files and a real
   save), in a headless browser at 1400 x 860, by `hyrule_screenshots`, so it can be taken again: the save slot,

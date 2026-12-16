@@ -1,176 +1,27 @@
 # Features
 
+What Hyrule Progress does, a page per feature. The [README](../../README.md) lists them in a line each.
+
 ## Both games
 
-Under the title, the panel names the game shown, and the button beside it (**⇄** and the other game's name) switches
-to the other one, as *Settings* → *Game* does. Each game keeps its own map, markers and settings; a game that isn't set
-up yet opens its setup. Your phone names the game shown, but only this PC can switch it, since that changes it for every
-device.
+- [Both games in one app](both-games.md): which game is shown, and switching to the other
+- [The map](map.md): what you have and haven't found, Korok hints, place names, stacked markers, the save shown
+- [Search](search.md): find a place by name and fly there
+- [Quests](quests.md): every quest, its status and where to go next
+- [Outfits](outfits.md): every armor piece, where to get it and what upgrading takes
+- [Spoiler-free mode](spoiler-free.md): what you haven't found as a plain **?**
+- [My markers](my-markers.md): your own spots on the map
+- [Languages](languages.md): the app and the map in the game's languages
+- [Mini map](mini-map.md): a small map on top of the game
+- [On your phone](phone.md): the map on your phone or another computer
+- [Settings](settings.md): the game folder, updates, where the data lives, portable mode
 
-![Tears of the Kingdom shown, with the button to switch to Breath of the Wild under the title](screenshots/totk_map.webp)
+## Breath of the Wild
 
-## The map
-
-![The map around Gerudo Tower: what's still missing, with place names and a shrine's popup](screenshots/map.webp)
-
-The map of Hyrule at the game's full detail (its 3000 px map tiles, zoom to 5), with what you have and haven't
-found: Korok seeds, shrines (including ones you found but haven't finished), Sheikah Towers, Divine Beasts, Great
-Fairies, locations, Hinoxes, Taluses, Moldugas, Lynels, armor chests and every other treasure chest (with what's
-inside). A yellow arrow marks where Link was when the game last saved; the **Link** button jumps there.
-
-The button at the top of the panel says which save the map and lists show: the latest one (the default) or a slot
-you pick from its list, each with its play time and when it was saved.
-
-The map starts with Koroks, shrines, towers, Divine Beasts, Great Fairies and armor chests; turn on more in the
-legend. Your choices (legend, filters, tab) are kept by the app. The map updates on its own the moment the game
-saves.
-
-![Zoomed out: everything still missing in Hyrule](screenshots/overview.webp)
-
-**Korok hints:** each Korok's popup says what its puzzle is (lift a rock, complete the rock circle, race to the
-goal, dive into the lily pads, follow the flower trail, and so on) for 889 of the 900 seeds, worked out from the
-game's placement data. Races, flower trails and the loop a moving light flies draw their path on the map.
-
-**Place names** show as you zoom in (towns and Divine Beasts first, then stables, towers and shrines, then smaller
-places), with the game map's own names for regions, lakes, mountains and forests. They hide where they would
-overlap, and can be turned off in the legend.
-
-**More layers:**
-- The **Captured Memories**: each spot with its album photo and whether you've recalled it. The last one shows once
-  the twelve are done, as in the game.
-- The 10 **Zora Stone Monuments** (read or not), the **Ancient Tech Labs** and the **Stables**.
-- **Malanya**, the Horse God who brings back a horse that died.
-- The **Dragons**: Farosh, Dinraal and Naydra where each rises, the routes they fly and the parts they drop.
-- Under *Services*: the **Goddess Statues** and **cooking pots**.
-
-![Farosh at Lake Hylia, opened from the list of what shares its spot: where it rises, the parts it drops, and its route around the lake](screenshots/dragons.webp)
-
-**Popup hints:** how a chest is hidden (buried, behind a cracked wall, frozen in ice, in an enemy camp...), what
-keeps a shrine hidden or sealed (which quest, ice), and which weapons hang on a Hinox's necklace, all worked out from
-the game files.
-
-**Stacked markers:** where markers sit on top of each other (a chest on a Korok's rock, a quest next to a shrine),
-a click opens one list of all of them.
-
-**Search** (the box at the top of the panel): type two letters or more of a place's name and a list of matching
-places drops down as you type: shrines, towers, Great Fairies, stables, locations and the like (in Tears of the
-Kingdom also lightroots, caves, wells and chasms, with whether each is in the Sky, on the Surface or in the Depths).
-Names that start with what you typed come first. Click one, or pick it with the arrow keys and Enter, and the map
-flies there and opens its popup (switching to its layer in Tears of the Kingdom); Esc closes the list. Search finds
-places, not every marker: no cooking pots, chests or Koroks, and your own markers aren't searched. On the Quests and
-Outfits tabs the box filters their list instead.
-
-![Searching for a tower: the matching places listed under the search box](screenshots/search.webp)
-
-**Spoiler-free mode** (checkbox at the top of the legend) shows everything you haven't found yet as a plain **?**:
-no type, name or chest contents, all under one "Undiscovered" filter. Search only lists places you have found.
-
-![Spoiler-free mode: everything not found yet is a ?](screenshots/spoiler_free.webp)
-
-**My markers:** mark spots of your own (a farming spot, a puzzle to come back to). Click *Add a marker* under *My
-markers* at the bottom of the legend, then click the map where it goes (Esc cancels); or right-click the map there and
-choose *Add a marker*. Give it a title, a note if you like, a color and an icon (star, mushroom, plant, animal, ore,
-treasure, weapon or question mark). Hover a marker to see its title; click it for the note, *Edit* and *Delete*. They
-have their own switch at the bottom of the legend: *Show all*, *Hide all* and spoiler-free mode leave them as they are.
-They're kept in `markers.json` in the app's data folder, so they stay between
-sessions and are the same in the app window and the browser; your phone shows them, and can change them only if you
-allow it (see [On your phone](#on-your-phone)).
-
-![Adding a marker of your own: title, note, color and icon, next to markers already on the map](screenshots/markers.webp)
-
-## Quests
-
-![Quests tab: what's left to do, with the quest giver, and the open quest's goals shown on the map](screenshots/quests.webp)
-
-The **Quests** tab lists the 152 adventure-log quests (Main Quests, Side Quests, Shrine Quests, with the DLC's) with
-their status (in progress, not started, not available yet, done), the quest giver and region, and the adventure log
-text of the step you're on. "Show on map" jumps to where the quest wants you to go, and active quest targets can be
-shown on the map (gold). "Where to start quests" puts a blue **!** where the quest giver stands.
-
-**Hidden quest goals** (off by default: spoilers) puts a violet **?** where a quest really wants you to go when it
-only pins the person to report to, like the treasure in *Misko, the Great Bandit*: the spot where the game marks that
-step as done.
-
-## Outfits
-
-![Outfits tab: every armor piece with its picture, where to buy it and what upgrading takes, and the shop shown on the map](screenshots/outfits.webp)
-
-The **Outfits** tab lists all 107 armor pieces with their pictures, set by set: which ones you've found, the upgrade
-level (★) you have, and how to get the rest: the shopkeeper and town that sell it (and the price), the treasure
-chest or shrine it's in, or the quest or amiibo that gives it. "Show on map" marks the shop or chest. For upgrades
-it shows what each Great Fairy level takes, with how many of each material you carry. Shops, chests and upgrade
-materials come from your own game files; quest and amiibo rewards from a short hand-written list.
+- [More layers](botw-layers.md): Captured Memories, Zora Stone Monuments, Tech Labs, Stables, Malanya, the dragons,
+  Goddess Statues, cooking pots, and how chests and shrines are hidden
+- [Live position, target and teleport](live.md): the map follows Link while you play
 
 ## Tears of the Kingdom
 
-Tears of the Kingdom has the same map, quests and outfits, with its own layers: shrines, lightroots, caves, wells,
-chasms, Bubbul frogs, Skyview Towers, Sage's Wills, old maps, schematics, Addison's signs and Dragon's Tears. Its map
-has three levels, **Sky**, **Surface** and **Depths**: the buttons above the map switch between them.
-
-![Tears of the Kingdom's surface around Lookout Landing, with a shrine's popup](screenshots/totk_map.webp)
-
-![The Sky: the Great Sky Island and the archipelagos around it, with a shrine's popup](screenshots/totk_sky.webp)
-
-![The Depths, with a lightroot's popup](screenshots/totk_depths.webp)
-
-![Tears of the Kingdom's Quests tab: the first main quest open, and where it starts on the map](screenshots/totk_quests.webp)
-
-![Tears of the Kingdom's Outfits tab: an armor piece, the shops that sell it and one of them on the map](screenshots/totk_outfits.webp)
-
-## Live position, target and teleport
-
-See [Live position, target and teleport](live.md).
-
-## Mini map
-
-In the app window, the mini map button (bottom right of the map, next to the phone button) turns the window into a
-small map that stays on top of the game (bottom right of the screen, 360×360; move and resize it, and it keeps its
-place). With the live position on it follows Link. ⤢ or Esc goes back to the full window.
-
-## On your phone
-
-Click the phone button at the bottom right of the map, *Turn on*, and scan the QR code. Only phones and tablets on
-the **same Wi-Fi or network** as your PC can open it. They get the same map, read-only.
-
-To add and edit your own markers from another device too (a laptop next to a Steam Deck, say), turn on **⚙** → *Open
-on your phone* → *Other devices can add and edit my markers* on the PC that runs the app. Anyone who can open the map
-on your network can then change your markers; settings, Play, teleport and everything else stay on that PC.
-
-## Settings
-
-**⚙** at the top of the panel changes the game, the game folder and the language, and has *Open in browser*, the
-phone view, the live position and the update check. *Rebuild map data* builds the map, names, quests and outfits
-again from your game files (a minute or two), for example after they changed; your saves and your own markers stay
-as they are. Close the window to stop the app; opening the exe again while it runs brings the window to the front.
-
-**Games:** *Breath of the Wild* and *Tears of the Kingdom* each have their own setup, map data, markers and settings;
-**⚙** → *Game* shows the other one (set it up the first time). Tears of the Kingdom's map has three layers, Sky,
-Surface and Depths: the buttons above the map switch between them, and showing a quest or an outfit's spots on the
-map switches to the layer they are on. There is no live position for Tears of the Kingdom yet: Link is shown where
-the game last saved.
-
-**Languages:** place, item and quest names and quest texts come from your game files, in the language the PC port is set
-to (`text_language` in Savage Wind's `savagewind.ini`, `[language] lang` in TotK Recomp's `totk.ini`); pick another of
-the game's languages in **⚙** → *Language*. The app's own words (the panel, legend, popups, Settings) follow the same
-choice, so one setting changes the whole app and the map's names together: English, French, German, Spanish, Italian,
-Dutch, Portuguese, Russian, Japanese, Korean, and Simplified and Traditional Chinese. (Breath of the Wild also has Thai:
-its names come from the game files, but the app's own words stay English in Thai for now.) The translations were made
-with the help of AI, partly from the Tears of the Kingdom app's: corrections from players who speak the language are
-welcome.
-
-![The app in Traditional Chinese: the panel, legend and popup in the same language as the map's place names](screenshots/languages.webp)
-
-**Updates:** when a new version is out, a notice links to it (**⚙** → *Updates* turns the check off).
-
-**Where the data lives:** settings and the data built from your game files are kept in
-`%LOCALAPPDATA%\HyruleProgress` (Linux: `~/.local/share/HyruleProgress`, macOS:
-`~/Library/Application Support/HyruleProgress`); delete that folder to reset. The app was called BotW Progress Map
-up to version 1.0.0: on first start it moves the `BotWProgressMap` folder there, so settings, markers and the built map data
-carry over (if it can't, it keeps using the old folder and `app.log` says why).
-
-**Portable mode:** to keep everything next to the exe instead (on a USB stick, say), create an empty file named
-`portable.txt` next to `HyruleProgress.exe` (Linux: next to the binary or the AppImage; not on macOS). Settings, the built map data, the log and
-the window's browser data then live in that folder, and **⚙** shows the folder with *(portable)*. To keep what you
-already have, copy the contents of `%LOCALAPPDATA%\HyruleProgress` into that folder first. If the folder can't be
-written to (e.g. inside `Program Files`), the app ignores `portable.txt` and uses the normal folder (`app.log` says
-why).
+- [Tears of the Kingdom](totk.md): the Sky, Surface and Depths and their layers

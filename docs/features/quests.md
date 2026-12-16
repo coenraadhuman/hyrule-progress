@@ -1,0 +1,14 @@
+# Quests
+
+![Quests tab: what's left to do, with the quest giver, and the open quest's goals shown on the map](../screenshots/quests.webp)
+
+The **Quests** tab lists the 152 adventure-log quests (Main Quests, Side Quests, Shrine Quests, with the DLC's) with
+their status (in progress, not started, not available yet, done), the quest giver and region, and the adventure log
+text of the step you're on. "Show on map" jumps to where the quest wants you to go, and active quest targets can be
+shown on the map (gold). "Where to start quests" puts a blue **!** where the quest giver stands.
+
+**Hidden quest goals** (off by default: spoilers) puts a violet **?** where a quest really wants you to go when it
+only pins the person to report to, like the treasure in *Misko, the Great Bandit*: the spot where the game marks that
+step as done.
+
+![Tears of the Kingdom's Quests tab: the first main quest open, and where it starts on the map](../screenshots/totk_quests.webp)

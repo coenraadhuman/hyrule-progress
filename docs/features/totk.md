@@ -1,0 +1,14 @@
+# Tears of the Kingdom
+
+Tears of the Kingdom has the same map, quests and outfits, with its own layers: shrines, lightroots, caves, wells,
+chasms, Bubbul frogs, Skyview Towers, Sage's Wills, old maps, schematics, Addison's signs and Dragon's Tears. Its map
+has three levels, **Sky**, **Surface** and **Depths**: the buttons above the map switch between them.
+
+![Tears of the Kingdom's surface around Lookout Landing, with a shrine's popup](../screenshots/totk_map.webp)
+
+![The Sky: the Great Sky Island and the archipelagos around it, with a shrine's popup](../screenshots/totk_sky.webp)
+
+![The Depths, with a lightroot's popup](../screenshots/totk_depths.webp)
+
+Showing a quest or an outfit's spots on the map switches to the layer they are on. There is no live position for
+Tears of the Kingdom yet: Link is shown where the game last saved.
