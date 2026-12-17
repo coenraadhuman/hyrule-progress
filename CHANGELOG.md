@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.5.0...1.6.0) (2026-12-17)
+
+### Features
+
+* Tears of the Kingdom's boss popups name the boss, its title and a Hinox's necklace ([c51fc63](https://github.com/coenraadhuman/hyrule-progress/commit/c51fc63eaf4de92beb1aa5fa3dd0eb241f1b1717e3bd9c6749357f7a55381d1b))
+
 ## [1.5.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.4.2...1.5.0) (2026-12-17)
 
 ### Features
