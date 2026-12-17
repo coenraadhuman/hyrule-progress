@@ -62,13 +62,11 @@ You need Savage Wind set up with your Breath of the Wild game files (game versio
 or TotK Recomp with your Tears of the Kingdom game files (game version 1.2.1 or 1.4.3).
 
 1. Download `HyruleProgress.exe` from [Releases](../../releases/latest) and double-click it (it isn't code-signed:
-   *More info* → *Run anyway*). On Linux or a Steam Deck in Desktop Mode: `HyruleProgress-linux-x86_64`,
-   `chmod +x` it and run it. Or [run it from source](docs/development.md) (Python
-   3.14 or newer, with uv).
+   *More info* → *Run anyway*). On Linux or a Steam Deck in Desktop Mode: `HyruleProgress-linux-x86_64` or the
+   AppImage `HyruleProgress-linux-x86_64.AppImage`, `chmod +x` it and run it. Or
+   [run it from source](docs/development.md) (Python 3.14 or newer, with uv), as on a Mac for now.
 
-   Experimental, for the systems Savage Wind also runs on: AppImages for Linux (`x86_64`, and `aarch64` for ARM64)
-   and a macOS app for Apple Silicon (`HyruleProgress-macos-arm64.zip`; not notarised: Control-click → *Open* the
-   first time).
+   Experimental: an AppImage for Linux ARM64 (`HyruleProgress-linux-aarch64.AppImage`).
 2. Pick the game and your Savage Wind or TotK Recomp folder on the setup page (the app usually finds it).
 3. Click **Set up**. It builds the map, collectibles and quests from your game files (a minute or two), then the
    map opens with your progress.

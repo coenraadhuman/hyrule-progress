@@ -133,8 +133,9 @@ uv run --locked --group build pyinstaller --noconfirm --clean hyrule-progress.sp
 |---|---|---|
 | Windows x64 | `HyruleProgress.exe` (one file, the map in its own window) | supported |
 | Linux x86_64 | `HyruleProgress-linux-x86_64` (one file, the map in the browser) | supported |
-| Linux x86_64, aarch64 | `HyruleProgress/` (one folder), for the AppImage | experimental |
-| macOS, Apple Silicon | `Hyrule Progress.app`, zipped for the release | experimental |
+| Linux x86_64 | `HyruleProgress/` (one folder), for the AppImage | supported |
+| Linux aarch64 | `HyruleProgress/` (one folder), for the AppImage | experimental |
+| macOS, Apple Silicon | `Hyrule Progress.app` | not released for now: GitHub's macOS runners keep failing the job |
 
 The AppImage is made from the one-folder build with [appimagetool](https://github.com/AppImage/appimagetool)
 (download it for your machine): `uv run python -m hyrule_release.appimage --appimagetool ./appimagetool-x86_64.AppImage`
@@ -143,7 +144,8 @@ writes `dist/HyruleProgress-linux-<arch>.AppImage` (the `.desktop` file and `App
 These are the systems Savage Wind runs on (Windows and Linux x86-64; Linux ARM64 and Apple Silicon Macs
 experimentally). Build Linux on the oldest system to support: the app needs its glibc or newer (the release builds
 on Ubuntu 22.04: glibc 2.35, as Savage Wind). The release workflow builds each in its own job and smoke-tests it; an
-experimental build that fails leaves its file out of the release instead of stopping it.
+experimental build that fails leaves its file out of the release instead of stopping it. The macOS job is out of the
+workflow for now (`release.yml` says how to bring it back); the spec still builds the app on a Mac.
 
 ## Game data stays out of the repository
 

@@ -4,11 +4,14 @@ name: Release
 # semantic-release reads the conventional commits since the last v* tag and works out the next
 # version (feat: minor, fix/perf: patch, a ! or BREAKING CHANGE: major; docs, chore, ci... no release). If there is
 # one, the apps are built with that version in paths.py (hyrule-progress.spec, one job per system: Windows, Linux
-# x86_64 and aarch64 with their AppImages, macOS), and then semantic-release adds the commits' changes to
+# x86_64 and aarch64 with their AppImages), and then semantic-release adds the commits' changes to
 # CHANGELOG.md, writes the version into pyproject.toml, uv.lock and paths.py (hyrule_release/set_version.py), commits them to
 # main ("chore(release): <version> [skip ci]"), tags that commit, publishes the GitHub
 # release with the files attached, and appends the downloads and docs (hyrule_release/release_notes.py --append, with gh).
-# Experimental builds (Linux aarch64, macOS) that fail leave their file out instead of stopping the release.
+# An experimental build (Linux aarch64) that fails leaves its file out instead of stopping the release.
+# The macOS build is left out for now (GitHub's macOS runners keep failing the job); bring back its matrix entry
+# (os: macos-latest, experimental, run: dist/Hyrule Progress.app/Contents/MacOS/hyrule-progress), a step that zips the
+# app (ditto -c -k --keepParent "dist/Hyrule Progress.app" dist/HyruleProgress-macos-arm64.zip) and its download.
 # workflow_dispatch builds the files as workflow artifacts and releases only if the commits call for it.
 # The tag is made here and not pushed by hand: a tag pushed with the workflow's token would not start another run.
 
@@ -90,12 +93,6 @@ jobs:
             appimage: true
             run: dist/HyruleProgress-linux-aarch64.AppImage
             files: dist/HyruleProgress-linux-aarch64.AppImage
-          - target: macos-arm64
-            # (latest: always Apple Silicon, and never retired from under the workflow like a fixed version)
-            os: macos-latest
-            experimental: true
-            run: dist/Hyrule Progress.app/Contents/MacOS/hyrule-progress
-            files: dist/HyruleProgress-macos-arm64.zip
     runs-on: ${{ matrix.os }}
     # An experimental build that fails doesn't stop the release: it goes out without that file.
     continue-on-error: ${{ matrix.experimental == true }}
@@ -126,9 +123,6 @@ jobs:
           curl -sSfL -o appimagetool "$APPIMAGETOOL/appimagetool-$(uname -m).AppImage"
           chmod +x appimagetool
           uv run --locked python -m hyrule_release.appimage --appimagetool ./appimagetool
-      - name: Zip the app (macOS)
-        if: runner.os == 'macOS'
-        run: ditto -c -k --keepParent "dist/Hyrule Progress.app" dist/HyruleProgress-macos-arm64.zip
       - name: Smoke test
         shell: bash
         env:
@@ -185,7 +179,7 @@ jobs:
         # Same commit and tags as the version job (runs never overlap: concurrency), so the same version.
         run: |
           ls -l dist
-          for f in dist/HyruleProgress.exe dist/HyruleProgress-linux-x86_64; do
+          for f in dist/HyruleProgress.exe dist/HyruleProgress-linux-x86_64 dist/HyruleProgress-linux-x86_64.AppImage; do
             [ -f "$f" ] || { echo "::error::$f is missing: a supported build failed"; exit 1; }
           done
           bun --bun run release
