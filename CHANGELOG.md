@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.3.0...1.4.0) (2026-12-17)
+
+### Features
+
+* your phone can show the other game, without changing what the PC shows ([7887568](https://github.com/coenraadhuman/hyrule-progress/commit/78875685383fdf635feb86315aa648b1eef4f6cc56ccf89181e4e9d46731ba67))
+
+### Documentation
+
+* a page per feature, linked from the README's feature list ([520a960](https://github.com/coenraadhuman/hyrule-progress/commit/520a96063c3c68b2cc9d89113ca88b09cc89478350c680d51d91efdf2dac960c))
+* move the feature docs into docs/features/ ([ae283e0](https://github.com/coenraadhuman/hyrule-progress/commit/ae283e046bcceb13b9f06751d5647632294b48ca1d810a7f55cca7c5594e369a))
+
+### Miscellaneous Chores
+
+* docs ([9d6796b](https://github.com/coenraadhuman/hyrule-progress/commit/9d6796b4b20922ff9e93ad3a624b7934a4ecfc42b40651909d4cbb51f5c52a02))
+
 ## [1.3.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.2.0...1.3.0) (2026-12-16)
 
 ### Features
