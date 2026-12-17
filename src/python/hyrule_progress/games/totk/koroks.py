@@ -4,8 +4,8 @@ targets, Korok friends' pairs)."""
 
 from functools import cached_property
 
+from ...core.spots import dist, nearest, pos
 from .gamehash import mmh3
-from .spots import dist, nearest, pos
 
 KOROK_ACTORS = ('Npc_HiddenKorokFly', 'Npc_HiddenKorokGround')
 # Korok puzzle by the Korok actor's Dynamic.HideType (no HideType: a Korok under a liftable rock).

@@ -4,10 +4,10 @@ dispensers (Banc/<Field>/RecycleBox)."""
 
 import re
 
+from ...core.spots import pos
 from . import gamefiles
 from .gamefiles import basename
 from .gamehash import mmh3
-from .spots import pos
 
 FIELDS = ('MainField', 'MinusField')
 # category -> (map_data.json key, the flag's prefix): done when the flag is set

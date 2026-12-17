@@ -4,11 +4,11 @@ signboards; and on the way, the Korok puzzles' pieces, the landmarks' actors and
 
 import re
 
+from ...core.spots import pos
 from . import gamefiles
 from .gamehash import mmh3
 from .koroks import KOROK_ACTORS, Puzzles
 from .landmarks import MARKER_PLACES, Landmarks
-from .spots import pos
 
 PLACEMENT = re.compile(
     r'Banc/(MainField|MinusField)/'

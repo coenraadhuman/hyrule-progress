@@ -4,9 +4,9 @@ the schema stones, at the places that hand them out."""
 
 import re
 
+from ...core.spots import nearest, pos
 from .gamehash import mmh3
 from .mapplaces import spot
-from .spots import nearest, pos
 
 # Places that have no LocationArea entry but a map label (LocationMarker actor) and a visit flag: Bargainer Statues,
 # Forge Constructs and the Smithing Construct.
