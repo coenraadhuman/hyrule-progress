@@ -56,7 +56,7 @@ def test_picking_another_language_rebuilds_in_it(tmp_path: Path, games: dict[str
     assert state.effective_lang() == 'USen'
     assert [job.lang for job in botw.built] == ['EUde', 'USen']
     assert botw.built[-1].keep_tiles
-    assert not state.needs_game_build()
+    assert not state.view.needs_game_build()
 
 
 def test_the_setup_page_lists_installs_of_every_game(tmp_path: Path):
@@ -74,14 +74,14 @@ def test_a_failed_build_is_reported_and_icons_are_left_out(tmp_path: Path, caplo
     state = SyncState({'botw': BrokenGame()}, tmp_path / 'data')
 
     state.start_setup(str(install(tmp_path, 'botw')))
-    state.build_icons()
+    state.view.build_icons()
 
     assert [r.getMessage() for r in caplog.records] == ['Setting up BOTW failed', 'BOTW icons not built']
     assert all(r.exc_info for r in caplog.records)
     assert state.job['error'] == 'RuntimeError: no map in these files'
     assert not state.job['running']
-    assert state.needs_icons()
-    assert state.needs_game_build()
+    assert state.view.needs_icons()
+    assert state.view.needs_game_build()
 
 
 def test_setup_needs_game_files(tmp_path: Path, games: dict[str, Game]):
@@ -120,17 +120,17 @@ def test_an_unknown_language_is_refused(tmp_path: Path, games: dict[str, Game]):
     with pytest.raises(ValueError, match='Unknown language'):
         state.set_lang('XXzz')
     state.set_lang('auto')
-    assert state.lang_info()['setting'] == 'auto'
+    assert state.view.lang_info()['setting'] == 'auto'
 
 
 def test_a_fresh_app_has_nothing_to_build(tmp_path: Path, games: dict[str, Game]):
     state = SyncState(games, tmp_path / 'data')
 
     state.start_upgrade()
-    state.build_icons()
+    state.view.build_icons()
 
-    assert not state.needs_game_build()
-    assert not state.needs_icons()
+    assert not state.view.needs_game_build()
+    assert not state.view.needs_icons()
     assert state.setup_status()['job']['running'] is False
     assert 'candidates' not in state.setup_status()
 
@@ -160,5 +160,5 @@ def test_the_pages_hear_the_job_move_and_end_and_the_save_folder_is_followed(tmp
 
     assert running[0] is True
     assert running[-1] is False
-    assert state.save_dir is not None
-    assert followed[-1] == state.save_dir
+    assert state.view.save_dir is not None
+    assert followed[-1] == state.view.save_dir

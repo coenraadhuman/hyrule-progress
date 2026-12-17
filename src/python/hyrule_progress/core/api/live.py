@@ -3,15 +3,17 @@ teleporting (`goto`, this PC only): for a game whose PC port reports the positio
 
 from fastapi import APIRouter
 
-from .context import ApiError, Body, Ctx, Json
+from .context import ApiError, Body, Ctx, Json, Viewed
 
 router = APIRouter()
 
 
 @router.get('/api/live')
-async def live(c: Ctx) -> Json:
+async def live(c: Ctx, v: Viewed) -> Json:
+    """Where Link is in the game this PC shows (another device looking at the other game: nowhere)."""
     state = c.state
-    return Json(state.live.status() if state.game.live else {'live': False, 'reason': 'none'})
+    shown = v is state.view and v.game.live
+    return Json(state.live.status() if shown else {'live': False, 'reason': 'none'})
 
 
 @router.post('/api/teleport')

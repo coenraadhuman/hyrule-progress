@@ -37,7 +37,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **[Your language](docs/features/languages.md):** the app and the map in any of the game's languages, from English to
   Traditional Chinese.
 - **[Mini map](docs/features/mini-map.md)** on top of the game, and a view on your **[phone](docs/features/phone.md)**
-  or another computer (read-only, or adding markers if you allow it).
+  or another computer, of either game (read-only, or adding markers if you allow it).
 
 ### Breath of the Wild
 

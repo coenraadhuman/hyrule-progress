@@ -4,7 +4,7 @@ from fastapi import APIRouter
 
 from .. import usermarkers
 from ..prefs import keep as keep_prefs
-from .context import Body, Ctx, Json
+from .context import Body, Ctx, Json, Viewed
 
 router = APIRouter()
 
@@ -21,16 +21,16 @@ def set_prefs(c: Ctx, body: Body) -> Json:
 
 
 @router.get('/api/markers')
-def markers(c: Ctx) -> Json:
+def markers(v: Viewed) -> Json:
     """The player's own markers (https://github.com/phatnguyen-v1/botw-progress/issues/11); phones see them too."""
-    return Json({'markers': usermarkers.load(c.state.markers)})
+    return Json({'markers': usermarkers.load(v.markers)})
 
 
 @router.post('/api/markers')
-def set_markers(c: Ctx, body: Body) -> Json:
-    """The whole list, after every change on the page."""
+def set_markers(c: Ctx, v: Viewed, body: Body) -> Json:
+    """The whole list, after every change on the page (a phone's go to the game it looks at)."""
     with c.state.lock:
-        kept = usermarkers.save(c.state.markers, body.get('markers'))
+        kept = usermarkers.save(v.markers, body.get('markers'))
     return Json({'ok': True, 'markers': kept})
 
 

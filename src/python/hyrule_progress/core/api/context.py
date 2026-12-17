@@ -11,6 +11,9 @@ from fastapi.requests import HTTPConnection
 from fastapi.responses import JSONResponse
 
 from ..state import State
+from ..view import GameView
+
+GAME_COOKIE = 'hyrule_game'  # the game another device looks at (the phone view picks its own)
 
 
 class Window(Protocol):
@@ -74,6 +77,15 @@ async def _context(connection: HTTPConnection) -> Context:  # (a request or a We
 
 
 Ctx = Annotated[Context, Depends(_context)]
+
+
+async def _view(connection: HTTPConnection) -> GameView:
+    """The game a request reads: the one this PC shows, or for another device the one its cookie names."""
+    c: Context = connection.app.state.context
+    return c.state.view_for(connection.cookies.get(GAME_COOKIE)) if c.remote else c.state.view
+
+
+Viewed = Annotated[GameView, Depends(_view)]
 
 
 class ApiError(Exception):

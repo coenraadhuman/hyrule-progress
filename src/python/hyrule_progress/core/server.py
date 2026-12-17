@@ -974,11 +974,11 @@ def main(games):
             print(note)
     print(f'Data folder: {DATA}' + (' (portable)' if PORTABLE else ''))
     print(f'Game: {state.game.name}  install: {(state.install or {}).get("path")}  ready={state.ready()}')
-    if state.ready() and state.needs_game_build():
+    if state.ready() and state.view.needs_game_build():
         print('Map not built from the game files yet: updating in the background')
         state.start_upgrade()
-    elif state.ready() and state.needs_icons():
-        threading.Thread(target=state.build_icons, daemon=True).start()
+    elif state.ready() and state.view.needs_icons():
+        threading.Thread(target=state.view.build_icons, daemon=True).start()
     Ui.url, Ui.server = url, srv
     Lan.port, Lan.services = srv.port, SERVICES
     if state.cfg.get('lan') and args.host == '127.0.0.1':
@@ -1018,7 +1018,7 @@ def listen(games, args):
             continue
         saves = FolderWatch(state.changes)  # (the pages hear of a new save as the game writes it)
         state.follow_saves = saves.follow
-        saves.follow(state.save_dir)
+        saves.follow(state.view.save_dir)
         return state, srv
     print('No free port found.')
     return None

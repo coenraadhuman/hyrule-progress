@@ -90,7 +90,7 @@ def test_lists_not_built(tmp_path: Path, games: dict[str, Game], path: str, erro
 def test_lists_built(tmp_path: Path, games: dict[str, Game], path: str):
     app = make(tmp_path, games)
     app.set_up()
-    (app.state.assets / f'{path}.json').write_text('{"made": "up"}')
+    (app.state.view.assets / f'{path}.json').write_text('{"made": "up"}')
     app.state.reload()
 
     assert app.local.get(f'/data/{path}.json').json() == {'made': 'up'}

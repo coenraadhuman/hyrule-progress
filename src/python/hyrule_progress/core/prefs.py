@@ -43,7 +43,9 @@ class Kept(Protocol):
     """Where they're kept: the shown game's settings in config.json (State)."""
 
     lock: threading.Lock
-    settings: dict[str, Any]
+
+    @property
+    def settings(self) -> dict[str, Any]: ...
 
     def save(self) -> None: ...
 

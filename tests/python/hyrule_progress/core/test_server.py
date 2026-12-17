@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 
 from hyrule_progress.core.api.guard import markers_editable, post_allowed
@@ -8,7 +10,7 @@ class RecordingState(State):
     """A State without its constructor (which reads the config and the built data) that records setup, not runs it."""
 
     def __init__(self, install, ready):
-        self.install = install
+        self.view = SimpleNamespace(install=install)  # the game shown, as far as rebuilding needs it
         self.is_ready = ready
         self.started = []
 

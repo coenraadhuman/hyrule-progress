@@ -11,7 +11,8 @@ from fastapi.responses import Response
 from ..config import game_dir
 from ..paths import WEB
 from ..state import State
-from .context import ApiError, Ctx, Json
+from ..view import GameView
+from .context import ApiError, Ctx, Json, Viewed
 
 # The types of the files the page loads, fixed here instead of guessed: mimetypes asks the Windows registry,
 # which often doesn't know .webp (and Python only knows it from 3.13 on), so the map tiles were sent as
@@ -34,12 +35,12 @@ LISTS = {'quests': 'quest list not built', 'outfits': 'outfit list not built'}
 router = APIRouter()
 
 
-def asset_file(state, rel):
-    """A built file: /assets/<game id>/... (cached by the browser per game), or the shown game's /assets/..."""
+def asset_file(state, rel, view):
+    """A built file: /assets/<game id>/... (cached by the browser per game), or the viewed game's /assets/..."""
     game_id, _, rest = rel.partition('/')
     if game_id in state.games:
         return game_dir(state.data, game_id) / 'assets' / rest
-    return state.assets / rel
+    return view.assets / rel
 
 
 def static_folders(state: State) -> dict[str, Path]:
@@ -62,9 +63,8 @@ def servable(path: Path, bases: tuple[Path, ...]) -> Path | None:
     return path if '..' not in path.parts and inside and path.is_file() else None
 
 
-def _file(c: Ctx, path: Path, cache: str = FRESH) -> Response:
-    state = c.state
-    found = servable(path, (WEB, state.game.web, state.data / 'games'))
+def _file(c: Ctx, v: GameView, path: Path, cache: str = FRESH) -> Response:
+    found = servable(path, (WEB, v.game.web, c.state.data / 'games'))
     if found is None:
         raise ApiError(404, 'not found')
     kind = CONTENT_TYPES.get(found.suffix.lower()) or mimetypes.guess_type(found.name)[0] or 'application/octet-stream'
@@ -74,30 +74,30 @@ def _file(c: Ctx, path: Path, cache: str = FRESH) -> Response:
 
 
 @router.get('/data/map_data.json')
-async def map_data(c: Ctx) -> Response:
-    return _file(c, c.state.assets / 'map_data.json')
+async def map_data(c: Ctx, v: Viewed) -> Response:
+    return _file(c, v, v.assets / 'map_data.json')
 
 
 @router.get('/data/{name}.json')
-async def built_list(name: str, c: Ctx) -> Response:
+async def built_list(name: str, c: Ctx, v: Viewed) -> Response:
     if name not in LISTS:
         raise ApiError(404, 'not found')
-    if getattr(c.state.built, name) is None:
+    if getattr(v.built, name) is None:
         return Json({'error': LISTS[name]}, 404)
-    return _file(c, c.state.assets / f'{name}.json')
+    return _file(c, v, v.assets / f'{name}.json')
 
 
 @router.get('/assets/{rel:path}')
-async def built_file(rel: str, c: Ctx) -> Response:
-    return _file(c, asset_file(c.state, rel), CACHED)
+async def built_file(rel: str, c: Ctx, v: Viewed) -> Response:
+    return _file(c, v, asset_file(c.state, rel, v), CACHED)
 
 
 @router.get('/')
 @router.get('/index.html')
-async def page(c: Ctx) -> Response:
-    return _file(c, WEB / 'index.html')
+async def page(c: Ctx, v: Viewed) -> Response:
+    return _file(c, v, WEB / 'index.html')
 
 
 @router.get('/{rel:path}')
-async def page_file(rel: str, c: Ctx) -> Response:
-    return _file(c, web_file(c.state.game, rel))
+async def page_file(rel: str, c: Ctx, v: Viewed) -> Response:
+    return _file(c, v, web_file(v.game, rel))

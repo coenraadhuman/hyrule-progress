@@ -26,19 +26,23 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
 from ..state import State
-from .context import Ctx
+from ..view import GameView
+from .context import Ctx, Viewed
 
 LIVE_S = 0.25  # while the live position is watched (the game is asked as often, core/server.py LiveGame)
+OTHER_GAME_S = 5.0  # another device's game this PC doesn't show: its save folder isn't watched, so look this often
 POSITION = ('live', 'in_world', 'reason', 'x', 'y', 'z', 'heading')  # what a live message changes with
 
 router = APIRouter()
 
 
 class Watch:
-    """What one page watches, and what it was sent last."""
+    """What one page watches, and what it was sent last; `view`: the game another device looks at (None: the game
+    this PC shows, whichever it is)."""
 
-    def __init__(self, state: State):
+    def __init__(self, state: State, view: GameView | None = None):
         self.state = state
+        self.view = view
         self.slot = 'latest'
         self.live = False
         self.sent: dict[str, Any] = {}  # type: what it was sent with (compared to send only changes)
@@ -65,9 +69,18 @@ class Watch:
         if not self.live:
             self.sent.pop('live', None)  # (the page forgets where Link is: tell it again once it watches)
 
+    def _viewed(self) -> GameView:
+        return self.view or self.state.view
+
+    def _shows_link(self) -> bool:
+        """Link's position is sent for the game this PC shows, when its port reports it and the page watches it."""
+        return self.live and self._viewed() is self.state.view and self.state.game.live
+
     def interval(self) -> float | None:
         """How long to wait for a change before looking again (None: wait for one)."""
-        return LIVE_S if self.live and self.state.game.live else None
+        if self._shows_link():
+            return LIVE_S
+        return OTHER_GAME_S if self._viewed() is not self.state.view else None
 
     def changes(self) -> list[dict[str, Any]]:
         """The messages for what changed since the last call (it may read a save that changed: call off the loop)."""
@@ -76,21 +89,22 @@ class Watch:
         job = dict(state.job)
         self._send(out, 'job', job, (id(state.job), job))  # (each job is a new dict: one may end as the last did)
         self.job = state.job  # keeps the one it was sent alive, so a new one never gets its id
-        if not state.ready():
+        view = self._viewed()
+        if not view.ready():
             self._send(out, 'setup', {}, True)
             return out
         try:
             self._saves(out)
-        except (ValueError, OSError, *state.game.save_errors) as e:
+        except (ValueError, OSError, *view.game.save_errors) as e:
             self._send(out, 'error', {'error': str(e)}, str(e))
             self.sent.pop('progress', None)  # (the page shows the error instead: send the progress again once it reads)
-        if self.live and state.game.live:
+        if self._shows_link():
             position = state.live.status()
             self._send(out, 'live', position, tuple(position.get(k) for k in POSITION))
         return out
 
     def _saves(self, out: list[dict[str, Any]]) -> None:
-        saves = self.state.saves
+        saves = self._viewed().saves
         listing = saves.known_listing() or saves.listing()
         self._send(out, 'slots', listing, listing)
         progress = saves.known_progress(self.slot) or saves.progress_of(self.slot)
@@ -107,9 +121,9 @@ class Watch:
 
 
 @router.websocket('/ws')
-async def push(socket: WebSocket, c: Ctx) -> None:
+async def push(socket: WebSocket, c: Ctx, v: Viewed) -> None:
     await socket.accept()
-    watch = Watch(c.state)
+    watch = Watch(c.state, v if c.remote else None)
     watch.start(socket.query_params)
     with c.state.changes.subscribe() as changed, suppress(WebSocketDisconnect):
         await _serve(socket, watch, changed)

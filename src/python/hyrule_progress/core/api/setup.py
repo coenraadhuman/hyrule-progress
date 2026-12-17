@@ -4,13 +4,13 @@ from fastapi import APIRouter
 
 from ..i18n import ui_strings
 from ..paths import VERSION
-from .context import Body, Ctx, Json
+from .context import Body, Ctx, Json, Viewed
 
 router = APIRouter()
 
 
 @router.get('/api/setup')
-def setup(c: Ctx, scan: str = '0') -> Json:
+def setup(c: Ctx, v: Viewed, scan: str = '0') -> Json:
     state = c.state
     if not c.remote:
         return Json(state.setup_status(with_candidates=scan == '1'))
@@ -18,11 +18,11 @@ def setup(c: Ctx, scan: str = '0') -> Json:
     return Json(
         {
             'version': VERSION,
-            'ready': state.ready(),
+            'ready': v.ready(),
             'remote': True,
             'job': {'running': state.job['running']},
-            'lang': {'effective': state.effective_lang()},
-            'game': {'id': state.game.id, 'name': state.game.name, 'live': state.game.live},
+            'lang': {'effective': v.effective_lang()},
+            'game': {'id': v.game.id, 'name': v.game.name, 'live': v.game.live and v is state.view},
         }
     )
 
@@ -53,9 +53,9 @@ def rebuild(c: Ctx) -> Json:
 
 
 @router.get('/api/games')
-async def games(c: Ctx) -> Json:
-    """The games this app shows, and which are set up."""
-    return Json({'games': c.state.game_list()})
+async def games(c: Ctx, v: Viewed) -> Json:
+    """The games this app shows, which are set up, and which this page shows (a phone's own)."""
+    return Json({'games': c.state.game_list(v.game)})
 
 
 @router.post('/api/games/show')
@@ -66,9 +66,9 @@ def show_game(c: Ctx, body: Body) -> Json:
 
 
 @router.get('/api/i18n')
-def words(c: Ctx) -> Json:
+def words(v: Viewed) -> Json:
     """The page's own words, in the language of the game text."""
-    return Json(ui_strings(c.state.effective_lang(), c.state.game))
+    return Json(ui_strings(v.effective_lang(), v.game))
 
 
 @router.post('/api/lang')
