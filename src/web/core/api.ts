@@ -11,3 +11,17 @@ export const getJSON = async <T = Record<string, unknown>>(url: string): Promise
   answer<T>(await fetch(url, { cache: 'no-store' }));
 export const post = async <T = Record<string, unknown>>(url: string, body: unknown = {}): Promise<T> =>
   answer<T>(await fetch(url, { method: 'POST', headers: HEADERS, body: JSON.stringify(body) }));
+
+// What the page needs before it starts, read at once (a synchronous request: nothing can be drawn before it anyway,
+// and the app answers from this PC); `fallback` when the app doesn't answer.
+export function readNow<T>(url: string, fallback: T): T {
+  try {
+    const x = new XMLHttpRequest();
+    x.open('GET', url, false);
+    x.send();
+    if (x.status === 200) return (JSON.parse(x.responseText) as T) ?? fallback;
+  } catch {
+    // the app not answering: the page says so once it starts
+  }
+  return fallback;
+}
