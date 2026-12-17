@@ -55,8 +55,6 @@ One app means less code, fewer bugs, and every improvement reaching both games.
   maps, schematics, Addison's signs and Dragon's Tears.
 - No live position yet: Link is shown where the game last saved.
 
-More in [Features](docs/features/README.md) and [Live position, target and teleport](docs/features/live.md).
-
 ## Get started
 
 You need Savage Wind set up with your Breath of the Wild game files (game version 1.9.0, with or without the DLC),
@@ -81,7 +79,6 @@ are in `%LOCALAPPDATA%\HyruleProgress` (Linux: `~/.local/share/HyruleProgress`, 
 
 ## Documentation
 
-- [Features](docs/features/README.md): the map, quests, outfits, settings, phone view, portable mode
 - [Live position, target and teleport](docs/features/live.md)
 - [How it works](docs/how-it-works.md): what is read from which game file, and the save format
 - [Development](docs/development.md): running from source, building, releases
