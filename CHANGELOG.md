@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.4.1...1.4.2) (2026-12-17)
+
+### Bug Fixes
+
+* BotW setup no longer stops on a map actor without a place or a shop off the map ([27aa46e](https://github.com/coenraadhuman/hyrule-progress/commit/27aa46ea86ae4c2a3a1534718a411a695dd7518de80b7892e6f304c7ae93778b))
+
+### Code Refactoring
+
+* move the map position helpers into core ([d5355cc](https://github.com/coenraadhuman/hyrule-progress/commit/d5355cc16727d25c1573e7808da5edfe07878cb20382887f701d06e46226bf11))
+* one set of map position, JSON and quest text helpers for both games ([8d2dc10](https://github.com/coenraadhuman/hyrule-progress/commit/8d2dc100133e7b9fca56c55704da93eb77b0e20752e08d49336153ea7fa0e604))
+
+### Tests
+
+* pin what the BotW map, quest and outfit builds make ([cb8d7a7](https://github.com/coenraadhuman/hyrule-progress/commit/cb8d7a7428b150974f266419a08160f575b5227efeb84e1bd3ac7ac66022b8ab))
+
 ## [1.4.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.4.0...1.4.1) (2026-12-17)
 
 ### Bug Fixes
