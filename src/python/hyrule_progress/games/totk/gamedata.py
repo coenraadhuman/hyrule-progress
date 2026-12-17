@@ -14,6 +14,7 @@ class GameData:
         self.items = text.file('ActorMsg/PouchContent')
         self.npcs = text.file('ActorMsg/Npc')
         self.creatures = text.file('ActorMsg/PictureBook')
+        self.nicknames = text.file('ActorMsg/Nickname')
         game_data = gamefiles.byml(rf.read(rf.newest('GameData/GameDataList.Product.', '.byml.zs')))['Data']
         self.flags = {x['Hash'] for x in game_data.get('Bool') or []}
         pouch = gamefiles.byml(rf.read(rf.newest('RSDB/PouchActorInfo.', '.byml.zs')))
@@ -26,10 +27,20 @@ class GameData:
 
     def item_name(self, actor):
         """In-game name of a chest's content: 'Royal Guard Cap', 'Diamond', 'Arrow x 5', ... ('' when it has none)."""
-        parts = actor.split('_')
-        while parts:
-            name = self.items.get('_'.join(parts) + '_Name')
-            if name:
-                return name
-            parts.pop()
-        return ''
+        return _name(self.items, actor)
+
+    def creature_name(self, actor):
+        """The Compendium's name of a creature: 'Hinox', 'Stone Talus', ... ('' when it has none)."""
+        return _name(self.creatures, actor)
+
+
+def _name(text, actor):
+    """An actor's <actor>_Name label, or that of the actor it is a variant of (Enemy_Giant_Junior_KeyCrystal: a
+    Enemy_Giant_Junior); '' when there is none."""
+    parts = actor.split('_')
+    while parts:
+        name = text.get('_'.join(parts) + '_Name')
+        if name:
+            return name
+        parts.pop()
+    return ''

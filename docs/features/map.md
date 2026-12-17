@@ -20,6 +20,10 @@ saves.
 goal, dive into the lily pads, follow the flower trail, and so on) for 889 of the 900 seeds, worked out from the
 game's placement data. Races, flower trails and the loop a moving light flies draw their path on the map.
 
+**Bosses:** a boss's popup gives its name (Hinox, Stone Talus, Flux Construct II...) and, for a Hinox, the weapons
+on its necklace, which it drops when it falls. In Tears of the Kingdom it also shows the title its health bar has,
+such as the place it guards.
+
 **Place names** show as you zoom in (towns and Divine Beasts first, then stables, towers and shrines, then smaller
 places), with the game map's own names for regions, lakes, mountains and forests. They hide where they would
 overlap, and can be turned off in the legend.

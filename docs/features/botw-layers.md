@@ -13,5 +13,5 @@ The Stables, Tech Labs, Malanya, Goddess Statues and cooking pots are in both ga
 ![Farosh at Lake Hylia, opened from the list of what shares its spot: where it rises, the parts it drops, and its route around the lake](../screenshots/dragons.webp)
 
 **Popup hints:** how a chest is hidden (buried, behind a cracked wall, frozen in ice, in an enemy camp...), what
-keeps a shrine hidden or sealed (which quest, ice), and which weapons hang on a Hinox's necklace, all worked out from
-the game files.
+keeps a shrine hidden or sealed (which quest, ice), all worked out from the game files. A Hinox's necklace is in
+both games: see [the map](map.md).

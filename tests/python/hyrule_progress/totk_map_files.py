@@ -55,6 +55,7 @@ NAMES = {
 }
 BOOL_FLAGS = [
     'IsDefeatBossEnemy.40',
+    'IsDefeatBossEnemy.46',
     'IsGetCaveMasterMedal.Zora_Waterworks',
     'IsVisitLocation.DemonStatue_01',
     'IsVisitLocation.DemonStatue_02',
@@ -83,7 +84,23 @@ ACTORS = [
     placed('KorokCarry_Destination', 22, [1800, 0, 0]),
     placed('KorokCarryPassenger_Pair', 23, [1900, 0, 0]),  # no partner
     # bosses, Lynels and other enemies
-    placed('Enemy_Giant_Junior', 40, [2000, 0, 0]),
+    # (a Hinox's necklace: the weapons it drops; its health bar's title: Nickname)
+    placed(
+        'Enemy_Giant_Junior',
+        40,
+        [2000, 0, 0],
+        DAC_ElementActorName_0='Weapon_Sword_112',
+        DAC_ElementActorName_1='Weapon_Bow_002',
+        DAC_ElementActorName_2='Weapon_Unnamed',
+        Life_BossLifeGaugeSubtitle='Ground_091',
+    ),
+    placed(
+        'Enemy_Giant_Junior_KeyCrystal',
+        46,
+        [2600, 0, 0],
+        DAC_ElementActorName_0='FldObj_KeyCrystal',
+        Life_BossLifeGaugeSubtitle='Ground_999',
+    ),
     placed('Enemy_Golem_Junior', 41, [2100, 0, 0]),  # no defeat flag: not tracked
     placed('Enemy_Bokoblin_Junior', 42, [2200, 0, 0]),
     placed('Enemy_Lynel_Senior', 43, [2300, 0, 0]),
@@ -131,9 +148,15 @@ def map_romfs(folder: Path) -> Path:
     text = {
         'LocationMsg/Location': NAMES,
         'ActorMsg/AutoBuilderDraft': {'Obj_AutoBuilderDraft_00_Name': 'Schema Stone: Hover'},
-        'ActorMsg/PouchContent': {'Armor_001_Head_Name': 'Hylian Hood', 'Item_Ore_A_Name': 'Diamond'},
+        'ActorMsg/PouchContent': {
+            'Armor_001_Head_Name': 'Hylian Hood',
+            'Item_Ore_A_Name': 'Diamond',
+            'Weapon_Sword_112_Name': 'Rusty Sword',
+            'Weapon_Bow_002_Name': 'Wooden Bow',
+        },
+        'ActorMsg/Nickname': {'Ground_091': 'North Spring'},
         'ActorMsg/Npc': {'Npc_DressFairy_01_Name': 'Great Fairy Kaysa', 'HorseGod001_Name': 'Malanya'},
-        'ActorMsg/PictureBook': {'Enemy_Lynel_Senior_Name': 'White-Maned Lynel'},
+        'ActorMsg/PictureBook': {'Enemy_Lynel_Senior_Name': 'White-Maned Lynel', 'Enemy_Giant_Junior_Name': 'Hinox'},
     }
     files = {
         'Mals/USen.Product.110.sarc.zs': messages(text),

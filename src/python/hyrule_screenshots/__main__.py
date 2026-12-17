@@ -18,7 +18,7 @@ from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, op
 
 SHOT_LANGUAGE = 'TWzh'  # the language shot: Traditional Chinese, the one players asked for
 SEARCH_FOR = 'Tower'  # the app's own word for a kind of place, typed into the search box
-SERVICES = ('goddess_statue', 'cooking_pot')  # the legend's Services rows, by their icon
+SERVICES = ('goddess_statue', 'cooking_pot')  # the legend's Services rows, by their icon (and category key)
 MARKER_TITLE = 'Farm spot: swift carrots'
 MARKER_NOTE = 'A field of them by the stable.'
 # Your own markers already on the map in the marker shot: made up, at these offsets from Link (map pixels).
@@ -118,17 +118,19 @@ def totk(page: Page, out: Path) -> None:
         popup_on(page, key, 1, layer)
         save(page, out, f'totk_{layer}')
     page.locator('#layers button[data-layer=surface]').click()
-    services(page, out)
+    layer_shot(page, out, SERVICES, 'stables_services')
+    layer_shot(page, out, ('hinox',), 'totk_bosses')
     tabs(page, out, 'totk_')
 
 
-def services(page: Page, out: Path) -> None:
-    """The Services layers turned on in the legend (they start off), the nearest Goddess Statue's popup open."""
-    toggle_rows(page, SERVICES)
-    popup_on(page, 'goddess_statue', 3)
-    save(page, out, 'stables_services')
+def layer_shot(page: Page, out: Path, icons: tuple[str, ...], name: str) -> None:
+    """Layers that start off turned on in the legend, the popup of the first one's nearest to Link open; off again
+    after."""
+    toggle_rows(page, icons)
+    popup_on(page, icons[0], 3)
+    save(page, out, name)
     page.evaluate('hyrule.closePopup()')
-    toggle_rows(page, SERVICES)
+    toggle_rows(page, icons)
 
 
 def toggle_rows(page: Page, icons: tuple[str, ...]) -> None:

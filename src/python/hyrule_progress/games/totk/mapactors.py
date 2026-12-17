@@ -7,6 +7,7 @@ import re
 from ...core.services import Service
 from ...core.spots import pos
 from . import gamefiles
+from .bosses import BOSSES, details
 from .gamehash import mmh3
 from .koroks import KOROK_ACTORS, Puzzles
 from .landmarks import MARKER_PLACES, Landmarks
@@ -16,14 +17,6 @@ PLACEMENT = re.compile(
     r'([A-J]-\d_(Static|Dynamic)|Sky/.*|Cave/.*|DeepHole/.*|LargeDungeon/.*|Castle/.*)\.bcett\.byml\.zs$'
 )
 SHOP_ACTORS = ('Npc_', 'TwnObj_DemonStatue', 'FldObj_AmosStatue')  # who may sell armor
-BOSSES = {
-    'Giant': 'hinoxes',
-    'Golem': 'taluses',
-    'Sandworm': 'moldugas',
-    'Zonau': 'flux_constructs',
-    'Mogurudo': 'froxes',
-    'Drake': 'gleeoks',
-}
 SIGNPOST = 'Npc_CraftSignboard001'
 FAIRY = re.compile(r'Npc_DressFairy_\d\d$')
 HORSE_GOD = re.compile(r'HorseGod\d+$')  # Malanya (not HorseGodTextNPC, the stables' signs that tell of her)
@@ -129,11 +122,12 @@ class Placement:
         self.data['lynels'].append({'display_name': name, 'position': pos(t), 'actor': g})
         return True
 
-    def _boss(self, g, h, t, _a):
+    def _boss(self, g, h, t, a):
         kind, flag = g.split('_')[1], mmh3(f'IsDefeatBossEnemy.{h}')
         if kind not in BOSSES or flag not in self.game.flags:
             return False
-        self.data[BOSSES[kind]].append({'completion_hash': flag, 'position': pos(t), 'actor': g})
+        boss = {'completion_hash': flag, 'position': pos(t), 'actor': g}
+        self.data[BOSSES[kind]].append(boss | details(self.game, g, _dynamic(a)))
         return True
 
     def _horse_god(self, g, _h, t, _a):

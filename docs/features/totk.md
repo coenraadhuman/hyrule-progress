@@ -11,5 +11,10 @@ has three levels, **Sky**, **Surface** and **Depths**: the buttons above the map
 
 ![The Depths, with a lightroot's popup](../screenshots/totk_depths.webp)
 
+The bosses' popups give each one's name, the title its health bar shows and, for a Hinox, the weapons on its
+necklace.
+
+![A Hinox's popup: its name, the place its health bar names, and the three weapons on its necklace](../screenshots/totk_bosses.webp)
+
 Showing a quest or an outfit's spots on the map switches to the layer they are on. There is no live position for
 Tears of the Kingdom yet: Link is shown where the game last saved.

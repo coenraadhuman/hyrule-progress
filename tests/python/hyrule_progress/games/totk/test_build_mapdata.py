@@ -81,8 +81,22 @@ def test_koroks_with_their_puzzle_and_route(romfs: Path, tmp_path: Path):
 def test_bosses_lynels_and_signposts(romfs: Path, tmp_path: Path):
     data, _, _ = built(romfs, tmp_path)
 
-    assert data['hinoxes'] == [{'completion_hash': mmh3('IsDefeatBossEnemy.40'), 'position': pos(2000),
-                                'actor': 'Enemy_Giant_Junior'}]  # fmt: skip
+    assert data['hinoxes'] == [
+        {
+            'completion_hash': mmh3('IsDefeatBossEnemy.40'),
+            'position': pos(2000),
+            'actor': 'Enemy_Giant_Junior',
+            'display_name': 'Hinox',
+            'subtitle': 'North Spring',
+            'necklace': ['Rusty Sword', 'Wooden Bow'],
+        },
+        {
+            'completion_hash': mmh3('IsDefeatBossEnemy.46'),
+            'position': pos(2600),
+            'actor': 'Enemy_Giant_Junior_KeyCrystal',
+            'display_name': 'Hinox',
+        },
+    ]
     assert data['taluses'] == []
     assert [(o['display_name'], o['actor']) for o in data['lynels']] == [
         ('White-Maned Lynel', 'Enemy_Lynel_Senior'),

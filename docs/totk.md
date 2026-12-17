@@ -41,7 +41,7 @@ The project's rule is that nothing taken from the game is in the repository (see
 over hard-coded and must be read from the game files instead, so they come out in the player's language:
 
 - `landmarks.py`: `SCHEMA_SITES` (which place gives which schema stone).
-- `mapactors.py`: `BOSSES` (actor name parts to categories: fine as *how to find things*, but check them).
+- `bosses.py`: `BOSSES` (actor name parts to categories: fine as *how to find things*, but check them).
 - `koroks.py`: the English Korok puzzle names in `HIDE_TYPES`.
 - `outfitnames.py`: the English set names in `SETS`, the sets of pieces without a series name in `GROUPS`, and
   the English effect names in `EFFECTS`.
