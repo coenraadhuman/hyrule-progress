@@ -9,12 +9,12 @@ adventure log text of each step, quest giver and region names). Needs: pip insta
 import argparse
 import itertools
 import os
-import re
 import sys
 from collections import Counter
 from pathlib import Path
 
 from ...core import jsonfile
+from ...core.gametext import tidy
 from . import gamefiles
 from .gamefiles import basename
 from .gamehash import mmh3
@@ -56,10 +56,6 @@ def _unique(items):
         if i not in out:
             out.append(i)
     return out
-
-
-def tidy(text):
-    return re.sub(r'\n{3,}', '\n\n', text.replace('\r', '')).strip()
 
 
 def steps(row, info):

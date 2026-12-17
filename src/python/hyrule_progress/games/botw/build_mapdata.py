@@ -11,7 +11,6 @@ Each object carries the CRC32 of the save flag that says it's done (`completion_
 
 import argparse
 import collections
-import json
 import re
 import sys
 import time
@@ -19,6 +18,8 @@ import zlib
 from pathlib import Path
 from typing import Any
 
+from ...core import jsonfile
+from ...core.spots import dist, pos
 from . import gamefiles
 from .paths import ASSETS
 
@@ -32,14 +33,6 @@ BOSSES = (('Enemy_Giant', 'hinoxes'), ('Enemy_Golem', 'taluses'), ('Enemy_Sandwo
 
 def crc(name):
     return zlib.crc32(name.encode('utf-8'))
-
-
-def pos(t):
-    if isinstance(t, dict):
-        x, y, z = t['X'], t['Y'], t['Z']
-    else:
-        x, y, z = t[0], t[1], t[2]
-    return {'x': round(x, 2), 'y': round(y, 2), 'z': round(z, 2)}
 
 
 def messages(rf, lang):
@@ -161,10 +154,6 @@ def base(name):
     return re.sub(r'_\d+$', '', name or '')
 
 
-def _dist(a, b):
-    return sum((a[i] - b[i]) ** 2 for i in range(3)) ** 0.5
-
-
 def rail_points(rail, per=8):
     """Points along a rail: straight from point to point, or `per` points along each curve of a Bezier rail (each
     point's two ControlPoints are relative to it: [0] towards the previous point, [1] towards the next). A closed rail
@@ -237,7 +226,7 @@ class KorokPuzzles:
         for i in range(int(t[0] // 50) - 1, int(t[0] // 50) + 2):
             for j in range(int(t[2] // 50) - 1, int(t[2] // 50) + 2):
                 for o in self.grid.get((i, j), ()):
-                    if o['UnitConfigName'].startswith(prefix) and _dist(o['Translate'], t) < r:
+                    if o['UnitConfigName'].startswith(prefix) and dist(o['Translate'], t) < r:
                         return True
         return False
 
@@ -464,7 +453,7 @@ def services(objs, nearest_place):
         for prefix, key, same in SERVICES:  # (a prefix ending in _ takes every variant: TwnObj_GoddesStatue_A_02, ...)
             if t is None or not (u == prefix or (prefix.endswith('_') and u.startswith(prefix))):
                 continue
-            if any(_dist(t, q['_t']) < same for q in out[key]):
+            if any(dist(t, q['_t']) < same for q in out[key]):
                 break
             out[key].append({'_t': t, 'position': pos(t)})
             break
@@ -519,7 +508,7 @@ def dragon_drops(rf, actor):
 def dragon_starts(routes):
     """Where a dragon's route begins: each piece's start that no other piece ends at. A route without one (Naydra
     circles Mount Lanayru) begins at its highest point, the spring on the top."""
-    starts = [r[0] for r in routes if not any(_dist(r[0], o[-1]) < SAME_POINT for o in routes if o is not r)]
+    starts = [r[0] for r in routes if not any(dist(r[0], o[-1]) < SAME_POINT for o in routes if o is not r)]
     return starts or [max((p for r in routes for p in r), key=lambda p: p[1])]
 
 
@@ -796,18 +785,10 @@ def build(extracted, out=OUT, lang='USen', log=print):
     data['memories'] = memories(rf, objs, text, flags, Path(out).parent / 'memories')
     data['region_names'] = region_names(rf, places)  # text on the map, not markers: nothing to track
     data['meta'] = {'lang': lang, 'built': int(time.time())}  # (built: a new URL for the memory photos after a rebuild)
-    write(data, out)
+    jsonfile.write(out, data)
     summary = ', '.join(f'{k} {len(v)}' for k, v in data.items() if k != 'meta')
     log(f'map data: {summary}')
     return data
-
-
-def write(data, out):
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix('.part')
-    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-    tmp.replace(out)
 
 
 def main():

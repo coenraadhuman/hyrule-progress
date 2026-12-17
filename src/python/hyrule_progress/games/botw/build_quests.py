@@ -9,11 +9,13 @@ region names from Pack/Bootup_<lang>.pack.
 """
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
 
+from ...core import jsonfile
+from ...core.gametext import tidy
+from ...core.spots import point
 from . import gamefiles
 from .build_mapdata import Text, crc, game_flags, messages, placed_actors, static_doc
 from .paths import ASSETS
@@ -23,16 +25,12 @@ CATEGORY = {'Main': 'main', 'Sub': 'shrine', 'Mini': 'side_quest'}
 ORDER = {'main': 0, 'side_quest': 1, 'shrine': 2}
 
 
-def tidy(s):
-    return re.sub(r'\n{3,}', '\n\n', (s or '').replace('\r', '')).strip()
-
-
 def points(step):
     out = []
     for a in step.get('IndicatorActors') or []:
         loc = a.get('Location')
         if isinstance(loc, dict):
-            p = [round(loc['X'], 1), round(loc.get('Y', 0), 1), round(loc['Z'], 1)]
+            p = point(loc)
             if p not in out and (p[0], p[2]) != (0, 0):
                 out.append(p)
     return out
@@ -53,9 +51,9 @@ def goal_finder(objs, static):
         f = (o.get('!Parameters') or {}).get('SaveFlag')
         t = o.get('Translate')
         if f and t is not None and t[1] != 0:  # (logic parked at height 0, outside the world, is no place to go)
-            setters.setdefault(f, []).append([round(t[0], 1), round(t[1], 1), round(t[2], 1)])
+            setters.setdefault(f, []).append(point(t))
     shrines = {
-        m['MessageID']: [round(m['Translate'][k], 1) for k in ('X', 'Y', 'Z')]
+        m['MessageID']: point(m['Translate'])
         for m in static.get('LocationMarker', [])
         if m.get('Icon') == 'Dungeon' and m.get('MessageID')
     }
@@ -90,7 +88,7 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
         u = o['UnitConfigName']
         if u.startswith('Npc_') and 'Translate' in o:
             t = o['Translate']
-            where.setdefault(u, []).append([round(t[0], 1), round(t[1], 1), round(t[2], 1)])
+            where.setdefault(u, []).append(point(t))
 
     quests = []
     for i, q in enumerate(pack):
@@ -143,13 +141,7 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
             }
         )
     quests.sort(key=lambda x: (ORDER.get(x['category'], 9), x['sort']))
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix('.part')
-    tmp.write_text(
-        json.dumps({'lang': lang, 'quests': quests}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8'
-    )
-    tmp.replace(out)
+    jsonfile.write(out, {'lang': lang, 'quests': quests})
     by = {}
     for x in quests:
         by[x['category']] = by.get(x['category'], 0) + 1

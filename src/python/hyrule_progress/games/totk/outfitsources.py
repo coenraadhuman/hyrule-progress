@@ -5,6 +5,7 @@ import re
 import struct
 from typing import NamedTuple
 
+from ...core.spots import point
 from . import gamefiles
 from .gamefiles import basename
 from .mapactors import SHOP_ACTORS
@@ -25,11 +26,6 @@ class Goods(NamedTuple):
     later: bool
     price_offset: int
     currency: str
-
-
-def p3(t):
-    t = t if isinstance(t, (list, tuple)) else [t['x'], t['y'], t['z']]
-    return [round(t[0], 1), round(t[1], 1), round(t[2], 1)]
 
 
 def shop_lists(rf, log):
@@ -73,7 +69,7 @@ class Places:
         names = text.merged('LocationMsg/Location', 'LocationMsg/Dungeon')
         self.towns = [town for field in ('MainField', 'MinusField') for town in _towns(rf, field, names)]
         self.markers = [
-            (o['display_name'], p3(o['position']))
+            (o['display_name'], point(o['position']))
             for k in MARKER_KINDS
             for o in map_data.get(k, [])
             if o.get('display_name')
@@ -92,7 +88,7 @@ def _towns(rf, field, names):
     for entry in (e for cat in TOWN_CATEGORIES for e in area.get(cat) or []):
         name = names.get(basename(entry['LocationName']))
         if entry.get('Trans') and name:
-            yield name, p3(entry['Trans'][0])
+            yield name, point(entry['Trans'][0])
 
 
 def _d2(mark, pt):
@@ -127,16 +123,16 @@ class Sources:
         with every statue on the map."""
         statues = {a: shops[a] for a in shops if not a.startswith('Npc_')}
         for actor in (a for a in shops if a not in statues):
-            points = [p3(t) for t in placed.get(actor, [])[:4]]
+            points = [point(t) for t in placed.get(actor, [])[:4]]
             where = ' · '.join(dict.fromkeys(w for w in map(self.places.shop, points) if w))
             self._sell(self._shopkeeper(actor), where, points, shops[actor])
-        points = [p3(t) for a in statues for t in placed.get(a, [])[:1]]
+        points = [point(t) for a in statues for t in placed.get(a, [])[:1]]
         self._sell('Bargainer Statue', '', points, _first_of_each(statues.values()))
 
     def add_chests(self, map_data):
         """Treasure chests with armor inside (sky, surface, caves and the Depths)."""
         for chest in (o for o in map_data.get('armor_chests', []) if o.get('drop')):
-            pt = p3(chest['position'])
+            pt = point(chest['position'])
             self.add(chest['drop'], {'type': 'chest', 'place': self.places.near(pt), 'points': [pt]})
 
     def sort(self):

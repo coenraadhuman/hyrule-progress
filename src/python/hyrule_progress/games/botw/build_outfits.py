@@ -14,13 +14,14 @@ The save has an IsGet_<actor> flag per piece and level, and the inventory (Porch
 """
 
 import argparse
-import json
 import re
 import sys
 import time
 import unicodedata
 from pathlib import Path
 
+from ...core import jsonfile
+from ...core.spots import point
 from . import gamefiles
 from .build_mapdata import Text, crc, game_flags, messages, placed_actors, static_doc
 from .paths import ASSETS
@@ -142,11 +143,6 @@ DLC2_HELM = "The Champions' Ballad (DLC pack 2): reward for that Divine Beast's 
 def clean(s):
     """Game text without control and private-use characters (icons, ruby tags)."""
     return ''.join(c for c in (s or '') if unicodedata.category(c) not in ('Cc', 'Co', 'Cs')).strip()
-
-
-def p3(t):
-    t = t if isinstance(t, (list, tuple)) else [t['X'], t['Y'], t['Z']]
-    return [round(t[0], 1), round(t[1], 1), round(t[2], 1)]
 
 
 def effect_label(kind):
@@ -274,7 +270,7 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
         mid = m.get('MessageID')
         if not mid or 'Translate' not in m:
             continue
-        pt = p3(m['Translate'])
+        pt = point(m['Translate'])
         if m.get('Icon') == 'Dungeon':
             shrine_pos.setdefault(mid, pt)
         elif places.get(mid):
@@ -345,7 +341,7 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
     for o in objs:
         u = o['UnitConfigName']
         if u.lower().startswith('npc_') and 'Translate' in o:
-            npc_at.setdefault(u.lower(), []).append(p3(o['Translate']))
+            npc_at.setdefault(u.lower(), []).append(point(o['Translate']))
 
     def shop(actor, item, rebuy=False, adjust=0, points=None):
         # a second copy of a shopkeeper for later in the game (Npc_oasis050_2: Rhondson in Tarrey Town) has no
@@ -392,14 +388,14 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
             shop(
                 keeper['UnitConfigName'],
                 item,
-                points=npc_at.get(keeper['UnitConfigName'].lower(), [])[:3] or [p3(o['Translate'])],
+                points=npc_at.get(keeper['UnitConfigName'].lower(), [])[:3] or [point(o['Translate'])],
             )
 
     # ---- treasure chests: on the map (DLC ones included) and inside shrines
     for o in objs:
         drop = (o.get('!Parameters') or {}).get('DropActor') or ''
         if o['UnitConfigName'].startswith('TBox_') and drop.startswith('Armor_') and 'Translate' in o:
-            pt = p3(o['Translate'])
+            pt = point(o['Translate'])
             add(drop, {'type': 'chest', 'place': place(pt), 'points': [pt]})
     for did, drop in shrine_chests(rf):
         pt = shrine_pos.get(did)
@@ -442,11 +438,7 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
         'built': int(time.time()),
         'sets': [{'name': k, 'pieces': v} for k, v in sorted(sets.items(), key=lambda kv: kv[1][0]['sort'])],
     }
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix('.part')
-    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-    tmp.replace(out)
+    jsonfile.write(out, data)
     nosrc = [p['name'] for p in pieces if not p['sources']]
     log(f'outfits: {len(pieces)} pieces in {len(sets)} sets; no source for {len(nosrc)}: {", ".join(nosrc)}')
     return data
