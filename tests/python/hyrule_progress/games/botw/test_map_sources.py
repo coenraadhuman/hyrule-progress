@@ -1,0 +1,93 @@
+"""Where the map build finds its files when they differ: the text in another language, the DLC's Static.smubin,
+files the game files don't have, and the command line. Made-up files."""
+
+import sys
+from pathlib import Path
+
+import botw_world as world
+import pytest
+from botw_map_files import FLAGS, SECTION_B2, STATIC, map_files, section
+from botw_romfs import game_data, message_pack
+from game_files import byml, sarc
+
+from hyrule_progress.games.botw import build_mapdata
+
+
+def build(extracted: Path, tmp_path: Path, lang: str = 'USen') -> dict:
+    return build_mapdata.build(extracted, tmp_path / 'assets' / 'map_data.json', lang, log=lambda m: None)
+
+
+def test_text_in_english_when_the_language_is_missing(tmp_path: Path):
+    texts = message_pack({'StaticMsg/LocationMarker': {'Tower01': 'Tower One'}})
+    extracted = map_files(tmp_path / 'extracted', {'romfs/Pack/Bootup_USen.pack': texts})
+
+    data = build(extracted, tmp_path, 'JPja')
+
+    assert data['meta']['lang'] == 'USen'
+    assert [s['display_name'] for s in data['shrines']][:2] == ['Dungeon000', 'Dungeon001']
+    assert data['towers'][0]['display_name'] == 'Tower One'
+
+
+def test_no_text_at_all_is_an_error(tmp_path: Path):
+    extracted = map_files(tmp_path / 'extracted', {'romfs/Pack/Bootup_USen.pack': b''})
+
+    with pytest.raises(FileNotFoundError, match='Bootup_<language>'):
+        build(extracted, tmp_path)
+
+
+def test_the_dlc_copy_of_static_smubin_wins(tmp_path: Path):
+    dlc = {'LocationMarker': [m for m in STATIC['LocationMarker'] if m.get('Icon') == 'Tower']}
+    extracted = map_files(tmp_path / 'extracted', {'aoc1/Map/MainField/Static.smubin': byml(dlc)})
+
+    data = build(extracted, tmp_path)
+
+    assert (len(data['shrines']), len(data['towers']), data['koroks']) == (0, 1, [])
+
+
+def test_no_region_names_without_their_file(tmp_path: Path):
+    boot = sarc({'GameData/gamedata.ssarc': game_data(FLAGS, []), 'Map/MainField/Static.smubin': byml(STATIC)})
+    extracted = map_files(tmp_path / 'extracted', {'romfs/Pack/Bootup.pack': boot})
+
+    assert build(extracted, tmp_path)['region_names'] == []
+
+
+def test_the_fountains_before_any_great_fairy_is_restored_are_left_out(tmp_path: Path):
+    objs = [o for o in SECTION_B2 if not o['UnitConfigName'].startswith('Npc_DressFairy')]
+    pack = sarc({'Map/MainField/B-2/B-2_Static.smubin': section(objs)})
+    extracted = map_files(tmp_path / 'extracted', {'aoc1/Pack/AocMainField.pack': pack})
+
+    data = build(extracted, tmp_path)
+
+    # (the build lists each GreatFairyBeforeRevival, but without a save flag, and drops what has none)
+    assert data['great_fairies'] == []
+
+
+def test_a_dragon_without_its_drop_table_and_with_two_routes(tmp_path: Path):
+    far = [[9000.0, 100.0, 9000.0], [9100.0, 100.0, 9000.0]]
+    rails = [*world.RAILS, world.rail(504, 'Dragon_Farosh_Route_C', *far)]
+    files = {
+        'romfs/Actor/Pack/Enemy_Dragon_Farosh.sbactorpack': b'',
+        'romfs/Map/MainField/C-3/C-3_Dynamic.smubin': section(world.DRAGONS, rails),
+    }
+    extracted = map_files(tmp_path / 'extracted', files)
+
+    dragons = build(extracted, tmp_path)['dragons']
+
+    assert [(d['drops'], d['position']['x'], 'route' in d) for d in dragons] == [([], 5000, True), ([], 9000, False)]
+
+
+def test_the_command_line_builds_into_the_folder_given(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    extracted = map_files(tmp_path / 'extracted')
+    out = tmp_path / 'out' / 'map_data.json'
+    monkeypatch.setattr(sys, 'argv', ['build_mapdata', '--extracted', str(extracted), '--out', str(out)])
+
+    build_mapdata.main()
+
+    assert out.is_file()
+
+
+def test_the_command_line_wants_an_extracted_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(sys, 'argv', ['build_mapdata', '--extracted', str(tmp_path)])
+
+    with pytest.raises(SystemExit, match='no romfs inside'):
+        build_mapdata.main()
