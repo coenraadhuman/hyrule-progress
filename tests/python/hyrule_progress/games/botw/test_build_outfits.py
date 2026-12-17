@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from botw_map_files import map_files
+from botw_outfit_files import shop, shrine
 from botw_romfs import crc
 
 from hyrule_progress.games.botw import build_outfits
@@ -117,6 +119,23 @@ def test_inventory_icons_written_when_they_can_be_read(extracted: Path, tmp_path
     assert [k for k, p in pieces(data).items() if p.get('icon')] == ['Armor_001_Upper', 'Armor_200_Head']
     assert 'outfits: no icon for Armor_116_Upper: IndexError: list index out of range' in lines
     assert all('iconActor' not in p for p in pieces(data).values())
+
+
+def test_a_source_not_on_the_map_has_no_points(tmp_path: Path):
+    files = {
+        'romfs/Actor/Pack/Npc_oasis050_3.sbactorpack': shop('Npc_oasis050_3', [('Armor_175_Lower', False, 0)]),
+        'aoc1/Pack/Dungeon998.pack': shrine('Dungeon998', 'Armor_175_Lower'),
+    }
+    extracted = map_files(tmp_path / 'extracted', files)
+
+    data, _ = built(extracted, tmp_path)
+
+    sources = [(s['type'], s.get('who'), s['place'], s['points']) for s in pieces(data)['Armor_175_Lower']['sources']]
+    assert sources == [
+        ('shrine', None, 'Dungeon998', []),
+        ('shop', 'Rhondson', '', []),
+        ('shop', 'Traveller', 'Dueling Peaks Stable', [[3900, 0, 3900]]),
+    ]
 
 
 def test_takes_the_placed_actors_it_is_given(extracted: Path, tmp_path: Path):

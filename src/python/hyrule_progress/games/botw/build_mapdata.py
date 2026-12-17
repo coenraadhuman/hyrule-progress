@@ -529,8 +529,9 @@ def dragons(rf, objs, rails, actor_name, nearest_place):
     # under the cliffs around it)
     grid = collections.defaultdict(list)
     for o in objs:
-        t = o['Translate']
-        grid[int(t[0] // 64), int(t[2] // 64)].append(t)
+        t = o.get('Translate')
+        if t is not None:
+            grid[int(t[0] // 64), int(t[2] // 64)].append(t)
 
     def ground(t):
         near = [
@@ -774,11 +775,6 @@ def build(extracted, out=OUT, lang='USen', log=print):
                 entry['display_name'] = actor_name(drop) or drop
                 entry['drop'] = drop
             data[key].append(entry)
-    # the Great Fairy fountains before restoring: GreatFairyBeforeRevival stands where the fairy will be
-    if not data['great_fairies']:
-        for o in objs:
-            if o['UnitConfigName'] == 'GreatFairyBeforeRevival':
-                data['great_fairies'].append({'display_name': 'Great Fairy', 'position': pos(o['Translate'])})
 
     data['zora_monuments'].sort(key=lambda o: o['number'])
     data: dict[str, Any] = {

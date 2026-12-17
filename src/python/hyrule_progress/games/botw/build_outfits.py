@@ -190,6 +190,13 @@ def write_icons(rf, pieces, out_dir, log):
     log(f'outfits: {n} icons -> {out_dir}')
 
 
+def source_key(src):
+    """What makes two sources of a piece the same: kind, who, where and the first point (a shop or shrine not on
+    the map has none)."""
+    first = (src.get('points') or [[]])[0]
+    return src['type'], src.get('who'), src.get('place'), tuple(first)
+
+
 def shop_lists(rf, log):
     """{shop actor: [(item, look_get_flag, adjust_price), ...]} from every NPC's .bshop."""
     out = {}
@@ -330,8 +337,7 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
         p = by_actor.get(actor)
         if p is None:
             return
-        key = (src['type'], src.get('who'), src.get('place'), tuple(src.get('points', [[]])[0]))
-        if all((s['type'], s.get('who'), s.get('place'), tuple(s.get('points', [[]])[0])) != key for s in p['sources']):
+        if all(source_key(s) != source_key(src) for s in p['sources']):
             p['sources'].append(src)
 
     # ---- shops: shopkeepers' lists and the mannequins on display

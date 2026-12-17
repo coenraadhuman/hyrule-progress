@@ -51,15 +51,31 @@ def test_no_region_names_without_their_file(tmp_path: Path):
     assert build(extracted, tmp_path)['region_names'] == []
 
 
-def test_the_fountains_before_any_great_fairy_is_restored_are_left_out(tmp_path: Path):
+def test_no_great_fairy_fountain_without_its_fairy(tmp_path: Path):
     objs = [o for o in SECTION_B2 if not o['UnitConfigName'].startswith('Npc_DressFairy')]
     pack = sarc({'Map/MainField/B-2/B-2_Static.smubin': section(objs)})
     extracted = map_files(tmp_path / 'extracted', {'aoc1/Pack/AocMainField.pack': pack})
 
     data = build(extracted, tmp_path)
 
-    # (the build lists each GreatFairyBeforeRevival, but without a save flag, and drops what has none)
+    # (GreatFairyBeforeRevival says nothing of which fairy it is: no save flag to track it by)
     assert data['great_fairies'] == []
+
+
+def test_an_actor_without_a_place_is_left_out(tmp_path: Path):
+    nowhere = world.actor('TBox_Field_Wood', 32, None, DropActor='Item_Fruit_A')  # (a flag of its own: a chest)
+    pack = sarc({'Map/MainField/B-2/B-2_Static.smubin': section([*SECTION_B2, nowhere])})
+    extracted = map_files(tmp_path / 'extracted', {'aoc1/Pack/AocMainField.pack': pack})
+
+    data = build(extracted, tmp_path)
+
+    assert [o.get('drop') for o in data['treasure_chests']] == [
+        'Item_Fruit_A',
+        'Item_Unnamed',
+        None,
+        'Obj_AncientArrow_A_01',
+    ]
+    assert [d['actor'] for d in data['dragons']] == ['Enemy_Dragon_Farosh']
 
 
 def test_a_dragon_without_its_drop_table_and_with_two_routes(tmp_path: Path):
