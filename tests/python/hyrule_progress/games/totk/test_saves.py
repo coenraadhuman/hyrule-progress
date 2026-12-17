@@ -9,9 +9,10 @@ from totk_saves import VERSION_ID, names, numbers, progress_sav, vector
 
 from hyrule_progress.core.game import Assets
 from hyrule_progress.games.totk import savefile
+from hyrule_progress.games.totk.completion import STATUS_CLEAR, STATUS_ENTER, STATUS_OPEN
 from hyrule_progress.games.totk.game import TotK
 from hyrule_progress.games.totk.gamehash import mmh3
-from hyrule_progress.games.totk.savefile import PLAYTIME_HASH, STATUS_CLEAR, STATUS_ENTER, STATUS_OPEN
+from hyrule_progress.games.totk.savefile import PLAYTIME_HASH
 
 SHRINE_DONE, SHRINE_FOUND, SHRINE_NEW = mmh3('DungeonState.A'), mmh3('DungeonState.B'), mmh3('DungeonState.C')
 KOROK = mmh3('IsAppearKorok.1')
@@ -58,6 +59,23 @@ def test_a_save_says_what_is_done(tmp_path: Path):
     assert result['player'] == {'x': 100.0, 'y': 50.0, 'z': -2000.0}
     assert (result['playtime'], result['version_id']) == (3600, VERSION_ID)
     assert 'quests' not in result and 'outfits' not in result
+
+
+def test_stables_and_labs_count_once_visited_and_services_are_only_places(tmp_path: Path):
+    visited = mmh3('IsVisitLocation.FaronHatago000')
+    places = {
+        'stables': [{'completion_hash': visited}, {'completion_hash': mmh3('IsVisitLocation.TabantaHatago')}],
+        'tech_labs': [{'completion_hash': mmh3('IsVisitLocation.HatenoLabo')}],
+        'horse_gods': [{'position': {}}],
+        'goddess_statues': [{'position': {}}],
+        'cooking_pots': [{'position': {}}, {'position': {}}],
+    }
+    save = progress_sav(tmp_path / 'progress.sav', {PLAYTIME_HASH: 1, visited: 1})
+
+    done = TotK().read_progress(save, Assets(map_data=places))['done']
+
+    assert (done['stable'], done['tech_lab']) == ([True, False], [False])
+    assert (done['horse_god'], done['goddess_statue'], done['cooking_pot']) == ([False], [False], [False, False])
 
 
 def test_lightroots_count_once_lit(tmp_path: Path):

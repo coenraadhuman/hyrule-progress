@@ -2,53 +2,20 @@
 
 The save starts with a table of (u32 hash, u32 value) pairs from offset 0x28. It ends at the
 MetaData.SaveTypeHash entry, whose value is the offset of a u64 GUID array (ends with 0).
-Most objects are matched by their completion hash in the table; Sage's Wills and Addison's
-signposts are matched by GUID instead.
+Which of these completes which map object is in `completion.py`.
 """
 
 import struct
 from pathlib import Path
 
 from ...core import progress
+from .completion import Flags
 from .gamehash import mmh3
 
 HEADER_MAGIC = 0x01020304
 TABLE_START = 0x28
 SAVE_TYPE_HASH = 0xA3DB7114  # MetaData.SaveTypeHash: end of the hash table
 PLAYTIME_HASH = 0xE573F564
-STATUS_CLEAR = 1654019904  # 'Clear': shrine done, Korok friends reunited
-STATUS_OPEN = 404286466  # 'Open': lightroot activated; shrine found (its door opened)
-STATUS_ENTER = 2121473774  # 'Enter': shrine entered, not finished
-
-# category key -> (map_data.json key, how it is completed)
-CATEGORIES = {
-    'hidden_korok': ('hidden_koroks', 'nonzero'),
-    'carry_korok': ('carry_koroks', 'clear'),
-    'shrine': ('shrines', 'clear'),
-    'lightroot': ('lightroots', 'open'),
-    'cave': ('caves', 'nonzero'),
-    'bubbul': ('bubbuls', 'nonzero'),
-    'well': ('wells', 'nonzero'),
-    'chasm': ('chasms', 'nonzero'),
-    'location': ('locations', 'nonzero'),
-    'skyview_tower': ('skyview_towers', 'nonzero'),
-    'great_fairy': ('great_fairies', 'nonzero'),
-    'hinox': ('hinoxes', 'nonzero'),
-    'talus': ('taluses', 'nonzero'),
-    'molduga': ('moldugas', 'nonzero'),
-    'flux_construct': ('flux_constructs', 'nonzero'),
-    'frox': ('froxes', 'nonzero'),
-    'gleeok': ('gleeoks', 'nonzero'),
-    'lynel': ('lynels', 'none'),  # not tracked: Lynels come back after a Blood Moon
-    'sages_will': ('sages_wills', 'guid'),
-    'old_map': ('old_maps', 'nonzero'),
-    'addison_sign': ('addison_signposts', 'guid'),
-    'schema_stone': ('schema_stones', 'nonzero'),
-    'yiga_schematic': ('yiga_schematics', 'nonzero'),
-    'dragon_tear': ('dragon_tears', 'nonzero'),
-    'armor_chest': ('armor_chests', 'guid'),
-    'treasure_chest': ('treasure_chests', 'guid'),
-}
 
 
 class SaveError(Exception):
@@ -154,43 +121,11 @@ def parse(path, map_data):
     """Return {category: [bool done per object, in map_data order]} plus metadata."""
     buf = Path(path).read_bytes()
     table, guid_offset = read_table(buf)
-    guids = read_guids(buf, guid_offset)
-
-    done = {}
-    for cat, (key, rule) in CATEGORIES.items():
-        flags = []
-        for obj in map_data.get(key, []):
-            if rule == 'guid':
-                opened = int(obj['guid_hash']) in guids
-                # An armor chest also counts once Link has had what it holds (IsGet.<armor>, kept when sold):
-                # some saves miss opened armor chests from the GUID list (issue #9: Yiga and Charged sets)
-                if not opened and cat == 'armor_chest' and obj.get('drop'):
-                    opened = bool(table.get(mmh3(f'IsGet.{obj["drop"]}')))
-                flags.append(opened)
-                continue
-            if rule == 'none':
-                flags.append(False)
-                continue
-            status = table.get(obj['completion_hash'])
-            if status is None:
-                flags.append(False)
-            elif rule == 'clear':
-                flags.append(status == STATUS_CLEAR)
-            elif rule == 'open':
-                flags.append(status == STATUS_OPEN)
-            else:
-                flags.append(status != 0)
-        done[cat] = flags
-
-    # shrines found (door opened or entered) but not finished yet
-    found = {
-        'shrine': [table.get(o['completion_hash']) in (STATUS_OPEN, STATUS_ENTER) for o in map_data.get('shrines', [])]
-    }
-
+    flags = Flags(table, read_guids(buf, guid_offset))
     return {
         'version_id': struct.unpack_from('<I', buf, 4)[0],
         'playtime': table.get(PLAYTIME_HASH, 0),
         'player': player_position(buf, table),
-        'done': done,
-        'found': found,
+        'done': flags.done(map_data),
+        'found': flags.found(map_data),
     }

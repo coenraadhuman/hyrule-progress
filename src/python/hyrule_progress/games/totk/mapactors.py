@@ -4,6 +4,7 @@ signboards; and on the way, the Korok puzzles' pieces, the landmarks' actors and
 
 import re
 
+from ...core.services import Service
 from ...core.spots import pos
 from . import gamefiles
 from .gamehash import mmh3
@@ -25,6 +26,14 @@ BOSSES = {
 }
 SIGNPOST = 'Npc_CraftSignboard001'
 FAIRY = re.compile(r'Npc_DressFairy_\d\d$')
+HORSE_GOD = re.compile(r'HorseGod\d+$')  # Malanya (not HorseGodTextNPC, the stables' signs that tell of her)
+# Places to use (core.services): every Goddess Statue variant, and the cooking pots whether they start lit
+# (Item_CookSetOnFire) or not; a pan without its pot (_PanOnly) is left out, as in Breath of the Wild.
+SERVICES = (
+    Service(r'TwnObj_GoddesStatue_.*', 'goddess_statues', same=15, named=True),
+    Service(r'Item_CookSet(OnFire)?(_C)?', 'cooking_pots', same=2),
+)
+SERVICE_ACTORS = re.compile('|'.join(f'(?:{s.pattern})' for s in SERVICES))
 # puzzle pieces and landmarks kept by where they are: actor -> (Placement attribute, its list)
 SPOTS = {
     'FldObj_KorokStartingBlock_A_01': ('puzzles', 'start_blocks'),
@@ -46,6 +55,7 @@ class Placement:
         self.seen = set()
         self.puzzles, self.landmarks = Puzzles(), Landmarks(data, game)
         self.shops = {}  # actor -> where it stands
+        self.services = []  # (actor, where it stands) of the Goddess Statues and cooking pots
 
     def read(self, rf):
         for path in filter(PLACEMENT.match, rf.find('Banc/')):
@@ -58,6 +68,8 @@ class Placement:
             return
         if g.startswith(SHOP_ACTORS):
             self.shops.setdefault(g, []).append(t)
+        if SERVICE_ACTORS.fullmatch(g):
+            self.services.append((g, t))
         if g in SPOTS:
             owner, found = SPOTS[g]
             getattr(getattr(self, owner), found).append(t)
@@ -107,6 +119,8 @@ class Placement:
             return self._boss
         if g == SIGNPOST:
             return self._signpost
+        if HORSE_GOD.match(g):
+            return self._horse_god
         return self._chest if g.startswith('TBox_') else None
 
     def _lynel(self, g, _h, t, _a):
@@ -120,6 +134,13 @@ class Placement:
         if kind not in BOSSES or flag not in self.game.flags:
             return False
         self.data[BOSSES[kind]].append({'completion_hash': flag, 'position': pos(t), 'actor': g})
+        return True
+
+    def _horse_god(self, g, _h, t, _a):
+        """Malanya, who brings back a horse that died: a place to go, nothing to complete."""
+        self.data['horse_gods'].append(
+            {'display_name': self.game.npcs.get(f'{g}_Name') or g, 'actor': g, 'position': pos(t)}
+        )
         return True
 
     def _signpost(self, _g, h, t, _a):

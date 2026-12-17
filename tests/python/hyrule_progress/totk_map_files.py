@@ -38,6 +38,9 @@ MAIN_AREA = {
     'SpotBigMountain': [area('Peak', [710, 0, 0])],
     'SpotBigStatue': [area('DemonStatue_02', [715, 0, 0])],
     'Shop': [area('SmeltShopGolem_10', [720, 0, 0]), area('NoSpot')],
+    'Stable': [area('FaronHatago000', [7500, 0, 0], [7510, 0, 0])],
+    'SpotBigOther': [area('HatenoLabo', [7600, 0, 0])],
+    'SpotSmallArtifact': [area('AncientLabo', [7700, 0, 0]), area('SmallSpot', [7800, 0, 0])],
 }  # fmt: skip
 NAMES = {
     'Dungeon001': 'Ukouh Shrine',
@@ -47,6 +50,8 @@ NAMES = {
     'DragonTears02': 'The Second Tear',
     'Zora_Waterworks': 'Waterworks',
     'DemonStatue_01': 'Bargainer Statue',
+    'FaronHatago000': 'Dueling Peaks Stable',
+    'HatenoLabo': 'Hateno Ancient Tech Lab',
 }
 BOOL_FLAGS = [
     'IsDefeatBossEnemy.40',
@@ -109,6 +114,16 @@ ACTORS = [
     placed('Npc_DressFairy_01', 81, [7000, 0, 0]),
     placed('Npc_DressFairy_02', 82, [7100, 0, 0]),  # no flag
     placed('Npc_Armor_Hateno001', 83, [700, 0, 0]),  # a shopkeeper
+    # Malanya, and the signs at the stables that tell of her
+    placed('HorseGod001', 100, [8000, 0, 0], AppearGmaeData='IsAppear_HorseGod'),
+    placed('HorseGodTextNPC', 101, [8100, 0, 0]),
+    # places to use: Goddess Statues and cooking pots, lit or not
+    placed('TwnObj_GoddesStatue_A_02', 110, [7520, 0, 0]),
+    placed('TwnObj_GoddesStatue_Courage_A_10', 111, [7530, 0, 0]),  # (the same statue)
+    placed('Item_CookSet', 112, [8500, 0, 0]),
+    placed('Item_CookSetOnFire', 113, [8501, 0, 0]),  # (the same pot)
+    placed('Item_CookSetOnFire_C', 114, [8600, 0, 0]),
+    placed('Item_CookSet_PanOnly', 115, [8700, 0, 0]),
 ]
 
 
@@ -117,7 +132,7 @@ def map_romfs(folder: Path) -> Path:
         'LocationMsg/Location': NAMES,
         'ActorMsg/AutoBuilderDraft': {'Obj_AutoBuilderDraft_00_Name': 'Schema Stone: Hover'},
         'ActorMsg/PouchContent': {'Armor_001_Head_Name': 'Hylian Hood', 'Item_Ore_A_Name': 'Diamond'},
-        'ActorMsg/Npc': {'Npc_DressFairy_01_Name': 'Great Fairy Kaysa'},
+        'ActorMsg/Npc': {'Npc_DressFairy_01_Name': 'Great Fairy Kaysa', 'HorseGod001_Name': 'Malanya'},
         'ActorMsg/PictureBook': {'Enemy_Lynel_Senior_Name': 'White-Maned Lynel'},
     }
     files = {

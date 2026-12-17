@@ -18,6 +18,7 @@ from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, op
 
 SHOT_LANGUAGE = 'TWzh'  # the language shot: Traditional Chinese, the one players asked for
 SEARCH_FOR = 'Tower'  # the app's own word for a kind of place, typed into the search box
+SERVICES = ('goddess_statue', 'cooking_pot')  # the legend's Services rows, by their icon
 MARKER_TITLE = 'Farm spot: swift carrots'
 MARKER_NOTE = 'A field of them by the stable.'
 # Your own markers already on the map in the marker shot: made up, at these offsets from Link (map pixels).
@@ -117,7 +118,23 @@ def totk(page: Page, out: Path) -> None:
         popup_on(page, key, 1, layer)
         save(page, out, f'totk_{layer}')
     page.locator('#layers button[data-layer=surface]').click()
+    services(page, out)
     tabs(page, out, 'totk_')
+
+
+def services(page: Page, out: Path) -> None:
+    """The Services layers turned on in the legend (they start off), the nearest Goddess Statue's popup open."""
+    toggle_rows(page, SERVICES)
+    popup_on(page, 'goddess_statue', 3)
+    save(page, out, 'stables_services')
+    page.evaluate('hyrule.closePopup()')
+    toggle_rows(page, SERVICES)
+
+
+def toggle_rows(page: Page, icons: tuple[str, ...]) -> None:
+    """Click the legend's rows with these icons: shown ones are hidden, hidden ones shown."""
+    for icon in icons:
+        page.locator(f'#legend button.cat:has(img[src*={icon}])').click()
 
 
 def languages(browser: Browser, base: str, out: Path) -> None:

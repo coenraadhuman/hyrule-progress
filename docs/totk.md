@@ -23,6 +23,7 @@ shrines, 120 lightroots, 800 Korok seeds and 100 Korok friends, 15 Skyview Tower
 - **Map tiles** (`maptiles.py`): the Sky, Surface and Depths tiles draw and join up; still to check is the choice
   between each tile's variants (revealed or not, before or after the story changes it) against saves further in.
 - **Map data** (`build_mapdata.py`): every category's save flags against real saves, and its positions on the map.
+  The stables' and Tech Labs' `IsVisitLocation` flags are still to check against a save that has visited them.
 - **Icons** (`build_icons.py`): every recipe's texture name in `__Combined.bntx`, the item icons and the
   compendium pictures.
 - **Quests** (`build_quests.py`, `questlog.py`): each quest's status and step, and the prerequisite logic, against

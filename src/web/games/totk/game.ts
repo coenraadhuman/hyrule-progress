@@ -10,7 +10,7 @@ const game: Game = {
   storage: 'totkp.',
   layers: ['sky', 'surface', 'depths'],
   layerOf: (y) => (y >= SKY_Y ? 'sky' : y < DEPTHS_Y ? 'depths' : 'surface'),
-  // key must match savefile.CATEGORIES; data = map_data.json key; label t('cat.<key>'), group t('group.<group>'). `on`:
+  // key must match completion.CATEGORIES; data = map_data.json key; label t('cat.<key>'), group t('group.<group>'). `on`:
   // shown the first time (showing all ~2,000 markers at once is slow); the rest is a click away in the legend, or
   // "Show all". `phone`: the even smaller first set on phones and tablets opening the map over the network. `find`: a
   // place worth going to, which the search suggests by name.
@@ -26,6 +26,10 @@ const game: Game = {
     { key: 'location', data: 'locations', icon: 'location', group: 'places', find: true },
     { key: 'skyview_tower', data: 'skyview_towers', icon: 'skyview_tower', group: 'places', on: true, phone: true, added: 1, find: true },
     { key: 'great_fairy', data: 'great_fairies', icon: 'great_fairy', group: 'places', on: true, added: 1, find: true },
+    { key: 'stable', data: 'stables', icon: 'stable', group: 'places', on: true, added: 1, find: true },
+    { key: 'tech_lab', data: 'tech_labs', icon: 'tech_lab', group: 'places', on: true, added: 1, find: true },
+    // Malanya brings back a horse that died: a place to go, nothing to complete
+    { key: 'horse_god', data: 'horse_gods', icon: 'horse_god', group: 'places', on: true, track: false, note: 'pop.horse_god', added: 1, find: true },
     // The same bosses as in the other game's table by chance: each game's table is its own (snoozed in habit-hooks)
     { key: 'hinox', data: 'hinoxes', icon: 'hinox', group: 'bosses' },
     { key: 'talus', data: 'taluses', icon: 'talus', group: 'bosses' },
@@ -44,18 +48,21 @@ const game: Game = {
     { key: 'armor_chest', data: 'armor_chests', icon: 'armor_chest', group: 'chests', on: true, added: 1 },
     // ~1,200 chests: off unless asked for
     { key: 'treasure_chest', data: 'treasure_chests', icon: 'treasure_chest', group: 'chests', size: 20, added: 1 },
+    // places to use, not to find: nothing to track, never a ? in spoiler-free mode (the stables are Places: visited)
+    { key: 'goddess_statue', data: 'goddess_statues', icon: 'goddess_statue', group: 'services', track: false, service: true, added: 1 },
+    { key: 'cooking_pot', data: 'cooking_pots', icon: 'cooking_pot', group: 'services', size: 20, track: false, service: true, added: 1 },
   ],
   singular: ['hidden_korok', 'carry_korok', 'hinox', 'talus', 'molduga', 'flux_construct', 'frox', 'gleeok', 'sages_will',
     'old_map', 'addison_sign', 'lynel', 'armor_chest', 'treasure_chest'],
   doneWords: ['skyview_tower', 'great_fairy', 'armor_chest', 'treasure_chest', 'dragon_tear'],
   doneAs: {},
   // place names: locations by their kind (build_mapdata: the LocationArea category). Towns, temples and sky
-  // archipelagos first; stables, the big spots (Great Plateau, the Depths' mines and groves) and Skyview Towers next;
-  // then shrines, lightroots and the middle spots; Bargainer Statues and Forge Constructs last. Device Dispensers all
-  // have the same name, so none.
+  // archipelagos first; stables, Tech Labs, the big spots (Great Plateau, the Depths' mines and groves) and Skyview
+  // Towers next; then shrines, lightroots and the middle spots; Bargainer Statues and Forge Constructs last. Device
+  // Dispensers all have the same name, so none.
   labelCats: {
-    skyview_tower: 2, shrine: 3, lightroot: 3,
-    location: (o) => (/^(City|Dungeon|SkyArchipelago)$/.test(o.kind ?? '') ? 1 : /^(Stable|SpotBig)/.test(o.kind ?? '') ? 2
+    skyview_tower: 2, stable: 2, tech_lab: 2, shrine: 3, lightroot: 3,
+    location: (o) => (/^(City|Dungeon|SkyArchipelago)$/.test(o.kind ?? '') ? 1 : /^SpotBig/.test(o.kind ?? '') ? 2
       : /^SpotMiddle/.test(o.kind ?? '') ? 3 : o.kind === 'Marker' ? 4 : 0),
   },
   // names the map data has in English with a number in them (build_mapdata.py)

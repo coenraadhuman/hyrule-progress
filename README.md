@@ -36,14 +36,15 @@ One app means less code, fewer bugs, and every improvement reaching both games.
   title, a note, a color and an icon.
 - **[Your language](docs/features/languages.md):** the app and the map in any of the game's languages, from English to
   Traditional Chinese.
+- **[Stables, Tech Labs and services](docs/features/stables-and-services.md):** Stables, Ancient Tech Labs, Malanya,
+  Goddess Statues and cooking pots.
 - **[Mini map](docs/features/mini-map.md)** on top of the game, and a view on your **[phone](docs/features/phone.md)**
   or another computer, of either game (read-only, or adding markers if you allow it).
 
 ### Breath of the Wild
 
 - **[More layers](docs/features/botw-layers.md):** Divine Beasts, Captured Memories with their photos, Zora Stone
-  Monuments, Tech Labs, Stables, Malanya, the dragons and the routes they fly, Goddess Statues and cooking pots. Popups
-  say how a chest or shrine is hidden.
+  Monuments, and the dragons and the routes they fly. Popups say how a chest or shrine is hidden.
 - **[Quests](docs/features/quests.md):** all 152.
 - **[Live position](docs/features/live.md):** start the game from the app and the map follows Link while you play. Set a
   **target** and an arrow shows the way; **teleport** to any spot on the map.

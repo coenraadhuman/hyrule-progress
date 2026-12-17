@@ -4,7 +4,7 @@ dispensers (Banc/<Field>/RecycleBox)."""
 
 import re
 
-from ...core.spots import pos
+from ...core.spots import dist, pos, xyz
 from . import gamefiles
 from .gamefiles import basename
 from .gamehash import mmh3
@@ -18,8 +18,19 @@ FLAGGED = {
 }
 CAVES = {'CaveEntranceNormal': 'caves', 'CaveEntranceSpecial': 'chasms', 'CaveEntranceWell': 'wells'}
 # LocationArea categories shown as named places (the ones discovered by visiting); shops, districts, small spots and
-# towers are left out.
-PLACE_CATEGORIES = re.compile(r'^(City|Dungeon|SkyArchipelago|Stable|SpotBig.*|SpotMiddle\w+)$')
+# towers are left out. Stables and the Ancient Tech Labs (whatever their category: HatenoLabo, AncientLabo) are
+# layers of their own, as in Breath of the Wild.
+PLACE_CATEGORIES = re.compile(r'^(City|Dungeon|SkyArchipelago|SpotBig.*|SpotMiddle\w+)$')
+STABLES = 'Stable'
+TECH_LAB = re.compile(r'Labo$')
+
+
+def place_name(data, t):
+    """The name of the place nearest to `t` (towns, stables, labs, ...; not the Device Dispensers, which all have the
+    same name). By the distance in all three directions: the Sky, Surface and Depths are one above the other."""
+    named = [o for k in ('locations', 'stables', 'tech_labs') for o in data[k] if o.get('kind') != 'Dispenser']
+    best = min(named, key=lambda o: dist(xyz(o['position']), t), default=None)
+    return best and best['display_name']
 
 
 def spot(name, display, flag, at):
@@ -45,11 +56,13 @@ class LocationIndex:
 
     def _add(self, cat, name, entry):
         self.spots[name] = entry['Trans'][0]
-        add = self._adder(cat)
+        add = self._lab if TECH_LAB.search(name) else self._adder(cat)
         if add:
             add(cat, name, entry)
 
     def _adder(self, cat):
+        if cat == STABLES:
+            return self._stable
         if cat in FLAGGED:
             return self._flagged
         if cat in CAVES:
@@ -85,15 +98,23 @@ class LocationIndex:
         self.tear_areas[name] = (display, entry['Trans'][0])
 
     def _place(self, cat, name, entry):
-        """kind: the LocationArea category, for the zoom its name shows from (src/web/games/totk/game.ts)."""
-        self.data['locations'].append(
-            {
-                'display_name': self._display(name),
-                'completion_hash': mmh3(f'IsVisitLocation.{name}'),
-                'position': pos(entry['Trans'][0]),
-                'kind': cat,
-            }
-        )
+        self.data['locations'].append(self._visited(cat, name, entry))
+
+    def _stable(self, cat, name, entry):
+        self.data['stables'].append(self._visited(cat, name, entry))
+
+    def _lab(self, cat, name, entry):
+        self.data['tech_labs'].append(self._visited(cat, name, entry))
+
+    def _visited(self, cat, name, entry):
+        """A place done once visited. kind: the LocationArea category, for the zoom its name shows from
+        (src/web/games/totk/game.ts)."""
+        return {
+            'display_name': self._display(name),
+            'completion_hash': mmh3(f'IsVisitLocation.{name}'),
+            'position': pos(entry['Trans'][0]),
+            'kind': cat,
+        }
 
     @staticmethod
     def _dispenser(iid, box):

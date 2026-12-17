@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from ...core import jsonfile
+from ...core.services import Service, services
 from ...core.spots import dist, pos
 from . import gamefiles
 from .paths import ASSETS
@@ -441,28 +442,12 @@ class ShrineSeals:
         return ('hidden' if later else 'sealed'), None
 
 
-# Places to use, not to find (nothing in the save): Goddess Statues, cooking pots. A statue can be several actors, a
-# pot placed twice: actors closer than the last number (metres) are one place.
-SERVICES = (('TwnObj_GoddesStatue_', 'goddess_statues', 15), ('Item_CookSet', 'cooking_pots', 2))
-
-
-def services(objs, nearest_place):
-    out = {key: [] for _, key, _ in SERVICES}
-    for o in objs:
-        u, t = o['UnitConfigName'], o.get('Translate')
-        for prefix, key, same in SERVICES:  # (a prefix ending in _ takes every variant: TwnObj_GoddesStatue_A_02, ...)
-            if t is None or not (u == prefix or (prefix.endswith('_') and u.startswith(prefix))):
-                continue
-            if any(dist(t, q['_t']) < same for q in out[key]):
-                break
-            out[key].append({'_t': t, 'position': pos(t)})
-            break
-    for e in out['goddess_statues']:
-        e['subtitle'] = nearest_place(e['_t'])
-    for v in out.values():
-        for e in v:
-            del e['_t']
-    return out
+# Places to use, not to find (core.services): every Goddess Statue variant (TwnObj_GoddesStatue_A_02, ...) and the
+# cooking pots, lit or not at the start (InitBurnState): a statue can be several actors, a pot placed twice.
+SERVICES = (
+    Service(r'TwnObj_GoddesStatue_.*', 'goddess_statues', same=15, named=True),
+    Service(r'Item_CookSet', 'cooking_pots', same=2),
+)
 
 
 # The dragons (Farosh, Dinraal, Naydra): placed as Enemy_Dragon_<kind>, parked under the map, and flown along the
@@ -780,7 +765,8 @@ def build(extracted, out=OUT, lang='USen', log=print):
     def nearest(t, among):
         return min(among, key=lambda p: (p[0]['X'] - t[0]) ** 2 + (p[0]['Z'] - t[2]) ** 2)[1] if among else None
 
-    data.update(services(objs, lambda t: nearest(t, named)))
+    placed = ((o['UnitConfigName'], o.get('Translate')) for o in objs)
+    data.update(services(placed, SERVICES, lambda t: nearest(t, named)))
     data['dragons'] = dragons(rf, objs, rails, actor_name, lambda t: nearest(t, named))
     data['memories'] = memories(rf, objs, text, flags, Path(out).parent / 'memories')
     data['region_names'] = region_names(rf, places)  # text on the map, not markers: nothing to track

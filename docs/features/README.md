@@ -12,14 +12,16 @@ What Hyrule Progress does, a page per feature. The [README](../../README.md) lis
 - [Spoiler-free mode](spoiler-free.md): what you haven't found as a plain **?**
 - [My markers](my-markers.md): your own spots on the map
 - [Languages](languages.md): the app and the map in the game's languages
+- [Stables, Tech Labs and services](stables-and-services.md): Stables, Ancient Tech Labs, Malanya, Goddess Statues
+  and cooking pots
 - [Mini map](mini-map.md): a small map on top of the game
 - [On your phone](phone.md): the map on your phone or another computer
 - [Settings](settings.md): the game folder, updates, where the data lives, portable mode
 
 ## Breath of the Wild
 
-- [More layers](botw-layers.md): Captured Memories, Zora Stone Monuments, Tech Labs, Stables, Malanya, the dragons,
-  Goddess Statues, cooking pots, and how chests and shrines are hidden
+- [More layers](botw-layers.md): Captured Memories, Zora Stone Monuments, the dragons, and how chests and shrines are
+  hidden
 - [Live position, target and teleport](live.md): the map follows Link while you play
 
 ## Tears of the Kingdom

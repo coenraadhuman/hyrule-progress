@@ -22,12 +22,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ...core import jsonfile
+from ...core.services import services
 from . import gamefiles
 from .gamedata import GameData
 from .koroks import koroks
 from .landmarks import schema_stones
-from .mapactors import Placement
-from .mapplaces import FIELDS, LocationIndex
+from .mapactors import SERVICES, Placement
+from .mapplaces import FIELDS, LocationIndex, place_name
 from .paths import ASSETS
 
 OUT = ASSETS / 'map_data.json'
@@ -43,6 +44,9 @@ DATA_KEYS = [
     'chasms',
     'skyview_towers',
     'great_fairies',
+    'stables',
+    'tech_labs',
+    'horse_gods',
     'hinoxes',
     'taluses',
     'moldugas',
@@ -58,6 +62,8 @@ DATA_KEYS = [
     'dragon_tears',
     'armor_chests',
     'treasure_chests',
+    'goddess_statues',
+    'cooking_pots',
 ]
 
 
@@ -87,6 +93,7 @@ def build(romfs, out=OUT, lang='USen', log=print):
     data['hidden_koroks'], data['carry_koroks'] = koroks(hidden, placement.puzzles)
     placement.landmarks.add(index.tear_areas)
     data['schema_stones'] = schema_stones(game, index.spots)
+    data.update(services(placement.services, SERVICES, lambda t: place_name(data, t)))
     jsonfile.write(out, data)
     log(f'map data: { {k: len(v) for k, v in data.items()} }')
     return Found(data, placement.shops)

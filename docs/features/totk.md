@@ -1,7 +1,8 @@
 # Tears of the Kingdom
 
 Tears of the Kingdom has the same map, quests and outfits, with its own layers: shrines, lightroots, caves, wells,
-chasms, Bubbul frogs, Skyview Towers, Sage's Wills, old maps, schematics, Addison's signs and Dragon's Tears. Its map
+chasms, Bubbul frogs, Skyview Towers, Sage's Wills, old maps, schematics, Addison's signs and Dragon's Tears, and the
+[Stables, Tech Labs and services](stables-and-services.md) both games have. Its map
 has three levels, **Sky**, **Surface** and **Depths**: the buttons above the map switch between them.
 
 ![Tears of the Kingdom's surface around Lookout Landing, with a shrine's popup](../screenshots/totk_map.webp)
