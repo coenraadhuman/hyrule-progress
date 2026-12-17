@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.4.0...1.4.1) (2026-12-17)
+
+### Bug Fixes
+
+* full app through a tunnel or reverse proxy; phone view only on the network listener ([f2cff71](https://github.com/coenraadhuman/hyrule-progress/commit/f2cff712521a44f83dd15cbd9bbe21afc24b0e0dcff0cff4c8dc47aa5ae37040))
+
 ## [1.4.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.3.0...1.4.0) (2026-12-17)
 
 ### Features
