@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.4.2...1.5.0) (2026-12-17)
+
+### Features
+
+* Stables, Tech Labs, Malanya, Goddess Statues and cooking pots in Tears of the Kingdom ([c4e2490](https://github.com/coenraadhuman/hyrule-progress/commit/c4e24907487f1849ef8142eecdeadc7ed189f5d976fc17a5983490f260394130))
+
+### Continuous Integration
+
+* release the Linux AppImage as supported and pause the macOS build ([d53addf](https://github.com/coenraadhuman/hyrule-progress/commit/d53addfaa6596833f50125dc3f2635830199c811d8d99577873b8b8d835479c8))
+
 ## [1.4.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.4.1...1.4.2) (2026-12-17)
 
 ### Bug Fixes
