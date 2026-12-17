@@ -5,6 +5,7 @@ import { t } from '../i18n.ts';
 import { lightMarker } from './highlight.ts';
 import type { Item, Stackable } from './items.ts';
 import { PlaceActions } from './PlaceActions.tsx';
+import { WithPicture } from './WithPicture.tsx';
 
 // Rows that would read the same (two chests, two Koroks of one puzzle type) get a word after the name: the kind when
 // the look-alikes are different kinds of thing, else the note (a chest's contents, a Korok's height), else a number.
@@ -63,7 +64,7 @@ function StackRow({ m, st, qual, open, onToggle }: RowProps) {
         <span class="nm">{st.name}{qual && <> <span class="nq">· {qual}</span></>}</span>
         {st.st && <i class={`sd ${st.st}`} />}
       </summary>
-      <div class="sb">{open && <>{st.body()}<PlaceActions st={st} /></>}</div>
+      <div class="sb">{open && <WithPicture src={st.image}>{st.body()}<PlaceActions st={st} /></WithPicture>}</div>
     </details>
   );
 }

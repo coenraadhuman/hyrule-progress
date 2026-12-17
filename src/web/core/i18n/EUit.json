@@ -265,6 +265,7 @@
     "Reading placement data…": "Lettura dei dati di posizionamento…",
     "Reading the quest list from your game files…": "Lettura dell'elenco delle missioni dai tuoi file di gioco…",
     "Finding every outfit and where to get it…": "Ricerca di ogni abito e di dove ottenerlo…",
+    "Taking the pictures of bosses and treasures from your game files…": "Recupero delle immagini di boss e tesori dai file del gioco…",
     "Done": "Fatto",
     "This doesn't look like a Savage Wind folder: no savagewind.exe, extracted or save folder inside.": "Non sembra una cartella di Savage Wind: non contiene savagewind.exe né le cartelle extracted o save.",
     "No game files (extracted/romfs) here. The map, the collectibles and the quests are built from Savage Wind's game files, so pick the Savage Wind folder (the one with savagewind.exe, or its data folder with extracted and save).": "Qui non ci sono file di gioco (extracted/romfs). Mappa, collezionabili e missioni sono ricavati dai file di gioco di Savage Wind: scegli la cartella di Savage Wind (quella con savagewind.exe, o la sua cartella dei dati con extracted e save).",

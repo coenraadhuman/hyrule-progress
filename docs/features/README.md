@@ -7,6 +7,7 @@ What Hyrule Progress does, a page per feature. The [README](../../README.md) lis
 - [Both games in one app](both-games.md): which game is shown, and switching to the other
 - [The map](map.md): what you have and haven't found, Korok hints, place names, stacked markers, the save shown
 - [Search](search.md): find a place by name and fly there
+- [Pictures of bosses and treasures](pictures.md): a boss's or a chest's contents' picture from the game files
 - [Quests](quests.md): every quest, its status and where to go next
 - [Outfits](outfits.md): every armor piece, where to get it and what upgrading takes
 - [Spoiler-free mode](spoiler-free.md): what you haven't found as a plain **?**

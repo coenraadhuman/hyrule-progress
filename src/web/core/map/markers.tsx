@@ -12,6 +12,7 @@ import { toXY } from '../coords.ts';
 import { type Cat, GAME } from '../game.ts';
 import { t } from '../i18n.ts';
 import { iconSrc } from '../icons.ts';
+import { pictureOf } from '../pictures.ts';
 import { data, hidden, layer, mode, mystery, progress } from '../state.ts';
 import type { Place } from '../types.ts';
 import { forget } from './highlight.ts';
@@ -86,7 +87,7 @@ function placeMarker(s: Shown): Item {
   const details = () => <PlaceDetails cat={cat} o={o} done={s.done} found={s.found} />;
   return stackable({ xy: toXY(o.position), size: cat.size ?? ICON_SIZE, cell, picture: spritePicture(cell) }, {
     icon: <img src={iconSrc(cat.icon)} alt="" />, name: objName(cat, o), st: cat.track === false ? '' : STATUS_DOT[stateOf(s)],
-    body: details, kind: oneOf(cat), note: stackNote(o), at: o.position, start: puzzleStart(o),
+    body: details, kind: oneOf(cat), note: stackNote(o), at: o.position, start: puzzleStart(o), image: pictureOf(o),
     // a memory's photo needs the wider popup
     pop: o.photo ? () => <div class="pop wide"><h3>{objName(cat, o)}</h3>{details()}</div> : undefined,
   });

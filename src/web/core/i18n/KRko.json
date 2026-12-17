@@ -265,6 +265,7 @@
     "Reading placement data…": "배치 데이터를 읽는 중…",
     "Reading the quest list from your game files…": "게임 파일에서 챌린지 목록을 읽는 중…",
     "Finding every outfit and where to get it…": "모든 방어구와 얻는 곳을 찾는 중…",
+    "Taking the pictures of bosses and treasures from your game files…": "게임 파일에서 보스와 보물 이미지를 가져오는 중…",
     "Done": "완료",
     "This doesn't look like a Savage Wind folder: no savagewind.exe, extracted or save folder inside.": "Savage Wind 폴더가 아닌 것 같습니다: savagewind.exe, extracted, save 폴더가 없습니다.",
     "No game files (extracted/romfs) here. The map, the collectibles and the quests are built from Savage Wind's game files, so pick the Savage Wind folder (the one with savagewind.exe, or its data folder with extracted and save).": "여기에는 게임 파일(extracted/romfs)이 없습니다. 맵, 수집품, 챌린지는 Savage Wind의 게임 파일에서 만들므로 Savage Wind 폴더(savagewind.exe 파일이 있는 폴더, 또는 extracted와 save가 있는 데이터 폴더)를 고르세요.",

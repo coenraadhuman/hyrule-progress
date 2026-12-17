@@ -265,6 +265,7 @@
     "Reading placement data…": "Plaatsingsgegevens lezen…",
     "Reading the quest list from your game files…": "Missielijst lezen uit je spelbestanden…",
     "Finding every outfit and where to get it…": "Elke outfit zoeken en waar je hem krijgt…",
+    "Taking the pictures of bosses and treasures from your game files…": "Afbeeldingen van bazen en schatten uit je spelbestanden halen…",
     "Done": "Klaar",
     "This doesn't look like a Savage Wind folder: no savagewind.exe, extracted or save folder inside.": "Dit lijkt geen Savage Wind-map: er staat geen savagewind.exe, extracted- of save-map in.",
     "No game files (extracted/romfs) here. The map, the collectibles and the quests are built from Savage Wind's game files, so pick the Savage Wind folder (the one with savagewind.exe, or its data folder with extracted and save).": "Hier staan geen spelbestanden (extracted/romfs). De kaart, de verzamelobjecten en de missies komen uit de spelbestanden van Savage Wind, dus kies de Savage Wind-map (die met savagewind.exe, of de datamap met extracted en save).",

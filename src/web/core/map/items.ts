@@ -14,6 +14,7 @@ export interface Stackable {
   st: '' | 'yes' | 'found' | 'no'; // its status dot
   body: () => VNode; // its details
   pop?: () => VNode; // its own popup, instead of the name and details
+  image?: string | null; // its picture, on the left of its popup or row (a boss's, a chest's contents')
   kind?: string; // what it is (Treasure chest)
   note?: string; // what sets it apart from others of its kind (Bomb Arrow x5)
   at: Spot; // where it is in the game

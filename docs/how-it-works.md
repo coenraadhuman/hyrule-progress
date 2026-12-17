@@ -1,13 +1,13 @@
 # How it works
 
 At setup the app reads the user's own game files (`build_mapdata.py`, `build_quests.py`, `build_outfits.py`,
-`build_icons.py`, `maptiles.py`) into its data folder, then reads the save (`savefile.py`) whenever the game saves:
+`build_icons.py`, `build_pictures.py`, `maptiles.py`) into its data folder, then reads the save (`savefile.py`) whenever the game saves:
 the operating system tells it of each write in the save folder (`core/changes.py`, through watchfiles), and it
 pushes what changed to the page over a WebSocket (`core/api/push.py`).
 Nothing taken from the game is in this repository.
 
 This page is about *Breath of the Wild* (`src/python/hyrule_progress/games/botw/`). The readers it shares with *Tears of
-the Kingdom* are in `core/` (`gamefiles.py`, `texture.py`, `tiles.py`, `icons.py`); TotK's own modules are in
+the Kingdom* are in `core/` (`gamefiles.py`, `texture.py`, `tiles.py`, `icons.py`, `pictures.py`); TotK's own modules are in
 `games/totk/`, and [Tears of the Kingdom](totk.md) says what of them is still to be checked.
 
 ## What comes from where

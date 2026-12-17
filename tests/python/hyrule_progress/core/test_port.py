@@ -1,7 +1,6 @@
-"""What both PC ports share of being a Game: reaching their own install, save and language code, the build's
-progress in parts, the build's meta.json files, and the parts the map works without."""
+"""What both PC ports share of being a Game: reaching their own install, save and language code, and a build that draws
+the map, its icons, reads the data and takes the pictures (the build's own helpers: test_port_parts.py)."""
 
-import logging
 import struct
 from pathlib import Path
 from types import ModuleType
@@ -50,8 +49,9 @@ class Port(PortedGame):
     code = CODE
     web = Path('web')
 
-    def __init__(self) -> None:
+    def __init__(self, broken: str = '') -> None:
         self.done: list[str] = []
+        self.broken = broken  # a part of the build that fails
 
     def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:
         return {}
@@ -68,6 +68,11 @@ class Port(PortedGame):
     def build_data(self, job: BuildJob, rf: Any, lang: str) -> list[str]:
         self.done.append(f'data in {lang}')
         return ['Outfit list not built: cut short']
+
+    def draw_pictures(self, rf: Any, assets: Path) -> None:
+        if self.broken == 'pictures':
+            raise ValueError('no pictures in these files')
+        self.done.append(f'pictures from {rf}')
 
     def tiles_current(self, assets: Path) -> bool:
         return True
@@ -90,47 +95,6 @@ def test_a_ported_game_asks_its_code(tmp_path: Path):
     assert port.saves(tmp_path) == [(0, tmp_path / 'slot0')]
     assert port.save_info(tmp_path / 'slot0') == {'play_time': 60}
     assert port.game_language('C:/Games') == 'lang of C:/Games'
-
-
-def test_a_part_of_the_build_reports_its_share_of_the_whole():
-    seen: list[tuple[float, str]] = []
-
-    ported.stage(lambda frac, msg: seen.append((frac, msg)), 0.6, 0.8)(0.5, 'Finding shrines')
-
-    assert seen == [(pytest.approx(0.7), 'Finding shrines')]
-
-
-def test_a_meta_file_is_read(tmp_path: Path):
-    (tmp_path / 'meta.json').write_text('{"version": 3}')
-
-    assert ported.read_meta(tmp_path / 'meta.json') == {'version': 3}
-
-
-@pytest.mark.parametrize('text', [None, 'not json'])
-def test_a_missing_or_broken_meta_file_is_empty(tmp_path: Path, text: str | None):
-    if text is not None:
-        (tmp_path / 'meta.json').write_text(text)
-
-    assert ported.read_meta(tmp_path / 'meta.json') == {}
-
-
-def test_an_optional_part_that_builds_gives_no_warning():
-    built: list[str] = []
-
-    assert ported.optional('Quest list', lambda: built.append('quests')) == ''
-    assert built == ['quests']
-
-
-def test_an_optional_part_that_fails_is_logged_and_becomes_a_warning(caplog: pytest.LogCaptureFixture):
-    def build() -> None:
-        raise KeyError('Quest/Main.byml')
-
-    with caplog.at_level(logging.ERROR):
-        warning = ported.optional('Quest list', build)
-
-    assert warning == "Quest list not built: 'Quest/Main.byml'"
-    assert caplog.records[0].message == 'Quest list not built'
-    assert caplog.records[0].exc_info
 
 
 def job(tmp_path: Path, keep_tiles: bool = False, lang: str = 'EUde') -> tuple[BuildJob, list[tuple[float, str]]]:
@@ -173,7 +137,20 @@ def test_a_build_draws_the_map_then_reads_the_data_in_the_language_the_files_hav
     build, _ = job(tmp_path, lang='JPja')
 
     assert port.build(build) == Built('USen', ['Outfit list not built: cut short'])
-    assert port.done == ['tiles from romfs of x to tiles', 'icons from romfs of x to gameicons', 'data in USen']
+    assert port.done == [
+        'tiles from romfs of x to tiles',
+        'icons from romfs of x to gameicons',
+        'data in USen',
+        'pictures from romfs of x',
+    ]
+
+
+def test_the_map_works_without_the_pictures(tmp_path: Path):
+    build, _ = job(tmp_path)
+
+    built = Port(broken='pictures').build(build)
+
+    assert built.warnings == ['Outfit list not built: cut short', 'Pictures not built: no pictures in these files']
 
 
 def test_icons_alone_are_drawn_from_the_install(tmp_path: Path):

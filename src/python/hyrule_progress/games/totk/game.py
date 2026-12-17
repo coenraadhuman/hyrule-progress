@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Any
 
-from ...core import icons
+from ...core import icons, pictures
 from ...core.game import Assets, BuildJob, Progress
 from ...core.paths import WEB
 from ...core.port import GameCode, PortedGame, optional, read_meta, stage
@@ -11,6 +11,7 @@ from . import (
     build_icons,
     build_mapdata,
     build_outfits,
+    build_pictures,
     build_quests,
     gamefiles,
     gamelang,
@@ -21,8 +22,9 @@ from . import (
 )
 
 # Bump when what build_mapdata, build_quests or build_outfits write changes: existing installs then rebuild their
-# data (not the tiles). 6: outfits.json (and the armor chests say what they hold), 7: location kinds (place names)
-DATA_VERSION = 7
+# data (not the tiles). 6: outfits.json (and the armor chests say what they hold), 7: location kinds (place names),
+# 8: every chest says what it holds, and the markers' pictures (assets/pictures)
+DATA_VERSION = 8
 
 
 def _romfs(info: dict[str, Any]) -> Path:
@@ -61,6 +63,9 @@ class TotK(PortedGame):
 
     def draw_icons(self, rf: Any, out: Path) -> None:
         icons.save_all(build_icons.icon_set(rf), out)
+
+    def draw_pictures(self, rf: Any, assets: Path) -> None:
+        pictures.save_all(build_pictures.source(rf), assets)
 
     def build_data(self, job: BuildJob, rf: Any, lang: str) -> list[str]:
         romfs = _romfs(job.install)

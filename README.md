@@ -29,6 +29,8 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **[The map](docs/features/map.md)** at the game's full detail: Korok seeds (with their puzzle), shrines, towers, Great
   Fairies, locations, bosses and every chest (with what's inside), found or not. Place names show as you zoom in.
 - **[Search](docs/features/search.md):** type a place's name and pick it from the list to fly there on the map.
+- **[Pictures](docs/features/pictures.md):** click a boss or a chest on the map and its popup shows its picture from
+  the game beside the text: the boss's Compendium photo, or what the chest holds.
 - **[Quests](docs/features/quests.md):** all of them, with their status, the adventure log text and where to go next.
 - **[Outfits](docs/features/outfits.md):** every armor piece, where to buy or find it, and what upgrading takes.
 - **[Spoiler-free mode](docs/features/spoiler-free.md):** everything not found yet is a plain **?**.

@@ -28,6 +28,7 @@ export interface Place {
   display_name?: string;
   type?: string;
   kind?: string;
+  actor?: string; // what kind it is in the game files (a boss), for its picture
   drop?: string;
   number?: number;
   subtitle?: string;

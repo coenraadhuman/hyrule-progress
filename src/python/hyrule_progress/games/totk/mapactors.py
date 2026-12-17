@@ -150,7 +150,8 @@ class Placement:
                 'drop': drop,
                 'display_name': name or 'Armor',
             }
-        return 'treasure_chests', {'guid_hash': str(h), 'position': pos(t), 'display_name': name or 'Treasure chest'}
+        chest = {'guid_hash': str(h), 'position': pos(t), 'display_name': name or 'Treasure chest'}
+        return 'treasure_chests', {**chest, 'drop': drop} if drop else chest
 
 
 NOTED = {

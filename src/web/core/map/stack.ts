@@ -6,6 +6,7 @@ import { type Item, itemRadius, stackLists } from './items.ts';
 import { PlaceActions } from './PlaceActions.tsx';
 import { openPopup } from './popup.ts';
 import { StackList } from './StackList.tsx';
+import { WithPicture } from './WithPicture.tsx';
 
 const NEAR_PX = 16; // at scale 1
 const LIST = { maxHeight: 360, minWidth: 220, className: 'stack-popup' };
@@ -15,7 +16,7 @@ function single(m: Item) {
   const st = m.st;
   if (!st) return h(Fragment, null);
   if (st.pop) return h(Fragment, null, st.pop(), h(PlaceActions, { st }));
-  return h('div', { class: 'pop' }, h('h3', null, st.name), st.body(), h(PlaceActions, { st }));
+  return h('div', { class: 'pop' }, h(WithPicture, { src: st.image }, h('h3', null, st.name), st.body(), h(PlaceActions, { st })));
 }
 
 // every marker drawn near this one: it first, then the nearest

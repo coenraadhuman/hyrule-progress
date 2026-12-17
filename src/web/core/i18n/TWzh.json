@@ -265,6 +265,7 @@
     "Reading placement data…": "正在讀取配置資料…",
     "Reading the quest list from your game files…": "正在從遊戲檔案讀取挑戰列表…",
     "Finding every outfit and where to get it…": "正在尋找所有服裝及取得地點…",
+    "Taking the pictures of bosses and treasures from your game files…": "正在從遊戲檔案中取出頭目與寶物的圖片…",
     "Done": "完成",
     "This doesn't look like a Savage Wind folder: no savagewind.exe, extracted or save folder inside.": "這似乎不是 Savage Wind 資料夾：裡面沒有 savagewind.exe、extracted 或 save 資料夾。",
     "No game files (extracted/romfs) here. The map, the collectibles and the quests are built from Savage Wind's game files, so pick the Savage Wind folder (the one with savagewind.exe, or its data folder with extracted and save).": "這裡沒有遊戲檔案（extracted/romfs）。地圖、收集品和挑戰都根據 Savage Wind 的遊戲檔案產生，請選擇 Savage Wind 資料夾（包含 savagewind.exe 的資料夾，或包含 extracted 和 save 的資料資料夾）。",

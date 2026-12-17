@@ -13,8 +13,8 @@ from . import gamelang, install, savefile
 # 3: outfits.json, 4: outfit pictures, 5: location kinds (place names), 6: Korok puzzle types, 7: DLC shrine and
 # variant actor names, 8: region names, Captured Memories, Zora monuments, Tech Labs, Malanya, moving-light loops,
 # 9: chest/shrine/Hinox hints, Stables, Goddess Statues, cooking pots, 10: hidden quest goals (quests.json),
-# 11: dragons
-DATA_VERSION = 11
+# 11: dragons, 12: the markers' pictures (assets/pictures)
+DATA_VERSION = 12
 
 
 def _romfs(info: dict[str, Any]) -> Path:
@@ -59,6 +59,12 @@ class BotW(PortedGame):
         from . import build_icons
 
         icons.save_all(build_icons.icon_set(rf), out)
+
+    def draw_pictures(self, rf: Any, assets: Path) -> None:
+        from ...core import pictures
+        from . import build_pictures
+
+        pictures.save_all(build_pictures.source(rf), assets)
 
     def build_data(self, job: BuildJob, rf: Any, lang: str) -> list[str]:
         from . import build_mapdata, build_outfits, build_quests

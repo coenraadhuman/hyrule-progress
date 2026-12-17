@@ -180,6 +180,11 @@ select, input[type=search] {
 .pop .st { font-weight: 600; }
 .pop .row.hint { color: #e9d9a6; font-style: italic; }   /* how to get at a chest or shrine */
 .pop.wide { min-width: 240px; }
+/* a boss's or a chest's contents' picture on the left of its popup: as tall as the text beside it, which keeps its size */
+.pictured { display: flex; gap: 10px; align-items: stretch; }
+.pictured-pic { position: relative; flex: 0 0 96px; min-height: 72px; }
+.pictured-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.pictured-text { min-width: 0; }
 .pop-photo { display: block; width: 240px; max-width: 100%; border-radius: 6px; margin: 6px 0 4px; }   /* a memory's album photo */
 .pop .st.yes { color: var(--done); }
 .pop .st.no { color: #ff9f8a; }

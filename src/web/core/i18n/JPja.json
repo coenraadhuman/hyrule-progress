@@ -265,6 +265,7 @@
     "Reading placement data…": "配置データを読み込んでいます…",
     "Reading the quest list from your game files…": "ゲームファイルからチャレンジ一覧を読み込んでいます…",
     "Finding every outfit and where to get it…": "すべての服と入手場所を探しています…",
+    "Taking the pictures of bosses and treasures from your game files…": "ゲームファイルからボスと宝の画像を取り出しています…",
     "Done": "完了",
     "This doesn't look like a Savage Wind folder: no savagewind.exe, extracted or save folder inside.": "Savage Wind のフォルダーではないようです：savagewind.exe、extracted、save フォルダーのどれもありません。",
     "No game files (extracted/romfs) here. The map, the collectibles and the quests are built from Savage Wind's game files, so pick the Savage Wind folder (the one with savagewind.exe, or its data folder with extracted and save).": "ここにはゲームファイル（extracted/romfs）がありません。マップ、収集品、チャレンジは Savage Wind のゲームファイルから作るので、Savage Wind のフォルダー（savagewind.exe があるフォルダー、または extracted と save があるデータフォルダー）を選んでください。",

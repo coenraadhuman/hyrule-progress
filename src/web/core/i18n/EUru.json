@@ -269,6 +269,7 @@
     "Reading placement data…": "Чтение данных о расположении…",
     "Reading the quest list from your game files…": "Чтение списка заданий из файлов игры…",
     "Finding every outfit and where to get it…": "Поиск всей одежды и мест, где ее получить…",
+    "Taking the pictures of bosses and treasures from your game files…": "Извлечение изображений боссов и сокровищ из файлов игры…",
     "Done": "Готово",
     "This doesn't look like a Savage Wind folder: no savagewind.exe, extracted or save folder inside.": "Это не похоже на папку Savage Wind: внутри нет savagewind.exe, папки extracted или save.",
     "No game files (extracted/romfs) here. The map, the collectibles and the quests are built from Savage Wind's game files, so pick the Savage Wind folder (the one with savagewind.exe, or its data folder with extracted and save).": "Здесь нет файлов игры (extracted/romfs). Карта, коллекция и задания строятся из файлов игры Savage Wind, поэтому выберите папку Savage Wind (ту, где лежит savagewind.exe, или ее папку данных с extracted и save).",

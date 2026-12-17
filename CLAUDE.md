@@ -3,10 +3,10 @@
 ## Rule: all game data is extracted from the user's own game files
 
 Positions, names, text, save flag names and hashes, icons, map tiles and photos are all read from the user's game
-files at setup (`build_mapdata.py`, `build_quests.py`, `build_outfits.py`, `build_icons.py`, `maptiles.py`, in each
-game's `src/python/hyrule_progress/games/<id>/`) into `assets/`, which is never committed. Nothing derived from the game
-goes in the repository, not even small tables. The one exception is the screenshots in `docs/screenshots/` (see
-Screenshots): pictures of the app for the docs, never data the app reads.
+files at setup (`build_mapdata.py`, `build_quests.py`, `build_outfits.py`, `build_icons.py`, `build_pictures.py`,
+`maptiles.py`, in each game's `src/python/hyrule_progress/games/<id>/`) into `assets/`, which is never committed.
+Nothing derived from the game goes in the repository, not even small tables. The one exception is the screenshots in
+`docs/screenshots/` (see Screenshots): pictures of the app for the docs, never data the app reads.
 
 - Never hard-code game data (positions, place or item names, flag names, CRC32 hashes) in Python, the page
   (`src/web/core/`), a game's `src/web/games/<id>/game.ts`, JSON or anywhere. Find where the game keeps it (placed

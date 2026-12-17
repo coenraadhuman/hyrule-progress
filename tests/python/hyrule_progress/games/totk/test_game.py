@@ -101,6 +101,8 @@ class Builders:
         monkeypatch.setattr(game.build_mapdata, 'build', self.mapdata)
         monkeypatch.setattr(game.build_quests, 'build', self.record('quests'))
         monkeypatch.setattr(game.build_outfits, 'build', self.record('outfits'))
+        monkeypatch.setattr(game.build_pictures, 'source', lambda rf: f'pictures in {rf}')
+        monkeypatch.setattr(game.pictures, 'save_all', self.record('pictures'))
         self.found = build_mapdata.Found({'shrines': []}, {'Npc_Shop': [[0, 0, 0]]})
 
     def record(self, part: str):
@@ -136,8 +138,9 @@ def test_setup_builds_everything_in_the_chosen_language(tmp_path: Path, monkeypa
     built = TotK().build(build_job)
 
     assert built.lang == 'EUde' and built.warnings == []
-    assert [part for part, _ in builders.calls] == ['tiles', 'icons', 'mapdata', 'quests', 'outfits']
-    assert {lang for part, lang in builders.calls if part != 'tiles' and part != 'icons'} == {'EUde'}
+    assert [part for part, _ in builders.calls] == ['tiles', 'icons', 'mapdata', 'quests', 'outfits', 'pictures']
+    assert {lang for part, lang in builders.calls if part in ('mapdata', 'quests', 'outfits')} == {'EUde'}
+    assert builders.args['pictures'] == ('pictures in romfs:romfs', build_job.assets)
     assert seen == sorted(seen) and seen[-1] < 1
 
 

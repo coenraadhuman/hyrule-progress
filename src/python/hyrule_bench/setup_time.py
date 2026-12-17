@@ -16,6 +16,7 @@ PHASES = (
     ('Reading placement', 'map data'),
     ('Reading the quest', 'quests'),
     ('Finding every outfit', 'outfits'),
+    ('Taking the pictures', 'pictures'),
     ('Done', 'done'),
 )
 

@@ -40,9 +40,10 @@ class Romfs:
             raise FileNotFoundError(rel)
         return yaz0(p.read_bytes())
 
-    def glob(self, pattern):
-        """Relative paths matching a glob in the base romfs."""
-        return sorted(str(p.relative_to(self.base)).replace('\\', '/') for p in self.base.glob(pattern))
+    def glob(self, pattern, dlc=False):
+        """Relative paths matching a glob in the base romfs (and with `dlc`, in the DLC folders too), once each."""
+        roots = [self.base, *self.aoc] if dlc else [self.base]
+        return sorted({str(p.relative_to(r)).replace('\\', '/') for r in roots for p in r.glob(pattern)})
 
     def pack(self, rel, dlc=True):
         """{name: bytes} of a .pack (cached)."""

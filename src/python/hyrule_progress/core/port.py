@@ -1,5 +1,6 @@
 """What the two PC ports share of being a Game: their own install, save and language modules, and a build that
-draws the map tiles, then the icons, then reads the map data, quests and outfits, in the language asked for."""
+draws the map tiles, then the icons, then reads the map data, quests and outfits, in the language asked for, and
+last takes the markers' pictures."""
 
 import json
 import logging
@@ -41,6 +42,7 @@ def optional(part: str, build: Callable[[], object]) -> str:
 
 
 TILES_SHARE = 0.6  # of the build's progress bar: drawing the tiles is most of the work
+PICTURES_AT = 0.95  # the pictures come last, after the map data, quests and outfits
 
 
 def draw_base(job: BuildJob, tiles: Callable[[Progress], object], icons: Callable[[], object]) -> None:
@@ -109,6 +111,10 @@ class PortedGame(Game):
     def build_data(self, job: BuildJob, rf: Any, lang: str) -> list[str]:
         """The map data, quests and outfits (the build's progress from 60 %): warnings for the parts left out."""
 
+    @abstractmethod
+    def draw_pictures(self, rf: Any, assets: Path) -> None:
+        """The pictures of the markers in the map data, into assets/pictures (core/pictures.py)."""
+
     def build_icons(self, install: dict[str, Any], assets: Path) -> None:
         self.draw_icons(self.open_romfs(install), assets / 'gameicons')
 
@@ -120,4 +126,7 @@ class PortedGame(Game):
             tiles=lambda progress: self.draw_tiles(rf, job.assets / 'tiles', progress),
             icons=lambda: self.draw_icons(rf, job.assets / 'gameicons'),
         )
-        return Built(lang, self.build_data(job, rf, lang))
+        warnings = self.build_data(job, rf, lang)
+        job.progress(PICTURES_AT, 'Taking the pictures of bosses and treasures from your game files…')
+        pictures = optional('Pictures', lambda: self.draw_pictures(rf, job.assets))
+        return Built(lang, [*warnings, pictures] if pictures else warnings)

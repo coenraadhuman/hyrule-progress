@@ -4,6 +4,7 @@ import { commands } from '../commands.ts';
 import { scaleAt } from '../coords.ts';
 import { loadIcons } from '../icons.ts';
 import { follow } from '../live.ts';
+import { loadPictures } from '../pictures.ts';
 import { watchClicks } from './clicks.tsx';
 import { lightMarker, renderHighlight, watchHover } from './highlight.ts';
 import { drawLabels } from './labels.ts';
@@ -46,7 +47,7 @@ export async function startMap(): Promise<void> {
   wireUp();
   await setupTiles();
   showLayer();
-  await loadIcons();
+  await Promise.all([loadIcons(), loadPictures()]);
   await buildSprites();
   for (const draw of DRAWS) draw();
 }

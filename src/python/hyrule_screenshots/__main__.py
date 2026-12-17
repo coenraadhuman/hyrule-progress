@@ -18,6 +18,7 @@ from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, op
 
 SHOT_LANGUAGE = 'TWzh'  # the language shot: Traditional Chinese, the one players asked for
 SEARCH_FOR = 'Tower'  # the app's own word for a kind of place, typed into the search box
+PICTURE_OF = 'Taluses'  # the app's own word for the bosses shown in the pictures shot
 MARKER_TITLE = 'Farm spot: swift carrots'
 MARKER_NOTE = 'A field of them by the stable.'
 # Your own markers already on the map in the marker shot: made up, at these offsets from Link (map pixels).
@@ -58,6 +59,18 @@ def search(page: Page) -> None:
     page.locator('#search-hits').wait_for()
 
 
+def picture(page: Page) -> None:
+    """The nearest Talus's popup open, with its picture from the game files. The Taluses aren't among the legend's
+    default layers: shown for the shot (hide_again puts them back)."""
+    page.locator('#legend button.cat', has_text=PICTURE_OF).click()
+    popup_on(page, 'talus', 2.5)
+
+
+def hide_again(page: Page) -> None:
+    page.evaluate('hyrule.closePopup()')
+    page.locator('#legend button.cat', has_text=PICTURE_OF).click()
+
+
 def target_spot(page: Page) -> None:
     """Right-click a spot away from Link and set it as the target."""
     link = go(page, 'hyrule.link()', 1)
@@ -76,6 +89,9 @@ def botw(page: Page, out: Path) -> None:
     save(page, out, 'overview')
     popup_on(page, 'dragon', 2)
     save(page, out, 'dragons')
+    picture(page)
+    save(page, out, 'pictures')
+    hide_again(page)
     search(page)
     save(page, out, 'search')
     page.locator('#search').press('Escape')
