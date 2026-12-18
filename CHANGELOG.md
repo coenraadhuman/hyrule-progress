@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.8.0...1.9.0) (2026-12-18)
+
+### Features
+
+* quests that aren't available yet say which quest unlocks them, and Tears of the Kingdom armor shows its set bonus ([95f3146](https://github.com/coenraadhuman/hyrule-progress/commit/95f3146b5d4c5fca63ce94ba2493825013b199f4e30430df9e91d3c77046a64d))
+
+### Bug Fixes
+
+* switching to the other game updates its map data after an app update ([96af4e1](https://github.com/coenraadhuman/hyrule-progress/commit/96af4e12d21989b0e77419e22e6a4a2260faf14e4c7ef6255846a1204514528b))
+
 ## [1.8.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.7.0...1.8.0) (2026-12-18)
 
 ### Features
