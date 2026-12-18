@@ -142,6 +142,9 @@ def totk(page: Page, out: Path) -> None:
         popup_on(page, nearest(key, layer), 1)
         save(page, out, f'totk_{layer}')
     page.locator('#layers button[data-layer=surface]').click()
+    popup_on(page, nearest('dragon'), 0)
+    save(page, out, 'totk_dragons')
+    page.evaluate('hyrule.closePopup()')
     for shot in TOTK_LAYER_SHOTS:
         layer_shot(page, out, shot)
     tabs(page, out, 'totk_')

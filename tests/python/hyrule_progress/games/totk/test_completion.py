@@ -14,12 +14,14 @@ def test_each_layer_is_done_by_its_own_rule():
         'caves': [{'completion_hash': 9}, {'completion_hash': NEW}],
         'sages_wills': [{'guid_hash': '7'}, {'guid_hash': '8'}],
         'cooking_pots': [{'position': {}}],
+        'dragons': [{'position': {}}],
     }
 
     done = flags.done(data)
 
     assert (done['shrine'], done['lightroot'], done['cave']) == ([True, False, False], [False, True], [True, False])
     assert (done['sages_will'], done['cooking_pot'], done['stable']) == ([True, False], [False], [])
+    assert done['dragon'] == [False]
 
 
 def test_an_armor_chest_counts_once_its_armor_was_had():

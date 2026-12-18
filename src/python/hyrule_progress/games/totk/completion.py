@@ -48,6 +48,7 @@ CATEGORIES = {
     # places to use, nothing to complete
     'goddess_statue': ('goddess_statues', 'none'),
     'cooking_pot': ('cooking_pots', 'none'),
+    'dragon': ('dragons', 'none'),  # they fly every day
 }
 
 # how a completion hash's value in the table says the object is done (None: not in the save)

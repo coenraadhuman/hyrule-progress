@@ -40,6 +40,7 @@ export interface Place {
   drops?: string[];
   last?: boolean;
   route?: [number, number][][];
+  layer?: string; // shown on this layer, whatever its height
   path?: KorokPath;
 }
 

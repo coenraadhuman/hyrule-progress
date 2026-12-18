@@ -26,4 +26,4 @@ What Hyrule Progress does, a page per feature. The [README](../../README.md) lis
 
 ## Tears of the Kingdom
 
-- [Tears of the Kingdom](totk.md): the Sky, Surface and Depths and their layers
+- [Tears of the Kingdom](totk.md): the Sky, Surface and Depths and their layers, the dragons and their routes

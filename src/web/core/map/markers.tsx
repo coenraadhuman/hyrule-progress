@@ -7,9 +7,9 @@ import Point from 'ol/geom/Point.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import WebGLVectorLayer from 'ol/layer/WebGLVector.js';
 import VectorSource from 'ol/source/Vector.js';
-import { CATS, objName, oneOf, placesOf, stackNote, UNK } from '../cats.ts';
+import { CATS, layerOfPlace, objName, oneOf, placesOf, stackNote, UNK } from '../cats.ts';
 import { toXY } from '../coords.ts';
-import { type Cat, GAME } from '../game.ts';
+import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
 import { iconSrc } from '../icons.ts';
 import { data, hidden, layer, mode, mystery, progress } from '../state.ts';
@@ -63,7 +63,7 @@ interface Off {
   cat: boolean;
 }
 const visible = (s: Shown, off: Off, finale: boolean) =>
-  !(s.o.last && !finale && !s.done) && !(s.secret ? off.unk : off.cat) && passesMode(s.done) && GAME.layerOf(s.o.position.y) === layer.value;
+  !(s.o.last && !finale && !s.done) && !(s.secret ? off.unk : off.cat) && passesMode(s.done) && layerOfPlace(s.o) === layer.value;
 function shownOf(cat: Cat): Shown[] {
   const off = { unk: hidden.value.has(UNK), cat: hidden.value.has(cat.key) };
   if (off.cat && (!mystery.value || off.unk)) return [];

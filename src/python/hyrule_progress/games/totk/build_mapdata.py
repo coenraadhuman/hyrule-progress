@@ -64,6 +64,7 @@ DATA_KEYS = [
     'treasure_chests',
     'goddess_statues',
     'cooking_pots',
+    'dragons',
 ]
 
 
@@ -94,6 +95,7 @@ def build(romfs, out=OUT, lang='USen', log=print):
     placement.landmarks.add(index.tear_areas)
     data['schema_stones'] = schema_stones(game, index.spots)
     data.update(services(placement.services, SERVICES, lambda t: place_name(data, t)))
+    data['dragons'] = placement.dragons.found(rf, game)
     jsonfile.write(out, data)
     log(f'map data: { {k: len(v) for k, v in data.items()} }')
     return Found(data, placement.shops)

@@ -1,8 +1,7 @@
 // A handle on the page for the scripts that drive it in a headless browser (hyrule_screenshots, hyrule_bench and
 // browser checks): window.hyrule. Read and move only; what a player does, they do with clicks.
-import { CATS, placesOf } from './cats.ts';
+import { CATS, layerOfPlace, placesOf } from './cats.ts';
 import { distance, fromXY, toXY, type XY } from './coords.ts';
-import { GAME } from './game.ts';
 import { playerPos } from './live.ts';
 import { mine } from './mine.ts';
 import { items } from './map/items.ts';
@@ -20,7 +19,7 @@ function nearest(key: string, layer = state.layer.value, having: keyof Place | '
   if (!cat || !from) return null;
   const done = state.progress.value?.done[key] ?? [];
   const left = placesOf(state.data.value, cat).filter(
-    (o, i) => !done[i] && GAME.layerOf(o.position.y) === layer && (!having || o[having]),
+    (o, i) => !done[i] && layerOfPlace(o) === layer && (!having || o[having]),
   );
   return left.map((o) => toXY(o.position)).sort((a, b) => distance(a, from) - distance(b, from))[0] ?? null;
 }

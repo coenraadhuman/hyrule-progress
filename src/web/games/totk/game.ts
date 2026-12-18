@@ -30,6 +30,8 @@ const game: Game = {
     { key: 'tech_lab', data: 'tech_labs', icon: 'tech_lab', group: 'places', on: true, added: 1, find: true },
     // Malanya brings back a horse that died: a place to go, nothing to complete
     { key: 'horse_god', data: 'horse_gods', icon: 'horse_god', group: 'places', on: true, track: false, note: 'pop.horse_god', added: 1, find: true },
+    // the dragons on the surface map, where their routes start, with the routes they fly (build_mapdata: dragons.py)
+    { key: 'dragon', data: 'dragons', icon: 'dragon', group: 'places', on: true, track: false, note: 'pop.dragon', added: 1 },
     // The same bosses as in the other game's table by chance: each game's table is its own (snoozed in habit-hooks)
     { key: 'hinox', data: 'hinoxes', icon: 'hinox', group: 'bosses' },
     { key: 'talus', data: 'taluses', icon: 'talus', group: 'bosses' },
@@ -67,7 +69,7 @@ const game: Game = {
   },
   // names the map data has in English with a number in them (build_mapdata.py)
   dataPatterns: [[/^Old map \((\d+)\)$/, 'data.oldMap'], [/^Dragon's Tear (\d+)$/, 'data.dragonTear']],
-  routeColors: {},
+  routeColors: { Electric: '#d6e34a', Fire: '#ef6a3a', Ice: '#7cc8f2', Light: '#f6e7a1' },
   qcats: ['main', 'side_adventure', 'side_quest', 'shrine'],
   outfitQuests: false,
   summary: (done, all) => [

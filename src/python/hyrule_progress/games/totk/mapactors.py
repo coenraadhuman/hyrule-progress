@@ -9,6 +9,7 @@ from ...core.spots import pos
 from . import gamefiles
 from .bosses import BOSSES, details
 from .chesthints import ChestHints
+from .dragons import Dragons
 from .gamehash import mmh3
 from .koroks import KOROK_ACTORS, Puzzles
 from .landmarks import MARKER_PLACES, Landmarks
@@ -51,10 +52,13 @@ class Placement:
         self.shops = {}  # actor -> where it stands
         self.services = []  # (actor, where it stands) of the Goddess Statues and cooking pots
         self.chest_hints = ChestHints()
+        self.dragons = Dragons()
 
     def read(self, rf):
         for path in filter(PLACEMENT.match, rf.find('Banc/')):
-            for actor in (gamefiles.byml(rf.read(path)) or {}).get('Actors') or []:
+            doc = gamefiles.byml(rf.read(path)) or {}
+            self.dragons.rails(doc)
+            for actor in doc.get('Actors') or []:
                 self.add(actor)
         self.chest_hints.apply()
 
@@ -85,6 +89,8 @@ class Placement:
             return getattr(self, NOTED[g])
         if g.startswith('Enemy_CaveMaster'):
             return self._frog
+        if g.startswith('Enemy_Dragon_'):
+            return self.dragons.note
         return self._fairy if FAIRY.match(g) else None
 
     def _korok(self, g, h, _t, a):

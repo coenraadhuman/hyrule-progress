@@ -35,3 +35,4 @@ export const stackNote = (o: Place): string =>
   o.drop ? o.display_name || o.drop : t('stack.height', { h: Math.round(o.position.y) });
 
 export const placesOf = (data: MapData | null, cat: Cat): Place[] => (data?.[cat.data] as Place[] | undefined) ?? [];
+export const layerOfPlace = (o: Place): string => o.layer ?? GAME.layerOf(o.position.y);

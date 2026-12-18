@@ -11,7 +11,7 @@ import Fill from 'ol/style/Fill.js';
 import Stroke from 'ol/style/Stroke.js';
 import Style from 'ol/style/Style.js';
 import Text from 'ol/style/Text.js';
-import { CATS, NAMES, placesOf } from '../cats.ts';
+import { CATS, layerOfPlace, NAMES, placesOf } from '../cats.ts';
 import { scaleAt, toXY, zoomOf } from '../coords.ts';
 import { type Cat, GAME } from '../game.ts';
 import { tData } from '../i18n.ts';
@@ -73,7 +73,7 @@ function catLabels(cat: Cat): Feature[] {
   return placesOf(data.value, cat).flatMap((o, i) => {
     const n = typeof tier === 'function' ? tier(o) : tier;
     // only on its own layer, like the markers
-    if (!n || !o.display_name || GAME.layerOf(o.position.y) !== layer.value || isSecret(cat, i)) return [];
+    if (!n || !o.display_name || layerOfPlace(o) !== layer.value || isSecret(cat, i)) return [];
     return [feature(o.position, { text: tData(o.display_name), tier: n, look: `t${n}` })];
   });
 }

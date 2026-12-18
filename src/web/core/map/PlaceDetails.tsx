@@ -1,19 +1,21 @@
 // A collectible's details in its popup or stacked-list row: what it is, where, whether it's done, and what the game
 // files say about it (a chest's contents and how to reach it, a memory's photo, a dragon's drops).
 import { ASSETS, type Cat, GAME } from '../game.ts';
-import { doneWords, label } from '../cats.ts';
+import { doneWords, label, layerOfPlace } from '../cats.ts';
 import { coords } from '../format.ts';
 import { layerName, t } from '../i18n.ts';
 import { data } from '../state.ts';
 import type { Place, Spot } from '../types.ts';
 
 // " · Sky": which layer, for a game with more than one
-export const layerNote = (y: number): string => (GAME.layers.length > 1 ? ` · ${layerName(GAME.layerOf(y))}` : '');
+export const layerNote = (y: number): string => onLayer(GAME.layerOf(y));
+const onLayer = (l: string): string => (GAME.layers.length > 1 ? ` · ${layerName(l)}` : '');
+const placeLayerNote = (o: Place): string => onLayer(layerOfPlace(o));
 const Row = ({ children, cls }: { children: preact.ComponentChildren; cls?: string }) => <div class={cls ? `row ${cls}` : 'row'}>{children}</div>;
 export const Where = ({ at }: { at: Spot }) => <Row>{coords(at)}</Row>;
 
 export function Unknown({ o }: { o: Place }) {
-  return <><Row>{t('mystery.pop')}{layerNote(o.position.y)}</Row><Where at={o.position} /></>;
+  return <><Row>{t('mystery.pop')}{placeLayerNote(o)}</Row><Where at={o.position} /></>;
 }
 
 function Status({ cat, done, found }: { cat: Cat; done: boolean; found: boolean }) {
@@ -73,7 +75,7 @@ function Extra({ o, done }: { o: Place; done: boolean }) {
 export function PlaceDetails({ cat, o, done, found }: { cat: Cat; o: Place; done: boolean; found: boolean }) {
   return (
     <>
-      <Row>{label(cat)}{layerNote(o.position.y)}</Row>
+      <Row>{label(cat)}{placeLayerNote(o)}</Row>
       <Extra o={o} done={done} />
       <Status cat={cat} done={done} found={found} />
       <Where at={o.position} />

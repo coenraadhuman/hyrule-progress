@@ -16,6 +16,12 @@ necklace.
 
 ![A Hinox's popup: its name, the place its health bar names, and the three weapons on its necklace](../screenshots/totk_bosses.webp)
 
+The **dragons** (Dinraal, Naydra, Farosh and the Light Dragon) are on the surface map with the routes they fly, in
+their own colours, and the parts each drops when you shoot one. Their routes also dive into the Depths and climb to
+the sky islands, so they are shown on the surface map whatever their height.
+
+![The dragons' routes across Hyrule, with Naydra's popup and the parts it drops](../screenshots/totk_dragons.webp)
+
 A chest's popup says how it is hidden or kept: in an enemy camp, frozen in ice, carried by a Flux Construct, under a
 pile of sand, stuck in sludge, hanging from a vine and more (see [the map](map.md)).
 

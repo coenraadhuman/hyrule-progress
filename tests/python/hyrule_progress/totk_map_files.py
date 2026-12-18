@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from game_files import byml
+from totk_dragon_files import DRAGON_FILES
 from totk_romfs import game_romfs, messages, u32
 
 
@@ -154,10 +155,16 @@ def map_romfs(folder: Path) -> Path:
             'Item_Ore_A_Name': 'Diamond',
             'Weapon_Sword_112_Name': 'Rusty Sword',
             'Weapon_Bow_002_Name': 'Wooden Bow',
+            'Item_Enemy_39_Name': "Fire Dragon's Claw",
+            'Item_Enemy_211_Name': "Fire Dragon's Horn",
         },
         'ActorMsg/Nickname': {'Ground_091': 'North Spring'},
         'ActorMsg/Npc': {'Npc_DressFairy_01_Name': 'Great Fairy Kaysa', 'HorseGod001_Name': 'Malanya'},
-        'ActorMsg/PictureBook': {'Enemy_Lynel_Senior_Name': 'White-Maned Lynel', 'Enemy_Giant_Junior_Name': 'Hinox'},
+        'ActorMsg/PictureBook': {
+            'Enemy_Lynel_Senior_Name': 'White-Maned Lynel',
+            'Enemy_Giant_Junior_Name': 'Hinox',
+            'Enemy_Dragon_Fire_Name': 'Fire Dragon',
+        },
     }
     files = {
         'Mals/USen.Product.110.sarc.zs': messages(text),
@@ -177,6 +184,7 @@ def map_romfs(folder: Path) -> Path:
         ),
         'Banc/MainField/A-1_Static.bcett.byml.zs': byml({'Actors': ACTORS}),
         'Banc/MinusField/Cave/Cave001.bcett.byml.zs': byml({'Actors': None}),
+        **DRAGON_FILES,
         'Banc/MainField/Unused/A-1.bcett.byml.zs': byml({'Actors': [placed('Enemy_Giant_Junior', 49, [0, 0, 0])]}),
     }  # fmt: skip
     return game_romfs(folder, files)

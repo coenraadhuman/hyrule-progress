@@ -1,7 +1,7 @@
 // The search on the map tab: the places worth going to (a category's `find`) whose name has what is typed, for the
 // list under the search box. Picking one shows it on the map (commands.showPlace).
-import { CATS, objName, placesOf } from './cats.ts';
-import { type Cat, GAME } from './game.ts';
+import { CATS, layerOfPlace, objName, placesOf } from './cats.ts';
+import type { Cat } from './game.ts';
 import { data, mystery, progress } from './state.ts';
 
 export interface PlaceHit {
@@ -21,7 +21,7 @@ function isSecret(cat: Cat, i: number): boolean {
 }
 function hitsOf(cat: Cat): PlaceHit[] {
   return placesOf(data.value, cat)
-    .map((o, i) => ({ cat, i, name: objName(cat, o), layer: GAME.layerOf(o.position.y) }))
+    .map((o, i) => ({ cat, i, name: objName(cat, o), layer: layerOfPlace(o) }))
     .filter((h) => !isSecret(cat, h.i));
 }
 // the name starts with it, then a word in it does, then it is anywhere in it; none: -1

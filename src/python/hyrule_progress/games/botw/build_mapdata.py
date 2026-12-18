@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from ...core import jsonfile
+from ...core.rails import STEPS, along, route
 from ...core.services import Service, services
 from ...core.spots import dist, pos
 from . import gamefiles
@@ -155,35 +156,21 @@ def base(name):
     return re.sub(r'_\d+$', '', name or '')
 
 
-def rail_points(rail, per=8):
-    """Points along a rail: straight from point to point, or `per` points along each curve of a Bezier rail (each
-    point's two ControlPoints are relative to it: [0] towards the previous point, [1] towards the next). A closed rail
-    ends where it starts. None for a rail of fewer than two points."""
-    pts = rail.get('RailPoints') or []
-    if len(pts) < 2:
-        return None
-    closed = rail.get('IsClosed')
+def rail_points(rail, per=STEPS):
+    """Points along a placed rail, as positions (core.rails.along): each point's two ControlPoints, on a Bezier rail,
+    are relative to it ([0] towards the previous point, [1] towards the next). None for a rail of fewer than two
+    points."""
     bezier = rail.get('RailType') == 'Bezier'
-    out = []
-    for i in range(len(pts) if closed else len(pts) - 1):
-        a, b = pts[i], pts[(i + 1) % len(pts)]
-        p0, p3 = a['Translate'], b['Translate']
-        if bezier and a.get('ControlPoints') and b.get('ControlPoints'):
-            p1 = [p0[j] + a['ControlPoints'][1][j] for j in range(3)]
-            p2 = [p3[j] + b['ControlPoints'][0][j] for j in range(3)]
-            for k in range(per):
-                t = k / per
-                u = 1 - t
-                out.append(
-                    [
-                        u * u * u * p0[j] + 3 * u * u * t * p1[j] + 3 * u * t * t * p2[j] + t * t * t * p3[j]
-                        for j in range(3)
-                    ]
-                )
-        else:
-            out.append(p0)
-    out.append(pts[0]['Translate'] if closed else pts[-1]['Translate'])
-    return [pos(q) for q in out]
+
+    def point(p):
+        t, controls = p['Translate'], p.get('ControlPoints') if bezier else None
+        if not controls:
+            return t, None, None
+        arriving, leaving = ([t[j] + c[j] for j in range(3)] for c in controls)
+        return t, arriving, leaving
+
+    line = along([point(p) for p in rail.get('RailPoints') or []], rail.get('IsClosed'), per)
+    return line and [pos(q) for q in line]
 
 
 class KorokPuzzles:
@@ -525,7 +512,7 @@ def dragons(rf, objs, rails, actor_name, nearest_place):
             continue  # (a dragon without a route of its own, like Naydra under Malice)
         actor = f'Enemy_Dragon_{kind}'
         drops = [actor_name(i) for i in dragon_drops(rf, actor)]
-        path = [[[round(q['x']), round(q['z'])] for q in rail_points(r)] for r in own if rail_points(r)]
+        path = [route(points) for points in map(rail_points, own) if points]
         for i, t in enumerate(dragon_starts(routes)):
             e = {
                 'display_name': actor_name(actor) or kind,
