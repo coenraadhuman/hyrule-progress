@@ -83,6 +83,7 @@ class State:
             self.save()
             self._select(game_id)
         self.reload()
+        self.start_upgrade()
 
     def game_list(self, shown: Game | None = None) -> list[dict[str, Any]]:
         """Every game, whether it is set up and whether it is `shown` (by default the one this PC shows)."""
@@ -163,7 +164,8 @@ class State:
         return self.start_setup(self.install['path'])
 
     def start_upgrade(self, message: str = 'Updating the map from your game files…') -> None:
-        if self.install and not self.job['running']:
+        """Build the shown game's data again when it is missing, from an older version or in another language."""
+        if self.install and not self.job['running'] and self.ready() and self.view.needs_game_build():
             self.job = setupjob.started(message, upgrade=True)
             self._start_job(self.install)
 
@@ -194,6 +196,5 @@ class State:
         with self.lock:
             language.choose(self.game, self.settings, lang)
             self.save()
-        if self.ready() and self.view.needs_game_build():
-            self.start_upgrade('Switching the language of names and quests…')
+        self.start_upgrade('Switching the language of names and quests…')
         return self.view.lang_info()

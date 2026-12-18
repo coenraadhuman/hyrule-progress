@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from fake_games import SyncState, config, install
+from fake_games import FakeGame, SyncState, config, install
 
 from hyrule_progress.core import prefs
 from hyrule_progress.core.game import Game
@@ -111,3 +111,20 @@ def test_showing_a_game_shows_the_view_other_devices_look_at(tmp_path: Path, gam
     state.show_game('totk')
 
     assert state.view is view
+
+
+def test_switching_to_a_game_built_by_an_older_version_rebuilds_it(
+    tmp_path: Path, games: dict[str, Game], monkeypatch: pytest.MonkeyPatch
+):
+    botw = games['botw']
+    assert isinstance(botw, FakeGame)
+    state = SyncState(games, tmp_path / 'data')
+    state.start_setup(str(install(tmp_path, 'botw')))
+    state.start_setup(str(install(tmp_path, 'totk')))
+    monkeypatch.setattr(type(botw), 'data_version', botw.data_version + 1)  # (an app update: BotW's data is old)
+
+    state.show_game('botw')
+
+    assert len(botw.built) == 2
+    assert botw.built[-1].keep_tiles
+    assert not state.view.needs_game_build()
