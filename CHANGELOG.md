@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.0...1.9.1) (2026-12-18)
+
+### Bug Fixes
+
+* missing copyright for phatnguyen-v1 on the licence ([d0df2c3](https://github.com/coenraadhuman/hyrule-progress/commit/d0df2c30e2abb8ffe79c72aa82cb378ab985c6b41dc5a6c17f3655dcf74420d8))
+
+### Code Refactoring
+
+* one shared install check for both games, each game only describing its folders ([91bb386](https://github.com/coenraadhuman/hyrule-progress/commit/91bb386e72875a9cf988db11e4274867909805c8a9bfc508cda10c18deb22c2b))
+
 ## [1.9.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.8.0...1.9.0) (2026-12-18)
 
 ### Features
