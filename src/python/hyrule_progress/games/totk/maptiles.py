@@ -5,8 +5,14 @@ units (x -6000..6000, z -5000..5000), in five detail levels: 00 = 3000 px, 01 = 
 03 = 135 px, 04 = 27 px. Tiles are ASTC compressed (sRGB) in the Switch's block-linear layout.
 """
 
+import functools
+from pathlib import Path
+
+from PIL import Image
+
 from ...core import tiles
 from ...core.texture import decode_bntx
+from . import gamefiles
 
 LAYERS = {'surface': 'G', 'sky': 'S', 'depths': 'U'}
 # Bump when the tile choice or drawing changes: installs then redraw their tiles. 2: complete sky tiles
@@ -40,37 +46,38 @@ def pick_variants(romfs, prefix):
     return {k: v[1] for k, v in best.items()}
 
 
-# The detail levels the map uses, coarse to fine. 00 (3000 px a tile) is for zooming in as far as the game's own map;
-# each of its tiles is cut into PIECES x PIECES pieces so the page loads only the 750 px pieces on screen.
+# The detail levels the map uses, coarse to fine: 00 (3000 px a tile) is for zooming in as far as the game's own map.
 LODS = ('02', '01', '00')
-PIECES = {'00': 4}
 
 
-def build_tiles(romfs, out_dir, lods=LODS, progress=None):
-    """Decode the chosen map tiles to out_dir/<layer>/<lod>/<col>-<row>.webp. A level cut into n x n pieces has a
-    grid n times as fine: piece (sx, sy) of tile (col, row) is <col * n + sx>-<row * n + sy>.webp. Tiles already there
-    are kept, so adding a level later only draws that level. Returns the number of tiles."""
-    from pathlib import Path
+@functools.lru_cache(maxsize=1)
+def _romfs(folder):
+    """The game files, opened once in each worker process (reading their index takes a second)."""
+    return gamefiles.Romfs(folder)
 
+
+def draw_tile(folder, tile):
+    """Decode one tile from the game files in `folder` and save it. Runs in a worker process."""
+    w, h, px = decode_bntx(_romfs(folder).read(tile.source))
+    tile.save(Image.frombytes('RGBA', (w, h), px).convert('RGB'))
+
+
+def build_tiles(romfs, out_dir, lods=LODS, progress=None, workers=None):
+    """Decode the chosen map tiles to out_dir/<layer>/<lod>/<col>-<row>.webp, the coarse levels first; the closest
+    level is cut into pieces (tiles.PIECES). Tiles already there are kept, so adding a level later only draws that
+    level. Returns the number of tiles."""
     out_dir = Path(out_dir)
-    report = progress or (lambda f, m: None)
     tiles.clear_old(out_dir, TILES_VERSION)
-    chosen = pick_variants(romfs, 'UI/Map/MainField/')
+    chosen = {k: path for k, path in pick_variants(romfs, 'UI/Map/MainField/').items() if k[1] in lods}
     todo = [
-        (name, lod, col, row, path)
-        for (code, lod, col, row), path in sorted(chosen.items())
+        tiles.Tile(path, str(out_dir / name / lod), lod, col, row)
+        for (code, lod, col, row), path in sorted(chosen.items(), key=lambda kv: (lods.index(kv[0][1]), kv[0]))
         for name, c in LAYERS.items()
-        if c == code and lod in lods
+        if c == code
     ]
-    from PIL import Image
-
-    for i, (name, lod, col, row, path) in enumerate(todo):
-        dest_dir = out_dir / name / lod
-        dests = [(i, j, dest_dir / piece) for i, j, piece in tiles.pieces(PIECES.get(lod, 1), col, row)]
-        if not all(dest.is_file() for _, _, dest in dests):
-            dest_dir.mkdir(parents=True, exist_ok=True)
-            w, h, px = decode_bntx(romfs.read(path))
-            tiles.save_pieces(Image.frombytes('RGBA', (w, h), px).convert('RGB'), dests)
-        report((i + 1) / len(todo), f'Drawing the {name} map… {i + 1}/{len(todo)}')
-    tiles.write_meta(out_dir, tiles.TileSet(TILES_VERSION, list(lods), PIECES, list(LAYERS)))
+    try:
+        tiles.draw_all(todo, functools.partial(draw_tile, str(romfs.folder)), progress or (lambda f, m: None), workers)
+    finally:
+        _romfs.cache_clear()  # (drawn here: the app doesn't keep a second copy of the index)
+    tiles.write_meta(out_dir, tiles.TileSet(TILES_VERSION, list(lods), tiles.PIECES, list(LAYERS)))
     return len(todo)
