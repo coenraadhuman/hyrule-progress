@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.1...1.9.2) (2026-12-18)
+
+### Performance Improvements
+
+* Breath of the Wild sets up about 30 seconds faster, reading each game file once per build ([d11bb79](https://github.com/coenraadhuman/hyrule-progress/commit/d11bb7979e2a9403533d28167d323acefc239f462cd5f7ae7b9b90bf3f9ef120))
+
 ## [1.9.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.0...1.9.1) (2026-12-18)
 
 ### Bug Fixes
