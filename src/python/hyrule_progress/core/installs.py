@@ -1,11 +1,12 @@
-"""Where PC ports get installed: the folders every game's install search looks through."""
+"""Where PC ports get installed and how their installs are checked: the folders every game's install search looks
+through, and what all ports share once their own layout (InstallLayout) says where things are."""
 
 import os
 import string
+from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable
 from pathlib import Path
-from types import ModuleType
-from typing import Any
+from typing import Any, ClassVar
 
 from .paths import WINDOWS
 
@@ -65,12 +66,8 @@ def find_installs(
 PARENTS_SEARCHED = 4  # a folder picked inside an install may be this deep in it (romfs/Pack, save/save_0/0)
 
 
-def inspect_folder(path: str | Path, layout: ModuleType) -> dict[str, Any]:
-    """Check a folder the user picked: the install, or anything inside it, or a plain save folder.
-
-    `layout` is the game's install module: is_install(folder), has_game_files(root), save_root(root),
-    saves_under(folder), saves(save_dir), has_game_exe(root) and notes(root, game, has_saves).
-    """
+def inspect_folder(path: str | Path, layout: InstallLayout) -> dict[str, Any]:
+    """Check a folder the user picked: the install, or anything inside it, or a plain save folder."""
     p = Path(path).expanduser()
     info: dict[str, Any] = {'input': str(p), 'path': str(p), 'game': False, 'save_dir': None, 'slots': 0, 'notes': []}
     if not p.is_dir():
@@ -89,3 +86,76 @@ def inspect_folder(path: str | Path, layout: ModuleType) -> dict[str, Any]:
     info['ok'] = bool(info['game'])
     info['exe'] = bool(root and layout.has_game_exe(root))
     return info
+
+
+NO_SAVES = 'No saves yet. Play until the game saves once, and the map will pick it up.'
+
+
+class InstallLayout(ABC):
+    """Where a PC port keeps its game binary, game files and saves. Each game's install module says that; this finds
+    and checks its installs."""
+
+    name: ClassVar[str]  # the port, as the notes name it
+    exes: ClassVar[tuple[str, str]]  # its binary on Windows and on Linux: either counts on any system (a mounted drive)
+    inside: ClassVar[str]  # what an install has inside, for the note on a folder that isn't one
+    files: ClassVar[str]  # where its game files are, for the note on an install without them
+    where: ClassVar[str]  # which folder to pick instead ({exe}: the binary)
+
+    @property
+    def game_exe(self) -> str:
+        return self.exes[0] if WINDOWS else self.exes[1]
+
+    def has_game_exe(self, folder: Path) -> bool:
+        return any((folder / name).is_file() for name in self.exes)
+
+    @abstractmethod
+    def has_game_files(self, root: Path) -> bool: ...
+
+    @abstractmethod
+    def is_install(self, folder: Path) -> bool: ...
+
+    @abstractmethod
+    def save_root(self, root: Path) -> Path:
+        """Where an install keeps its users' save folders."""
+
+    @abstractmethod
+    def saves(self, save_dir: Path) -> list[tuple[int, Path]]:
+        """(slot, save file) in a save folder, by slot; [] when it has none or can't be read."""
+
+    @abstractmethod
+    def user_folders(self, folder: Path) -> list[Path]:
+        """The subfolders of `folder` that may be a user's save folder."""
+
+    @abstractmethod
+    def known_roots(self) -> list[Path]:
+        """Installs looked at before the search: the folder the player set, and the port's own record of it."""
+
+    def saves_under(self, folder: Path) -> Path | None:
+        """`folder` when it holds saves, else its most recently used user folder that does, or None."""
+        folder = Path(folder)
+        if self.saves(folder):
+            return folder
+        try:
+            users = [d for d in self.user_folders(folder) if self.saves(d)]
+        except OSError:
+            return None
+        return max(users, key=lambda d: d.stat().st_mtime, default=None)
+
+    def notes(self, root: bool, game: bool, has_saves: bool) -> list[str]:
+        if not root and not has_saves:
+            return [f"This doesn't look like a {self.name} folder: no {self.game_exe}, {self.inside} inside."]
+        if not game:
+            pick = self.where.format(exe=self.game_exe)
+            return [
+                f'No game files ({self.files}) here. The map, the collectibles and the quests are built from '
+                f"{self.name}'s game files, so pick the {self.name} folder ({pick})."
+            ]
+        return [] if has_saves else [NO_SAVES]
+
+    def inspect(self, path: str | Path) -> dict[str, Any]:
+        """Check a folder the user picked: the install, or anything inside it, or a plain save folder."""
+        return inspect_folder(path, self)
+
+    def detect_installs(self) -> list[dict[str, Any]]:
+        """The port's installs in the usual places, those with saves first."""
+        return find_installs(self.known_roots(), lambda d: self.has_game_exe(d) or self.has_game_files(d), self.inspect)

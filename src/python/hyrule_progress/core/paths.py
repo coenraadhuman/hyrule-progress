@@ -22,7 +22,6 @@ WEB = BUNDLE / 'web'
 
 WINDOWS = os.name == 'nt'
 MACOS = sys.platform == 'darwin'
-GAME_EXE = 'savagewind.exe' if WINDOWS else 'savagewind'  # Savage Wind's game binary in its folder
 
 
 def adopt_old_folder(new: Path, old: Path) -> tuple[Path, str]:

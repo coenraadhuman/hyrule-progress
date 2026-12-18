@@ -25,7 +25,7 @@ class BotW(PortedGame):
     id = 'botw'
     name = 'Breath of the Wild'
     data_version = DATA_VERSION
-    code = GameCode(install, savefile, gamelang)
+    code = GameCode(install.LAYOUT, savefile, gamelang)
     web = WEB / 'games' / id  # its part of the page, built from src/web/games/<id>
     live = True
 

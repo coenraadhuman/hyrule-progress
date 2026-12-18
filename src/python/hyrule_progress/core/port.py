@@ -12,6 +12,7 @@ from types import ModuleType
 from typing import Any, ClassVar
 
 from .game import BuildJob, Built, Game, Progress
+from .installs import InstallLayout
 
 log = logging.getLogger(__name__)
 
@@ -53,10 +54,10 @@ def draw_base(job: BuildJob, tiles: Callable[[Progress], object], icons: Callabl
 
 @dataclass(frozen=True)
 class GameCode:
-    """A PC port's own modules: install (GAME_EXES, inspect, detect_installs, saves), savefile (SaveError,
-    save_info) and gamelang (LANGUAGES, DEFAULT, LOCALES, game_language, available)."""
+    """A PC port's own parts: its install layout, and its savefile (SaveError, save_info) and gamelang (LANGUAGES,
+    DEFAULT, LOCALES, game_language, available) modules."""
 
-    install: ModuleType
+    install: InstallLayout
     savefile: ModuleType
     gamelang: ModuleType
 
@@ -69,7 +70,7 @@ class PortedGame(Game):
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
         code = cls.code
-        cls.exe_names = code.install.GAME_EXES
+        cls.exe_names = code.install.exes
         cls.save_errors = (code.savefile.SaveError, struct.error)  # struct.error: a save cut short
         cls.languages, cls.default_lang = code.gamelang.LANGUAGES, code.gamelang.DEFAULT
         cls.locales = code.gamelang.LOCALES

@@ -16,7 +16,7 @@ def totk_recomp(folder: Path, slots: tuple[int, ...] = (), game: bool = True, us
     (folder / 'romfs').mkdir(parents=True)
     if game:
         (folder / 'romfs' / 'index.json').write_text('{"files": []}')
-    (folder / install.GAME_EXE).write_bytes(b'')
+    (folder / install.LAYOUT.game_exe).write_bytes(b'')
     for slot in slots:
         slot_dir = folder / 'profile' / 'save' / user / f'slot_{slot:02d}'
         slot_dir.mkdir(parents=True)
@@ -27,7 +27,7 @@ def totk_recomp(folder: Path, slots: tuple[int, ...] = (), game: bool = True, us
 def test_a_totk_recomp_folder_with_saves_is_ready(tmp_path: Path):
     folder = totk_recomp(tmp_path / 'totk', slots=(0, 1))
 
-    info = install.inspect(folder / 'romfs')  # anything inside it will do
+    info = install.LAYOUT.inspect(folder / 'romfs')  # anything inside it will do
 
     assert info['ok'] and info['exe']
     assert info['path'] == str(folder)
@@ -49,11 +49,11 @@ def test_says_what_is_missing(tmp_path: Path, make, note: str):
     folder.mkdir()
     make(folder)
 
-    assert note in install.inspect(folder)['notes'][0]
+    assert note in install.LAYOUT.inspect(folder)['notes'][0]
 
 
 def test_a_missing_folder_is_not_one(tmp_path: Path):
-    info = install.inspect(tmp_path / 'nope')
+    info = install.LAYOUT.inspect(tmp_path / 'nope')
 
     assert not info['ok']
     assert info['notes'] == ['This folder does not exist.']
@@ -63,7 +63,7 @@ def test_a_plain_save_folder_is_found(tmp_path: Path):
     (tmp_path / 'saves' / 'slot_03').mkdir(parents=True)
     (tmp_path / 'saves' / 'slot_03' / 'progress.sav').write_bytes(b'')
 
-    info = install.inspect(tmp_path / 'saves')
+    info = install.LAYOUT.inspect(tmp_path / 'saves')
 
     assert info['save_dir'] == str(tmp_path / 'saves')
     assert not info['ok']
@@ -78,19 +78,19 @@ def test_the_latest_user_folder_is_the_save_folder(tmp_path: Path):
     old_time = old.stat().st_mtime - 100
     os.utime(old, (old_time, old_time))
 
-    assert install.saves_under(folder / 'profile' / 'save') == newer
+    assert install.LAYOUT.saves_under(folder / 'profile' / 'save') == newer
 
 
 def test_saves_are_listed_by_slot(tmp_path: Path):
     folder = totk_recomp(tmp_path / 'totk', slots=(2, 0))
     save_dir = folder / 'profile' / 'save' / 'user_0'
 
-    assert install.saves(save_dir) == [
+    assert install.LAYOUT.saves(save_dir) == [
         (0, save_dir / 'slot_00' / 'progress.sav'),
         (2, save_dir / 'slot_02' / 'progress.sav'),
     ]
-    assert install.saves(tmp_path / 'nope') == []
-    assert install.saves_under(tmp_path / 'nope') is None
+    assert install.LAYOUT.saves(tmp_path / 'nope') == []
+    assert install.LAYOUT.saves_under(tmp_path / 'nope') is None
 
 
 def test_an_unreadable_save_folder_has_no_saves(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -99,8 +99,8 @@ def test_an_unreadable_save_folder_has_no_saves(tmp_path: Path, monkeypatch: pyt
 
     monkeypatch.setattr(Path, 'glob', refuse)
 
-    assert install.saves_under(tmp_path) is None
-    assert install.saves(tmp_path) == []
+    assert install.LAYOUT.saves_under(tmp_path) is None
+    assert install.LAYOUT.saves(tmp_path) == []
 
 
 def test_finds_installs_in_the_search_folders(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -111,7 +111,7 @@ def test_finds_installs_in_the_search_folders(tmp_path: Path, monkeypatch: pytes
     monkeypatch.setattr(install, 'recomp_last_install', lambda: tmp_path / 'games' / 'totk')
     monkeypatch.delenv('TOTK_DIR', raising=False)
 
-    found = install.detect_installs()
+    found = install.LAYOUT.detect_installs()
 
     assert [Path(i['path']).name for i in found] == ['totk', 'totk-nosaves']
 
@@ -122,7 +122,7 @@ def test_the_env_folder_is_looked_at_first(tmp_path: Path, monkeypatch: pytest.M
     monkeypatch.setattr(install, 'recomp_last_install', lambda: None)
     monkeypatch.setenv('TOTK_DIR', str(tmp_path / 'mine'))
 
-    assert [i['path'] for i in install.detect_installs()] == [str(tmp_path / 'mine')]
+    assert [i['path'] for i in install.LAYOUT.detect_installs()] == [str(tmp_path / 'mine')]
 
 
 def test_totk_recomps_setup_says_where_it_installed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

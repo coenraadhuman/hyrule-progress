@@ -35,7 +35,7 @@ class TotK(PortedGame):
     id = 'totk'
     name = 'Tears of the Kingdom'
     data_version = DATA_VERSION
-    code = GameCode(install, savefile, gamelang)
+    code = GameCode(install.LAYOUT, savefile, gamelang)
     web = WEB / 'games' / id  # its part of the page, built from src/web/games/<id>
 
     def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:

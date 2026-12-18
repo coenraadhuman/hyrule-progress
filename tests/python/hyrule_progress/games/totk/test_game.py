@@ -183,10 +183,12 @@ def test_icons_are_built_from_the_install(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 def test_the_install_and_saves_are_totk_recomps(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(game.install, 'detect_installs', lambda: [{'path': 'found'}])
+    monkeypatch.setattr(game.install, 'recomp_last_install', lambda: None)
+    monkeypatch.setattr('hyrule_progress.core.installs.search_bases', list)
+    monkeypatch.delenv('TOTK_DIR', raising=False)
     (tmp_path / 'slot_01').mkdir()
     (tmp_path / 'slot_01' / 'progress.sav').write_bytes(b'')
 
     assert TotK().saves(tmp_path) == [(1, tmp_path / 'slot_01' / 'progress.sav')]
     assert TotK().inspect(tmp_path)['save_dir'] == str(tmp_path)
-    assert TotK().detect_installs() == [{'path': 'found'}]
+    assert TotK().detect_installs() == []

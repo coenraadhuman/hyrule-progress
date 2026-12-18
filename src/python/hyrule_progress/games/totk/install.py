@@ -6,72 +6,12 @@ in setup.json (%LOCALAPPDATA%\\TotK Recomp, or $XDG_STATE_HOME/totk-recomp)."""
 
 import json
 import os
-import sys
 from pathlib import Path
-from typing import Any
 
-from ...core.installs import find_installs, inspect_folder
+from ...core.installs import InstallLayout
 from ...core.paths import WINDOWS
 
-# Both count on either system: a Windows install on a mounted drive is as good a source of game files and saves.
-GAME_EXES = ('totk.exe', 'totk')
-GAME_EXE = GAME_EXES[0] if WINDOWS else GAME_EXES[1]
-SAVE_FILE = 'progress.sav'
-SLOTS = f'slot_0*/{SAVE_FILE}'
-
-
-def has_game_exe(folder: Path) -> bool:
-    return any((folder / name).is_file() for name in GAME_EXES)
-
-
-def has_game_files(folder: Path) -> bool:
-    return (folder / 'romfs' / 'index.json').is_file()
-
-
-def is_install(folder: Path) -> bool:
-    return has_game_files(folder) or (folder / 'profile' / 'save').is_dir() or has_game_exe(folder)
-
-
-def saves(save_dir: Path) -> list[tuple[int, Path]]:
-    try:
-        return sorted((int(f.parent.name[-1]), f) for f in Path(save_dir).glob(SLOTS))
-    except OSError:
-        return []
-
-
-def save_root(root: Path) -> Path:
-    return root / 'profile' / 'save'
-
-
-def saves_under(folder: Path) -> Path | None:
-    """The most recently used <user> folder with slot_0X/progress.sav under `folder` (or folder itself)."""
-    folder = Path(folder)
-    try:
-        if any(folder.glob(SLOTS)):
-            return folder
-        users = [d for d in folder.glob('*') if d.is_dir() and any(d.glob(SLOTS))]
-    except OSError:
-        return None
-    return max(users, key=lambda d: d.stat().st_mtime) if users else None
-
-
-def inspect(path: str | Path) -> dict[str, Any]:
-    """Check a folder the user picked. Accepts the install folder or anything inside it (romfs, profile, save)."""
-    return inspect_folder(path, sys.modules[__name__])
-
-
-def notes(root: bool, game: bool, has_saves: bool) -> list[str]:
-    if not root and not has_saves:
-        save = os.path.join('profile', 'save')
-        return [f"This doesn't look like a TotK Recomp folder: no {GAME_EXE}, romfs or {save} inside."]
-    if not game:
-        return [
-            'No game files (romfs) here. The map, the collectibles and the quests are built from '
-            f"TotK Recomp's game files, so pick the TotK Recomp folder (the one with {GAME_EXE})."
-        ]
-    if not has_saves:
-        return ['No saves yet. Play until the game saves once, and the map will pick it up.']
-    return []
+SLOTS = 'slot_0*/progress.sav'
 
 
 def _setup_folder() -> Path:
@@ -89,12 +29,35 @@ def recomp_last_install() -> Path | None:
     return Path(dest) if isinstance(dest, str) and os.path.isabs(dest) else None
 
 
-def detect_installs() -> list[dict[str, Any]]:
-    """Look for TotK Recomp installs in the usual places."""
-    roots = [Path(os.environ['TOTK_DIR'])] if os.environ.get('TOTK_DIR') else []
-    last = recomp_last_install()
-    return find_installs(
-        [*roots, *([last] if last else [])],
-        lambda d: has_game_exe(d) or has_game_files(d),
-        inspect,
-    )
+class TotkRecomp(InstallLayout):
+    name = 'TotK Recomp'
+    exes = ('totk.exe', 'totk')
+    inside = f'romfs or {os.path.join("profile", "save")}'
+    files = 'romfs'
+    where = 'the one with {exe}'
+
+    def has_game_files(self, root: Path) -> bool:
+        return (root / 'romfs' / 'index.json').is_file()
+
+    def is_install(self, folder: Path) -> bool:
+        return self.has_game_files(folder) or self.save_root(folder).is_dir() or self.has_game_exe(folder)
+
+    def save_root(self, root: Path) -> Path:
+        return root / 'profile' / 'save'
+
+    def saves(self, save_dir: Path) -> list[tuple[int, Path]]:
+        try:
+            return sorted((int(f.parent.name[-1]), f) for f in Path(save_dir).glob(SLOTS))
+        except OSError:
+            return []
+
+    def user_folders(self, folder: Path) -> list[Path]:
+        return [d for d in folder.glob('*') if d.is_dir()]
+
+    def known_roots(self) -> list[Path]:
+        """TOTK_DIR, then where TotK Recomp's setup installed to."""
+        env = [Path(os.environ['TOTK_DIR'])] if os.environ.get('TOTK_DIR') else []
+        return [*env, *filter(None, [recomp_last_install()])]
+
+
+LAYOUT = TotkRecomp()

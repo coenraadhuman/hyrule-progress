@@ -8,6 +8,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
+from fake_layout import OneSave
 
 from hyrule_progress.core import port as ported
 from hyrule_progress.core.game import Assets, BuildJob, Built, Progress
@@ -26,12 +27,7 @@ def module(**names: object) -> ModuleType:
 
 
 CODE = GameCode(
-    install=module(
-        GAME_EXES=('port.exe', 'port'),
-        inspect=lambda path: {'path': str(path), 'ok': True},
-        detect_installs=lambda: [{'path': 'found'}],
-        saves=lambda save_dir: [(0, save_dir / 'slot0')],
-    ),
+    install=OneSave(),
     savefile=module(SaveError=SaveError, save_info=lambda path: {'play_time': 60}),
     gamelang=module(
         LANGUAGES={'USen': 'English (US)'},
@@ -85,7 +81,7 @@ def test_a_ported_game_takes_its_binary_saves_and_languages_from_its_code():
 def test_a_ported_game_asks_its_code(tmp_path: Path):
     port = Port()
 
-    assert port.inspect(tmp_path) == {'path': str(tmp_path), 'ok': True}
+    assert port.inspect(tmp_path)['path'] == str(tmp_path)
     assert port.detect_installs() == [{'path': 'found'}]
     assert port.saves(tmp_path) == [(0, tmp_path / 'slot0')]
     assert port.save_info(tmp_path / 'slot0') == {'play_time': 60}
