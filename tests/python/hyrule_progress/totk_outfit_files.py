@@ -74,6 +74,7 @@ MAP_DATA = {
     ],
 }
 
+SET_BONUSES = {'SeriesArmorEffectList': [{'ArmorEffect': [{'ArmorEffectType': 'AttackUp'}], 'SeriesName': 'Hylia'}]}
 ONCE_FOUND = goods('Armor_003_Upper', ReleaseRequirements={'IsCheckGetFlag': True})
 
 
@@ -86,6 +87,9 @@ def outfit_romfs(folder: Path) -> Path:
             {'City': [town], 'Stable': [{'LocationName': 'Unnamed', 'Trans': [[5, 0, 5]]}], 'Shrine': [town]}
         ),
         'Banc/MinusField/LocationArea/MinusField.locationarea.byml.zs': byml({}),
+        'GameParameter/SeriesArmorEffectParamList/Default.game__equipment__SeriesArmorEffectParamList.bgyml': byml(
+            SET_BONUSES
+        ),
         'Pack/Actor/Armor_001_Head.pack.zs': pack(HOOD_PACK),
         'Pack/Actor/Armor_003_Upper.pack.zs': pack({}),
         'Pack/Actor/Npc_Armor_Hateno001.pack.zs': shop(

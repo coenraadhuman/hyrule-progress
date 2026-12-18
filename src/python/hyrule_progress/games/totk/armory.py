@@ -1,5 +1,6 @@
 """Tears of the Kingdom's armor pieces and their upgrade levels: RSDB/PouchActorInfo (PouchCategory Armor; each Great
-Fairy upgrade is its own actor, ArmorNextRankActor), and each actor pack's ArmorParam and EnhancementMaterial."""
+Fairy upgrade is its own actor, ArmorNextRankActor), each actor pack's ArmorParam and EnhancementMaterial, and the
+sets whose pieces together give a set bonus (SeriesArmorEffectParamList)."""
 
 import re
 
@@ -10,6 +11,7 @@ from .outfitnames import armor_number, effect_label, set_name
 
 SLOTS = {'Head': 'head', 'Upper': 'body', 'Lower': 'legs'}
 MAX_LEVELS = 6  # a piece and its upgrades
+SET_BONUSES = 'GameParameter/SeriesArmorEffectParamList/Default.game__equipment__SeriesArmorEffectParamList.bgyml'
 
 
 def pack_params(rf, actor):
@@ -34,6 +36,7 @@ class Armory:
         rows = gamefiles.byml(rf.read(rf.newest('RSDB/PouchActorInfo.', '.byml.zs')))
         self.armor = {r['__RowId']: r for r in rows if r.get('PouchCategory') == 'Armor'}
         self.next = {a: basename(r.get('ArmorNextRankActor', '')) for a, r in self.armor.items()}
+        self.bonus_sets = {s['SeriesName'] for s in gamefiles.byml(rf.read(SET_BONUSES))['SeriesArmorEffectList']}
 
     def name(self, actor):
         return (self.items.get(f'{actor}_Name') or '').strip()
@@ -79,6 +82,7 @@ class Armory:
             'series': series,
             'sort': sort,
             'effect': effect_label(self.armor[base].get('ArmorEffectType')),
+            'bonus': series in self.bonus_sets,
             'price': price if price > 0 else None,
             'levels': [self._level(a, params[i - 1][1] if i else None) for i, a in enumerate(chain)],
             'sources': [],

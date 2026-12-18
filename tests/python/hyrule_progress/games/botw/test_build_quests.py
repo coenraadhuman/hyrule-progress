@@ -79,6 +79,17 @@ def test_a_step_goal_where_the_game_sets_its_flag(extracted: Path, tmp_path: Pat
     assert goals[('Qst_Shrine', 'Far')] is None
 
 
+def test_what_a_quest_waits_for_another_quest_or_a_flag(extracted: Path, tmp_path: Path):
+    quests, _ = built(extracted, tmp_path)
+
+    requires = {q['id']: q['requires'] for q in quests.values()}
+    assert requires['Qst_Many'] == {'kind': 'bool', 'name': 'Qst_Main_Find', 'quests': ['Qst_Main', 'Qst_Sign']}
+    assert requires['Qst_Sign'] == {'kind': 'bool', 'name': 'Flag_Dlc', 'quests': []}  # (not a quest's step)
+    assert requires['Qst_Seal']['quests'] == []  # (its own step)
+    assert requires['Qst_Later']['quests'] == []  # (a quest that isn't in the adventure log)
+    assert requires['Qst_Main'] is None
+
+
 def test_where_a_quest_starts_without_one_giver_on_the_map(extracted: Path, tmp_path: Path):
     quests, _ = built(extracted, tmp_path)
 

@@ -7,6 +7,9 @@ their status (in progress, not started, not available yet, done), the quest give
 text of the step you're on. "Show on map" jumps to where the quest wants you to go, and active quest targets can be
 shown on the map (gold). "Where to start quests" puts a blue **!** where the quest giver stands.
 
+A quest that isn't available yet says which quest unlocks it ("Unlocks after progressing: *Find Impa*"). In both
+games this comes from your game files: the flag the quest waits for, and the quest whose step sets that flag.
+
 **Hidden quest goals** (off by default: spoilers) puts a violet **?** where a quest really wants you to go when it
 only pins the person to report to, like the treasure in *Misko, the Great Bandit*: the spot where the game marks that
 step as done.

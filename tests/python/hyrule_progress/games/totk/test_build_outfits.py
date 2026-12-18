@@ -49,6 +49,16 @@ def test_each_piece_with_its_set_and_effect(romfs: gamefiles.Romfs, tmp_path: Pa
     assert lines[-1] == 'outfits: 3 pieces in 3 sets; no source for 0: '
 
 
+def test_a_piece_of_a_set_with_a_set_bonus(romfs: gamefiles.Romfs, tmp_path: Path):
+    data, _, _ = built(romfs, tmp_path)
+
+    assert {p['id']: p['bonus'] for p in pieces(data).values()} == {
+        'Armor_001_Head': True,
+        'Armor_003_Upper': False,
+        'Armor_024_Head': False,
+    }
+
+
 def test_each_upgrade_level_with_what_it_takes(romfs: gamefiles.Romfs, tmp_path: Path):
     data, _, _ = built(romfs, tmp_path)
 

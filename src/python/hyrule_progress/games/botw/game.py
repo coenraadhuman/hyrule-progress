@@ -14,7 +14,7 @@ from . import gamelang, install, savefile
 # variant actor names, 8: region names, Captured Memories, Zora monuments, Tech Labs, Malanya, moving-light loops,
 # 9: chest/shrine/Hinox hints, Stables, Goddess Statues, cooking pots, 10: hidden quest goals (quests.json),
 # 11: dragons
-DATA_VERSION = 11
+DATA_VERSION = 12
 
 
 def _romfs(info: dict[str, Any]) -> Path:

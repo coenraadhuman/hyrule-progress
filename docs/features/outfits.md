@@ -5,7 +5,8 @@
 The **Outfits** tab lists all 107 armor pieces with their pictures, set by set: which ones you've found, the upgrade
 level (★) you have, and how to get the rest: the shopkeeper and town that sell it (and the price), the treasure
 chest or shrine it's in, or the quest or amiibo that gives it. "Show on map" marks the shop or chest. For upgrades
-it shows what each Great Fairy level takes, with how many of each material you carry. Shops, chests and upgrade
-materials come from your own game files; quest and amiibo rewards from a short hand-written list.
+it shows what each Great Fairy level takes, with how many of each material you carry. A piece of a set that gives a
+set bonus (the whole set upgraded twice) says *Set bonus*, in both games. Shops, chests, upgrade materials and set
+bonuses come from your own game files; quest and amiibo rewards from a short hand-written list.
 
 ![Tears of the Kingdom's Outfits tab: an armor piece, the shops that sell it and one of them on the map](../screenshots/totk_outfits.webp)

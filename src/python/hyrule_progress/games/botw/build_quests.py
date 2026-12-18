@@ -19,6 +19,7 @@ from ...core.spots import point
 from . import gamefiles
 from .build_mapdata import Text, crc, game_flags, messages, placed_actors, static_doc
 from .paths import ASSETS
+from .prerequisites import Prerequisites
 
 OUT = ASSETS / 'quests.json'
 CATEGORY = {'Main': 'main', 'Sub': 'shrine', 'Mini': 'side_quest'}
@@ -71,6 +72,13 @@ def goal_finder(objs, static):
     return find
 
 
+def logged_names(pack, text):
+    """The names of the quests in the adventure log, by quest id."""
+    ids = [q['Name'] for q in pack if not q.get('NotPostNote')]
+    names = {qid: text(f'QuestMsg/QL_{qid}').get(f'QL_{qid}_Name') for qid in ids}
+    return {qid: name for qid, name in names.items() if name}
+
+
 def build(extracted, out=OUT, lang='USen', log=print, objs=None):
     rf = gamefiles.Romfs(extracted)
     raw, lang = messages(rf, lang)
@@ -90,13 +98,14 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
             t = o['Translate']
             where.setdefault(u, []).append(point(t))
 
+    names, prerequisites = logged_names(pack, text), Prerequisites(pack)
     quests = []
     for i, q in enumerate(pack):
         qid = q['Name']
         msg = text(f'QuestMsg/QL_{qid}')
-        name = msg.get(f'QL_{qid}_Name')
-        if not name or q.get('NotPostNote'):
-            continue  # not in the adventure log
+        name = names.get(qid)
+        if not name:
+            continue
         # a step's real goal when the game keeps it apart from the step (StepDependencyFlags: a flag that has to be
         # set before the step's own NextFlag can be, e.g. Misko's treasure found before reporting back)
         needs = {}
@@ -136,7 +145,7 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
                 'region': places.get(q.get('Location') or '', ''),
                 'ready': crc(ready) if ready in flags else None,
                 'start': {'points': start[:4], 'exact': exact},
-                'requires': None,
+                'requires': prerequisites.requirement(q, names),
                 'steps': steps,
             }
         )

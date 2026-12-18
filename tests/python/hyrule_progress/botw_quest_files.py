@@ -17,6 +17,11 @@ def step(name: str, flag: str | None = None, *pins: dict, message: str | None = 
     return s
 
 
+def needs(flag: str) -> dict:
+    """A quest's prerequisite: the flag that has to be set before its giver offers it."""
+    return {'QuestDependencyFlag': flag, 'QuestDependencyFlagType': 'bool'}
+
+
 MAIN_STEPS = [
     step('Ready', 'Qst_Main_Ready', pin(100, 100, 5), pin(100, 100, 5), pin(0, 0), {'Location': 'nowhere'}),
     step('Find', 'Qst_Main_Find'),
@@ -29,8 +34,11 @@ SIDE_STEPS = [step('Ready', 'Qst_Many_Ready', pin(50, 50)), step('Go', 'Flag_Clo
 SIGN_STEPS = [step('Ready', 'Qst_Main_Find'), step('Go', 'Flag_Flat')]
 MANY_NEEDS = ('Flag_Many', 'Flag_Close')  # (one set in too many places, one in one place)
 QUESTS = [
-    {'Name': 'Qst_Seal', 'Steps': [{'Name': 'Ready'}, {'Name': 'Open', 'NextFlag': 'Flag_SealOpen'}]},
-    {'Name': 'Qst_Later', 'StepDependencyFlags': [{'DependencyFlag': 'Qst_Later_Step'}, {}]},
+    {
+        'Name': 'Qst_Seal', 'Steps': [{'Name': 'Ready'}, {'Name': 'Open', 'NextFlag': 'Flag_SealOpen'}],
+        **needs('Flag_SealOpen'),
+    },
+    {'Name': 'Qst_Later', 'StepDependencyFlags': [{'DependencyFlag': 'Qst_Later_Step'}, {}], **needs('Qst_NoLog_Done')},
     {'Name': 'Qst'},
     {
         'Name': 'Qst_Main', 'Type': 'Main', 'Orderer': 'Npc_Impa', 'Location': 'Kakariko', 'Steps': MAIN_STEPS,
@@ -40,13 +48,14 @@ QUESTS = [
             {'NextFlag': 'Qst_Main_Wait'},
         ],
     },
-    {'Name': 'Qst_NoLog', 'NotPostNote': True},
+    {'Name': 'Qst_NoLog', 'NotPostNote': True, 'Steps': [step('Done', 'Qst_NoLog_Done')]},
     {'Name': 'Qst_Shrine', 'Type': 'Sub', 'Orderer': 'Npc_Gone', 'Steps': SHRINE_STEPS},
     {
         'Name': 'Qst_Many', 'Type': 'Mini', 'Orderer': 'Npc_Crowd', 'Steps': SIDE_STEPS,
         'StepDependencyFlags': [{'NextFlag': 'Qst_Many_Lost', 'DependencyFlag': f} for f in MANY_NEEDS],
+        **needs('Qst_Main_Find'),
     },
-    {'Name': 'Qst_Sign', 'Type': 'Odd', 'Orderer': 'Sign_Board', 'Steps': SIGN_STEPS},
+    {'Name': 'Qst_Sign', 'Type': 'Odd', 'Orderer': 'Sign_Board', 'Steps': SIGN_STEPS, **needs('Flag_Dlc')},
 ]  # fmt: skip
 QUEST_TEXTS = {
     'QuestMsg/QL_Qst_Seal': {'QL_Qst_Seal_Name': 'The Seal'},
