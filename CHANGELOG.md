@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.6.0...1.7.0) (2026-12-18)
+
+### Features
+
+* Tears of the Kingdom's chest popups say how the chest is hidden ([b0834bb](https://github.com/coenraadhuman/hyrule-progress/commit/b0834bb3338061615234555af8c949d87921f525554d14e7d149b0bcd9a42e97))
+
 ## [1.6.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.5.0...1.6.0) (2026-12-17)
 
 ### Features
