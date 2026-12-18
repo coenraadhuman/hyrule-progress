@@ -15,7 +15,7 @@ from hyrule_progress.games.botw.gamefiles import Romfs
 
 def built(extracted: Path, tmp_path: Path, objs: list | None = None) -> tuple[dict[str, dict], list[str]]:
     lines: list[str] = []
-    quests = build_quests.build(extracted, tmp_path / 'quests.json', 'USen', log=lines.append, objs=objs)
+    quests = build_quests.build(Romfs(extracted), tmp_path / 'quests.json', 'USen', log=lines.append, objs=objs)
     assert json.loads((tmp_path / 'quests.json').read_text(encoding='utf-8')) == {'lang': 'USen', 'quests': quests}
     return {q['id']: q for q in quests}, lines
 

@@ -23,7 +23,7 @@ from pathlib import Path
 from ...core import jsonfile
 from ...core.spots import point
 from . import gamefiles
-from .build_mapdata import Text, crc, game_flags, messages, placed_actors, static_doc
+from .build_mapdata import crc, placed_actors, static_doc
 from .paths import ASSETS
 
 OUT = ASSETS / 'outfits.json'
@@ -247,14 +247,12 @@ def shrine_chests(rf):
     return out
 
 
-def build(extracted, out=OUT, lang='USen', log=print, objs=None):
-    rf = gamefiles.Romfs(extracted)
-    raw, lang = messages(rf, lang)
-    text = Text(raw)
-    names = text.actors()
-    places = text('StaticMsg/LocationMarker')
-    dungeons = text('StaticMsg/Dungeon')
-    flags = game_flags(rf)
+def build(rf, out=OUT, lang='USen', log=print, objs=None):
+    text, lang = rf.messages(lang)
+    names = text.folder('ActorType')
+    places = text.file('StaticMsg/LocationMarker')
+    dungeons = text.file('StaticMsg/Dungeon')
+    flags = rf.flags()
     info = {a['name']: a for a in gamefiles.byml(rf.read('Actor/ActorInfo.product.sbyml'))['Actors']}
     armor = {n: a for n, a in info.items() if a.get('profile') in SLOTS}
     if objs is None:
@@ -452,7 +450,7 @@ def main():
     args = ap.parse_args()
     if not (Path(args.extracted) / 'romfs').is_dir():
         sys.exit('Not a Savage Wind extracted folder (no romfs inside).')
-    build(args.extracted, args.out, args.lang)
+    build(gamefiles.Romfs(args.extracted), args.out, args.lang)
 
 
 if __name__ == '__main__':

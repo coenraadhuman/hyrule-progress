@@ -15,7 +15,9 @@ from hyrule_progress.games.totk.gamedata import GameData
 @pytest.fixture(scope='module')
 def data(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     folder = tmp_path_factory.mktemp('dragons')
-    return build_mapdata.build(map_romfs(folder / 'romfs'), folder / 'map_data.json', log=lambda m: None).map_data
+    return build_mapdata.build(
+        gamefiles.Romfs(map_romfs(folder / 'romfs')), folder / 'map_data.json', log=lambda m: None
+    ).map_data
 
 
 def test_a_dragon_with_a_route_of_its_own_is_shown_on_the_surface_where_it_starts(data: dict[str, Any]):

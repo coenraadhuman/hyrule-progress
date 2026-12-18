@@ -18,7 +18,7 @@ from hyrule_progress.games.botw.gamefiles import Romfs
 
 def built(extracted: Path, tmp_path: Path) -> tuple[dict, list[str]]:
     lines: list[str] = []
-    data = build_outfits.build(extracted, tmp_path / 'assets' / 'outfits.json', 'USen', log=lines.append)
+    data = build_outfits.build(Romfs(extracted), tmp_path / 'assets' / 'outfits.json', 'USen', log=lines.append)
     assert json.loads((tmp_path / 'assets' / 'outfits.json').read_text(encoding='utf-8')) == data
     return data, lines
 
@@ -143,7 +143,7 @@ def test_takes_the_placed_actors_it_is_given(extracted: Path, tmp_path: Path):
         o for o in placed_actors(Romfs(extracted), log=lambda m: None) if not o['UnitConfigName'].startswith('TBox_')
     ]
 
-    data = build_outfits.build(extracted, tmp_path / 'outfits.json', log=lambda m: None, objs=objs)
+    data = build_outfits.build(Romfs(extracted), tmp_path / 'outfits.json', log=lambda m: None, objs=objs)
 
     assert [s['type'] for s in pieces(data)['Armor_001_Upper']['sources']] == ['shop']
 

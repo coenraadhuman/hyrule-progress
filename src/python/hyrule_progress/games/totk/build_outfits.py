@@ -92,8 +92,9 @@ def main():
     romfs = Path(a.romfs) if a.romfs else next((p for p in DEFAULT_ROMFS if (p / 'index.json').exists()), None)
     if not romfs or not (romfs / 'index.json').exists():
         ap.error('romfs folder not found; pass --romfs')
-    found = build_mapdata.build(romfs, ASSETS / 'map_data.json', lang=a.lang)  # first: it reads where shops are
-    build(gamefiles.Romfs(romfs), found, a.out, a.lang)
+    rf = gamefiles.Romfs(romfs)
+    found = build_mapdata.build(rf, ASSETS / 'map_data.json', lang=a.lang)  # first: it reads where shops are
+    build(rf, found, a.out, a.lang)
 
 
 if __name__ == '__main__':

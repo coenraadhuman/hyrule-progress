@@ -1,11 +1,12 @@
 """Breath of the Wild, on PC with Savage Wind Recomp: the core's Game for it."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ...core.game import Assets, BuildJob, Progress
+from ...core.game import Assets, Progress
 from ...core.paths import WEB
-from ...core.port import GameCode, PortedGame, optional, read_meta, stage
+from ...core.port import DataPart, GameCode, PortedGame, read_meta
 from . import gamelang, install, savefile
 
 # Bump when what build_mapdata, build_quests or build_outfits write changes: existing installs then rebuild their
@@ -60,22 +61,17 @@ class BotW(PortedGame):
 
         icons.save_all(build_icons.icon_set(rf), out)
 
-    def build_data(self, job: BuildJob, rf: Any, lang: str) -> list[str]:
-        from . import build_mapdata, build_outfits, build_quests
+    def build_map(self, part: DataPart, log: Callable[[str], None]) -> None:
+        from . import build_mapdata
 
-        romfs = _romfs(job.install)
-        mapdata = stage(job.progress, 0.6, 0.8)
-        mapdata(0, 'Finding shrines, Koroks and everything else in your game files…')
-        build_mapdata.build(romfs, job.assets / 'map_data.json', lang=lang, log=lambda m: mapdata(0.5, m[:80]))
-        job.progress(0.8, 'Reading the quest list from your game files…')
-        objs = build_mapdata.placed_actors(rf, log=lambda m: None)  # for the quests and the outfits
-        quests = optional(
-            'Quest list',
-            lambda: build_quests.build(romfs, job.assets / 'quests.json', lang=lang, log=lambda m: None, objs=objs),
-        )
-        job.progress(0.9, 'Finding every outfit and where to get it…')
-        outfits = optional(
-            'Outfit list',
-            lambda: build_outfits.build(romfs, job.assets / 'outfits.json', lang=lang, log=print, objs=objs),
-        )
-        return [w for w in (quests, outfits) if w]
+        build_mapdata.build(part.rf, part.assets / 'map_data.json', lang=part.lang, log=log)
+
+    def build_quests(self, part: DataPart) -> None:
+        from . import build_quests
+
+        build_quests.build(part.rf, part.assets / 'quests.json', lang=part.lang, log=lambda m: None)
+
+    def build_outfits(self, part: DataPart, found: Any) -> None:
+        from . import build_outfits
+
+        build_outfits.build(part.rf, part.assets / 'outfits.json', lang=part.lang, log=print)

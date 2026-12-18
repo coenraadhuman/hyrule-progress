@@ -9,11 +9,15 @@ import struct
 from pathlib import Path
 
 from ...core.gamefiles import byml, msbt, sarc, yaz0
+from ...core.gametext import Messages
+from ...core.reads import Reads
+
+FALLBACK_LANG = 'USen'
 
 __all__ = ['Romfs', 'aamp', 'byml', 'msbt', 'sarc', 'yaz0']
 
 
-class Romfs:
+class Romfs(Reads):
     """The game files: the base romfs, with the DLC (aoc) folders on top for paths they also have."""
 
     def __init__(self, extracted):
@@ -50,6 +54,32 @@ class Romfs:
         if key not in self._packs:
             self._packs[key] = sarc(self.read(rel, dlc))
         return self._packs[key]
+
+    def messages(self, lang):
+        """The game text in `lang` (USen when the game files don't have it), and the language it is in."""
+        return self.memo(('messages', lang), lambda: self._messages(lang))
+
+    def _messages(self, lang):
+        for code in (lang, FALLBACK_LANG):
+            pack = f'Pack/Bootup_{code}.pack'
+            if self.exists(pack):
+                files = self.pack(pack, dlc=False)
+                ssarc = next(n for n in files if n.endswith('.ssarc'))
+                return Messages(pack, sarc(files[ssarc])), code
+        raise FileNotFoundError('no Pack/Bootup_<language>.pack in the game files')
+
+    def flags(self):
+        """{flag name: data type} of every save flag the game knows (GameData/gamedata.ssarc in Bootup.pack)."""
+        return self.memo('flags', self._flags)
+
+    def _flags(self):
+        lists = sarc(self.pack('Pack/Bootup.pack', dlc=False)['GameData/gamedata.ssarc'])
+        return {
+            e['DataName']: name.rsplit('/', 1)[-1].rsplit('_', 1)[0]
+            for name, data in lists.items()
+            for entries in byml(data).values()
+            for e in entries
+        }
 
 
 def aamp(data):

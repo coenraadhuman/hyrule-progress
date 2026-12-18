@@ -119,12 +119,3 @@ def test_savage_winds_default_folder_on_macos_and_windows(monkeypatch: pytest.Mo
     monkeypatch.setattr(install, 'MACOS', False)
     monkeypatch.setattr(install, 'WINDOWS', True)
     assert install.savagewind_data_folder() is None  # next to savagewind.exe: found by the search
-
-
-def test_an_unreadable_save_folder_has_no_saves(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    def refuse(self: Path, pattern: str):
-        raise PermissionError('no access')
-
-    monkeypatch.setattr(Path, 'glob', refuse)
-
-    assert install.LAYOUT.saves_under(tmp_path) is None

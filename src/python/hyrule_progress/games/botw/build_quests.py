@@ -17,7 +17,7 @@ from ...core import jsonfile
 from ...core.gametext import tidy
 from ...core.spots import point
 from . import gamefiles
-from .build_mapdata import Text, crc, game_flags, messages, placed_actors, static_doc
+from .build_mapdata import crc, placed_actors, static_doc
 from .paths import ASSETS
 from .prerequisites import Prerequisites
 
@@ -75,17 +75,15 @@ def goal_finder(objs, static):
 def logged_names(pack, text):
     """The names of the quests in the adventure log, by quest id."""
     ids = [q['Name'] for q in pack if not q.get('NotPostNote')]
-    names = {qid: text(f'QuestMsg/QL_{qid}').get(f'QL_{qid}_Name') for qid in ids}
+    names = {qid: text.file(f'QuestMsg/QL_{qid}').get(f'QL_{qid}_Name') for qid in ids}
     return {qid: name for qid, name in names.items() if name}
 
 
-def build(extracted, out=OUT, lang='USen', log=print, objs=None):
-    rf = gamefiles.Romfs(extracted)
-    raw, lang = messages(rf, lang)
-    text = Text(raw)
-    places = text('StaticMsg/LocationMarker')
-    actors = text.actors()
-    flags = game_flags(rf)
+def build(rf, out=OUT, lang='USen', log=print, objs=None):
+    text, lang = rf.messages(lang)
+    places = text.file('StaticMsg/LocationMarker')
+    actors = text.folder('ActorType')
+    flags = rf.flags()
     pack = gamefiles.byml(rf.pack('Pack/TitleBG.pack', dlc=False)['Quest/QuestProduct.sbquestpack'])
     # quest givers: where the NPC who gives the quest is placed (when there's just one of them)
     if objs is None:
@@ -102,7 +100,7 @@ def build(extracted, out=OUT, lang='USen', log=print, objs=None):
     quests = []
     for i, q in enumerate(pack):
         qid = q['Name']
-        msg = text(f'QuestMsg/QL_{qid}')
+        msg = text.file(f'QuestMsg/QL_{qid}')
         name = names.get(qid)
         if not name:
             continue
@@ -166,7 +164,7 @@ def main():
     args = ap.parse_args()
     if not (Path(args.extracted) / 'romfs').is_dir():
         sys.exit('Not a Savage Wind extracted folder (no romfs inside).')
-    build(args.extracted, args.out, args.lang)
+    build(gamefiles.Romfs(args.extracted), args.out, args.lang)
 
 
 if __name__ == '__main__':

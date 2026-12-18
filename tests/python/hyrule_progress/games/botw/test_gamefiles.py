@@ -4,7 +4,7 @@ files. Made-up files."""
 from pathlib import Path
 
 import pytest
-from botw_romfs import ParamList, aamp, crc, extracted
+from botw_romfs import ParamList, aamp, crc, extracted, game_data, message_pack
 from game_files import Typed, sarc
 
 from hyrule_progress.games.botw.gamefiles import Romfs
@@ -46,3 +46,30 @@ def test_aamp_objects_by_name_hash_from_every_list():
 
     assert objects[crc('Header')] == {crc('On'): True, crc('Rate'): 0.5, crc('Hash'): 7, crc('Vector'): None}
     assert objects[crc('Inner')] == {crc('Name'): 'Armor_001_Upper', crc('Count'): -2}
+
+
+@pytest.fixture
+def boot(tmp_path: Path) -> Romfs:
+    files = {
+        'romfs/Pack/Bootup.pack': sarc({'GameData/gamedata.ssarc': game_data(['IsGet_Apple'], ['Count'])}),
+        'romfs/Pack/Bootup_USen.pack': message_pack({'ActorType/Item': {'Apple_Name': 'Apple'}}),
+    }
+    return Romfs(extracted(tmp_path / 'extracted', files))
+
+
+def test_the_game_text_falls_back_to_english_and_is_read_once(boot: Romfs):
+    text, lang = boot.messages('EUde')
+
+    assert lang == 'USen'
+    assert text.file('ActorType/Item') == {'Apple_Name': 'Apple'}
+    assert boot.messages('EUde')[0] is text
+
+
+def test_no_game_text_at_all_is_an_error(rf: Romfs):
+    with pytest.raises(FileNotFoundError, match='Bootup_<language>'):
+        rf.messages('USen')
+
+
+def test_the_save_flags_by_data_type_read_once(boot: Romfs):
+    assert boot.flags() == {'IsGet_Apple': 'bool_data', 'Count': 's32_data'}
+    assert boot.flags() is boot.flags()

@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from totk_map_files import map_romfs
 
-from hyrule_progress.games.totk import build_mapdata
+from hyrule_progress.games.totk import build_mapdata, gamefiles
 from hyrule_progress.games.totk.gamehash import mmh3
 
 
@@ -20,7 +20,7 @@ def romfs(tmp_path: Path) -> Path:
 
 def built(romfs: Path, tmp_path: Path) -> tuple[dict[str, Any], list[str], dict[str, list]]:
     lines: list[str] = []
-    found = build_mapdata.build(romfs, tmp_path / 'assets' / 'map_data.json', 'USen', log=lines.append)
+    found = build_mapdata.build(gamefiles.Romfs(romfs), tmp_path / 'assets' / 'map_data.json', 'USen', log=lines.append)
     data = json.loads((tmp_path / 'assets' / 'map_data.json').read_text(encoding='utf-8'))
     assert found.map_data == data
     return data, lines, found.placed

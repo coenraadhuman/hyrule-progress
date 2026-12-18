@@ -11,10 +11,11 @@ from botw_romfs import game_data, message_pack
 from game_files import byml, sarc
 
 from hyrule_progress.games.botw import build_mapdata
+from hyrule_progress.games.botw.gamefiles import Romfs
 
 
 def build(extracted: Path, tmp_path: Path, lang: str = 'USen') -> dict:
-    return build_mapdata.build(extracted, tmp_path / 'assets' / 'map_data.json', lang, log=lambda m: None)
+    return build_mapdata.build(Romfs(extracted), tmp_path / 'assets' / 'map_data.json', lang, log=lambda m: None)
 
 
 def test_text_in_english_when_the_language_is_missing(tmp_path: Path):

@@ -6,6 +6,8 @@ from pathlib import Path
 import zstandard
 
 from ...core.gamefiles import byml, msbt, sarc
+from ...core.gametext import Messages
+from ...core.reads import Reads
 
 __all__ = ['Messages', 'Romfs', 'basename', 'byml', 'msbt', 'sarc']
 
@@ -16,7 +18,7 @@ def basename(path):
     return path.rsplit('/', 1)[-1].split('.', 1)[0] if path else ''
 
 
-class Romfs:
+class Romfs(Reads):
     """TotK Recomp keeps the romfs as one romfs.bin plus index.json (path, offset, size)."""
 
     def __init__(self, folder):
@@ -39,7 +41,10 @@ class Romfs:
         return self.find(prefix, suffix)[-1]
 
     def messages(self, lang):
-        """The game's text in one language."""
+        """The game's text in one language (read once)."""
+        return self.memo(('messages', lang), lambda: self._messages(lang))
+
+    def _messages(self, lang):
         path = self.newest(f'Mals/{lang}.Product.', '.sarc.zs')
         return Messages(path, sarc(self.read(path)))
 
@@ -68,19 +73,3 @@ class Romfs:
             except zstandard.ZstdError:
                 continue
         raise ValueError(f'cannot decompress {path}')
-
-
-class Messages:
-    """The game's text in one language (Mals/<lang>): an archive of MSBT files, {label: text} each."""
-
-    def __init__(self, path, files):
-        self.path, self.files = path, files
-
-    def file(self, name):
-        """{label: text} of 'ActorMsg/Npc' and the like; {} when the language doesn't have that file."""
-        data = self.files.get(f'{name}.msbt')
-        return msbt(data) if data is not None else {}
-
-    def merged(self, *names):
-        """Several files as one; a later file's label wins."""
-        return {label: text for name in names for label, text in self.file(name).items()}

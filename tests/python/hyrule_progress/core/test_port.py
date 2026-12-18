@@ -4,72 +4,12 @@ progress in parts, the build's meta.json files, and the parts the map works with
 import logging
 import struct
 from pathlib import Path
-from types import ModuleType
-from typing import Any
 
 import pytest
-from fake_layout import OneSave
+from fake_port import Port, SaveError
 
 from hyrule_progress.core import port as ported
-from hyrule_progress.core.game import Assets, BuildJob, Built, Progress
-from hyrule_progress.core.port import GameCode, PortedGame
-
-
-class SaveError(Exception):
-    pass
-
-
-def module(**names: object) -> ModuleType:
-    """A made-up module of a game's own code."""
-    made = ModuleType('made_up')
-    vars(made).update(names)
-    return made
-
-
-CODE = GameCode(
-    install=OneSave(),
-    savefile=module(SaveError=SaveError, save_info=lambda path: {'play_time': 60}),
-    gamelang=module(
-        LANGUAGES={'USen': 'English (US)'},
-        DEFAULT='USen',
-        LOCALES={'USen': 'en-US'},
-        game_language=lambda install_path: f'lang of {install_path}',
-        available=lambda rf: ['EUde', 'USen'],
-    ),
-)
-
-
-class Port(PortedGame):
-    id = 'port'
-    name = 'A made-up port'
-    data_version = 1
-    code = CODE
-    web = Path('web')
-
-    def __init__(self) -> None:
-        self.done: list[str] = []
-
-    def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:
-        return {}
-
-    def open_romfs(self, install: dict[str, Any]) -> object:
-        return f'romfs of {install["path"]}'
-
-    def draw_tiles(self, rf: Any, out: Path, progress: Progress) -> None:
-        self.done.append(f'tiles from {rf} to {out.name}')
-
-    def draw_icons(self, rf: Any, out: Path) -> None:
-        self.done.append(f'icons from {rf} to {out.name}')
-
-    def build_data(self, job: BuildJob, rf: Any, lang: str) -> list[str]:
-        self.done.append(f'data in {lang}')
-        return ['Outfit list not built: cut short']
-
-    def tiles_current(self, assets: Path) -> bool:
-        return True
-
-    def icons_current(self, assets: Path) -> bool:
-        return True
+from hyrule_progress.core.game import BuildJob, Built
 
 
 def test_a_ported_game_takes_its_binary_saves_and_languages_from_its_code():
@@ -169,7 +109,7 @@ def test_a_build_draws_the_map_then_reads_the_data_in_the_language_the_files_hav
     build, _ = job(tmp_path, lang='JPja')
 
     assert port.build(build) == Built('USen', ['Outfit list not built: cut short'])
-    assert port.done == ['tiles from romfs of x to tiles', 'icons from romfs of x to gameicons', 'data in USen']
+    assert port.done[:3] == ['tiles from romfs of x to tiles', 'icons from romfs of x to gameicons', 'map in USen']
 
 
 def test_icons_alone_are_drawn_from_the_install(tmp_path: Path):

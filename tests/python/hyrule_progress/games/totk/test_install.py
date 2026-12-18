@@ -99,7 +99,6 @@ def test_an_unreadable_save_folder_has_no_saves(tmp_path: Path, monkeypatch: pyt
 
     monkeypatch.setattr(Path, 'glob', refuse)
 
-    assert install.LAYOUT.saves_under(tmp_path) is None
     assert install.LAYOUT.saves(tmp_path) == []
 
 

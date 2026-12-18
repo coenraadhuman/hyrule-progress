@@ -6,14 +6,16 @@ from typing import Any
 import pytest
 from totk_map_files import map_romfs
 
-from hyrule_progress.games.totk import build_mapdata
+from hyrule_progress.games.totk import build_mapdata, gamefiles
 from hyrule_progress.games.totk.gamehash import mmh3
 
 
 @pytest.fixture(scope='module')
 def data(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     folder = tmp_path_factory.mktemp('services')
-    found = build_mapdata.build(map_romfs(folder / 'romfs'), folder / 'map_data.json', log=lambda m: None)
+    found = build_mapdata.build(
+        gamefiles.Romfs(map_romfs(folder / 'romfs')), folder / 'map_data.json', log=lambda m: None
+    )
     return found.map_data
 
 

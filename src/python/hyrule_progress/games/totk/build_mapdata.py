@@ -77,9 +77,8 @@ class Found:
     placed: dict
 
 
-def build(romfs, out=OUT, lang='USen', log=print):
-    """Write map_data.json, and say what was found."""
-    rf = gamefiles.Romfs(romfs)
+def build(rf, out=OUT, lang='USen', log=print):
+    """Write map_data.json from the game files `rf`, and say what was found."""
     game = GameData(rf, lang)
     data = {k: [] for k in DATA_KEYS}
     log('Reading the location index…')
@@ -109,7 +108,7 @@ def main():
     args = ap.parse_args()
     if not (Path(args.romfs) / 'index.json').is_file():
         sys.exit('Not a TotK Recomp romfs folder (no index.json).')
-    build(args.romfs, args.out, args.lang)
+    build(gamefiles.Romfs(args.romfs), args.out, args.lang)
 
 
 if __name__ == '__main__':

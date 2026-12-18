@@ -42,6 +42,8 @@ def optional(part: str, build: Callable[[], object]) -> str:
 
 
 TILES_SHARE = 0.6  # of the build's progress bar: drawing the tiles is most of the work
+MAP_DONE, QUESTS_DONE = 0.8, 0.9  # where the map data and the quests end on it
+LOG_ROOM = 80  # characters of a build message the setup page has room for
 
 
 def draw_base(job: BuildJob, tiles: Callable[[Progress], object], icons: Callable[[], object]) -> None:
@@ -50,6 +52,16 @@ def draw_base(job: BuildJob, tiles: Callable[[Progress], object], icons: Callabl
         job.progress(0, 'Drawing the map from your game files…')
         tiles(stage(job.progress, 0, TILES_SHARE))
     optional('Icons', icons)
+
+
+@dataclass(frozen=True)
+class DataPart:
+    """What each part of the data build reads and writes: the game files, the language of their text, and the
+    folder the app reads its data from."""
+
+    rf: Any
+    lang: str
+    assets: Path
 
 
 @dataclass(frozen=True)
@@ -107,8 +119,29 @@ class PortedGame(Game):
         """The map icons, into `out`."""
 
     @abstractmethod
+    def build_map(self, part: DataPart, log: Callable[[str], None]) -> Any:
+        """map_data.json: what it found, for the outfits."""
+
+    @abstractmethod
+    def build_quests(self, part: DataPart) -> None:
+        """quests.json."""
+
+    @abstractmethod
+    def build_outfits(self, part: DataPart, found: Any) -> None:
+        """outfits.json, from the game files and what the map data build `found`."""
+
     def build_data(self, job: BuildJob, rf: Any, lang: str) -> list[str]:
-        """The map data, quests and outfits (the build's progress from 60 %): warnings for the parts left out."""
+        """The map data, then the quests and the outfits, which the map works without (the build's progress from
+        60 %): warnings for the parts left out."""
+        part = DataPart(rf, lang, job.assets)
+        mapdata = stage(job.progress, TILES_SHARE, MAP_DONE)
+        mapdata(0, 'Finding shrines, Koroks and everything else in your game files…')
+        found = self.build_map(part, lambda m: mapdata(0.5, m[:LOG_ROOM]))
+        job.progress(MAP_DONE, 'Reading the quest list from your game files…')
+        quests = optional('Quest list', lambda: self.build_quests(part))
+        job.progress(QUESTS_DONE, 'Finding every outfit and where to get it…')
+        outfits = optional('Outfit list', lambda: self.build_outfits(part, found))
+        return [w for w in (quests, outfits) if w]
 
     def build_icons(self, install: dict[str, Any], assets: Path) -> None:
         self.draw_icons(self.open_romfs(install), assets / 'gameicons')

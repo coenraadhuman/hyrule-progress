@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from totk_quest_files import AND, EXP, FIRST_STEP, GET, IS, NOT, OR, PAST, VALUE, quest_romfs
 
-from hyrule_progress.games.totk import build_quests
+from hyrule_progress.games.totk import build_quests, gamefiles
 from hyrule_progress.games.totk.gamehash import mmh3
 
 
@@ -19,7 +19,7 @@ def romfs(tmp_path: Path) -> Path:
 
 def built(romfs: Path, tmp_path: Path) -> tuple[dict[str, Any], list[str], str]:
     lines: list[str] = []
-    summary = build_quests.build(romfs, tmp_path / 'assets' / 'quests.json', 'USen', log=lines.append)
+    summary = build_quests.build(gamefiles.Romfs(romfs), tmp_path / 'assets' / 'quests.json', 'USen', log=lines.append)
     data = json.loads((tmp_path / 'assets' / 'quests.json').read_text(encoding='utf-8'))
     return data, lines, summary
 

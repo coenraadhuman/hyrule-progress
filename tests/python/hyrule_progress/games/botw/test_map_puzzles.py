@@ -5,11 +5,9 @@ from typing import Any
 
 import pytest
 from botw_world import actor
-from game_files import msbt, text
 
 from hyrule_progress.games.botw.build_mapdata import (
     KorokPuzzles,
-    Text,
     _strings,
     chest_hint,
     dragon_starts,
@@ -145,11 +143,3 @@ def test_a_dragon_route_begins_where_no_other_piece_ends():
 
 def test_strings_in_any_nesting():
     assert list(_strings({'a': ['Horn', {'b': 'Scale', 'c': 2}], 'd': 'Claw'})) == ['Horn', 'Scale', 'Claw']
-
-
-def test_message_files_read_once_and_missing_ones_empty():
-    texts = Text({'ActorType/Item': msbt({'Apple_Name': text('Apple')}), 'StaticMsg/Dungeon': b''})
-
-    assert texts('ActorType/Item') is texts('ActorType/Item')
-    assert texts('QuestMsg/QL_None') == {}
-    assert texts.actors() == {'Apple_Name': 'Apple'}

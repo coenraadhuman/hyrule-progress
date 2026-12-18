@@ -1,12 +1,13 @@
 """Tears of the Kingdom, on PC with TotK Recomp: the core's Game for it."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from ...core import icons
-from ...core.game import Assets, BuildJob, Progress
+from ...core.game import Assets, Progress
 from ...core.paths import WEB
-from ...core.port import GameCode, PortedGame, optional, read_meta, stage
+from ...core.port import DataPart, GameCode, PortedGame, read_meta
 from . import (
     build_icons,
     build_mapdata,
@@ -64,18 +65,11 @@ class TotK(PortedGame):
     def draw_icons(self, rf: Any, out: Path) -> None:
         icons.save_all(build_icons.icon_set(rf), out)
 
-    def build_data(self, job: BuildJob, rf: Any, lang: str) -> list[str]:
-        romfs = _romfs(job.install)
-        mapdata = stage(job.progress, 0.6, 0.8)
-        mapdata(0, 'Finding shrines, Koroks and everything else in your game files…')
-        out = job.assets / 'map_data.json'
-        found = build_mapdata.build(romfs, out, lang=lang, log=lambda m: mapdata(0.5, m[:80]))
-        job.progress(0.8, 'Reading the quest list from your game files…')
-        quests = optional(
-            'Quest list', lambda: build_quests.build(romfs, job.assets / 'quests.json', lang=lang, log=lambda m: None)
-        )
-        job.progress(0.9, 'Finding every outfit and where to get it…')
-        outfits = optional(
-            'Outfit list', lambda: build_outfits.build(rf, found, job.assets / 'outfits.json', lang=lang, log=print)
-        )
-        return [w for w in (quests, outfits) if w]
+    def build_map(self, part: DataPart, log: Callable[[str], None]) -> build_mapdata.Found:
+        return build_mapdata.build(part.rf, part.assets / 'map_data.json', lang=part.lang, log=log)
+
+    def build_quests(self, part: DataPart) -> None:
+        build_quests.build(part.rf, part.assets / 'quests.json', lang=part.lang, log=lambda m: None)
+
+    def build_outfits(self, part: DataPart, found: Any) -> None:
+        build_outfits.build(part.rf, found, part.assets / 'outfits.json', lang=part.lang, log=print)

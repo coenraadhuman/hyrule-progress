@@ -37,48 +37,6 @@ def crc(name):
     return zlib.crc32(name.encode('utf-8'))
 
 
-def messages(rf, lang):
-    """{msbt path without .msbt: {label: text}} of the game text in `lang` (USen when missing)."""
-    for code in (lang, 'USen'):
-        pack = f'Pack/Bootup_{code}.pack'
-        if rf.exists(pack):
-            files = rf.pack(pack, dlc=False)
-            ssarc = next(n for n in files if n.endswith('.ssarc'))
-            return {n[:-5]: d for n, d in gamefiles.sarc(files[ssarc]).items() if n.endswith('.msbt')}, code
-    raise FileNotFoundError('no Pack/Bootup_<language>.pack in the game files')
-
-
-class Text:
-    def __init__(self, raw):
-        self.raw = raw
-        self.cache = {}
-
-    def __call__(self, name):
-        if name not in self.cache:
-            self.cache[name] = gamefiles.msbt(self.raw[name]) if name in self.raw else {}
-        return self.cache[name]
-
-    def actors(self):
-        out = {}
-        for n in self.raw:
-            if n.startswith('ActorType/'):
-                out.update(self(n))
-        return out
-
-
-def game_flags(rf):
-    """{flag name: data type} of every save flag the game knows (GameData/gamedata.ssarc in Bootup.pack)."""
-    boot = rf.pack('Pack/Bootup.pack', dlc=False)
-    out = {}
-    for fn, data in gamefiles.sarc(boot['GameData/gamedata.ssarc']).items():
-        kind = fn.rsplit('/', 1)[-1].rsplit('_', 1)[0]
-        doc = gamefiles.byml(data)
-        for lst in doc.values():
-            for e in lst:
-                out[e['DataName']] = kind
-    return out
-
-
 def static_doc(rf):
     """Map/MainField/Static.smubin: the DLC's copy when installed (it adds the DLC shrines), else the base."""
     if rf.exists('Map/MainField/Static.smubin'):
@@ -87,34 +45,42 @@ def static_doc(rf):
 
 
 def placed_actors(rf, log=print, rails=None):
-    """Every actor placed in the 80 MainField sections. The DLC's copies of a section win over the base game's.
-    Pass a dict as `rails` to also get the sections' rails by HashId (the paths moving things follow) in the same
-    read."""
+    """Every actor placed in the 80 MainField sections, read once per build. The DLC's copies of a section win over
+    the base game's. Pass a dict as `rails` to also get the sections' rails by HashId (the paths moving things
+    follow)."""
+    objs, found = rf.memo('placed actors', lambda: _read_sections(rf, log))
+    if rails is not None:
+        rails.update(found)
+    return objs
+
+
+SECTIONS = [f'{c}-{r}' for c in 'ABCDEFGHIJ' for r in range(1, 9)]
+
+
+def _read_sections(rf, log):
     titlebg = rf.pack('Pack/TitleBG.pack', dlc=False)
     aoc = rf.pack('Pack/AocMainField.pack') if rf.exists('Pack/AocMainField.pack') else {}
-    objs = []
-    for c in 'ABCDEFGHIJ':
-        for r in range(1, 9):
-            sec = f'{c}-{r}'
-            for kind in ('Static', 'Dynamic'):
-                rel = f'Map/MainField/{sec}/{sec}_{kind}.smubin'
-                if rf.aoc and rf.path(rel) and rf.path(rel) != rf.base / rel:
-                    data = rf.read(rel)
-                elif rel in aoc:
-                    data = aoc[rel]
-                elif rel in titlebg:
-                    data = titlebg[rel]
-                elif rf.exists(rel):
-                    data = rf.read(rel, dlc=False)
-                else:
-                    continue
-                doc = gamefiles.byml(data)
-                objs.extend(doc.get('Objs', []))
-                if rails is not None:
-                    for rail in doc.get('Rails') or ():
-                        rails.setdefault(rail.get('HashId'), rail)
-        log(f'map data: section {c} read')
-    return objs
+    objs, rails = [], {}
+    for sec in SECTIONS:
+        for kind in ('Static', 'Dynamic'):
+            data = _section(rf, f'Map/MainField/{sec}/{sec}_{kind}.smubin', titlebg, aoc)
+            doc = gamefiles.byml(data) if data else {}
+            objs.extend(doc.get('Objs', []))
+            for rail in doc.get('Rails') or ():
+                rails.setdefault(rail.get('HashId'), rail)
+        if sec.endswith('8'):
+            log(f'map data: section {sec[0]} read')
+    return objs, rails
+
+
+def _section(rf, rel, titlebg, aoc):
+    """A section file: the DLC's own copy, else the one in the DLC's or the base game's pack, else the loose one."""
+    if rf.aoc and rf.path(rel) and rf.path(rel) != rf.base / rel:
+        return rf.read(rel)
+    for pack in (aoc, titlebg):
+        if rel in pack:
+            return pack[rel]
+    return rf.read(rel, dlc=False) if rf.exists(rel) else None
 
 
 def place_kind(m):
@@ -320,7 +286,7 @@ def memories(rf, objs, text, flags, photo_dir):
     """The memory spots, with their album photo copied into `photo_dir` (served next to the map data). The 13th
     (`last`) is the one the twelve lead to."""
     spots = {o.get('UniqueName'): o for o in objs if o['UnitConfigName'] == 'RememberTag'}
-    titles, places = text('LayoutMsg/PauseMenu_00'), text('LayoutMsg/AppAlbum_00')
+    titles, places = text.file('LayoutMsg/PauseMenu_00'), text.file('LayoutMsg/AppAlbum_00')
     out = []
     for i, demo in enumerate(MEMORIES):
         o = spots.get(demo)
@@ -406,7 +372,7 @@ class ShrineSeals:
 
     def quest_name(self, flag):
         qid = self.quest_of_flag.get(flag) or next((q for q in self.quests if flag.startswith(q + '_')), None)
-        return qid and self.text(f'QuestMsg/QL_{qid}').get(f'QL_{qid}_Name')
+        return qid and self.text.file(f'QuestMsg/QL_{qid}').get(f'QL_{qid}_Name')
 
     def __call__(self, m):
         t = m['Translate']
@@ -528,20 +494,20 @@ def dragons(rf, objs, rails, actor_name, nearest_place):
     return out
 
 
-def build(extracted, out=OUT, lang='USen', log=print):
-    rf = gamefiles.Romfs(extracted)
-    raw, lang = messages(rf, lang)
-    text = Text(raw)
-    places = text('StaticMsg/LocationMarker')
-    dungeons = text('StaticMsg/Dungeon')  # shrine names and their trial subtitles (DungeonNNN_sub)
-    actors = text.actors()
-    flags = game_flags(rf)
+def build(rf, out=OUT, lang='USen', log=print):
+    text, lang = rf.messages(lang)
+    places = text.file('StaticMsg/LocationMarker')
+    dungeons = text.file('StaticMsg/Dungeon')  # shrine names and their trial subtitles (DungeonNNN_sub)
+    actors = text.folder('ActorType')
+    flags = rf.flags()
     log(f'map data: {len(flags)} save flags')
     static = static_doc(rf)
     rails = {}
     objs = placed_actors(rf, log, rails=rails)
     log(f'map data: {len(objs)} placed actors')
-    monuments = text('EventFlowMsg/FldObj_RockZoraRelief_A_M_01_ma')  # every monument's text: Talk_ZoraRelief_Mess_NN
+    monuments = text.file(
+        'EventFlowMsg/FldObj_RockZoraRelief_A_M_01_ma'
+    )  # every monument's text: Talk_ZoraRelief_Mess_NN
 
     def flag(name):
         return crc(name) if name in flags else None
@@ -772,7 +738,7 @@ def main():
     args = ap.parse_args()
     if not (Path(args.extracted) / 'romfs').is_dir():
         sys.exit('Not a Savage Wind extracted folder (no romfs inside).')
-    build(args.extracted, args.out, args.lang)
+    build(gamefiles.Romfs(args.extracted), args.out, args.lang)
 
 
 if __name__ == '__main__':

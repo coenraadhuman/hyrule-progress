@@ -156,12 +156,12 @@ def main():
     romfs = Path(args.romfs) if args.romfs else next((p for p in DEFAULT_ROMFS if (p / 'index.json').exists()), None)
     if not romfs or not (romfs / 'index.json').exists():
         sys.exit('TotK Recomp romfs folder not found. Pass --romfs <install folder>\\romfs.')
-    print(build(romfs, OUT, args.lang))
+    print(build(gamefiles.Romfs(romfs), OUT, args.lang))
 
 
-def build(romfs, out=OUT, lang='USen', log=print):
-    """Read the quest table, messages and game data from `romfs` and write `out`. Returns a summary line."""
-    rf = gamefiles.Romfs(romfs)
+def build(rf, out=OUT, lang='USen', log=print):
+    """Read the quest table, messages and game data from the game files `rf` and write `out`. Returns a summary
+    line."""
     table_path = rf.newest('RSDB/Challenge.Product.', '.rstbl.byml.zs')
     text = rf.messages(lang)
     log(f'Reading {table_path} and {text.path}')

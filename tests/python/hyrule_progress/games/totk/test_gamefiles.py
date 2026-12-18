@@ -58,6 +58,7 @@ def test_the_game_text_of_a_language_is_read_by_file(tmp_path: Path):
     text_ = rf.messages('EUnl')
 
     assert text_.path == 'Mals/EUnl.Product.120.sarc.zs'
+    assert rf.messages('EUnl') is text_  # (read once)
     assert text_.file('ActorMsg/Npc') == {'Hoz_Name': 'Hoz'}
     assert text_.file('ActorMsg/NotThere') == {}
     assert text_.merged('LocationMsg/Location', 'LocationMsg/Dungeon') == {
