@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.2...1.9.3) (2026-12-18)
+
+### Performance Improvements
+
+* Tears of the Kingdom draws its map about 4 times faster at setup ([a9ff971](https://github.com/coenraadhuman/hyrule-progress/commit/a9ff971d5a5e8f3f2070a63e50fb594f2b75416b3bc09272e351d4b3212a24bd))
+
 ## [1.9.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.1...1.9.2) (2026-12-18)
 
 ### Performance Improvements
