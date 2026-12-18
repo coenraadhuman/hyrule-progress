@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.8.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.7.0...1.8.0) (2026-12-18)
+
+### Features
+
+* Tears of the Kingdom's dragons and the routes they fly ([ee1b2a6](https://github.com/coenraadhuman/hyrule-progress/commit/ee1b2a6a0e41066519f1ee8f24007ab73fdac4f2dee7e1de81bb96e533f7944c))
+
 ## [1.7.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.6.0...1.7.0) (2026-12-18)
 
 ### Features
