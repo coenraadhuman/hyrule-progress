@@ -16,5 +16,10 @@ necklace.
 
 ![A Hinox's popup: its name, the place its health bar names, and the three weapons on its necklace](../screenshots/totk_bosses.webp)
 
+A chest's popup says how it is hidden or kept: in an enemy camp, frozen in ice, carried by a Flux Construct, under a
+pile of sand, stuck in sludge, hanging from a vine and more (see [the map](map.md)).
+
+![A treasure chest's popup with its hint, among the other treasure chests](../screenshots/totk_chest_hints.webp)
+
 Showing a quest or an outfit's spots on the map switches to the layer they are on. There is no live position for
 Tears of the Kingdom yet: Link is shown where the game last saved.

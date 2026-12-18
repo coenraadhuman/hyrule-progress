@@ -27,8 +27,8 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **[Both games in one app](docs/features/both-games.md):** the panel says which game is shown, and the button under the
   title switches to the other; each keeps its own data, markers and settings.
 - **[The map](docs/features/map.md)** at the game's full detail: Korok seeds (with their puzzle), shrines, towers, Great
-  Fairies, locations, bosses (by name, with a Hinox's necklace) and every chest (with what's inside), found or not.
-  Place names show as you zoom in.
+  Fairies, locations, bosses (by name, with a Hinox's necklace) and every chest (with what's inside and how it's
+  hidden), found or not. Place names show as you zoom in.
 - **[Search](docs/features/search.md):** type a place's name and pick it from the list to fly there on the map.
 - **[Quests](docs/features/quests.md):** all of them, with their status, the adventure log text and where to go next.
 - **[Outfits](docs/features/outfits.md):** every armor piece, where to buy or find it, and what upgrading takes.
@@ -45,7 +45,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 ### Breath of the Wild
 
 - **[More layers](docs/features/botw-layers.md):** Divine Beasts, Captured Memories with their photos, Zora Stone
-  Monuments, and the dragons and the routes they fly. Popups say how a chest or shrine is hidden.
+  Monuments, and the dragons and the routes they fly. Popups say how a shrine is hidden.
 - **[Quests](docs/features/quests.md):** all 152.
 - **[Live position](docs/features/live.md):** start the game from the app and the map follows Link while you play. Set a
   **target** and an arrow shows the way; **teleport** to any spot on the map.

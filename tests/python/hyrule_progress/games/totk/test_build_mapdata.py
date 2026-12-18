@@ -118,9 +118,9 @@ def test_chests_by_what_they_hold(romfs: Path, tmp_path: Path):
         {'guid_hash': '63', 'position': pos(3300), 'drop': 'Armor_001_Head', 'display_name': 'Hylian Hood'},
         {'guid_hash': '66', 'position': pos(3600), 'drop': 'Armor_999_Head', 'display_name': 'Armor'},
     ]
-    assert [(o['guid_hash'], o['display_name']) for o in data['treasure_chests']] == [
-        ('64', 'Diamond'),
-        ('65', 'Treasure chest'),
+    assert [(o['guid_hash'], o['display_name'], o.get('hint')) for o in data['treasure_chests']] == [
+        ('64', 'Diamond', 'ice'),
+        ('65', 'Treasure chest', None),
     ]
 
 

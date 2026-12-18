@@ -8,6 +8,7 @@ from ...core.services import Service
 from ...core.spots import pos
 from . import gamefiles
 from .bosses import BOSSES, details
+from .chesthints import ChestHints
 from .gamehash import mmh3
 from .koroks import KOROK_ACTORS, Puzzles
 from .landmarks import MARKER_PLACES, Landmarks
@@ -49,13 +50,16 @@ class Placement:
         self.puzzles, self.landmarks = Puzzles(), Landmarks(data, game)
         self.shops = {}  # actor -> where it stands
         self.services = []  # (actor, where it stands) of the Goddess Statues and cooking pots
+        self.chest_hints = ChestHints()
 
     def read(self, rf):
         for path in filter(PLACEMENT.match, rf.find('Banc/')):
             for actor in (gamefiles.byml(rf.read(path)) or {}).get('Actors') or []:
                 self.add(actor)
+        self.chest_hints.apply()
 
     def add(self, a):
+        self.chest_hints.note(a)
         g, h, t = a.get('Gyaml') or '', a.get('Hash'), a.get('Translate')
         if not h or not t or h in self.seen:
             return
@@ -141,10 +145,11 @@ class Placement:
         self.data['addison_signposts'].append({'guid_hash': str(h), 'position': pos(t)})
         return True
 
-    def _chest(self, _g, h, t, a):
+    def _chest(self, g, h, t, a):
         """Opened chests are in the save's GUID list."""
         key, chest = self._chest_by_content(_dynamic(a).get('Drop__DropActor', ''), h, t)
         self.data[key].append(chest)
+        self.chest_hints.chest(h, g, chest)
         return True
 
     def _chest_by_content(self, drop, h, t):

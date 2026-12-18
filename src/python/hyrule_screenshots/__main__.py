@@ -10,6 +10,7 @@ Link last saved, so the script names nothing from the game."""
 
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 from playwright.sync_api import Browser, Page, sync_playwright
@@ -19,6 +20,23 @@ from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, op
 SHOT_LANGUAGE = 'TWzh'  # the language shot: Traditional Chinese, the one players asked for
 SEARCH_FOR = 'Tower'  # the app's own word for a kind of place, typed into the search box
 SERVICES = ('goddess_statue', 'cooking_pot')  # the legend's Services rows, by their icon (and category key)
+
+
+@dataclass(frozen=True)
+class LayerShot:
+    """A shot of layers that start off: `name`.webp, the legend rows with these icons (and category keys) on, and the
+    first one's popup open; with `having`, of one with that field set."""
+
+    name: str
+    icons: tuple[str, ...]
+    having: str = ''
+
+
+TOTK_LAYER_SHOTS = (
+    LayerShot('stables_services', SERVICES),
+    LayerShot('totk_bosses', ('hinox',)),
+    LayerShot('totk_chest_hints', ('treasure_chest',), having='hint'),
+)
 MARKER_TITLE = 'Farm spot: swift carrots'
 MARKER_NOTE = 'A field of them by the stable.'
 # Your own markers already on the map in the marker shot: made up, at these offsets from Link (map pixels).
@@ -29,9 +47,15 @@ MINE = [
 ]
 
 
-def popup_on(page: Page, key: str, zoom: float, layer: str = '') -> None:
-    """The nearest not-found `key` to Link, its popup open."""
-    xy = go(page, f'hyrule.nearest({json.dumps(key)}, {json.dumps(layer or None)} ?? undefined)', zoom)
+def nearest(key: str, layer: str = '', having: str = '') -> str:
+    """Where the nearest not-found `key` to Link is (a JS expression): on `layer` (else the one shown), and with
+    `having` of those with that field set."""
+    return f'hyrule.nearest({json.dumps(key)}, {json.dumps(layer or None)} ?? undefined, {json.dumps(having)})'
+
+
+def popup_on(page: Page, where: str, zoom: float) -> None:
+    """The marker at `where` (from `nearest`), its popup open."""
+    xy = go(page, where, zoom)
     click(page, xy)
     stacked = page.locator('.stack-popup details summary')
     if stacked.count():  # others on the same spot: the list, with this one (the first row) open
@@ -70,12 +94,12 @@ def target_spot(page: Page) -> None:
 
 
 def botw(page: Page, out: Path) -> None:
-    popup_on(page, 'shrine', 2.5)
+    popup_on(page, nearest('shrine'), 2.5)
     save(page, out, 'map')
     page.evaluate('hyrule.closePopup()')
     go(page, '[750, -750]', -0.4)
     save(page, out, 'overview')
-    popup_on(page, 'dragon', 2)
+    popup_on(page, nearest('dragon'), 2)
     save(page, out, 'dragons')
     search(page)
     save(page, out, 'search')
@@ -111,26 +135,26 @@ def tabs(page: Page, out: Path, prefix: str) -> None:
 
 
 def totk(page: Page, out: Path) -> None:
-    popup_on(page, 'shrine', 2.5)
+    popup_on(page, nearest('shrine'), 2.5)
     save(page, out, 'totk_map')
     for layer, key in (('sky', 'shrine'), ('depths', 'lightroot')):
         page.locator(f'#layers button[data-layer={layer}]').click()
-        popup_on(page, key, 1, layer)
+        popup_on(page, nearest(key, layer), 1)
         save(page, out, f'totk_{layer}')
     page.locator('#layers button[data-layer=surface]').click()
-    layer_shot(page, out, SERVICES, 'stables_services')
-    layer_shot(page, out, ('hinox',), 'totk_bosses')
+    for shot in TOTK_LAYER_SHOTS:
+        layer_shot(page, out, shot)
     tabs(page, out, 'totk_')
 
 
-def layer_shot(page: Page, out: Path, icons: tuple[str, ...], name: str) -> None:
+def layer_shot(page: Page, out: Path, shot: LayerShot) -> None:
     """Layers that start off turned on in the legend, the popup of the first one's nearest to Link open; off again
     after."""
-    toggle_rows(page, icons)
-    popup_on(page, icons[0], 3)
-    save(page, out, name)
+    toggle_rows(page, shot.icons)
+    popup_on(page, nearest(shot.icons[0], having=shot.having), 3)
+    save(page, out, shot.name)
     page.evaluate('hyrule.closePopup()')
-    toggle_rows(page, icons)
+    toggle_rows(page, shot.icons)
 
 
 def toggle_rows(page: Page, icons: tuple[str, ...]) -> None:
@@ -146,7 +170,7 @@ def languages(browser: Browser, base: str, out: Path) -> None:
     was = set_language(base, SHOT_LANGUAGE)
     try:
         page = open_page(browser, base, 'botw')
-        popup_on(page, 'shrine', 2.5)
+        popup_on(page, nearest('shrine'), 2.5)
         save(page, out, 'languages')
     finally:
         set_language(base, was)

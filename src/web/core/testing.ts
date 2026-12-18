@@ -10,16 +10,18 @@ import { closePopup } from './map/popup.ts';
 import { spritesReady } from './map/sprites.ts';
 import { map, mapEl, pixelOf, view } from './map/view.ts';
 import * as state from './state.ts';
-import type { Mine } from './types.ts';
+import type { Mine, Place } from './types.ts';
 
 const link = (): XY | null => (playerPos.value ? toXY(playerPos.value) : null);
-// the nearest not-done one of a category to Link, on a layer (the one shown)
-function nearest(key: string, layer = state.layer.value): XY | null {
+// the nearest not-done one of a category to Link, on a layer (the one shown); with `having`, one with that field
+function nearest(key: string, layer = state.layer.value, having: keyof Place | '' = ''): XY | null {
   const cat = CATS.find((c) => c.key === key);
   const from = link();
   if (!cat || !from) return null;
   const done = state.progress.value?.done[key] ?? [];
-  const left = placesOf(state.data.value, cat).filter((o, i) => !done[i] && GAME.layerOf(o.position.y) === layer);
+  const left = placesOf(state.data.value, cat).filter(
+    (o, i) => !done[i] && GAME.layerOf(o.position.y) === layer && (!having || o[having]),
+  );
   return left.map((o) => toXY(o.position)).sort((a, b) => distance(a, from) - distance(b, from))[0] ?? null;
 }
 // a spot on the map in the page's pixels (for a mouse click)

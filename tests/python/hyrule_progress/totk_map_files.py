@@ -115,6 +115,7 @@ ACTORS = [
     placed('TBox_Field_Iron', 64, [3400, 0, 0], Drop__DropActor='Item_Ore_A_05'),
     placed('TBox_Field_Iron', 65, [3500, 0, 0]),
     placed('TBox_Field_Iron', 66, [3600, 0, 0], Drop__DropActor='Armor_999_Head'),
+    placed('IceWall', 130, [3400, 0, 0]) | {'Links': [{'Name': 'FrozenInIce', 'Dst': 64}]},  # the Diamond is frozen
     placed('Npc_CraftSignboard001', 50, [4000, 0, 0]),
     # Bubbul frogs: where their cave has no map marker, at the frog
     placed('Enemy_CaveMaster', 70, [5000, 0, 0], LocationName='Zora_Waterworks'),
