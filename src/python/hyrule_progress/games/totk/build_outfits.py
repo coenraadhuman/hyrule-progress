@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from ...core import jsonfile
+from ...core.outfitsets import by_series
 from . import gamefiles
 from .armory import Armory
 from .outfitsources import UNREADABLE, Places, Sources, shop_lists
@@ -55,14 +56,6 @@ def write_icons(rf, pieces, out_dir, log):
     log(f'outfits: {sum(1 for p in pieces if p.get("icon"))} icons -> {out_dir}')
 
 
-def by_set(pieces):
-    """The pieces in sets, each set where its first piece is in the game's order."""
-    sets = {}
-    for p in pieces:
-        sets.setdefault(p['set'], []).append(p)
-    return [{'name': k, 'pieces': v} for k, v in sorted(sets.items(), key=lambda kv: kv[1][0]['sort'])]
-
-
 def build(rf, found, out=OUT, lang='USen', log=print):
     """Write outfits.json: every armor piece and where to get it. `found`: what the map data build found."""
     text = rf.messages(lang)
@@ -73,7 +66,7 @@ def build(rf, found, out=OUT, lang='USen', log=print):
     sources.add_chests(found.map_data)
     sources.sort()
     write_icons(rf, pieces, Path(out).parent / 'outfiticons', log)
-    data = {'lang': lang, 'built': int(time.time()), 'sets': by_set(pieces)}
+    data = {'lang': lang, 'built': int(time.time()), 'sets': by_series(pieces)}
     jsonfile.write(out, data)
     nosrc = [p['name'] for p in pieces if not p['sources']]
     log(f'outfits: {len(pieces)} pieces in {len(data["sets"])} sets; no source for {len(nosrc)}: {", ".join(nosrc)}')

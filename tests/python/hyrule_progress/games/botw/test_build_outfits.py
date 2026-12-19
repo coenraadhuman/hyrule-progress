@@ -32,12 +32,12 @@ def test_the_sets_in_the_game_order(extracted: Path, tmp_path: Path):
 
     sets = [(s['name'], [p['id'] for p in s['pieces']]) for s in data['sets']]
     assert sets == [
-        ('Hylian set', ['Armor_001_Upper', 'Armor_001_Head']),
+        ('Hylian', ['Armor_001_Upper', 'Armor_001_Head']),
         ("Champion's Tunic", ['Armor_116_Upper']),
-        ('Ancient set', ['Armor_005_Head']),
-        ('Divine Helms', ['Armor_181_Head']),
-        ('Set of the Wind', ['Armor_200_Head']),
-        ('Phantom set', ['Armor_170_Head', 'Armor_175_Lower']),
+        ('Ancient Helm', ['Armor_005_Head']),
+        ('Divine Helm', ['Armor_181_Head']),
+        ('Cap of the Wind', ['Armor_200_Head']),
+        ('Phantom', ['Armor_170_Head', 'Armor_175_Lower']),
     ]
     assert lines[0] == 'outfits: 5 shops sell armor'
     assert lines[-1] == 'outfits: 8 pieces in 6 sets; no source for 0: '
@@ -52,7 +52,6 @@ def test_a_piece_with_its_upgrades_and_their_materials(extracted: Path, tmp_path
         'id': 'Armor_001_Upper',
         'name': 'Hylian Tunic',
         'slot': 'body',
-        'set': 'Hylian set',
         'series': 'Hylia',
         'sort': 10,
         'effect': '',

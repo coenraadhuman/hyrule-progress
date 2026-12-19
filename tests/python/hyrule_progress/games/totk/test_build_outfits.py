@@ -36,9 +36,9 @@ def test_each_piece_with_its_set_and_effect(romfs: gamefiles.Romfs, tmp_path: Pa
     assert returned == data
     assert data['lang'] == 'USen'
     assert [(s['name'], [p['id'] for p in s['pieces']]) for s in data['sets']] == [
-        ('Hylian set', ['Armor_001_Head']),
+        ('Hylian Hood', ['Armor_001_Head']),
         ('Tunic', ['Armor_003_Upper']),
-        ('Gerudo jewelry', ['Armor_024_Head']),
+        ('Diadem', ['Armor_024_Head']),
     ]
     piece = pieces(data)
     assert [(p['name'], p['slot'], p['series'], p['sort'], p['effect'], p['price']) for p in piece.values()] == [

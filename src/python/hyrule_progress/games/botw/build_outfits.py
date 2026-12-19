@@ -22,6 +22,7 @@ from pathlib import Path
 
 from ...core import jsonfile
 from ...core.effects import EffectNames
+from ...core.outfitsets import by_series
 from ...core.spots import point
 from . import gamefiles
 from .build_mapdata import crc, placed_actors, static_doc
@@ -35,57 +36,6 @@ FAIRY_SHOPS = {f'Npc_DressFairy_0{i}' for i in range(4)}
 # places a shop is named after when it's close to one (else the nearest place of any kind)
 TOWN_ICONS = {'Village', 'Hatago', 'Labo', 'CheckPoint'}
 
-# set names (the game has no text for them), by seriesArmorSeriesType
-SETS = {
-    'Old': 'Old clothes',
-    'Hero': "Champion's Tunic",
-    'Hylia': 'Hylian set',
-    'HyliaArmor': "Soldier's set",
-    'Amber': 'Gerudo jewelry',
-    'Ruby': 'Gerudo jewelry',
-    'Sapphire': 'Gerudo jewelry',
-    'Topaz': 'Gerudo jewelry',
-    'Opal': 'Gerudo jewelry',
-    'Dia': 'Gerudo jewelry',
-    'Winter': 'Warm Doublet',
-    'Rito': 'Snowquill set',
-    'Gerudo': 'Desert Voe set',
-    'GerudoCloth': 'Gerudo set',
-    'Rubber': 'Rubber set',
-    'Goron': 'Flamebreaker set',
-    'Zora': 'Zora set',
-    'Sheikah': 'Stealth set',
-    'SheikMask': "Sheik's Mask",
-    'Thunder': 'Thunder Helm',
-    'Climb': 'Climbing set',
-    'Power': 'Barbarian set',
-    'AmiiboMajorasMask': 'Fierce Deity set',
-    'Stalfos': 'Radiant set',
-    'Ancient': 'Ancient set',
-    'Desert': 'Boots',
-    'Snow': 'Boots',
-    'Bokoblin': 'Monster masks',
-    'Moriblin': 'Monster masks',
-    'Lizalfos': 'Monster masks',
-    'Lynel': 'Monster masks',
-    'Black': 'Dark set',
-    'AmiiboOcarinaOfTime': 'Set of Time',
-    'AmiiboWindWaker': 'Set of the Wind',
-    'AmiiboTwilightPrincess': 'Set of Twilight',
-    'AmiiboSkywardSword': 'Set of the Sky',
-    'AmiiboFirstHero': 'Set of the Hero',
-    'Korok': 'Set of the Wild',
-    'Majora': "Majora's Mask",
-    'Tingle': "Tingle's set",
-    'Midna': "Midna's Helmet",
-    'Phantom': 'Phantom set',
-    'WindWaker': 'Island Lobster Shirt',
-    'Ravio': "Ravio's Hood",
-    'Zant': "Zant's Helmet",
-    'RoyalGuard': 'Royal Guard set',
-    'PhantomGanon': 'Phantom Ganon set',
-    'Collaboration': 'Salvager set',
-}
 DIVINE_HELMS = {'Armor_181_Head', 'Armor_182_Head', 'Armor_183_Head', 'Armor_184_Head'}
 EFFECT_TEXT = 'StaticMsg/SpecialStatus'  # the effects' names: <name>_Name
 # armorEffectEffectType -> the name StaticMsg/SpecialStatus files it under, where they differ
@@ -302,12 +252,10 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
                 {'actor': act, 'flag': crc(f'IsGet_{act}') if f'IsGet_{act}' in flags else None, 'mats': mats}
             )
         series = a.get('seriesArmorSeriesType') or ''
-        set_name = 'Divine Helms' if base in DIVINE_HELMS else SETS.get(series) or nm
         piece = {
             'id': base,
             'name': nm,
             'slot': SLOTS[a['profile']],
-            'set': set_name,
             'series': series,
             'sort': a.get('sortKey', 0),
             'effect': effects.label(a.get('armorEffectEffectType')),
@@ -422,13 +370,11 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
     write_icons(rf, pieces, Path(out).parent / 'outfiticons', log)
     for p in pieces:
         p.pop('iconActor', None)
-    sets = {}
-    for p in pieces:
-        sets.setdefault(p['set'], []).append(p)
+    sets = by_series(pieces)
     data = {
         'lang': lang,
         'built': int(time.time()),
-        'sets': [{'name': k, 'pieces': v} for k, v in sorted(sets.items(), key=lambda kv: kv[1][0]['sort'])],
+        'sets': sets,
     }
     jsonfile.write(out, data)
     nosrc = [p['name'] for p in pieces if not p['sources']]

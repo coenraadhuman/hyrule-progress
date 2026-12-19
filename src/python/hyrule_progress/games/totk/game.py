@@ -24,8 +24,9 @@ from . import (
 # Bump when what build_mapdata, build_quests or build_outfits write changes: existing installs then rebuild their
 # data (not the tiles). 6: outfits.json (and the armor chests say what they hold), 7: location kinds (place names),
 # 8: stables, Tech Labs, Malanya, Goddess Statues and cooking pots, 9: bosses' names, titles and Hinox necklaces,
-# 10: chest hints, 11: dragons, 12: set bonuses, 13: armor effects in the game text's words
-DATA_VERSION = 13
+# 10: chest hints, 11: dragons, 12: set bonuses, 13: armor effects in the game text's words,
+# 14: set names from what their pieces' names share
+DATA_VERSION = 14
 
 
 def _romfs(info: dict[str, Any]) -> Path:

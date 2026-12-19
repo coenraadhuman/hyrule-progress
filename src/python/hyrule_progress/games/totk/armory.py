@@ -8,7 +8,6 @@ from ...core.effects import EffectNames
 from . import gamefiles
 from .gamefiles import basename
 from .gamehash import mmh3
-from .outfitnames import armor_number, set_name
 
 SLOTS = {'Head': 'head', 'Upper': 'body', 'Lower': 'legs'}
 MAX_LEVELS = 6  # a piece and its upgrades
@@ -33,6 +32,12 @@ def pack_params(rf, actor):
     ref = ((table or {}).get('Components') or {}).get('EnhancementMaterial', '').lstrip('?')
     enh = gamefiles.byml(files[ref]) if ref in files else {}
     return armor or {}, enh or {}
+
+
+def armor_number(actor):
+    """'Armor_1043_Head' -> '1043' (None for an armor actor without a number)."""
+    m = re.match(r'Armor_(\d+)', actor)
+    return m.group(1) if m else None
 
 
 class Armory:
@@ -87,7 +92,6 @@ class Armory:
             'id': base,
             'name': name,
             'slot': slot,
-            'set': set_name(series, base, name),
             'series': series,
             'sort': sort,
             'effect': self.effects.label(self.armor[base].get('ArmorEffectType')),
