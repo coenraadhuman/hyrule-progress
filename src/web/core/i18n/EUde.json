@@ -224,6 +224,8 @@
   "outfit.howTo": "So bekommst du es",
   "outfit.shop": "Verkauft von {who} in {place}",
   "outfit.shopNoPlace": "Verkauft von {who}",
+  "outfit.gift": "Von {who} in {place}",
+  "outfit.giftNoPlace": "Von {who}",
   "outfit.price": "{n} Rubine",
   "outfit.rebuy": "erst, wenn du es selbst gefunden hast (verkauft es erneut, wenn du es verlierst oder verkaufst)",
   "outfit.chest": "Schatztruhe bei {place}",

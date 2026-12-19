@@ -226,6 +226,8 @@
   "outfit.howTo": "Как получить",
   "outfit.shop": "Продает {who}, {place}",
   "outfit.shopNoPlace": "Продает {who}",
+  "outfit.gift": "Можно получить у {who}, {place}",
+  "outfit.giftNoPlace": "Можно получить у {who}",
   "outfit.price": "Рупий: {n}",
   "outfit.rebuy": "только после того, как вы нашли ее сами (снова продает, если вы ее потеряли или продали)",
   "outfit.chest": "Сундук рядом с местом {place}",

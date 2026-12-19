@@ -224,6 +224,8 @@
   "outfit.howTo": "How to get it",
   "outfit.shop": "Sold by {who} in {place}",
   "outfit.shopNoPlace": "Sold by {who}",
+  "outfit.gift": "From {who} in {place}",
+  "outfit.giftNoPlace": "From {who}",
   "outfit.price": "{n} rupees",
   "outfit.rebuy": "only once you've found it yourself (sells it again if you lose or sell it)",
   "outfit.chest": "Treasure chest near {place}",

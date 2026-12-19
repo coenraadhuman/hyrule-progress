@@ -224,6 +224,8 @@
   "outfit.howTo": "入手方法",
   "outfit.shop": "{place}の{who}が販売",
   "outfit.shopNoPlace": "{who}が販売",
+  "outfit.gift": "{place}の{who}から入手",
+  "outfit.giftNoPlace": "{who}から入手",
   "outfit.price": "{n}ルピー",
   "outfit.rebuy": "自分で一度見つけてから（なくしたり売ったりしても再び販売）",
   "outfit.chest": "{place}付近の宝箱",

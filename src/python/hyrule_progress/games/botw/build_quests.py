@@ -72,6 +72,11 @@ def goal_finder(objs, static):
     return find
 
 
+def quest_list(rf):
+    """Every quest, with its steps (Quest/QuestProduct.sbquestpack)."""
+    return gamefiles.byml(rf.pack('Pack/TitleBG.pack', dlc=False)['Quest/QuestProduct.sbquestpack'])
+
+
 def logged_names(pack, text):
     """The names of the quests in the adventure log, by quest id."""
     ids = [q['Name'] for q in pack if not q.get('NotPostNote')]
@@ -84,7 +89,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
     places = text.file('StaticMsg/LocationMarker')
     actors = text.folder('ActorType')
     flags = rf.flags()
-    pack = gamefiles.byml(rf.pack('Pack/TitleBG.pack', dlc=False)['Quest/QuestProduct.sbquestpack'])
+    pack = quest_list(rf)
     # quest givers: where the NPC who gives the quest is placed (when there's just one of them)
     if objs is None:
         objs = placed_actors(rf, log=lambda m: None)

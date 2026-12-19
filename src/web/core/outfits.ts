@@ -3,8 +3,9 @@
 // level carried now] (-1: none) and the material counts in the inventory.
 import { GAME } from './game.ts';
 import { t } from './i18n.ts';
+import { qStatus } from './quests.ts';
 import { data, omode, outfits, progress, quests, search } from './state.ts';
-import type { OutfitSet, Piece, Source } from './types.ts';
+import type { OutfitSet, Piece, Quest, Source } from './types.ts';
 
 const NONE: [number, number] = [-1, -1];
 
@@ -27,9 +28,18 @@ export function oStatus(p: Piece): 'missing' | 'have' | 'stored' | 'max' {
 export const outfitQuest = (p: Piece) =>
   GAME.outfitQuests ? (quests.value ?? []).find((q) => q.name.includes(p.name) && q.category === 'side_quest') : undefined;
 
-// where a source is: a shop and its keeper, a chest, a shrine, an amiibo, or the game's own words
+export const questLine = (q: Quest) => t('outfit.quest', { quest: q.name, status: t(`qs.${qStatus(q)[0]}`) });
+const rewardOf = (s: Source) => {
+  const q = (quests.value ?? []).find((x) => x.id === s.quest);
+  return q ? questLine(q) : (s.text ?? '');
+};
+const byWho = (s: Source, key: string) => (s.place ? t(`outfit.${key}`, { who: s.who ?? '', place: s.place }) : t(`outfit.${key}NoPlace`, { who: s.who ?? '' }));
+
+// where a source is: a shop and its keeper, a quest, a gift, a chest, a shrine, an amiibo, or the game's own words
 const WHERE = new Map<string, (s: Source) => string>([
-  ['shop', (s) => (s.place ? t('outfit.shop', { who: s.who ?? '', place: s.place }) : t('outfit.shopNoPlace', { who: s.who ?? '' }))],
+  ['shop', (s) => byWho(s, 'shop')],
+  ['gift', (s) => byWho(s, 'gift')],
+  ['quest', rewardOf],
   ['chest', (s) => t('outfit.chest', { place: s.place ?? '' })],
   ['shrine', (s) => t('outfit.shrine', { place: s.place ?? '' })],
   ['amiibo', () => t('outfit.amiibo')],

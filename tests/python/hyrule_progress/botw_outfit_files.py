@@ -1,7 +1,8 @@
 """The made-up armor of the Breath of the Wild game files: the actor list (ActorInfo.product.sbyml) with upgrade
-levels, the shops' lists in the NPC actor packs, the mannequins, chests and shrine chests that hold a piece, and the
-inventory icons."""
+levels, the shops' lists in the NPC actor packs, the mannequins, chests and shrine chests that hold a piece, the event
+flows of the quests and people that hand pieces out, and the inventory icons."""
 
+from botw_events import event_pack, flow
 from botw_romfs import ParamList, aamp, drop_table
 from botw_world import actor
 from game_files import byml, sarc
@@ -138,6 +139,10 @@ OUTFIT_FILES = {
     'aoc1/Actor/Pack/Npc_Shop_A.sbactorpack': shop('Npc_Shop_A', [('Armor_181_Head', False, 0)]),
     'romfs/Pack/Dungeon000.pack': shrine('Dungeon000', 'Armor_005_Head', 'Item_Fruit_A', 'Armor_999_Head'),
     'aoc1/Pack/Dungeon006.pack': shrine('Dungeon006', 'Armor_181_Head'),
+    'romfs/Event/Qst_Main.sbeventpack': event_pack({'Qst_Main': flow('Qst_Main', 'Armor_116_Upper')}),
+    'romfs/Event/Qst_NoLog.sbeventpack': event_pack({'Qst_NoLog': flow('Qst_NoLog', 'Armor_170_Head')}),
+    'romfs/Event/Npc_Shop_A.sbeventpack': event_pack({'Npc_Shop_A': flow('Npc_Shop_A', 'Armor_005_Head')}),
+    'romfs/Event/Demo001.sbeventpack': event_pack({'Demo001': flow('Demo001', 'Armor_001_Head')}),
     'romfs/UI/StockItem/Armor_001_Upper.sbitemico': ICON,
     'romfs/UI/StockItem/Armor_200_Icon.sbitemico': ICON,
     'romfs/UI/StockItem/Armor_116_Upper.sbitemico': b'BNTX broken',

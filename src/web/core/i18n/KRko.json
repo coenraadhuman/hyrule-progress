@@ -224,6 +224,8 @@
   "outfit.howTo": "얻는 방법",
   "outfit.shop": "{place}에서 {who} 판매",
   "outfit.shopNoPlace": "{who} 판매",
+  "outfit.gift": "{place}의 {who}에게서 입수",
+  "outfit.giftNoPlace": "{who}에게서 입수",
   "outfit.price": "{n}루피",
   "outfit.rebuy": "직접 찾은 뒤에만 (잃어버리거나 팔면 다시 판매)",
   "outfit.chest": "{place} 근처 보물 상자",

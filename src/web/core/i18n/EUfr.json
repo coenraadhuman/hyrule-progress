@@ -224,6 +224,8 @@
   "outfit.howTo": "Comment l'obtenir",
   "outfit.shop": "Vendu par {who} à {place}",
   "outfit.shopNoPlace": "Vendu par {who}",
+  "outfit.gift": "Obtenu auprès de {who} à {place}",
+  "outfit.giftNoPlace": "Obtenu auprès de {who}",
   "outfit.price": "{n} rubis",
   "outfit.rebuy": "seulement après l'avoir trouvé vous-même (le revend si vous le perdez ou le vendez)",
   "outfit.chest": "Coffre près de {place}",

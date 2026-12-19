@@ -1,8 +1,7 @@
 // The Outfits tab: its summary, and the pieces in the chosen filter by set, each set opened or closed as the player
 // left it.
 import { t } from '../i18n.ts';
-import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn } from '../outfits.ts';
-import { qStatus } from '../quests.ts';
+import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn, questLine } from '../outfits.ts';
 import { oopen, openOutfit, outfits, search } from '../state.ts';
 import type { OutfitSet, Piece } from '../types.ts';
 import { Big } from '../ui/Big.tsx';
@@ -53,7 +52,7 @@ function HowToGet({ p }: { p: Piece }) {
     <>
       <div class="sec">{t('outfit.howTo')}</div>
       {p.sources.length ? p.sources.map((s, i) => <SourceRow key={i} p={p} s={s} i={i} />) : <div class="src">{t('outfit.unknown')}</div>}
-      {quest && <div class="src">{t('outfit.quest', { quest: quest.name, status: t(`qs.${qStatus(quest)[0]}`) })}</div>}
+      {quest && <div class="src">{questLine(quest)}</div>}
     </>
   );
 }

@@ -224,6 +224,8 @@
   "outfit.howTo": "Come ottenerlo",
   "outfit.shop": "Venduto da {who} a {place}",
   "outfit.shopNoPlace": "Venduto da {who}",
+  "outfit.gift": "Si ottiene da {who} a {place}",
+  "outfit.giftNoPlace": "Si ottiene da {who}",
   "outfit.price": "{n} rupie",
   "outfit.rebuy": "solo dopo averlo trovato tu (lo rivende se lo perdi o lo vendi)",
   "outfit.chest": "Scrigno vicino a {place}",

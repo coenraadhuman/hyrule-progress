@@ -224,6 +224,8 @@
   "outfit.howTo": "Zo krijg je het",
   "outfit.shop": "Verkocht door {who} in {place}",
   "outfit.shopNoPlace": "Verkocht door {who}",
+  "outfit.gift": "Van {who} in {place}",
+  "outfit.giftNoPlace": "Van {who}",
   "outfit.price": "{n} roepies",
   "outfit.rebuy": "pas als je het zelf hebt gevonden (verkoopt het opnieuw als je het kwijtraakt of verkoopt)",
   "outfit.chest": "Schatkist bij {place}",

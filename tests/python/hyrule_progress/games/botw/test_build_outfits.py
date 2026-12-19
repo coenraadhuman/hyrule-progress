@@ -1,6 +1,6 @@
 """Building outfits.json from Breath of the Wild's game files: each armor piece with its upgrade levels, set and
-effect, and where to get it (shops, mannequins, chests, shrine chests, hints), with its inventory icon. Made-up
-files, laid out as the game's are."""
+effect, and where to get it (shops, mannequins, chests, shrine chests, quests and people's gifts), with its inventory
+icon. Made-up files, laid out as the game's are."""
 
 import json
 import sys
@@ -84,9 +84,8 @@ def test_where_to_get_each_piece_first_time_sources_first(extracted: Path, tmp_p
     assert sources == {
         'Armor_001_Upper': [('chest', None, 'Lookout Point'), ('shop', 'Shopkeeper', 'Kakariko Village')],
         'Armor_001_Head': [('shop', 'Rhondson', 'Dueling Peaks Stable')],
-        'Armor_116_Upper': [('hint', build_outfits.HINTS['Armor_116_Upper'][0], 'Kakariko Village'),
-                            ('shop', 'Shopkeeper', 'Kakariko Village')],
-        'Armor_005_Head': [('hint', build_outfits.HINTS['Armor_005_Head'][0], ''), ('shrine', None, 'Oman Au Shrine')],
+        'Armor_116_Upper': [('quest', 'Main Quest', None), ('shop', 'Shopkeeper', 'Kakariko Village')],
+        'Armor_005_Head': [('gift', 'Shopkeeper', 'Kakariko Village'), ('shrine', None, 'Oman Au Shrine')],
         'Armor_181_Head': [('amiibo', None, None), ('shrine', None, 'Dungeon006')],
         'Armor_200_Head': [
             ('amiibo', None, None),
@@ -106,7 +105,8 @@ def test_shop_prices_points_and_restocks(extracted: Path, tmp_path: Path):
     assert shops['Armor_001_Upper'] == [(80, False, [[3150, 0, 3000]])]
     assert shops['Armor_001_Head'] == [(None, False, [[3800, 0, 3900]])]
     assert shops['Armor_200_Head'] == [(None, False, [[3800, 0, 3900]]), (None, True, [[3150, 0, 3000]])]
-    assert pieces(data)['Armor_116_Upper']['sources'][0]['points'] == [[3100, 0, 3000]]
+    assert pieces(data)['Armor_005_Head']['sources'][0]['points'] == [[3150, 0, 3000]]
+    assert pieces(data)['Armor_116_Upper']['sources'][0] == {'type': 'quest', 'quest': 'Qst_Main', 'text': 'Main Quest'}
     assert pieces(data)['Armor_181_Head']['sources'][1]['points'] == [[4000, 0, 0]]
 
 

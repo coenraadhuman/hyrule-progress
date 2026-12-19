@@ -8,8 +8,9 @@ levels (armorNextRankName: each Great Fairy upgrade is its own actor), the mater
 and effect, and where to get it, all from the game files:
   - shops: the shop lists (Actor/ShopData/*.bshop in the NPC actor packs) and the armor shop mannequins placed on
     the map (Mannequin_*, EquipArmorName1, linked ForSale to the shopkeeper);
-  - treasure chests on the map (TBox_*, DropActor) and inside shrines (Pack/DungeonNNN.pack).
-What the files don't say (quest gifts) comes from a short hand-written list (HINTS).
+  - treasure chests on the map (TBox_*, DropActor) and inside shrines (Pack/DungeonNNN.pack);
+  - what the amiibo rune brings (the Item_Amiibo_DropTable_NNN drop tables);
+  - quest rewards and people's gifts: the event flows that hand a piece out (eventflows.py).
 The save has an IsGet_<actor> flag per piece and level, and the inventory (PorchItem) with counts.
 """
 
@@ -24,8 +25,9 @@ from ...core import jsonfile
 from ...core.effects import EffectNames
 from ...core.outfitsets import by_series
 from ...core.spots import point
-from . import droptables, gamefiles
+from . import droptables, eventflows, gamefiles
 from .build_mapdata import crc, placed_actors, static_doc
+from .build_quests import logged_names, quest_list
 from .paths import ASSETS
 
 OUT = ASSETS / 'outfits.json'
@@ -48,31 +50,6 @@ EFFECT_ALIASES = {
     'BeamPowerUp': 'Cb_MasterSwordPowUp',
 }
 AMIIBO_DROPS = 'Item_Amiibo_DropTable_'  # what the amiibo rune brings: one such actor's drop table per figure
-# How to get what the shop lists and chests don't cover. `place`: a location marker (MessageID) to show on the map.
-HINTS = {
-    'Armor_116_Upper': (
-        'Impa in Kakariko Village gives it to you during the main quest Captured Memories.',
-        'Kakariko',
-    ),
-    'Armor_006_Upper': ("A gift in Zora's Domain during the main quest Divine Beast Vah Ruta.", 'WhiteZora'),
-    'Armor_115_Head': (
-        'Taken back from the Yiga Clan Hideout in the main quest The Thunder Helm; Riju lets you '
-        'keep it once Divine Beast Vah Naboris is freed.',
-        'Assassin',
-    ),
-    'Armor_053_Head': ('Vilia at Kara Kara Bazaar sells the whole set (you need it to get into Gerudo Town).', 'Oasis'),
-    'Armor_053_Upper': (
-        'Vilia at Kara Kara Bazaar sells the whole set (you need it to get into Gerudo Town).',
-        'Oasis',
-    ),
-    'Armor_053_Lower': (
-        'Vilia at Kara Kara Bazaar sells the whole set (you need it to get into Gerudo Town).',
-        'Oasis',
-    ),
-    'Armor_005_Head': ("The chest appears at the Forgotten Temple once you've completed every shrine.", None),
-    'Armor_005_Upper': ("The chest appears at the Forgotten Temple once you've completed every shrine.", None),
-    'Armor_005_Lower': ("The chest appears at the Forgotten Temple once you've completed every shrine.", None),
-}
 
 
 def clean(s):
@@ -129,7 +106,15 @@ def source_key(src):
     """What makes two sources of a piece the same: kind, who, where and the first point (a shop or shrine not on
     the map has none)."""
     first = (src.get('points') or [[]])[0]
-    return src['type'], src.get('who'), src.get('place'), tuple(first)
+    return src['type'], src.get('who') or src.get('quest'), src.get('place'), tuple(first)
+
+
+def flow_source(flow, quests, giver):
+    """Where a piece an event flow hands out comes from: the quest the flow is named after, or the person (`giver`
+    makes their source); None for a flow that is neither (a cutscene's)."""
+    if flow in quests:
+        return {'type': 'quest', 'quest': flow, 'text': quests[flow]}
+    return giver(flow)
 
 
 def shop_lists(rf, log):
@@ -214,7 +199,6 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
             shrine_pos.setdefault(mid, pt)
         elif places.get(mid):
             markers.append((mid, places[mid], pt, m.get('Icon') in TOWN_ICONS))
-    marker_pos = {mid: pt for mid, _, pt, _ in markers}
 
     def place(pt):
         def d2(m):
@@ -280,6 +264,13 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
         if u.lower().startswith('npc_') and 'Translate' in o:
             npc_at.setdefault(u.lower(), []).append(point(o['Translate']))
 
+    def places_of(pts):
+        return ' · '.join(w for w in dict.fromkeys(place(p) for p in pts) if w)
+
+    def giver(actor):
+        pts = npc_at.get(actor.lower(), [])[:3]
+        return name(actor) and {'type': 'gift', 'who': name(actor), 'place': places_of(pts), 'points': pts}
+
     def shop(actor, item, rebuy=False, adjust=0, points=None):
         # a second copy of a shopkeeper for later in the game (Npc_oasis050_2: Rhondson in Tarrey Town) has no
         # name of its own; copies without any name are left out
@@ -289,13 +280,12 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
         # (Kilton's shop moves around: all of its spots)
         pts = points or npc_at.get(actor.lower(), [])[:8]
         price = (armor.get(item, {}).get('itemBuyingPrice') or 0) + (adjust or 0)
-        where = list(dict.fromkeys(place(p) for p in pts))
         add(
             item,
             {
                 'type': 'shop',
                 'who': who,
-                'place': ' · '.join(w for w in where if w),
+                'place': places_of(pts),
                 'points': pts,
                 'price': price if price > 0 else None,
                 'rebuy': rebuy,
@@ -338,25 +328,21 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
         pt = shrine_pos.get(did)
         add(drop, {'type': 'shrine', 'place': clean(dungeons.get(did)) or did, 'points': [pt] if pt else []})
 
-    # ---- what the files don't tell
+    # ---- quest rewards and people's gifts: the event flows that hand armor out
+    quests = logged_names(quest_list(rf), text)
+    for item, flows in eventflows.armor_gifts(rf).items():
+        for src in (flow_source(f, quests, giver) for f in flows):
+            if src:
+                add(item, src)
+
     for p in pieces:
-        hint = HINTS.get(p['id'])
-        if hint:
-            pt = marker_pos.get(hint[1]) if hint[1] else None
-            p['sources'].append(
-                {
-                    'type': 'hint',
-                    'text': hint[0],
-                    'place': places.get(hint[1], '') if hint[1] else '',
-                    'points': [pt] if pt else [],
-                }
-            )
         if p['id'] in amiibo:
             p['sources'].append({'type': 'amiibo'})
         # first-time sources first; shops that only restock what you've found go last
         p['sources'].sort(
             key=lambda s: (
-                {'hint': 0, 'amiibo': 0, 'chest': 1, 'shrine': 1, 'shop': 2}[s['type']] + (2 if s.get('rebuy') else 0)
+                {'quest': 0, 'gift': 0, 'amiibo': 0, 'chest': 1, 'shrine': 1, 'shop': 2}[s['type']]
+                + (2 if s.get('rebuy') else 0)
             )
         )
 

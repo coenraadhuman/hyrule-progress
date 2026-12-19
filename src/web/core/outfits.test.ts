@@ -38,6 +38,20 @@ test('a piece may be led to by a side quest named after it', () => {
   expect(outfitQuest(pieceById('mask') as Piece)).toBeUndefined();
 });
 
+test('a quest reward names the quest and how far it is, or just the quest before the quests have loaded', () => {
+  const reward = { type: 'quest', quest: 'q', text: 'The Hunt' };
+  expect(sourceWhere(reward)).toBe('The Hunt');
+
+  quests.value = [{ id: 'q', name: 'The Hunt', category: 'main_quest', steps: [] }];
+
+  expect(sourceWhere(reward)).toBe('outfit.quest');
+});
+
+test('a gift says who gives it, and where when they are on the map', () => {
+  expect(sourceWhere({ type: 'gift', who: 'Ann', place: 'Town' })).toBe('outfit.gift');
+  expect(sourceWhere({ type: 'gift', who: 'Ann', place: '' })).toBe('outfit.giftNoPlace');
+});
+
 test('where to get it says the shop, chest, shrine, amiibo or the words the game has', () => {
   expect(sourceWhere({ type: 'shop', who: 'Ann', place: 'Town' })).toBe('outfit.shop');
   expect(sourceWhere({ type: 'shop', who: 'Ann' })).toBe('outfit.shopNoPlace');

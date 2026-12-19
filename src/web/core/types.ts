@@ -98,6 +98,7 @@ export interface Source {
   who?: string;
   place?: string;
   text?: string;
+  quest?: string;
   points?: Pt[];
   price?: number;
   currency?: string;

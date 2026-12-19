@@ -224,6 +224,8 @@
   "outfit.howTo": "取得方式",
   "outfit.shop": "{place}的{who}有販售",
   "outfit.shopNoPlace": "{who}有販售",
+  "outfit.gift": "從{place}的{who}處取得",
+  "outfit.giftNoPlace": "從{who}處取得",
   "outfit.price": "{n} 盧比",
   "outfit.rebuy": "須先自行找到（遺失或賣掉後可再買回）",
   "outfit.chest": "{place}附近的寶箱",

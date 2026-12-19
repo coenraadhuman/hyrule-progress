@@ -90,12 +90,17 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
 - Armor = `Actor/ActorInfo.product.sbyml` actors with profile `ArmorHead/Upper/Lower`; each Great Fairy level is its
   own actor (`armorNextRankName`), with the materials for that level in `normal0ItemName0N/Num0N`. 107 pieces once
   upgrades, hood-down `_B` variants, the unnamed `Armor_5xx` test pieces and the second Snow Boots
-  (`Armor_140_Lower`) are left out. Set names are hand-written; the game has none.
+  (`Armor_140_Lower`) are left out. The game has no set names: each set is named by what its pieces' names share
+  (`core/outfitsets.py`).
 - Pictures: `UI/StockItem/<actor>.sbitemico` (Yaz0 BFRES, one 144 px R8G8B8A8 sRGB texture), saved at 96 px.
 - Where to get it: the `.bshop` shop lists (`ItemLookGetFlg` = sold only once found), armor shop mannequins
   (`Mannequin_*` `EquipArmorName1`, `ForSale` link to the shopkeeper), `TBox_*` chests on the map and in
-  `Pack/DungeonNNN.pack` shrines. `Npc_DressFairy_0N` shop = ★N+1. Quest gifts, amiibo and DLC hints in
-  `build_outfits.HINTS`.
+  `Pack/DungeonNNN.pack` shrines. `Npc_DressFairy_0N` shop = ★N+1. Amiibo: the `Item_Amiibo_DropTable_NNN`
+  actors' drop tables. Quest rewards and gifts: the event flows (`Event/*.sbeventpack`, `EventFlow/*.bfevfl`, read
+  with [evfl](https://github.com/leoetlino/evfl)) that call a sub-flow with the piece in `CheckTargetActorName`; a
+  flow is named after its quest (an Adventure Log quest id) or its NPC (`<actor>_Name` in ActorType, placed on the
+  map). Flows that are neither (cutscenes, the old man's `Npc_King_Common`) are left out. Decompressing the ~1,000
+  packs takes ~35 s of Python, so they're read in worker processes (`core/workers.py`).
 
 ## Live position (`server.LiveGame`)
 

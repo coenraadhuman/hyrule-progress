@@ -9,6 +9,7 @@ license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
     "certifi",                # HTTPS for the update check in the packaged app
+    "evfl>=1.3.0",              # Breath of the Wild's event flows: who hands out which armor (GPL-2.0+)
     "fastapi>=0.168.1",       # the local web server's routes
     "granian==2.8.10",        # serves them and the map tiles (Rust); embedded mode is experimental, so pinned
     "pillow>=10",             # map tiles and pictures to WebP

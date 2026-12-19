@@ -227,6 +227,14 @@ wheels = [
 ]
 
 [[package]]
+name = "evfl"
+version = "1.3.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/44/d5b002f2a647023829eee896ffbbe88a66e14172ebf29ae700a6eeeb5d55/evfl-1.3.0-py3-none-any.whl", hash = "sha256:bcf1d7b86f7c2bbf23e06e2cccc3482fce5a714786e6e7ee416c8cc2f53e9097", size = 34668, upload-time = "2026-11-06T03:13:09.631Z" },
+]
+
+[[package]]
 name = "fastapi"
 version = "0.168.1"
 source = { registry = "https://pypi.org/simple" }
@@ -445,6 +453,7 @@ version = "1.9.8"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },
+    { name = "evfl" },
     { name = "fastapi" },
     { name = "granian" },
     { name = "pillow" },
@@ -476,6 +485,7 @@ tools = [
 [package.metadata]
 requires-dist = [
     { name = "certifi" },
+    { name = "evfl", specifier = ">=1.3.0" },
     { name = "fastapi", specifier = ">=0.168.1" },
     { name = "granian", specifier = "==2.8.10" },
     { name = "pillow", specifier = ">=10" },
