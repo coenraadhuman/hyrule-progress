@@ -24,9 +24,11 @@ from pathlib import Path
 from ...core import jsonfile
 from ...core.services import services
 from . import gamefiles
+from .build_quests import quest_table
 from .gamedata import GameData
+from .gamefiles import basename
 from .koroks import koroks
-from .landmarks import schema_stones
+from .landmarks import Givers, schema_givers, schema_stones
 from .mapactors import SERVICES, Placement
 from .mapplaces import FIELDS, LocationIndex, place_name
 from .paths import ASSETS
@@ -92,7 +94,8 @@ def build(rf, out=OUT, lang='USen', log=print):
     placement.read(rf)
     data['hidden_koroks'], data['carry_koroks'] = koroks(hidden, placement.puzzles)
     placement.landmarks.add(index.tear_areas)
-    data['schema_stones'] = schema_stones(game, index.spots)
+    quests = {basename(row['__RowId']): row for row in quest_table(rf)[0]}
+    data['schema_stones'] = schema_stones(game, schema_givers(rf), Givers(placement.shops, quests).spot)
     data.update(services(placement.services, SERVICES, lambda t: place_name(data, t)))
     data['dragons'] = placement.dragons.found(rf, game)
     jsonfile.write(out, data)

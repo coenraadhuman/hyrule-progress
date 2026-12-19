@@ -43,7 +43,6 @@ class LocationIndex:
 
     def __init__(self, data, names):
         self.data, self.names = data, names
-        self.spots = {}  # every place: name -> its first spot
         self.tear_areas = {}  # Dragon Tear geoglyph: name -> (display name, spot)
 
     def read(self, rf, field):
@@ -55,7 +54,6 @@ class LocationIndex:
         self.data['locations'] += [self._dispenser(iid, box) for iid, box in boxes.items()]
 
     def _add(self, cat, name, entry):
-        self.spots[name] = entry['Trans'][0]
         add = self._lab if TECH_LAB.search(name) else self._adder(cat)
         if add:
             add(cat, name, entry)

@@ -17,7 +17,7 @@ shrines, 120 lightroots, 800 Korok seeds and 100 Korok friends, 15 Skyview Tower
 253 quests (85 with a prerequisite) and 135 armor pieces in 52 sets with their 135 pictures. Still to check:
 
 - **Setup in other languages:** the full build has run in English and Japanese (the same counts, names in
-  Japanese, but outfit set names stay English: they come from the ported `SETS` table); the others are still to check.
+  Japanese); the others are still to check.
 - **Finding the install on its own** (`install.py`): the install was picked by hand; finding it through TotK
   Recomp's `setup.json` is still to check.
 - **Map tiles** (`maptiles.py`): the Sky, Surface and Depths tiles draw and join up; still to check is the choice
@@ -37,10 +37,13 @@ shrines, 120 lightroots, 800 Korok seeds and 100 Korok friends, 15 Skyview Tower
 
 ## Rebuild from the game files
 
+The schema stones are placed by the event flows (`Event/EventFlow/*.bfevfl.zs`, read with
+[evfl](https://github.com/leoetlino/evfl), `core/eventflows.py`) that hand each out through a `GetPouchContent` sub-flow
+(`ActorName`): where the Steward Construct the flow is named after stands, or where its quest starts.
+
 The project's rule is that nothing taken from the game is in the repository (see `CLAUDE.md`). These tables came
 over hard-coded and must be read from the game files instead, so they come out in the player's language:
 
-- `landmarks.py`: `SCHEMA_SITES` (which place gives which schema stone).
 - `bosses.py`: `BOSSES` (actor name parts to categories: fine as *how to find things*, but check them).
 - `koroks.py`: the English Korok puzzle names in `HIDE_TYPES`.
 

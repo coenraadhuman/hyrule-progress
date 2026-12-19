@@ -7,6 +7,7 @@ from typing import Any
 from game_files import byml
 from totk_dragon_files import DRAGON_FILES
 from totk_romfs import game_romfs, messages, u32
+from totk_schema_files import SCHEMA_FILES
 
 
 def area(name: str, *spots: list[float], **fields: Any) -> dict[str, Any]:
@@ -149,7 +150,11 @@ ACTORS = [
 def map_romfs(folder: Path) -> Path:
     text = {
         'LocationMsg/Location': NAMES,
-        'ActorMsg/AutoBuilderDraft': {'Obj_AutoBuilderDraft_00_Name': 'Schema Stone: Hover'},
+        'ActorMsg/AutoBuilderDraft': {
+            'Obj_AutoBuilderDraft_00_Name': 'Schema Stone: Hover',
+            'Obj_AutoBuilderDraft_01_Name': 'Schema Stone: Balloon',
+            'Obj_AutoBuilderDraft_03_Name': 'Schema Stone: Cart',
+        },
         'ActorMsg/PouchContent': {
             'Armor_001_Head_Name': 'Hylian Hood',
             'Item_Ore_A_Name': 'Diamond',
@@ -185,6 +190,7 @@ def map_romfs(folder: Path) -> Path:
         'Banc/MainField/A-1_Static.bcett.byml.zs': byml({'Actors': ACTORS}),
         'Banc/MinusField/Cave/Cave001.bcett.byml.zs': byml({'Actors': None}),
         **DRAGON_FILES,
+        **SCHEMA_FILES,
         'Banc/MainField/Unused/A-1.bcett.byml.zs': byml({'Actors': [placed('Enemy_Giant_Junior', 49, [0, 0, 0])]}),
     }  # fmt: skip
     return game_romfs(folder, files)

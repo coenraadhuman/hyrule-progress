@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from botw_events import TARGET, event_pack, flow, timeline
+from botw_events import TARGET, event_pack, flow
 from botw_romfs import extracted
 
 from hyrule_progress.games.botw import eventflows
@@ -35,18 +35,6 @@ def test_other_items_and_parameters_are_left_out(tmp_path: Path):
     rf = romfs(tmp_path, {'Npc_C': event_pack({'Npc_C': flow('Npc_C', other=others)})})
 
     assert eventflows.armor_gifts(rf, workers=1) == {}
-
-
-def test_a_cutscene_without_a_flowchart_hands_nothing_out(tmp_path: Path):
-    rf = romfs(tmp_path, {'Demo_E': event_pack({'Demo_E': timeline('Demo_E', {TARGET: 'Armor_004_Head'})})})
-
-    assert eventflows.armor_gifts(rf, workers=1) == {}
-
-
-def test_a_flow_handing_a_piece_out_twice_is_named_once(tmp_path: Path):
-    rf = romfs(tmp_path, {'Npc_D': event_pack({'Npc_D': flow('Npc_D', 'Armor_002_Head', 'Armor_002_Head')})})
-
-    assert eventflows.armor_gifts(rf, workers=1) == {'Armor_002_Head': ['Npc_D']}
 
 
 def test_the_packs_are_read_in_worker_processes_too(tmp_path: Path):

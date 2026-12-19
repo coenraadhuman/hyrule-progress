@@ -1,10 +1,13 @@
 """Tears of the Kingdom's map objects found by their placed actors and kept when the game has a flag for them: Bubbul
 frogs where their cave has no map marker, places with only a map label, the Dragon Tears and the Great Fairies; and
-the schema stones, at the places that hand them out."""
+the schema stones, where the Steward Construct or quest that hands each out is (core.eventflows)."""
 
 import re
 
+from ...core.eventflows import HandOut, by_item, handed_out
 from ...core.spots import nearest, pos
+from .build_quests import start
+from .gamefiles import basename
 from .gamehash import mmh3
 from .mapplaces import spot
 
@@ -12,21 +15,9 @@ from .mapplaces import spot
 # Forge Constructs and the Smithing Construct.
 MARKER_PLACES = re.compile(r'^(DemonStatue_\d+|SmallDemonStatue|SmeltShopGolem_\d+|ForgeShopGolem)$')
 TEAR_NEAR = 600  # the tear actor inside its geoglyph
-# The 12 schema stones are handed out by event scripts, not stored in an index: which place gives which.
-SCHEMA_SITES = {
-    'Obj_AutoBuilderDraft_00': 'SmeltShopGolem_10',
-    'Obj_AutoBuilderDraft_01': 'MinusField_Rito',
-    'Obj_AutoBuilderDraft_02': 'SmeltShopGolem_01',
-    'Obj_AutoBuilderDraft_03': 'SmeltShopGolem_03',
-    'Obj_AutoBuilderDraft_04': 'MinusField_Hateno',
-    'Obj_AutoBuilderDraft_05': 'SmeltShopGolem_09',
-    'Obj_AutoBuilderDraft_06': 'SmeltShopGolem_06',
-    'Obj_AutoBuilderDraft_07': 'SmeltShopGolem_02',
-    'Obj_AutoBuilderDraft_08': 'SmeltShopGolem_07',
-    'Obj_AutoBuilderDraft_09': 'MinusField_Goron',
-    'Obj_AutoBuilderDraft_10': 'MinusField_StartPoint',
-    'Obj_AutoBuilderDraft_11': 'MinusField_StartPoint',
-}
+# the schema stones, not the Yiga schematics (Obj_AutoBuilderDraftAssassin_NN)
+SCHEMA_STONES = HandOut(('ActorName', 'Draft_Actor'), 'Obj_AutoBuilderDraft_')
+FLOWS = ('Event/EventFlow/', '.bfevfl.zs')  # (some in more than one version: <name>.<version>.bfevfl.zs)
 
 
 class Landmarks:
@@ -78,14 +69,34 @@ class Landmarks:
             self.data['great_fairies'].append({'display_name': name, 'completion_hash': flag, 'position': pos(t)})
 
 
-def schema_stones(game, spots):
-    """The schema stones, at the place (`spots`: from the location index) that gives each."""
+def schema_givers(rf):
+    """{schema stone: [names of the event flows that hand it out]}."""
+    return by_item(handed_out(((basename(p), rf.read(p)) for p in rf.find(*FLOWS)), SCHEMA_STONES))
+
+
+class Givers:
+    """Where the one an event flow is named after is: the character where they stand (`placed`: {actor: [spots]}),
+    or the quest (`quests`: the quest table's rows by id) where it starts."""
+
+    def __init__(self, placed, quests):
+        self.placed, self.quests = placed, quests
+
+    def spot(self, flow):
+        if flow in self.placed:
+            return self.placed[flow][0]
+        row = self.quests.get(flow)
+        return next(iter(start(row, [])['points']), None) if row else None
+
+
+def schema_stones(game, givers, where):
+    """The schema stones (`givers`: schema_givers), where the first of their flows that `where` finds is."""
+    found = ((draft, next(filter(None, map(where, flows)), None)) for draft, flows in givers.items())
     return [
         {
             'completion_hash': mmh3(f'ReadyMadeAutoBuilderDraft.{draft}.IsOwned'),
             'display_name': game.drafts.get(f'{draft}_Name', draft),
-            'position': pos(spots[site]),
+            'position': pos(at),
         }
-        for draft, site in SCHEMA_SITES.items()
-        if site in spots
+        for draft, at in found
+        if at
     ]

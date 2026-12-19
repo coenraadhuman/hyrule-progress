@@ -26,8 +26,8 @@ def built(romfs: Path, tmp_path: Path) -> tuple[dict[str, Any], list[str], dict[
     return data, lines, found.placed
 
 
-def pos(x: float) -> dict[str, float]:
-    return {'x': x, 'y': 0, 'z': 0}
+def pos(x: float, y: float = 0) -> dict[str, float]:
+    return {'x': x, 'y': y, 'z': 0}
 
 
 def test_places_from_the_location_index(romfs: Path, tmp_path: Path):
@@ -142,12 +142,11 @@ def test_bubbuls_tears_fairies_and_schema_stones(romfs: Path, tmp_path: Path):
         'position': pos(7000),
     }
     assert data['great_fairies'] == [fairy]
-    assert data['schema_stones'] == [
-        {
-            'completion_hash': mmh3('ReadyMadeAutoBuilderDraft.Obj_AutoBuilderDraft_00.IsOwned'),
-            'display_name': 'Schema Stone: Hover',
-            'position': pos(720),
-        }
+    assert [(o['completion_hash'], o['display_name'], o['position']) for o in data['schema_stones']] == [
+        # where the Steward Construct who gives it stands, or where its quest starts
+        (mmh3('ReadyMadeAutoBuilderDraft.Obj_AutoBuilderDraft_00.IsOwned'), 'Schema Stone: Hover', pos(9300, -400)),
+        (mmh3('ReadyMadeAutoBuilderDraft.Obj_AutoBuilderDraft_01.IsOwned'), 'Schema Stone: Balloon', pos(9400)),
+        (mmh3('ReadyMadeAutoBuilderDraft.Obj_AutoBuilderDraft_03.IsOwned'), 'Schema Stone: Cart', pos(9500, -400)),
     ]
     assert shops['Npc_Armor_Hateno001'] == [[700, 0, 0]]  # every character and statue who might sell
     assert not any(a.startswith(('Enemy_', 'TBox_')) for a in shops)

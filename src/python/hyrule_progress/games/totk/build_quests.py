@@ -159,13 +159,18 @@ def main():
     print(build(gamefiles.Romfs(romfs), OUT, args.lang))
 
 
+def quest_table(rf):
+    """The quest table's rows (the newest RSDB/Challenge.Product.<n>), and where it was read from."""
+    path = rf.newest('RSDB/Challenge.Product.', '.rstbl.byml.zs')
+    return gamefiles.byml(rf.read(path)), path
+
+
 def build(rf, out=OUT, lang='USen', log=print):
     """Read the quest table, messages and game data from the game files `rf` and write `out`. Returns a summary
     line."""
-    table_path = rf.newest('RSDB/Challenge.Product.', '.rstbl.byml.zs')
+    rows, table_path = quest_table(rf)
     text = rf.messages(lang)
     log(f'Reading {table_path} and {text.path}')
-    rows = gamefiles.byml(rf.read(table_path))
     gd_path = rf.newest('GameData/GameDataList.Product.', '.byml.zs')
     log(f'Reading {gd_path}')
     prerequisites = Prerequisites(gamefiles.byml(rf.read(gd_path))['Data'], [basename(r['__RowId']) for r in rows])
