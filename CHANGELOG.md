@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.9.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.3...1.9.4) (2026-12-19)
+
+### Bug Fixes
+
+* map and outfit totals count what your game files hold ([f3a6f3a](https://github.com/coenraadhuman/hyrule-progress/commit/f3a6f3a28629ee365597f077586593bb0b98ed4ba65462eb0ade2ee8c0232221))
+
+### Code Refactoring
+
+* move Breath of the Wild's own map icons into its game folder ([468acba](https://github.com/coenraadhuman/hyrule-progress/commit/468acba430c1284859b3f86f5ef6c917f71453d3a67385d98892e2d663e188a4))
+* move Breath of the Wild's own map icons into its game folder ([8da23ac](https://github.com/coenraadhuman/hyrule-progress/commit/8da23ac9982eff5ddbc2a3a4ac0358c7a2b59104e50d2ee9a92ddd3db9305478))
+
 ## [1.9.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.2...1.9.3) (2026-12-18)
 
 ### Performance Improvements
