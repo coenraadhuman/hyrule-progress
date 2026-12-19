@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.10](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.9...1.9.10) (2026-12-19)
+
+### Bug Fixes
+
+* Tears of the Kingdom's schema stones sit where the game hands them out ([82edb9d](https://github.com/coenraadhuman/hyrule-progress/commit/82edb9d98227cdf49c75f125acf5d7c325f0213be5891ebbfa44c9683b4772fb))
+
 ## [1.9.9](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.8...1.9.9) (2026-12-19)
 
 ### Bug Fixes
