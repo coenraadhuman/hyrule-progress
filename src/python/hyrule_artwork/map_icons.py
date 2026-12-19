@@ -1,11 +1,15 @@
-"""Generate the app's own map icons (src/web/core/icons/*.svg). Drawn for this project; no game art.
+"""Generate the app's own map icons: src/web/core/icons/*.svg, and src/web/games/<id>/icons/ for those only one
+game shows. Drawn for this project; no game art.
 
 uv run python -m hyrule_artwork.map_icons
 """
 
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[3] / 'src' / 'web' / 'core' / 'icons'
+WEB = Path(__file__).resolve().parents[3] / 'src' / 'web'
+OUT = WEB / 'core' / 'icons'
+# the icons only one game shows, in that game's folder (the page lays it over the core's)
+GAME_ONLY = {'botw': ('korok', 'tower', 'divine_beast', 'memory', 'zora_monument')}
 
 # name: (badge color, glyph SVG in a 32x32 box, glyph color)
 W = '#fff8e6'
@@ -52,11 +56,17 @@ def svg(color, glyph, glyph_color):
     )
 
 
+def folder(name):
+    game = next((g for g, names in GAME_ONLY.items() if name in names), None)
+    return WEB / 'games' / game / 'icons' if game else OUT
+
+
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
     for name, (color, glyph, gcolor) in ICONS.items():
-        (OUT / f'{name}.svg').write_text(svg(color, glyph, gcolor), encoding='utf-8')
-    print(f'{len(ICONS)} icons -> {OUT}')
+        out = folder(name)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / f'{name}.svg').write_text(svg(color, glyph, gcolor), encoding='utf-8')
+    print(f'{len(ICONS)} icons -> {WEB}')
 
 
 if __name__ == '__main__':

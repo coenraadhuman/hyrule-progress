@@ -78,5 +78,9 @@
     "Device Dispenser": "Zonai-automaat",
     "Treasure chest": "Schatkist",
     "Armor": "Pantser"
-  }
+  },
+  "hint.chest.construct": "Een constructie draagt hem: versla die",
+  "hint.chest.sand": "Onder een hoop zand",
+  "hint.chest.sludge": "Vast in de modder",
+  "hint.chest.vine": "Hangt aan een rank"
 }

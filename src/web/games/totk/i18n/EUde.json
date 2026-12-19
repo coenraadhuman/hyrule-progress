@@ -78,5 +78,9 @@
     "Device Dispenser": "Kapselspender",
     "Treasure chest": "Schatztruhe",
     "Armor": "Rüstung"
-  }
+  },
+  "hint.chest.construct": "Ein Konstrukt trägt ihn: besiege es",
+  "hint.chest.sand": "Unter einem Sandhaufen",
+  "hint.chest.sludge": "Steckt im Schlamm fest",
+  "hint.chest.vine": "Hängt an einer Ranke"
 }

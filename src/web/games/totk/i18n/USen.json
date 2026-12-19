@@ -79,5 +79,9 @@
     "Device Dispenser": "Device Dispenser",
     "Treasure chest": "Treasure chest",
     "Armor": "Armor"
-  }
+  },
+  "hint.chest.construct": "Carried by a construct: defeat it",
+  "hint.chest.sand": "Under a pile of sand",
+  "hint.chest.sludge": "Stuck in sludge",
+  "hint.chest.vine": "Hangs from a vine"
 }

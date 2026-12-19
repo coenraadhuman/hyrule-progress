@@ -78,5 +78,9 @@
     "Device Dispenser": "ゾナウギア製造機",
     "Treasure chest": "宝箱",
     "Armor": "防具"
-  }
+  },
+  "hint.chest.construct": "ゾナウの機械が運んでいる：倒す",
+  "hint.chest.sand": "砂の山に埋まっている",
+  "hint.chest.sludge": "泥にはまっている",
+  "hint.chest.vine": "ツタにぶら下がっている"
 }

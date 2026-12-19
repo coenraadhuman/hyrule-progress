@@ -317,7 +317,7 @@ ZORA_MONUMENT = re.compile(r'FldObj_RockZoraRelief_A_M_(\d\d)_ma')  # ZoraRelief
 
 
 # ---- hints: how a chest is hidden, what keeps a shrine hidden or sealed. Keys, worded by the page (src/web/core/i18n
-# hint.chest.<key>, hint.shrine.<key>).
+# and src/web/games/botw/i18n: hint.chest.<key>, hint.shrine.<key>).
 def chest_hint(o, links):
     """`links`: KorokPuzzles (who links to what). A chest stacked on a lookout tower, frozen (a Freeze link or an
     IceWall), in an enemy camp (TBox_Field_Enemy, opens once the camp is cleared), or created when a dog digs

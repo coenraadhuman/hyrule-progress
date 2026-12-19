@@ -78,5 +78,9 @@
     "Device Dispenser": "Generador",
     "Treasure chest": "Cofre del tesoro",
     "Armor": "Vestimenta"
-  }
+  },
+  "hint.chest.construct": "Lo lleva un autómata: derrótalo",
+  "hint.chest.sand": "Bajo un montón de arena",
+  "hint.chest.sludge": "Atrapado en el lodo",
+  "hint.chest.vine": "Cuelga de una enredadera"
 }

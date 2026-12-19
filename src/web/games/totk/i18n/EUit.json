@@ -78,5 +78,9 @@
     "Device Dispenser": "Creacongegni Zonau",
     "Treasure chest": "Scrigno",
     "Armor": "Abiti e armature"
-  }
+  },
+  "hint.chest.construct": "Lo porta un costrutto: sconfiggilo",
+  "hint.chest.sand": "Sotto un mucchio di sabbia",
+  "hint.chest.sludge": "Bloccato nel fango",
+  "hint.chest.vine": "Appeso a una liana"
 }

@@ -80,5 +80,9 @@
     "Device Dispenser": "Автомат устройств зонаи",
     "Treasure chest": "Сундук",
     "Armor": "Одежда и доспехи"
-  }
+  },
+  "hint.chest.construct": "Его несёт конструкт: победите его",
+  "hint.chest.sand": "Под кучей песка",
+  "hint.chest.sludge": "Застрял в грязи",
+  "hint.chest.vine": "Висит на лиане"
 }

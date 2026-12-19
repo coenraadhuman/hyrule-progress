@@ -78,5 +78,9 @@
     "Device Dispenser": "Générateur",
     "Treasure chest": "Coffre",
     "Armor": "Vêtement"
-  }
+  },
+  "hint.chest.construct": "Un automate le porte : battez-le",
+  "hint.chest.sand": "Sous un tas de sable",
+  "hint.chest.sludge": "Pris dans la boue",
+  "hint.chest.vine": "Suspendu à une liane"
 }

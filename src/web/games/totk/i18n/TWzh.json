@@ -78,5 +78,9 @@
     "Device Dispenser": "左納烏裝置製造機",
     "Treasure chest": "寶箱",
     "Armor": "防具"
-  }
+  },
+  "hint.chest.construct": "被構造體搬著：打倒它",
+  "hint.chest.sand": "埋在沙堆下",
+  "hint.chest.sludge": "卡在泥漿裡",
+  "hint.chest.vine": "掛在藤蔓上"
 }

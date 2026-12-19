@@ -78,5 +78,9 @@
     "Device Dispenser": "左纳乌装置制造机",
     "Treasure chest": "宝箱",
     "Armor": "防具"
-  }
+  },
+  "hint.chest.construct": "被构造体搬着：打倒它",
+  "hint.chest.sand": "埋在沙堆下",
+  "hint.chest.sludge": "卡在泥浆里",
+  "hint.chest.vine": "挂在藤蔓上"
 }

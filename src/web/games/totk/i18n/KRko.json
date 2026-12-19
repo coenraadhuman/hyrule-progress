@@ -78,5 +78,9 @@
     "Device Dispenser": "조나우 기어 제조기",
     "Treasure chest": "보물 상자",
     "Armor": "방어구"
-  }
+  },
+  "hint.chest.construct": "구조물이 들고 있음: 쓰러뜨리기",
+  "hint.chest.sand": "모래 더미 아래",
+  "hint.chest.sludge": "진흙에 박혀 있음",
+  "hint.chest.vine": "덩굴에 매달려 있음"
 }
