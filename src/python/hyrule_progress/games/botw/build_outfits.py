@@ -9,7 +9,7 @@ and effect, and where to get it, all from the game files:
   - shops: the shop lists (Actor/ShopData/*.bshop in the NPC actor packs) and the armor shop mannequins placed on
     the map (Mannequin_*, EquipArmorName1, linked ForSale to the shopkeeper);
   - treasure chests on the map (TBox_*, DropActor) and inside shrines (Pack/DungeonNNN.pack).
-What the files don't say (quest gifts, amiibo) comes from a short hand-written list (HINTS).
+What the files don't say (quest gifts) comes from a short hand-written list (HINTS).
 The save has an IsGet_<actor> flag per piece and level, and the inventory (PorchItem) with counts.
 """
 
@@ -24,7 +24,7 @@ from ...core import jsonfile
 from ...core.effects import EffectNames
 from ...core.outfitsets import by_series
 from ...core.spots import point
-from . import gamefiles
+from . import droptables, gamefiles
 from .build_mapdata import crc, placed_actors, static_doc
 from .paths import ASSETS
 
@@ -36,7 +36,6 @@ FAIRY_SHOPS = {f'Npc_DressFairy_0{i}' for i in range(4)}
 # places a shop is named after when it's close to one (else the nearest place of any kind)
 TOWN_ICONS = {'Village', 'Hatago', 'Labo', 'CheckPoint'}
 
-DIVINE_HELMS = {'Armor_181_Head', 'Armor_182_Head', 'Armor_183_Head', 'Armor_184_Head'}
 EFFECT_TEXT = 'StaticMsg/SpecialStatus'  # the effects' names: <name>_Name
 # armorEffectEffectType -> the name StaticMsg/SpecialStatus files it under, where they differ
 EFFECT_ALIASES = {
@@ -48,14 +47,7 @@ EFFECT_ALIASES = {
     'SnowMove': 'SnowMovingSpeed',
     'BeamPowerUp': 'Cb_MasterSwordPowUp',
 }
-AMIIBO = {
-    'AmiiboOcarinaOfTime': 'Link (Ocarina of Time)',
-    'AmiiboWindWaker': 'Toon Link (The Wind Waker)',
-    'AmiiboTwilightPrincess': 'Link (Twilight Princess)',
-    'AmiiboSkywardSword': 'Link (Skyward Sword)',
-    'AmiiboFirstHero': '8-bit Link',
-    'AmiiboMajorasMask': "Link (Majora's Mask)",
-}
+AMIIBO_DROPS = 'Item_Amiibo_DropTable_'  # what the amiibo rune brings: one such actor's drop table per figure
 # How to get what the shop lists and chests don't cover. `place`: a location marker (MessageID) to show on the map.
 HINTS = {
     'Armor_116_Upper': (
@@ -81,13 +73,17 @@ HINTS = {
     'Armor_005_Upper': ("The chest appears at the Forgotten Temple once you've completed every shrine.", None),
     'Armor_005_Lower': ("The chest appears at the Forgotten Temple once you've completed every shrine.", None),
 }
-DLC1 = 'The Master Trials (DLC pack 1): its EX quest in the Adventure Log leads to the chest.'
-DLC2_HELM = "The Champions' Ballad (DLC pack 2): reward for that Divine Beast's Champion song quest."
 
 
 def clean(s):
     """Game text without control and private-use characters (icons, ruby tags)."""
     return ''.join(c for c in (s or '') if unicodedata.category(c) not in ('Cc', 'Co', 'Cs')).strip()
+
+
+def amiibo_drops(rf, actors):
+    """The pieces the amiibo rune can bring: what every amiibo drop table lists."""
+    packs = (droptables.pack(rf, a) for a in actors if a.startswith(AMIIBO_DROPS))
+    return {item for files in packs for items in droptables.tables(files).values() for item in items}
 
 
 def effect_names(text):
@@ -198,6 +194,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
     effects = effect_names(text)
     flags = rf.flags()
     info = {a['name']: a for a in gamefiles.byml(rf.read('Actor/ActorInfo.product.sbyml'))['Actors']}
+    amiibo = amiibo_drops(rf, info)
     armor = {n: a for n, a in info.items() if a.get('profile') in SLOTS}
     if objs is None:
         objs = placed_actors(rf, log=lambda m: None)
@@ -354,12 +351,8 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
                     'points': [pt] if pt else [],
                 }
             )
-        elif p['series'] in AMIIBO:
-            p['sources'].append({'type': 'amiibo', 'text': AMIIBO[p['series']]})
-        elif p['id'] in DIVINE_HELMS:
-            p['sources'].append({'type': 'hint', 'text': DLC2_HELM})
-        elif re.match(r'Armor_1(7\d|80|85)_', p['id']) and any(s['type'] == 'chest' for s in p['sources']):
-            p['sources'].append({'type': 'hint', 'text': DLC1})
+        if p['id'] in amiibo:
+            p['sources'].append({'type': 'amiibo'})
         # first-time sources first; shops that only restock what you've found go last
         p['sources'].sort(
             key=lambda s: (

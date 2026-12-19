@@ -2,7 +2,7 @@
 levels, the shops' lists in the NPC actor packs, the mannequins, chests and shrine chests that hold a piece, and the
 inventory icons."""
 
-from botw_romfs import ParamList, aamp
+from botw_romfs import ParamList, aamp, drop_table
 from botw_world import actor
 from game_files import byml, sarc
 from texture_files import Texture, bntx
@@ -53,6 +53,10 @@ ACTORS = [
     armor('Armor_999_Head', 'ArmorHead', 70),
     armor('Armor_998_Head', 'ArmorHead', 71),
     {'name': 'Item_Fruit_A', 'profile': 'Item'},
+    # what the amiibo rune drops: each figure's table (which figure is in no game file)
+    {'name': 'Item_Amiibo_DropTable_002', 'profile': 'Item'},
+    {'name': 'Item_Amiibo_DropTable_012', 'profile': 'Item'},
+    {'name': 'Item_Amiibo_DropTable_024', 'profile': 'Item'},  # no actor pack
 ]
 NAMES = {
     'Armor_001_Upper_Name': 'Hylian Tunic',
@@ -121,6 +125,12 @@ OUTFIT_FILES = {
     'romfs/Actor/Pack/Npc_oasis050_2.sbactorpack': shop('Npc_oasis050_2', [('Armor_001_Head', False, -100)]),
     'romfs/Actor/Pack/NPC_Unnamed.sbactorpack': shop('NPC_Unnamed', [('Armor_001_Head', False, 0)]),
     'romfs/Actor/Pack/Npc_DressFairy_00.sbactorpack': shop('Npc_DressFairy_00', [('Armor_002_Upper', False, 0)]),
+    'romfs/Actor/Pack/Item_Amiibo_DropTable_002.sbactorpack': sarc(
+        {'Actor/DropTable/Item_Amiibo_DropTable_002.bdrop': drop_table({'Normal': ['Armor_200_Head', 'Item_Fruit_A']})}
+    ),
+    'romfs/Actor/Pack/Item_Amiibo_DropTable_012.sbactorpack': sarc(
+        {'Actor/DropTable/Item_Amiibo_DropTable_012.bdrop': drop_table({'Rare': ['Armor_181_Head']})}
+    ),
     'romfs/Actor/Pack/Npc_Food.sbactorpack': shop('Npc_Food', [('Item_Fruit_A', False, 0)]),
     'romfs/Actor/Pack/Npc_Broken.sbactorpack': b'not an archive',
     'romfs/Actor/Pack/Npc_Plain.sbactorpack': sarc({'Actor/Plain.bxml': b''}),

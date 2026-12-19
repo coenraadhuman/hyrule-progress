@@ -228,7 +228,7 @@
   "outfit.rebuy": "自分で一度見つけてから（なくしたり売ったりしても再び販売）",
   "outfit.chest": "{place}付近の宝箱",
   "outfit.shrine": "{place}の宝箱",
-  "outfit.amiibo": "{name}の amiibo から（シーカーストーンの amiibo で読み込む）。",
+  "outfit.amiibo": "amiibo から（シーカーストーンの amiibo で読み込む）。",
   "outfit.unknown": "ゲームの店や宝箱のデータにありません。チャレンジやイベントで手に入ります：攻略情報で調べてください。",
   "outfit.quest": "冒険手帳：{quest}（{status}）",
   "outfit.upgrades": "強化（大妖精）",

@@ -32,7 +32,7 @@ const WHERE = new Map<string, (s: Source) => string>([
   ['shop', (s) => (s.place ? t('outfit.shop', { who: s.who ?? '', place: s.place }) : t('outfit.shopNoPlace', { who: s.who ?? '' }))],
   ['chest', (s) => t('outfit.chest', { place: s.place ?? '' })],
   ['shrine', (s) => t('outfit.shrine', { place: s.place ?? '' })],
-  ['amiibo', (s) => t('outfit.amiibo', { name: s.text ?? '' })],
+  ['amiibo', () => t('outfit.amiibo')],
 ]);
 export const sourceWhere = (s: Source): string => WHERE.get(s.type)?.(s) ?? (s.place || s.text || '');
 

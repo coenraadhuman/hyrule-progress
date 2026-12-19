@@ -14,7 +14,6 @@ import collections
 import re
 import sys
 import time
-import zlib
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +21,8 @@ from ...core import jsonfile
 from ...core.rails import STEPS, along, route
 from ...core.services import Service, services
 from ...core.spots import dist, pos
-from . import gamefiles
+from . import droptables, gamefiles
+from .gamefiles import crc
 from .paths import ASSETS
 
 OUT = ASSETS / 'map_data.json'
@@ -31,10 +31,6 @@ OUT = ASSETS / 'map_data.json'
 PLACE_ICONS = {'Village', 'Hatago', 'CheckPoint', 'Labo', 'Castle', 'StartPoint', None}
 # Placed enemies tracked once each (the DLC's monster medals keep a flag per actor: MainField_IsDefeat_<actor>_<id>)
 BOSSES = (('Enemy_Giant', 'hinoxes'), ('Enemy_Golem', 'taluses'), ('Enemy_Sandworm', 'moldugas'))
-
-
-def crc(name):
-    return zlib.crc32(name.encode('utf-8'))
 
 
 def static_doc(rf):
@@ -424,23 +420,14 @@ def _strings(v):
 
 def dragon_drops(rf, actor):
     """The items a dragon drops: the tables of its drop table its AI program names. [] when the files differ."""
+    files = droptables.pack(rf, actor)
     try:
-        files = gamefiles.sarc(rf.read(f'Actor/Pack/{actor}.sbactorpack'))
         ai = gamefiles.aamp(files[f'Actor/AIProgram/{actor}.baiprog'])
-        drop = gamefiles.aamp(next(d for n, d in files.items() if n.startswith('Actor/DropTable/')))
-    except FileNotFoundError, KeyError, StopIteration, ValueError:
+    except KeyError, ValueError:
         return []
-    header = drop.get(crc('Header'), {})
-    tables = {header.get(crc(f'Table{i:02d}')) for i in range(1, (header.get(crc('TableNum')) or 0) + 1)}
-    out = []
-    for name in _strings(ai):
-        if name in tables:
-            t = drop.get(crc(name), {})
-            for i in range(1, (t.get(crc('ColumnNum')) or 0) + 1):
-                item = t.get(crc(f'ItemName{i:02d}'))
-                if isinstance(item, str) and item not in out:
-                    out.append(item)
-    return out
+    named = droptables.tables(files)
+    found = (item for name in _strings(ai) for item in named.get(name, []))
+    return list(dict.fromkeys(found))
 
 
 def dragon_starts(routes):

@@ -228,7 +228,7 @@
   "outfit.rebuy": "須先自行找到（遺失或賣掉後可再買回）",
   "outfit.chest": "{place}附近的寶箱",
   "outfit.shrine": "{place}內的寶箱",
-  "outfit.amiibo": "來自 {name} amiibo（用希卡石板的 amiibo 功能讀取）。",
+  "outfit.amiibo": "來自 amiibo（用希卡石板的 amiibo 功能讀取）。",
   "outfit.unknown": "不在遊戲的商店或寶箱資料中。由挑戰或事件取得：請查閱攻略。",
   "outfit.quest": "冒險手冊：{quest}（{status}）",
   "outfit.upgrades": "強化（大妖精）",

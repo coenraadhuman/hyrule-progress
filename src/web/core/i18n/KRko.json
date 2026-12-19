@@ -228,7 +228,7 @@
   "outfit.rebuy": "직접 찾은 뒤에만 (잃어버리거나 팔면 다시 판매)",
   "outfit.chest": "{place} 근처 보물 상자",
   "outfit.shrine": "{place} 안의 보물 상자",
-  "outfit.amiibo": "{name} amiibo에서 얻음 (시커 스톤의 amiibo 기능으로 읽기).",
+  "outfit.amiibo": "amiibo에서 얻음 (시커 스톤의 amiibo 기능으로 읽기).",
   "outfit.unknown": "게임의 상점이나 보물 상자 데이터에 없습니다. 챌린지나 이벤트에서 받으니 공략을 찾아보세요.",
   "outfit.quest": "모험 수첩: {quest} ({status})",
   "outfit.upgrades": "강화 (대요정)",

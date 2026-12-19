@@ -6,6 +6,7 @@ compressed. `.pack` files are SARC archives whose contents may be Yaz0 compresse
 """
 
 import struct
+import zlib
 from pathlib import Path
 
 from ...core.gamefiles import byml, msbt, sarc, yaz0
@@ -80,6 +81,11 @@ class Romfs(Reads):
             for entries in byml(data).values()
             for e in entries
         }
+
+
+def crc(name):
+    """The CRC32 the game names its save flags and parameters by."""
+    return zlib.crc32(name.encode('utf-8'))
 
 
 def aamp(data):

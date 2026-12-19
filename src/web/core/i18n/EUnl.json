@@ -228,7 +228,7 @@
   "outfit.rebuy": "pas als je het zelf hebt gevonden (verkoopt het opnieuw als je het kwijtraakt of verkoopt)",
   "outfit.chest": "Schatkist bij {place}",
   "outfit.shrine": "Schatkist in {place}",
-  "outfit.amiibo": "Van de amiibo {name} (scan hem met de amiibo-rune van de Sheikah-steen).",
+  "outfit.amiibo": "Van een amiibo (scan hem met de amiibo-rune van de Sheikah-steen).",
   "outfit.unknown": "Niet in de winkel- of kistgegevens van het spel. Een missie of gebeurtenis geeft het: zoek het op in een gids.",
   "outfit.quest": "Avonturenlog: {quest} ({status})",
   "outfit.upgrades": "Verbeteringen (grote feeën)",

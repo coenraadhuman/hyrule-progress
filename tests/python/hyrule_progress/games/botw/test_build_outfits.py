@@ -87,13 +87,13 @@ def test_where_to_get_each_piece_first_time_sources_first(extracted: Path, tmp_p
         'Armor_116_Upper': [('hint', build_outfits.HINTS['Armor_116_Upper'][0], 'Kakariko Village'),
                             ('shop', 'Shopkeeper', 'Kakariko Village')],
         'Armor_005_Head': [('hint', build_outfits.HINTS['Armor_005_Head'][0], ''), ('shrine', None, 'Oman Au Shrine')],
-        'Armor_181_Head': [('hint', build_outfits.DLC2_HELM, None), ('shrine', None, 'Dungeon006')],
+        'Armor_181_Head': [('amiibo', None, None), ('shrine', None, 'Dungeon006')],
         'Armor_200_Head': [
-            ('amiibo', 'Toon Link (The Wind Waker)', None),
+            ('amiibo', None, None),
             ('shop', 'Rhondson', 'Dueling Peaks Stable'),
             ('shop', 'Shopkeeper', 'Kakariko Village'),  # (only once you've found it: last)
         ],
-        'Armor_170_Head': [('hint', build_outfits.DLC1, None), ('chest', None, 'Lookout Point')],
+        'Armor_170_Head': [('chest', None, 'Lookout Point')],
         'Armor_175_Lower': [('shop', 'Traveller', 'Dueling Peaks Stable')],
     }  # fmt: skip
 

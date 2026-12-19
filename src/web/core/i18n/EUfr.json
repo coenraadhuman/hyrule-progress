@@ -228,7 +228,7 @@
   "outfit.rebuy": "seulement après l'avoir trouvé vous-même (le revend si vous le perdez ou le vendez)",
   "outfit.chest": "Coffre près de {place}",
   "outfit.shrine": "Coffre dans {place}",
-  "outfit.amiibo": "Avec l'amiibo {name} (scannez-le avec le module amiibo de la tablette Sheikah).",
+  "outfit.amiibo": "Avec un amiibo (scannez-le avec le module amiibo de la tablette Sheikah).",
   "outfit.unknown": "Absent des données de boutiques et de coffres du jeu. Une quête ou un événement le donne : consultez un guide.",
   "outfit.quest": "Journal de quêtes : {quest} ({status})",
   "outfit.upgrades": "Améliorations (Grandes fées)",

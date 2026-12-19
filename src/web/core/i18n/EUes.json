@@ -228,7 +228,7 @@
   "outfit.rebuy": "solo cuando la hayas encontrado tú (te la vuelve a vender si la pierdes o la vendes)",
   "outfit.chest": "Cofre del tesoro cerca de {place}",
   "outfit.shrine": "Cofre del tesoro en {place}",
-  "outfit.amiibo": "Con el amiibo de {name} (escanéalo con la runa amiibo de la piedra sheikah).",
+  "outfit.amiibo": "Con un amiibo (escanéalo con la runa amiibo de la piedra sheikah).",
   "outfit.unknown": "No está en los datos de tiendas ni cofres del juego. La da una misión o un evento: búscalo en una guía.",
   "outfit.quest": "Diario de aventuras: {quest} ({status})",
   "outfit.upgrades": "Mejoras (grandes hadas)",

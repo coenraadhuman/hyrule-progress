@@ -43,7 +43,7 @@ test('where to get it says the shop, chest, shrine, amiibo or the words the game
   expect(sourceWhere({ type: 'shop', who: 'Ann' })).toBe('outfit.shopNoPlace');
   expect(sourceWhere({ type: 'chest', place: 'Cave' })).toBe('outfit.chest');
   expect(sourceWhere({ type: 'shrine', place: 'Hill' })).toBe('outfit.shrine');
-  expect(sourceWhere({ type: 'amiibo', text: 'Wolf' })).toBe('outfit.amiibo');
+  expect(sourceWhere({ type: 'amiibo' })).toBe('outfit.amiibo');
   expect(sourceWhere({ type: 'other', text: 'Win a race' })).toBe('Win a race');
   expect(sourceWhere({ type: 'other' })).toBe('');
 });

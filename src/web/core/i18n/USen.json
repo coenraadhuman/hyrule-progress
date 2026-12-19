@@ -228,7 +228,7 @@
   "outfit.rebuy": "only once you've found it yourself (sells it again if you lose or sell it)",
   "outfit.chest": "Treasure chest near {place}",
   "outfit.shrine": "Treasure chest in {place}",
-  "outfit.amiibo": "From the {name} amiibo (scan it with the Sheikah Slate's amiibo rune).",
+  "outfit.amiibo": "From an amiibo (scan it with the Sheikah Slate's amiibo rune).",
   "outfit.unknown": "Not in the game's shop or chest data. A quest or event gives it: look it up in a guide.",
   "outfit.quest": "Adventure Log: {quest} ({status})",
   "outfit.upgrades": "Upgrades (Great Fairies)",
