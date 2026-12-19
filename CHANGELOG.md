@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.7](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.6...1.9.7) (2026-12-19)
+
+### Bug Fixes
+
+* armor set names follow your game's language ([8198af2](https://github.com/coenraadhuman/hyrule-progress/commit/8198af27f4de3c4f2fe50ab888626297527e537a3e878f77c21f962bddacdb49))
+
 ## [1.9.6](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.5...1.9.6) (2026-12-19)
 
 ### Bug Fixes
