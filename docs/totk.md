@@ -43,8 +43,7 @@ over hard-coded and must be read from the game files instead, so they come out i
 - `landmarks.py`: `SCHEMA_SITES` (which place gives which schema stone).
 - `bosses.py`: `BOSSES` (actor name parts to categories: fine as *how to find things*, but check them).
 - `koroks.py`: the English Korok puzzle names in `HIDE_TYPES`.
-- `outfitnames.py`: the English set names in `SETS`, the sets of pieces without a series name in `GROUPS`, and
-  the English effect names in `EFFECTS`.
+- `outfitnames.py`: the English set names in `SETS`, and the sets of pieces without a series name in `GROUPS`.
 
 One value stays in the code because the game files can't say which it is: the play time's hash in a save
 (`savefile.py`, `PLAYTIME_HASH`). GameData/GameDataList lists it only by its hash, as an unnamed `UInt`, and no name

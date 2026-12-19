@@ -41,6 +41,7 @@ TEXT = {
         'Item_PlantGet_O_Name': 'Hyrule Herb',  # named as the picked-up actor
     },
     'ActorMsg/Npc': {'Npc_Armor_Name': 'Shopkeeper', 'Npc_Wanderer_Name': 'Wanderer'},
+    'StaticMsg/Buff': {'ResistCold': 'Cold Resistance', 'SwordBeamUp': 'Sword Beam Up'},  # SwimFaster has none
     'LocationMsg/Location': {'Hateno': 'Hateno Village'},
 }
 

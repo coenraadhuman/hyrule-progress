@@ -36,6 +36,10 @@ TEXTS = {
     'LayoutMsg/AppAlbum_00': {'0000': 'West Gate'},
     **QUEST_TEXTS,
     'ActorType/Armor': NAMES,
+    'StaticMsg/SpecialStatus': {
+        'Cb_MasterSwordPowUp_Name': 'Master Sword Beam Up',
+        'ResistCold_Name': 'Cold Resistance',
+    },
 }  # fmt: skip
 FLAGS = [
     *(f'Clear_Dungeon{n:03d}' for n in (0, 1, 2, 3, 4, 5, 120)),

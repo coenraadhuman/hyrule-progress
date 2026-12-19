@@ -74,7 +74,7 @@ def test_effects_by_name(extracted: Path, tmp_path: Path):
     data, _ = built(extracted, tmp_path)
 
     effects = {k: p['effect'] for k, p in pieces(data).items() if p['effect']}
-    assert effects == {'Armor_116_Upper': 'Master Sword beam up', 'Armor_200_Head': 'Cold resistance · Warmth'}
+    assert effects == {'Armor_116_Upper': 'Master Sword Beam Up', 'Armor_200_Head': 'Cold Resistance'}
 
 
 def test_where_to_get_each_piece_first_time_sources_first(extracted: Path, tmp_path: Path):

@@ -21,6 +21,7 @@ import unicodedata
 from pathlib import Path
 
 from ...core import jsonfile
+from ...core.effects import EffectNames
 from ...core.spots import point
 from . import gamefiles
 from .build_mapdata import crc, placed_actors, static_doc
@@ -86,22 +87,16 @@ SETS = {
     'Collaboration': 'Salvager set',
 }
 DIVINE_HELMS = {'Armor_181_Head', 'Armor_182_Head', 'Armor_183_Head', 'Armor_184_Head'}
-EFFECTS = {
-    'ResistCold': 'Cold resistance',
-    'ResistHot': 'Heat resistance',
-    'ResistElectric': 'Shock resistance',
-    'ResistBurn': 'Flame guard',
-    'SwimSpeed': 'Swim speed up',
-    'Quietness': 'Stealth up',
-    'ResistLightning': 'Lightning proof',
-    'ClimbSpeed': 'Climb speed up',
-    'AttackUp': 'Attack up',
-    'ResistAncient': 'Guardian resist up',
-    'SandMove': 'Sand speed up',
-    'SnowMove': 'Snow speed up',
-    'ResistFreeze': 'Unfreezable',
-    'BeamPowerUp': 'Master Sword beam up',
-    'WakeWind': 'Wind (Island Lobster)',
+EFFECT_TEXT = 'StaticMsg/SpecialStatus'  # the effects' names: <name>_Name
+# armorEffectEffectType -> the name StaticMsg/SpecialStatus files it under, where they differ
+EFFECT_ALIASES = {
+    'ResistBurn': 'Fireproof',
+    'SwimSpeed': 'SwimSpeedUp',
+    'ClimbSpeed': 'ClimbSpeedUp',
+    'ResistAncient': 'ReduceAncientEnemyDamge',
+    'SandMove': 'SandMoveSpeedUp',
+    'SnowMove': 'SnowMovingSpeed',
+    'BeamPowerUp': 'Cb_MasterSwordPowUp',
 }
 AMIIBO = {
     'AmiiboOcarinaOfTime': 'Link (Ocarina of Time)',
@@ -145,11 +140,9 @@ def clean(s):
     return ''.join(c for c in (s or '') if unicodedata.category(c) not in ('Cc', 'Co', 'Cs')).strip()
 
 
-def effect_label(kind):
-    if not kind or kind == 'None':
-        return ''
-    parts = re.split(r'And(?=[A-Z])', kind)
-    return ' · '.join(EFFECTS.get(p, p) for p in parts)
+def effect_names(text):
+    names = {label.removesuffix('_Name'): clean(t) for label, t in text.file(EFFECT_TEXT).items()}
+    return EffectNames(names, EFFECT_ALIASES)
 
 
 def write_icons(rf, pieces, out_dir, log):
@@ -252,6 +245,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
     names = text.folder('ActorType')
     places = text.file('StaticMsg/LocationMarker')
     dungeons = text.file('StaticMsg/Dungeon')
+    effects = effect_names(text)
     flags = rf.flags()
     info = {a['name']: a for a in gamefiles.byml(rf.read('Actor/ActorInfo.product.sbyml'))['Actors']}
     armor = {n: a for n, a in info.items() if a.get('profile') in SLOTS}
@@ -316,7 +310,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
             'set': set_name,
             'series': series,
             'sort': a.get('sortKey', 0),
-            'effect': effect_label(a.get('armorEffectEffectType')),
+            'effect': effects.label(a.get('armorEffectEffectType')),
             'bonus': bool(a.get('seriesArmorEnableCompBonus')),
             'price': a['itemBuyingPrice'] if a.get('itemBuyingPrice', -1) > 0 else None,
             'levels': levels,

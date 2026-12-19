@@ -4,13 +4,21 @@ sets whose pieces together give a set bonus (SeriesArmorEffectParamList)."""
 
 import re
 
+from ...core.effects import EffectNames
 from . import gamefiles
 from .gamefiles import basename
 from .gamehash import mmh3
-from .outfitnames import armor_number, effect_label, set_name
+from .outfitnames import armor_number, set_name
 
 SLOTS = {'Head': 'head', 'Upper': 'body', 'Lower': 'legs'}
 MAX_LEVELS = 6  # a piece and its upgrades
+EFFECT_TEXT = 'StaticMsg/Buff'  # the effects' names, by the armor's own ArmorEffectType where they agree
+# ArmorEffectType -> the name StaticMsg/Buff files it under
+EFFECT_ALIASES = {
+    'EnableUseSwordBeam': 'SwordBeamUp',
+    'NightGlow': 'StalDisguise',
+    'ClimbSpeedUpOnlyHorizontaly': 'ClimbSpeedUp',
+}
 SET_BONUSES = 'GameParameter/SeriesArmorEffectParamList/Default.game__equipment__SeriesArmorEffectParamList.bgyml'
 
 
@@ -33,6 +41,7 @@ class Armory:
     def __init__(self, rf, text):
         self.rf = rf
         self.items = text.file('ActorMsg/PouchContent')
+        self.effects = EffectNames(text.file(EFFECT_TEXT), EFFECT_ALIASES)
         rows = gamefiles.byml(rf.read(rf.newest('RSDB/PouchActorInfo.', '.byml.zs')))
         self.armor = {r['__RowId']: r for r in rows if r.get('PouchCategory') == 'Armor'}
         self.next = {a: basename(r.get('ArmorNextRankActor', '')) for a, r in self.armor.items()}
@@ -81,7 +90,7 @@ class Armory:
             'set': set_name(series, base, name),
             'series': series,
             'sort': sort,
-            'effect': effect_label(self.armor[base].get('ArmorEffectType')),
+            'effect': self.effects.label(self.armor[base].get('ArmorEffectType')),
             'bonus': series in self.bonus_sets,
             'price': price if price > 0 else None,
             'levels': [self._level(a, params[i - 1][1] if i else None) for i, a in enumerate(chain)],

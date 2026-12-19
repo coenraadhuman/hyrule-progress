@@ -42,8 +42,8 @@ def test_each_piece_with_its_set_and_effect(romfs: gamefiles.Romfs, tmp_path: Pa
     ]
     piece = pieces(data)
     assert [(p['name'], p['slot'], p['series'], p['sort'], p['effect'], p['price']) for p in piece.values()] == [
-        ('Hylian Hood', 'head', 'Hylia', 0, 'Cold resistance', 50),
-        ('Tunic', 'body', '', 1, 'Swim Faster', None),
+        ('Hylian Hood', 'head', 'Hylia', 0, 'Cold Resistance', 50),
+        ('Tunic', 'body', '', 1, '', None),
         ('Diadem', 'head', '', 2, '', None),
     ]
     assert lines[-1] == 'outfits: 3 pieces in 3 sets; no source for 0: '
