@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.6](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.5...1.9.6) (2026-12-19)
+
+### Bug Fixes
+
+* armor effects show in your game's own words and language ([7f9696e](https://github.com/coenraadhuman/hyrule-progress/commit/7f9696e4b23c4d8c54b74ef9ee6111e469b18ec7d3a8e66dd9ac7ff9fce62a04))
+
+### Documentation
+
+* note the one Tears of the Kingdom save value the game files don't name ([b79c1bd](https://github.com/coenraadhuman/hyrule-progress/commit/b79c1bdebe4fb350425a17be35ac35e6f2dff49f86a15803c6b2a7d4e33c97fd))
+
 ## [1.9.5](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.4...1.9.5) (2026-12-19)
 
 ### Bug Fixes
