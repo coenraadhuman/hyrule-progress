@@ -10,9 +10,9 @@ from typing import Any
 
 from .gamehash import mmh3
 
-STATUS_CLEAR = 1654019904  # 'Clear': shrine done, Korok friends reunited
-STATUS_OPEN = 404286466  # 'Open': lightroot activated; shrine found (its door opened)
-STATUS_ENTER = 2121473774  # 'Enter': shrine entered, not finished
+STATUS_CLEAR = mmh3('Clear')  # shrine done, Korok friends reunited
+STATUS_OPEN = mmh3('Open')  # lightroot activated; shrine found (its door opened)
+STATUS_ENTER = mmh3('Enter')  # shrine entered, not finished
 
 # category key -> (map_data.json key, how it is completed)
 CATEGORIES = {

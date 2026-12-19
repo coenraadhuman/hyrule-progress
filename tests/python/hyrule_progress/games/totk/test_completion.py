@@ -42,3 +42,7 @@ def test_a_shrine_is_found_once_its_door_opened_or_link_went_in():
     found = flags.found({'shrines': [{'completion_hash': h} for h in (DONE, FOUND, ENTERED, NEW)]})
 
     assert found == {'shrine': [False, True, True, False]}
+
+
+def test_the_statuses_are_the_hashes_of_their_names():
+    assert (mmh3('Clear'), mmh3('Open'), mmh3('Enter')) == (STATUS_CLEAR, STATUS_OPEN, STATUS_ENTER)

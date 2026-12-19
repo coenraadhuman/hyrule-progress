@@ -1,6 +1,7 @@
 """Tears of the Kingdom's saves, read against the built data: what is done and found, where Link is, the outfits
 and the slot list."""
 
+import struct
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,7 @@ from hyrule_progress.games.totk import savefile
 from hyrule_progress.games.totk.completion import STATUS_CLEAR, STATUS_ENTER, STATUS_OPEN
 from hyrule_progress.games.totk.game import TotK
 from hyrule_progress.games.totk.gamehash import mmh3
-from hyrule_progress.games.totk.savefile import PLAYTIME_HASH
+from hyrule_progress.games.totk.savefile import PLAYTIME_HASH, TABLE_START
 
 SHRINE_DONE, SHRINE_FOUND, SHRINE_NEW = mmh3('DungeonState.A'), mmh3('DungeonState.B'), mmh3('DungeonState.C')
 KOROK = mmh3('IsAppearKorok.1')
@@ -151,6 +152,15 @@ def test_the_slot_list_shows_version_and_play_time(tmp_path: Path):
 def test_what_isnt_a_progress_sav_is_a_save_error(tmp_path: Path, content: bytes):
     save = tmp_path / 'progress.sav'
     save.write_bytes(content)
+
+    with pytest.raises(TotK.save_errors):
+        TotK().save_info(save)
+
+
+@pytest.mark.parametrize('table_end', [TABLE_START, 1 << 20])
+def test_a_header_that_ends_the_table_outside_the_save_is_a_save_error(tmp_path: Path, table_end: int):
+    save = progress_sav(tmp_path / 'progress.sav', {PLAYTIME_HASH: 1})
+    save.write_bytes(save.read_bytes()[:8] + struct.pack('<I', table_end) + save.read_bytes()[12:])
 
     with pytest.raises(TotK.save_errors):
         TotK().save_info(save)

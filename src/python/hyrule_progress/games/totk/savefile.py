@@ -1,7 +1,8 @@
 """Read a Tears of the Kingdom progress.sav and work out which map objects are done.
 
-The save starts with a table of (u32 hash, u32 value) pairs from offset 0x28. It ends at the
-MetaData.SaveTypeHash entry, whose value is the offset of a u64 GUID array (ends with 0).
+The save starts with a header (magic, version id, where the table ends), then a table of (u32 hash, u32 value)
+pairs from offset 0x28. Its last entry, the save type's (MetaData.SaveTypeHash), holds the offset of a u64 GUID array
+(ends with 0).
 Which of these completes which map object is in `completion.py`.
 """
 
@@ -14,7 +15,8 @@ from .gamehash import mmh3
 
 HEADER_MAGIC = 0x01020304
 TABLE_START = 0x28
-SAVE_TYPE_HASH = 0xA3DB7114  # MetaData.SaveTypeHash: end of the hash table
+TABLE_END_AT = 0x08  # header: the offset where the hash table ends
+ENTRY = 8
 PLAYTIME_HASH = 0xE573F564
 
 
@@ -61,26 +63,24 @@ def parse_outfits(path, outfits):
     return progress.outfit_levels(outfits, lambda flag: bool(table.get(flag)), carried), mats
 
 
-def _check(buf):
-    if len(buf) < TABLE_START + 8 or struct.unpack_from('<I', buf, 0)[0] != HEADER_MAGIC:
+def _table_end(buf):
+    """Where the hash table ends, as the header says (the offset after the save type's entry)."""
+    if len(buf) < TABLE_START + ENTRY or struct.unpack_from('<I', buf, 0)[0] != HEADER_MAGIC:
         raise SaveError('not a TotK progress.sav (bad header)')
+    end = struct.unpack_from('<I', buf, TABLE_END_AT)[0]
+    if not TABLE_START < end <= len(buf):
+        raise SaveError('the hash table ends outside the save')
+    return end
 
 
 def read_table(buf):
     """Return ({hash: value}, guid_array_offset). The first entry of a hash wins."""
-    _check(buf)
+    end = _table_end(buf) - ENTRY
     table = {}
-    guid_offset = None
-    end = len(buf) - 8
-    for off in range(TABLE_START, end + 1, 8):
+    for off in range(TABLE_START, end, ENTRY):
         h, v = struct.unpack_from('<II', buf, off)
-        if h == SAVE_TYPE_HASH:
-            guid_offset = v
-            break
         table.setdefault(h, v)
-    if guid_offset is None:
-        raise SaveError('hash table end (SaveTypeHash) not found')
-    return table, guid_offset
+    return table, struct.unpack_from('<I', buf, end + 4)[0]
 
 
 def read_guids(buf, offset):
