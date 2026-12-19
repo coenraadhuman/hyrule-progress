@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.5](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.4...1.9.5) (2026-12-19)
+
+### Bug Fixes
+
+* Tears of the Kingdom saves are read by their own header, not a built-in hash ([559384d](https://github.com/coenraadhuman/hyrule-progress/commit/559384d76c285a9ddaea6b871016157c9af784df5d15076f3a7113a71dcb17e5))
+
 ## [1.9.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.3...1.9.4) (2026-12-19)
 
 ### Bug Fixes
