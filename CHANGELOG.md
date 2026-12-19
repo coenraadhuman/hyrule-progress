@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.9](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.8...1.9.9) (2026-12-19)
+
+### Bug Fixes
+
+* Breath of the Wild quest rewards and gifts come from the game's own event flows ([43785de](https://github.com/coenraadhuman/hyrule-progress/commit/43785ded36c2c63e1b752ef13c1e91f9683f4a589606493f25040c84c9a594b3))
+
 ## [1.9.8](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.7...1.9.8) (2026-12-19)
 
 ### Bug Fixes
