@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.8](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.7...1.9.8) (2026-12-19)
+
+### Bug Fixes
+
+* Breath of the Wild amiibo rewards come from the game's own drop tables ([bd6fbef](https://github.com/coenraadhuman/hyrule-progress/commit/bd6fbef7acf598e4ad68a7459ed2a5a4fc34de0dc17c8d9577e8828620080170))
+
 ## [1.9.7](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.6...1.9.7) (2026-12-19)
 
 ### Bug Fixes
