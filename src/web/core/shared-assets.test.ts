@@ -1,23 +1,16 @@
-import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { realGames } from '../test/real-games.ts';
 import type { Game } from './game.ts';
 
 const WEB = join(import.meta.dir, '..');
-const GAMES = ['botw', 'totk'];
 const NOT_A_CATEGORY = new Set(['player']);  // the player's arrow on the map
 const CATEGORY_WORD = /^(?:(?:cat|one)\.(\w+)|done\.(\w+)\.(?:yes|no))$/;
 const GROUP_WORD = /^group\.(\w+)$/;
-const games: Game[] = [];
-const shown = globalThis.HYRULE_GAME;
+let games: Game[] = [];
 
-beforeAll(async () => {
-  for (const id of GAMES) {
-    await import(`../games/${id}/game.ts`);
-    games.push(globalThis.HYRULE_GAME as Game);
-  }
-});
-afterAll(() => { globalThis.HYRULE_GAME = shown; });
+beforeAll(async () => { games = await realGames(); });
 
 const coreWords = () => Object.keys(JSON.parse(readFileSync(join(WEB, 'core', 'i18n', 'USen.json'), 'utf-8')));
 const showers = (pick: (g: Game) => string[], name: string) => games.filter(g => pick(g).includes(name)).length;

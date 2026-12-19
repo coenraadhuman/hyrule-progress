@@ -24,5 +24,5 @@ export const fakeGame: Game = {
   routeColors: { Fire: '#ff0000' },
   qcats: ['main', 'side'],
   outfitQuests: true,
-  summary: (done, all) => [['sum.gems', done('gem'), all('gems') || 10]],
+  summary: (done, all) => [['sum.gems', done('gem'), all('gems')]],
 };

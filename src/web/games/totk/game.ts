@@ -73,11 +73,11 @@ const game: Game = {
   qcats: ['main', 'side_adventure', 'side_quest', 'shrine'],
   outfitQuests: false,
   summary: (done, all) => [
-    ['sum.korokSeeds', done('hidden_korok') + done('carry_korok'), 900],
-    ['cat.shrine', done('shrine'), 152],
-    ['cat.lightroot', done('lightroot'), 120],
-    ['cat.skyview_tower', done('skyview_tower'), all('skyview_towers') || 15],
-    ['cat.dragon_tear', done('dragon_tear'), all('dragon_tears') || 12],
+    ['sum.korokSeeds', done('hidden_korok') + done('carry_korok'), all('hidden_koroks') + all('carry_koroks')],
+    ['cat.shrine', done('shrine'), all('shrines')],
+    ['cat.lightroot', done('lightroot'), all('lightroots')],
+    ['cat.skyview_tower', done('skyview_tower'), all('skyview_towers')],
+    ['cat.dragon_tear', done('dragon_tear'), all('dragon_tears')],
   ],
 };
 

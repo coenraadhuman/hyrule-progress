@@ -63,10 +63,10 @@ const game: Game = {
   outfitQuests: true,   // the DLC's EX treasure quests are named after the outfit piece they lead to
   // [label's key, done, of how many] for the summary at the top of the map tab
   summary: (done, all) => [
-    ['sum.korokSeeds', done('korok'), all('koroks') || 900],
-    ['sum.shrines', done('shrine'), all('shrines') || 120],
-    ['sum.towers', done('tower'), all('towers') || 15],
-    ['sum.beasts', done('divine_beast'), all('divine_beasts') || 4],
+    ['sum.korokSeeds', done('korok'), all('koroks')],
+    ['sum.shrines', done('shrine'), all('shrines')],
+    ['sum.towers', done('tower'), all('towers')],
+    ['sum.beasts', done('divine_beast'), all('divine_beasts')],
   ],
 };
 

@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'bun:test';
-import { fairiesRestored, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn, pieceById, sourceWhere } from './outfits.ts';
-import { omode, outfits, progress, quests, search } from './state.ts';
-import type { OutfitSet, Piece } from './types.ts';
+import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn, pieceById, sourceWhere } from './outfits.ts';
+import { data, omode, outfits, progress, quests, search } from './state.ts';
+import type { MapData, OutfitSet, Piece } from './types.ts';
 
 const piece = (id: string, levels = 1, more: Partial<Piece> = {}): Piece => ({
   id, name: `${id} Cap`, slot: 'head', levels: Array.from({ length: levels }, () => ({ mats: [] })), sources: [], ...more,
@@ -63,4 +63,10 @@ test("the list shows a set's pieces in the chosen filter that match the search",
   omode.value = 'have';
   search.value = 'ann';
   expect(piecesIn(hiker).map((p) => p.id)).toEqual(['hat']);
+});
+
+test('the Great Fairies to restore are the ones in the map data', () => {
+  data.value = { great_fairies: [{}, {}, {}] } as unknown as MapData;
+
+  expect(greatFairies()).toBe(3);
 });

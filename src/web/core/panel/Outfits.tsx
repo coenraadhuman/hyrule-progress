@@ -1,7 +1,7 @@
 // The Outfits tab: its summary, and the pieces in the chosen filter by set, each set opened or closed as the player
 // left it.
 import { t } from '../i18n.ts';
-import { GREAT_FAIRIES, fairiesRestored, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn } from '../outfits.ts';
+import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn } from '../outfits.ts';
 import { qStatus } from '../quests.ts';
 import { oopen, openOutfit, outfits, search } from '../state.ts';
 import type { OutfitSet, Piece } from '../types.ts';
@@ -18,7 +18,7 @@ export function OutfitSummary() {
       <Big label={t('osum.have')} n={c.have} of={c.all} />
       <Big label={t('osum.sets')} n={c.sets} of={c.setsAll} />
       <Big label={t('osum.max')} n={c.max} of={c.upgradable} />
-      <Big label={t('osum.fairies')} n={fairiesRestored()} of={GREAT_FAIRIES} />
+      <Big label={t('osum.fairies')} n={fairiesRestored()} of={greatFairies()} />
     </>
   );
 }

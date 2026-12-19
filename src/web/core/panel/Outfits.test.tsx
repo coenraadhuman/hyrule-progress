@@ -1,7 +1,7 @@
 import { beforeEach, expect, spyOn, test } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { commands } from '../commands.ts';
-import { omode, oopen, openOutfit, outfits, progress, quests, search } from '../state.ts';
+import { data, omode, oopen, openOutfit, outfits, progress, quests, search } from '../state.ts';
 import type { OutfitSet } from '../types.ts';
 import { OutfitSummary, Outfits } from './Outfits.tsx';
 
@@ -94,10 +94,12 @@ test('a piece, opened, says when where to get it is not known', () => {
   expect(screen.getByText('outfit.unknown')).toBeTruthy();
 });
 
-test('the summary counts the pieces had, full sets, best levels and fairies', () => {
+test('the summary counts the pieces had, full sets, best levels and the fairies in the map data', () => {
+  data.value = { great_fairies: [{}, {}, {}] };
+
   render(<OutfitSummary />);
 
-  expect([...document.querySelectorAll('.big b')].map((b) => b.textContent)).toEqual(['1 / 2', '0 / 1', '0 / 1', '1 / 4']);
+  expect([...document.querySelectorAll('.big b')].map((b) => b.textContent)).toEqual(['1 / 2', '0 / 1', '0 / 1', '1 / 3']);
 });
 
 test('the summary is empty without an outfit list', () => {

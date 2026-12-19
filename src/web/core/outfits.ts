@@ -3,16 +3,16 @@
 // level carried now] (-1: none) and the material counts in the inventory.
 import { GAME } from './game.ts';
 import { t } from './i18n.ts';
-import { omode, outfits, progress, quests, search } from './state.ts';
+import { data, omode, outfits, progress, quests, search } from './state.ts';
 import type { OutfitSet, Piece, Source } from './types.ts';
 
-export const GREAT_FAIRIES = 4;
 const NONE: [number, number] = [-1, -1];
 
 const allPieces = (): Piece[] => (outfits.value ?? []).flatMap((s) => s.pieces);
 export const pieceById = (id: string): Piece | undefined => allPieces().find((p) => p.id === id);
 export const oState = (p: Piece): [number, number] => progress.value?.outfits?.[p.id] ?? NONE;
 export const maxLevel = (p: Piece): number => p.levels.length - 1;
+export const greatFairies = (): number => ((data.value?.great_fairies as unknown[] | undefined) ?? []).length;
 export const fairiesRestored = (): number => (progress.value?.done.great_fairy ?? []).filter(Boolean).length;
 const had = (p: Piece) => oState(p)[0] >= 0;
 
