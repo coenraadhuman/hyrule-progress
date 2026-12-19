@@ -17,6 +17,7 @@ HEADER_MAGIC = 0x01020304
 TABLE_START = 0x28
 TABLE_END_AT = 0x08  # header: the offset where the hash table ends
 ENTRY = 8
+# the one save value the game files don't name (GameDataList has only its hash): see docs/totk.md
 PLAYTIME_HASH = 0xE573F564
 
 
