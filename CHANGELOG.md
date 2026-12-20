@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.11](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.10...1.9.11) (2026-12-20)
+
+### Performance Improvements
+
+* Tears of the Kingdom's saves are read in half the time ([82eb7f6](https://github.com/coenraadhuman/hyrule-progress/commit/82eb7f6c5b751b7fca76387ad4815ddcb9f7185c85c5aeab90d5dd8bdfe8ea73))
+
+### Documentation
+
+* benchmarks of a Nuitka build, and why the app stays on PyInstaller ([bb59bc6](https://github.com/coenraadhuman/hyrule-progress/commit/bb59bc61c79f2f4566459b6f7d15ed143c457820c83d2854e46be58729d45786))
+
 ## [1.9.10](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.9...1.9.10) (2026-12-19)
 
 ### Bug Fixes
