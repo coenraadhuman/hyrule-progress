@@ -18,8 +18,30 @@ Hyrule Progress after the move to OpenLayers and a WebSocket, against the two or
 | Start until it answers | 0.35 s | 1.2 s | 0.38 s | 1.2 s |
 | Memory, idle | 55 MB | 91 MB | 52 MB | 82 MB |
 
+## Nuitka, tried and not taken (20-12-2026)
+
+The app built by [Nuitka](https://nuitka.net/) against the same code built by PyInstaller, as a one file (the
+AppImage's numbers, in the run file, are alike but for memory: 132 against 95 MB idle):
+
+| | PyInstaller (BotW) | Nuitka (BotW) | PyInstaller (TotK) | Nuitka (TotK) |
+|---|---|---|---|---|
+| Start until it answers | 2.8 s | 2.5 s | 2.8 s | 2.4 s |
+| Page open until loaded | 3.2 s | 2.9 s | 3.4 s | 3.1 s |
+| Setup | 319 s | 279 s | 377 s | 378 s |
+| The page, 16 at once | 603/s | 457/s | 544/s | 463/s |
+| Map tiles, 16 at once | 4,452/s | 4,209/s | 4,666/s | 4,599/s |
+| Memory, idle | 100 MB | 176 MB | 94 MB | 170 MB |
+
+It starts and sets up sooner, serves many requests at once more slowly (every one still within 100 ms), and takes
+more memory, mostly its compiled code (the app's own memory is the same). Building takes 42 minutes on this machine
+instead of 1.4 (9 with ccache), and the AppImage is 10 MB bigger. Not worth the switch: the app stays on
+PyInstaller. Building with Nuitka needs `multiprocessing.spawn.freeze_support()` (it sets no `sys.frozen`), a
+`__name__` guard in `__main__.py` (a worker imports it again) and Tk's plugin; the run file says more.
+
 ## Runs
 
+- [`2026-12-20-nuitka.json`](benchmarks/2026-12-20-nuitka.json): a Nuitka build against the PyInstaller build, one
+  file and AppImage, with setup times, build times and sizes; not taken.
 - [`2026-12-16-openlayers.json`](benchmarks/2026-12-16-openlayers.json): after the move to OpenLayers and the
   WebSocket, with both originals; the page on the graphics card, with frame rates.
 - [`2026-12-16-fastapi-granian.json`](benchmarks/2026-12-16-fastapi-granian.json): after the move, with Hyrule
