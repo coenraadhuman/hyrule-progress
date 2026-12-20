@@ -15,6 +15,8 @@ from pathlib import Path
 
 from ...core import jsonfile
 from ...core.gametext import tidy
+from ...core.quests import start as quest_start
+from ...core.quests import start_counts
 from ...core.spots import point
 from . import gamefiles
 from .build_mapdata import crc, placed_actors, static_doc
@@ -24,6 +26,7 @@ from .prerequisites import Prerequisites
 OUT = ASSETS / 'quests.json'
 CATEGORY = {'Main': 'main', 'Sub': 'shrine', 'Mini': 'side_quest'}
 ORDER = {'main': 0, 'side_quest': 1, 'shrine': 2}
+MAX_GIVER_SPOTS = 3  # a giver placed in more places than this (a crowd of the same NPC) says nothing about where to go
 
 
 def points(step):
@@ -135,8 +138,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
             steps.append(step)
         giver = q.get('Orderer') or ''
         spots = where.get(giver, [])
-        exact = 0 < len(spots) <= 3
-        start = spots if exact else next((s['points'] for s in steps if s['points']), [])
+        at_giver = spots if len(spots) <= MAX_GIVER_SPOTS else []
         ready = f'{qid}_Ready'
         quests.append(
             {
@@ -147,7 +149,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
                 'giver': actors.get(f'{giver}_Name', '') if giver.startswith('Npc') else '',
                 'region': places.get(q.get('Location') or '', ''),
                 'ready': crc(ready) if ready in flags else None,
-                'start': {'points': start[:4], 'exact': exact},
+                'start': quest_start(at_giver, steps),
                 'requires': prerequisites.requirement(q, names),
                 'steps': steps,
             }
@@ -157,7 +159,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
     by = {}
     for x in quests:
         by[x['category']] = by.get(x['category'], 0) + 1
-    log(f'{len(quests)} quests {by}')
+    log(f'{len(quests)} quests {by}; {start_counts(quests)}')
     return quests
 
 

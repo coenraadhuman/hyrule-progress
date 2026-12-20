@@ -15,6 +15,8 @@ from pathlib import Path
 
 from ...core import jsonfile
 from ...core.gametext import tidy
+from ...core.quests import start as quest_start
+from ...core.quests import start_counts
 from . import gamefiles
 from .gamefiles import basename
 from .gamehash import mmh3
@@ -80,9 +82,7 @@ def start(row, quest_steps):
         if isinstance(dest, dict) and dest.get('Actor') == giver
         for p in points(dest)
     )
-    if at_giver:
-        return {'points': at_giver[:4], 'exact': True}
-    return {'points': next((s['points'] for s in quest_steps if s['points']), [])[:4], 'exact': False}
+    return quest_start(at_giver, quest_steps)
 
 
 class Quests:
@@ -137,11 +137,8 @@ def _link(group):
 
 def report(quests, logic):
     """How many quests have a start, a prerequisite and a place in a series."""
-    starts = Counter(
-        'exact' if q['start']['exact'] else 'approximate' if q['start']['points'] else 'none' for q in quests
-    )
     return (
-        f'starts: {starts["exact"]} exact, {starts["approximate"]} approximate, {starts["none"]} none; '
+        f'{start_counts(quests)}; '
         f'prerequisites: {sum(1 for q in quests if q["requires"])} ({len(logic["exprs"])} expressions); '
         f'in a series: {sum(1 for q in quests if q.get("after"))}'
     )

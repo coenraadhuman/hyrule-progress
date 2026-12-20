@@ -32,7 +32,7 @@ def test_the_quests_in_the_adventure_log_main_first(extracted: Path, tmp_path: P
         ('Qst_Sign', 'side_quest', 7),
         ('Qst_Shrine', 'shrine', 5),
     ]
-    assert lines == ["6 quests {'main': 1, 'side_quest': 4, 'shrine': 1}"]
+    assert lines == ["6 quests {'main': 1, 'side_quest': 4, 'shrine': 1}; starts: 1 exact, 1 approximate, 4 none"]
 
 
 def test_a_quest_with_its_giver_region_and_steps(extracted: Path, tmp_path: Path):
