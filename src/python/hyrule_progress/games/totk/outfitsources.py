@@ -2,9 +2,9 @@
 actor packs, placed where those actors stand on the map, and the armor chests of map_data.json."""
 
 import re
-import struct
 from typing import NamedTuple
 
+from ...core.gamefiles import UNREADABLE
 from ...core.spots import point
 from . import gamefiles
 from .gamefiles import basename
@@ -13,7 +13,6 @@ from .mapactors import SHOP_ACTORS
 TOWN_CATEGORIES = ('City', 'District', 'Stable')  # LocationArea kinds a shop is named after
 NEAR_TOWN = 300  # a shop this close to a town or stable is named after it
 MARKER_KINDS = ('locations', 'caves', 'wells', 'chasms', 'shrines')  # map_data.json places to name a spot by
-UNREADABLE = (KeyError, IndexError, ValueError, struct.error)  # what a damaged game file can raise when read
 
 
 class Goods(NamedTuple):

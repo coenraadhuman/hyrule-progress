@@ -12,48 +12,32 @@ The save has an IsGet.<actor> flag per piece and level, and the inventory (Pouch
 """
 
 import argparse
-import io
 import time
 from pathlib import Path
 
-from ...core import jsonfile
+from ...core import icons, jsonfile, outfiticons
+from ...core.outfiticons import Pictures
 from ...core.outfitsets import by_series
 from . import gamefiles
 from .armory import Armory
-from .outfitsources import UNREADABLE, Places, Sources, shop_lists
+from .outfitsources import Places, Sources, shop_lists
 from .paths import ASSETS
 
 OUT = ASSETS / 'outfits.json'
-ICON_SIZE = 96  # px; shown at 44 css px in the list and 112 when open
-ICON_QUALITY = 88
 
 
-def icon_webp(rf, path):
-    """An inventory picture (a BNTX texture) as a WebP of at most ICON_SIZE."""
-    from PIL import Image
+def inventory_pictures(rf):
+    """Where the inventory pictures are: UI/Tex/Icon/<actor>.bntx.zs, a BNTX texture."""
 
-    from ...core import texture
+    def path(actor):
+        rel = f'UI/Tex/Icon/{actor}.bntx.zs'
+        return rel if rel in rf.files else None
 
-    data = rf.read(path)
-    w, h, bgra, _ = texture.decode_texture(data, data.find(b'BRTI'))
-    img = Image.frombytes('RGBA', (w, h), bgra, 'raw', 'BGRA')
-    img.thumbnail((ICON_SIZE, ICON_SIZE), Image.Resampling.LANCZOS)
-    buf = io.BytesIO()
-    img.save(buf, 'WEBP', quality=ICON_QUALITY, method=6)
-    return buf.getvalue()
+    def read(rel):
+        data = rf.read(rel)
+        return icons.image(data, data.find(b'BRTI'))
 
-
-def write_icons(rf, pieces, out_dir, log):
-    """The inventory picture of each piece (UI/Tex/Icon/<actor>.bntx.zs) as <piece id>.webp. Sets piece['icon']."""
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for p in (p for p in pieces if f'UI/Tex/Icon/{p["id"]}.bntx.zs' in rf.files):
-        try:
-            (out_dir / f'{p["id"]}.webp').write_bytes(icon_webp(rf, f'UI/Tex/Icon/{p["id"]}.bntx.zs'))
-            p['icon'] = True
-        except (*UNREADABLE, OSError) as e:  # the list still works without the picture
-            log(f'outfits: no icon for {p["id"]}: {type(e).__name__}: {e}')
-    log(f'outfits: {sum(1 for p in pieces if p.get("icon"))} icons -> {out_dir}')
+    return Pictures(path, read)
 
 
 def build(rf, found, out=OUT, lang='USen', log=print):
@@ -65,7 +49,7 @@ def build(rf, found, out=OUT, lang='USen', log=print):
     sources.add_shops(shop_lists(rf, log), found.placed)
     sources.add_chests(found.map_data)
     sources.sort()
-    write_icons(rf, pieces, Path(out).parent / 'outfiticons', log)
+    outfiticons.write(inventory_pictures(rf), pieces, Path(out).parent / 'outfiticons', log)
     data = {'lang': lang, 'built': int(time.time()), 'sets': by_series(pieces)}
     jsonfile.write(out, data)
     nosrc = [p['name'] for p in pieces if not p['sources']]

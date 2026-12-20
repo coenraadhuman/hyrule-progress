@@ -21,8 +21,9 @@ import time
 import unicodedata
 from pathlib import Path
 
-from ...core import jsonfile
+from ...core import icons, jsonfile, outfiticons, texture
 from ...core.effects import EffectNames
+from ...core.outfiticons import Pictures
 from ...core.outfitsets import by_series
 from ...core.spots import point
 from . import droptables, eventflows, gamefiles
@@ -31,7 +32,6 @@ from .build_quests import logged_names, quest_list
 from .paths import ASSETS
 
 OUT = ASSETS / 'outfits.json'
-ICON_SIZE = 96  # px; shown at 40-48 css px in the list
 SLOTS = {'ArmorHead': 'head', 'ArmorUpper': 'body', 'ArmorLower': 'legs'}
 # the four Great Fairies' upgrade shops: Npc_DressFairy_<n> upgrades to ★n+1 (and needs n+1 fairies restored)
 FAIRY_SHOPS = {f'Npc_DressFairy_0{i}' for i in range(4)}
@@ -68,38 +68,20 @@ def effect_names(text):
     return EffectNames(names, EFFECT_ALIASES)
 
 
-def write_icons(rf, pieces, out_dir, log):
-    """The inventory picture of each piece (UI/StockItem/<actor>.sbitemico: BFRES with one RGBA texture; dyed
-    colours are separate <actor>.NN files and left out) as <piece id>.webp. Sets piece['icon'] when written."""
-    import io
+def inventory_pictures(rf):
+    """Where the inventory pictures are: UI/StockItem/<actor>.sbitemico, a BFRES with one RGBA texture (dyed colours
+    are separate <actor>.NN files, left out)."""
 
-    from PIL import Image
+    def path(actor):
+        rel = f'UI/StockItem/{actor}.sbitemico'
+        return rel if rf.exists(rel) else None
 
-    from ...core import texture
+    def read(rel):
+        data = rf.read(rel)
+        bntx = data[data.find(b'BNTX') :]
+        return icons.image(bntx, texture.textures(bntx)[0][1])
 
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    n = 0
-    for p in pieces:
-        for actor in dict.fromkeys([p.get('iconActor'), p['id']]):
-            rel = f'UI/StockItem/{actor}.sbitemico' if actor else None
-            if not rel or not rf.exists(rel):
-                continue
-            try:
-                data = rf.read(rel)
-                bntx = data[data.find(b'BNTX') :]
-                w, h, bgra, _ = texture.decode_texture(bntx, texture.textures(bntx)[0][1])
-                img = Image.frombytes('RGBA', (w, h), bgra, 'raw', 'BGRA')
-                img.thumbnail((ICON_SIZE, ICON_SIZE), Image.Resampling.LANCZOS)
-                buf = io.BytesIO()
-                img.save(buf, 'WEBP', quality=88, method=6)
-                (out_dir / f'{p["id"]}.webp').write_bytes(buf.getvalue())
-                p['icon'] = True
-                n += 1
-                break
-            except Exception as e:  # the list still works without the picture
-                log(f'outfits: no icon for {actor}: {type(e).__name__}: {e}')
-    log(f'outfits: {n} icons -> {out_dir}')
+    return Pictures(path, read)
 
 
 def source_key(src):
@@ -346,7 +328,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
             )
         )
 
-    write_icons(rf, pieces, Path(out).parent / 'outfiticons', log)
+    outfiticons.write(inventory_pictures(rf), pieces, Path(out).parent / 'outfiticons', log)
     for p in pieces:
         p.pop('iconActor', None)
     sets = by_series(pieces)

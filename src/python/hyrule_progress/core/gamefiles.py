@@ -3,6 +3,8 @@
 import struct
 from typing import Literal
 
+UNREADABLE = (KeyError, IndexError, ValueError, struct.error, OSError)  # a damaged game file: what it holds is left out
+
 
 def yaz0(data):
     """Decompress Yaz0 (returns data unchanged when it isn't Yaz0)."""

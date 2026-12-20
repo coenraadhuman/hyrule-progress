@@ -2,7 +2,6 @@
 a circle, all written as PNGs with a meta.json listing them. Each game says where its pictures are."""
 
 import json
-import struct
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -11,6 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from . import texture
+from .gamefiles import UNREADABLE
 
 SIZE = 96  # output px; markers are drawn at 20-24 css px, so this stays sharp on high-dpi screens
 GLYPH_BOX = SIZE - 12  # a glyph's size within its icon, room left for the outline
@@ -114,7 +114,7 @@ def save_all(icon_set, out, log=print):
     for name, (kind, src, colour) in icon_set.recipes.items():
         try:
             img = icon_set.draw(kind, src, colour)
-        except (KeyError, IndexError, OSError, ValueError, struct.error) as e:
+        except UNREADABLE as e:
             log(f'icon {name}: {type(e).__name__}: {e}')
             continue
         img.save(out / f'{name}.png', optimize=True)
