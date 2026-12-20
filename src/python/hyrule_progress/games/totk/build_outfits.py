@@ -20,7 +20,7 @@ from ...core.outfiticons import Pictures
 from ...core.outfitsets import by_series
 from . import gamefiles
 from .armory import Armory
-from .outfitsources import Places, Sources, shop_lists
+from .outfitsources import Sources, places, shop_lists
 from .paths import ASSETS
 
 OUT = ASSETS / 'outfits.json'
@@ -45,7 +45,7 @@ def build(rf, found, out=OUT, lang='USen', log=print):
     text = rf.messages(lang)
     armory = Armory(rf, text)
     pieces = armory.pieces()
-    sources = Sources(armory, Places(rf, text, found.map_data), text.file('ActorMsg/Npc'), pieces)
+    sources = Sources(armory, places(rf, text, found.map_data), text.file('ActorMsg/Npc'), pieces)
     sources.add_shops(shop_lists(rf, log), found.placed)
     sources.add_chests(found.map_data)
     sources.sort()

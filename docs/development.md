@@ -46,7 +46,8 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
   `Game`) and what the two PC ports share of it (`port.py`: `PortedGame`, finding installs, saves and languages
   through the game's own modules, and the build order: tiles, icons, then map data, quests and outfits). Also the
   readers both games' files use (`gamefiles.py`: Yaz0, SARC, MSBT, BYML; `texture.py`: BNTX textures), the map
-  tiles' grid and pieces (`tiles.py`), drawing map icons (`icons.py`), the outfit list's pictures (`outfiticons.py`),
+  tiles' grid and pieces (`tiles.py`), drawing map icons (`icons.py`), the outfit list's pictures and where to get
+  each piece (`outfiticons.py`, `outfitsources.py`: one source per kind, seller and spot, named after its town),
   locale tags to game languages (`gamelang.py`), what both read alike from a save and the answer it makes
   (`progress.py`), where things live (`paths.py`), your own markers (`usermarkers.py`), the file cache, building
   the page when run from source (`webbuild.py`) and the built page it serves (`web/`). `state.py` is what the

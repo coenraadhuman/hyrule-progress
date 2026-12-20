@@ -6,9 +6,10 @@ import json
 import sys
 from pathlib import Path
 
+import botw_map_files
 import pytest
-from botw_map_files import map_files
-from botw_outfit_files import shop, shrine
+from botw_map_files import map_files, marker
+from botw_outfit_files import SHOP_AT, shop, shrine
 from botw_romfs import crc
 
 from hyrule_progress.games.botw import build_outfits
@@ -102,10 +103,10 @@ def test_shop_prices_points_and_restocks(extracted: Path, tmp_path: Path):
 
     shops = {k: [(s['price'], s['rebuy'], s['points']) for s in p['sources'] if s['type'] == 'shop']
              for k, p in pieces(data).items()}  # fmt: skip
-    assert shops['Armor_001_Upper'] == [(80, False, [[3150, 0, 3000]])]
+    assert shops['Armor_001_Upper'] == [(80, False, [[3150, 400, 3000]])]
     assert shops['Armor_001_Head'] == [(None, False, [[3800, 0, 3900]])]
-    assert shops['Armor_200_Head'] == [(None, False, [[3800, 0, 3900]]), (None, True, [[3150, 0, 3000]])]
-    assert pieces(data)['Armor_005_Head']['sources'][0]['points'] == [[3150, 0, 3000]]
+    assert shops['Armor_200_Head'] == [(None, False, [[3800, 0, 3900]]), (None, True, [[3150, 400, 3000]])]
+    assert pieces(data)['Armor_005_Head']['sources'][0]['points'] == [[3150, 400, 3000]]
     assert pieces(data)['Armor_116_Upper']['sources'][0] == {'type': 'quest', 'quest': 'Qst_Main', 'text': 'Main Quest'}
     assert pieces(data)['Armor_181_Head']['sources'][1]['points'] == [[4000, 0, 0]]
 
@@ -135,6 +136,16 @@ def test_a_source_not_on_the_map_has_no_points(tmp_path: Path):
         ('shop', 'Rhondson', '', []),
         ('shop', 'Traveller', 'Dueling Peaks Stable', [[3900, 0, 3900]]),
     ]
+
+
+def test_a_shop_high_above_its_town_is_named_after_the_town(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    lookout_beside_the_shop = marker('Lookout', None, [SHOP_AT[0], SHOP_AT[1], SHOP_AT[2] + 60])
+    monkeypatch.setitem(botw_map_files.STATIC, 'LocationPointer', [lookout_beside_the_shop])
+    extracted = map_files(tmp_path / 'extracted')
+
+    data, _ = built(extracted, tmp_path)
+
+    assert pieces(data)['Armor_001_Upper']['sources'][-1]['place'] == 'Kakariko Village'
 
 
 def test_takes_the_placed_actors_it_is_given(extracted: Path, tmp_path: Path):

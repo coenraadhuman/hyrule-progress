@@ -4,6 +4,7 @@ actor packs, placed where those actors stand on the map, and the armor chests of
 import re
 from typing import NamedTuple
 
+from ...core import outfitsources as shared
 from ...core.gamefiles import UNREADABLE
 from ...core.spots import point
 from . import gamefiles
@@ -61,25 +62,17 @@ def _goods(entry):
     return Goods(item, rebuy, later, entry.get('PriceOffset') or 0, entry.get('Currency') or 'Rupee')
 
 
-class Places:
-    """A spot on the map in words: the nearest town or stable for a shop, else the nearest named place."""
-
-    def __init__(self, rf, text, map_data):
-        names = text.merged('LocationMsg/Location', 'LocationMsg/Dungeon')
-        self.towns = [town for field in ('MainField', 'MinusField') for town in _towns(rf, field, names)]
-        self.markers = [
-            (o['display_name'], point(o['position']))
-            for k in MARKER_KINDS
-            for o in map_data.get(k, [])
-            if o.get('display_name')
-        ]
-
-    def near(self, pt):
-        return _closest(self.markers, pt)
-
-    def shop(self, pt):
-        towns = [m for m in self.towns if _d2(m, pt) < NEAR_TOWN**2]
-        return _closest(towns or self.markers, pt)
+def places(rf, text, map_data):
+    """Spots in words: the towns and stables (LocationArea) and the named places of map_data.json."""
+    names = text.merged('LocationMsg/Location', 'LocationMsg/Dungeon')
+    towns = [town for field in ('MainField', 'MinusField') for town in _towns(rf, field, names)]
+    markers = [
+        (o['display_name'], point(o['position']))
+        for k in MARKER_KINDS
+        for o in map_data.get(k, [])
+        if o.get('display_name')
+    ]
+    return shared.Places(towns, markers, NEAR_TOWN)
 
 
 def _towns(rf, field, names):
@@ -90,32 +83,12 @@ def _towns(rf, field, names):
             yield name, point(entry['Trans'][0])
 
 
-def _d2(mark, pt):
-    return (mark[1][0] - pt[0]) ** 2 + (mark[1][2] - pt[2]) ** 2 + (mark[1][1] - pt[1]) ** 2
-
-
-def _closest(marks, pt):
-    best = min(marks, key=lambda m: _d2(m, pt), default=None)
-    return best[0] if best else ''
-
-
-def _key(source):
-    """One source per kind, seller, place and first spot."""
-    return source['type'], source.get('who'), source.get('place'), tuple(next(iter(source.get('points') or []), ()))
-
-
-class Sources:
-    """Where to get each piece: its 'sources', first-time ones first."""
+class Sources(shared.Sources):
+    """Where to get each piece: the shops and the armor chests."""
 
     def __init__(self, armory, places, npcs, pieces):
+        super().__init__(pieces)
         self.armory, self.places, self.npcs = armory, places, npcs
-        self.pieces = pieces
-        self.by_actor = {level['actor']: p for p in pieces for level in p['levels']}
-
-    def add(self, actor, source):
-        piece = self.by_actor.get(actor)
-        if piece is not None and all(_key(s) != _key(source) for s in piece['sources']):
-            piece['sources'].append(source)
 
     def add_shops(self, shops, placed):
         """Shopkeepers where they stand; the Bargainer statues sell (nearly) the same goods: one source per piece,
@@ -133,11 +106,6 @@ class Sources:
         for chest in (o for o in map_data.get('armor_chests', []) if o.get('drop')):
             pt = point(chest['position'])
             self.add(chest['drop'], {'type': 'chest', 'place': self.places.near(pt), 'points': [pt]})
-
-    def sort(self):
-        """First-time sources first; shops that only sell again what you've found go last."""
-        for p in self.pieces:
-            p['sources'].sort(key=lambda s: {'chest': 0, 'shop': 1}[s['type']] + (2 if s.get('rebuy') else 0))
 
     def _shopkeeper(self, actor):
         group = re.sub(r'_[A-Za-z]+\d*$', '', actor)

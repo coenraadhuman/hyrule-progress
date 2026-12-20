@@ -90,7 +90,7 @@ GOT = [
     'Armor_998_Head',
 ]
 OUTFIT_FLAGS = [f'IsGet_{a}' for a in GOT]
-SHOP_AT = [3150.0, 0.0, 3000.0]
+SHOP_AT = [3150.0, 400.0, 3000.0]  # (high above the town, as up a Rito tower)
 OUTFIT_ACTORS = [
     actor('Npc_Shop_A', 120, SHOP_AT),
     actor('Npc_oasis050_2', 125, [3800.0, 0.0, 3900.0]),

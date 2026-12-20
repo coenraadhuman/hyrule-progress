@@ -25,6 +25,7 @@ from ...core import icons, jsonfile, outfiticons, texture
 from ...core.effects import EffectNames
 from ...core.outfiticons import Pictures
 from ...core.outfitsets import by_series
+from ...core.outfitsources import Places, Sources
 from ...core.spots import point
 from . import droptables, eventflows, gamefiles
 from .build_mapdata import crc, placed_actors, static_doc
@@ -37,6 +38,7 @@ SLOTS = {'ArmorHead': 'head', 'ArmorUpper': 'body', 'ArmorLower': 'legs'}
 FAIRY_SHOPS = {f'Npc_DressFairy_0{i}' for i in range(4)}
 # places a shop is named after when it's close to one (else the nearest place of any kind)
 TOWN_ICONS = {'Village', 'Hatago', 'Labo', 'CheckPoint'}
+NEAR_TOWN = 350  # a shop or chest this close to a town, stable or lab is named after it
 
 EFFECT_TEXT = 'StaticMsg/SpecialStatus'  # the effects' names: <name>_Name
 # armorEffectEffectType -> the name StaticMsg/SpecialStatus files it under, where they differ
@@ -84,11 +86,9 @@ def inventory_pictures(rf):
     return Pictures(path, read)
 
 
-def source_key(src):
-    """What makes two sources of a piece the same: kind, who, where and the first point (a shop or shrine not on
-    the map has none)."""
-    first = (src.get('points') or [[]])[0]
-    return src['type'], src.get('who') or src.get('quest'), src.get('place'), tuple(first)
+def flat(pt):
+    """A point at height 0: Rito Village's shops sit high up its tower, too far above the town for a 3D distance."""
+    return (pt[0], 0, pt[2])
 
 
 def flow_source(flow, quests, giver):
@@ -171,7 +171,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
 
     # ---- places: the location markers, to say where a shop or chest is and to show it on the map
     static = static_doc(rf)
-    markers, shrine_pos = [], {}
+    markers, towns, shrine_pos = [], [], {}
     for m in static.get('LocationMarker', []) + static.get('LocationPointer', []):
         mid = m.get('MessageID')
         if not mid or 'Translate' not in m:
@@ -180,19 +180,17 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
         if m.get('Icon') == 'Dungeon':
             shrine_pos.setdefault(mid, pt)
         elif places.get(mid):
-            markers.append((mid, places[mid], pt, m.get('Icon') in TOWN_ICONS))
+            markers.append((places[mid], flat(pt)))
+            if m.get('Icon') in TOWN_ICONS:
+                towns.append((places[mid], flat(pt)))
+    shops = Places(towns, markers, NEAR_TOWN)
 
     def place(pt):
-        def d2(m):
-            return (m[2][0] - pt[0]) ** 2 + (m[2][2] - pt[2]) ** 2
-
-        towns = [m for m in markers if m[3] and d2(m) < 350**2]
-        best = min(towns or markers, key=d2, default=None)
-        return best[1] if best else ''
+        return shops.shop(flat(pt))
 
     # ---- pieces and their upgrade chains
     upgraded = {a['armorNextRankName'] for a in armor.values() if a.get('armorNextRankName')}
-    pieces, by_actor, seen_names = [], {}, set()
+    pieces, seen_names = [], set()
     for base in sorted(armor, key=lambda n: armor[n].get('sortKey', 0)):
         a = armor[base]
         nm = name(base)
@@ -229,15 +227,8 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
             'iconActor': a.get('itemUseIconActorName') or base,
         }
         pieces.append(piece)
-        for act in chain:
-            by_actor[act] = piece
-
-    def add(actor, src):
-        p = by_actor.get(actor)
-        if p is None:
-            return
-        if all(source_key(s) != source_key(src) for s in p['sources']):
-            p['sources'].append(src)
+    sources = Sources(pieces)
+    add = sources.add
 
     # ---- shops: shopkeepers' lists and the mannequins on display
     npc_at = {}
@@ -319,14 +310,8 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
 
     for p in pieces:
         if p['id'] in amiibo:
-            p['sources'].append({'type': 'amiibo'})
-        # first-time sources first; shops that only restock what you've found go last
-        p['sources'].sort(
-            key=lambda s: (
-                {'quest': 0, 'gift': 0, 'amiibo': 0, 'chest': 1, 'shrine': 1, 'shop': 2}[s['type']]
-                + (2 if s.get('rebuy') else 0)
-            )
-        )
+            add(p['id'], {'type': 'amiibo'})
+    sources.sort()
 
     outfiticons.write(inventory_pictures(rf), pieces, Path(out).parent / 'outfiticons', log)
     for p in pieces:

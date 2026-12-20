@@ -99,8 +99,10 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   actors' drop tables. Quest rewards and gifts: the event flows (`Event/*.sbeventpack`, `EventFlow/*.bfevfl`, read
   with [evfl](https://github.com/leoetlino/evfl)) that call a sub-flow with the piece in `CheckTargetActorName`; a
   flow is named after its quest (an Adventure Log quest id) or its NPC (`<actor>_Name` in ActorType, placed on the
-  map). Flows that are neither (cutscenes, the old man's `Npc_King_Common`) are left out. Decompressing the ~1,000
-  packs takes ~35 s of Python, so they're read in worker processes (`core/workers.py`).
+  map). Flows that are neither (cutscenes, the old man's `Npc_King_Common`) are left out. A shop or chest is named
+  after a town, stable or lab within 350 units of it, measured flat (Rito Village's shops sit high up its tower),
+  or else the nearest named place (`core/outfitsources.py`). Decompressing the ~1,000 packs takes ~35 s of Python,
+  so they're read in worker processes (`core/workers.py`).
 
 ## Live position (`server.LiveGame`)
 
