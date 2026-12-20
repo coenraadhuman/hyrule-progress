@@ -1,11 +1,9 @@
 """The quests in a Tears of the Kingdom progress.sav: each quest's status and step, and whether a quest that is
 ready can be started, by the game's own BoolExp logic (built into quests.json by build_quests)."""
 
-from pathlib import Path
 from typing import ClassVar
 
 from .gamehash import mmh3
-from .savefile import read_table
 
 STEP_NOT_READY = mmh3('NotReady')
 STEP_READY = mmh3('Ready')
@@ -157,10 +155,3 @@ class _Run:
         4: either,
         5: negate,
     }
-
-
-def parse_quests(path, quests, logic=None):
-    """{quest id: [status, current step name, can start]} for the quests of quests.json."""
-    table, _ = read_table(Path(path).read_bytes())
-    log = QuestLog(table, logic)
-    return {q['id']: log.status(q) for q in quests}

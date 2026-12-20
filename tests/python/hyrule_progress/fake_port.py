@@ -8,12 +8,30 @@ from typing import Any
 
 from fake_layout import OneSave
 
-from hyrule_progress.core.game import Assets, Progress
+from hyrule_progress.core.game import Progress
 from hyrule_progress.core.port import DataPart, GameCode, PortedGame
 
 
 class SaveError(Exception):
     pass
+
+
+class Save:
+    """A save of the made-up port: says which file it was opened from, and nothing is done."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def info(self) -> dict[str, Any]:
+        return {'play_time': 60, 'opened': self.path.name}
+
+    def player(self) -> None:
+        return None
+
+    def done(self, map_data: dict[str, Any]) -> dict[str, list[bool]]:
+        return {}
+
+    found = done
 
 
 def module(**names: object) -> ModuleType:
@@ -25,7 +43,7 @@ def module(**names: object) -> ModuleType:
 
 CODE = GameCode(
     install=OneSave(),
-    savefile=module(SaveError=SaveError, save_info=lambda path: {'play_time': 60}),
+    savefile=module(SaveError=SaveError, load=Save),
     gamelang=module(
         LANGUAGES={'USen': 'English (US)'},
         DEFAULT='USen',
@@ -46,9 +64,6 @@ class Port(PortedGame):
     def __init__(self, fail_quests: bool = False) -> None:
         self.done: list[str] = []
         self.fail_quests = fail_quests
-
-    def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:
-        return {}
 
     def open_romfs(self, install: dict[str, Any]) -> object:
         return f'romfs of {install["path"]}'

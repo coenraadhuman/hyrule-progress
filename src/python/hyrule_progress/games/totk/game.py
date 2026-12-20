@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from ...core import icons
-from ...core.game import Assets, Progress
+from ...core.game import Progress
 from ...core.paths import WEB
 from ...core.port import DataPart, GameCode, PortedGame, read_meta
 from . import (
@@ -17,7 +17,6 @@ from . import (
     gamelang,
     install,
     maptiles,
-    questlog,
     savefile,
 )
 
@@ -39,14 +38,6 @@ class TotK(PortedGame):
     data_version = DATA_VERSION
     code = GameCode(install.LAYOUT, savefile, gamelang)
     web = WEB / 'games' / id  # its part of the page, built from src/web/games/<id>
-
-    def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:
-        result = savefile.parse(path, assets.map_data or {})
-        if assets.quests:
-            result['quests'] = questlog.parse_quests(path, assets.quests['quests'], assets.quests.get('logic'))
-        if assets.outfits:
-            result['outfits'], result['materials'] = savefile.parse_outfits(path, assets.outfits['sets'])
-        return result
 
     def tiles_current(self, assets: Path) -> bool:
         """Drawn by the current tile code, in every detail level the map uses (a level added later, such as the

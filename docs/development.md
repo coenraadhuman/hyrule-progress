@@ -47,19 +47,19 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
   through the game's own modules, and the build order: tiles, icons, then map data, quests and outfits). Also the
   readers both games' files use (`gamefiles.py`: Yaz0, SARC, MSBT, BYML; `texture.py`: BNTX textures), the map
   tiles' grid and pieces (`tiles.py`), drawing map icons (`icons.py`), locale tags to game languages
-  (`gamelang.py`), what both read alike from a save (`progress.py`), where things live (`paths.py`), your own
-  markers (`usermarkers.py`), the file cache, building the page when run from source (`webbuild.py`) and the
-  built page it serves (`web/`). `state.py` is what the server asks: the game
+  (`gamelang.py`), what both read alike from a save and the answer it makes (`progress.py`), where things live
+  (`paths.py`), your own markers (`usermarkers.py`), the file cache, building the page when run from source
+  (`webbuild.py`) and the built page it serves (`web/`). `state.py` is what the server asks: the game
   shown, setup and its build job, the language; with the build job itself and whether a build is current in
   `setupjob.py`, the language of names and quests in `language.py`, the saves in `saves.py`, the page's view
   settings in `prefs.py`, config.json in `config.py` and JSON files read and written whole in `jsonfile.py`.
 - `games/botw/` and `games/totk/`: one game each, a `PortedGame` in `game.py`: finding its installs and saves
-  (`install.py`), reading the save (`savefile.py`), its game files and languages (`gamefiles.py`, `gamelang.py`),
-  and building the map data, quests, outfits, icons and tiles from them (`build_*.py`, `maptiles.py`; Tears of the
-  Kingdom's builders hand parts to modules of their own, such as `mapplaces.py`, `koroks.py`, `armory.py` and
-  `prerequisites.py`, each saying what it reads in its first lines). Its part of
-  the page is in `src/web/games/<id>/`: `game.ts` (its layers, categories, words and summary), its icons and its own
-  words in `i18n/`, served before the core's.
+  (`install.py`), reading the save (`savefile.py`: `load` gives a `progress.Save`), its game files and languages
+  (`gamefiles.py`, `gamelang.py`), and building the map data, quests, outfits, icons and tiles from them
+  (`build_*.py`, `maptiles.py`; Tears of the Kingdom's builders hand parts to modules of their own, such as
+  `mapplaces.py`, `koroks.py`, `armory.py` and `prerequisites.py`, each saying what it reads in its first lines).
+  Its part of the page is in `src/web/games/<id>/`: `game.ts` (its layers, categories, words and summary), its
+  icons and its own words in `i18n/`, served before the core's.
 
 The core never imports a game's own modules: `games/__init__.py` lists the games and the core reaches each through
 its `Game`. Each game keeps its data, markers and settings apart (`games/<id>/` in the data folder, `games.<id>` in

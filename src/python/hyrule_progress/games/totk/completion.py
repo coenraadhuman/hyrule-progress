@@ -8,6 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from ...core import progress
 from .gamehash import mmh3
 
 STATUS_CLEAR = mmh3('Clear')  # shrine done, Korok friends reunited
@@ -56,7 +57,6 @@ STATUS_RULES: dict[str, Callable[[int | None], bool]] = {
     'nonzero': bool,
     'clear': lambda status: status == STATUS_CLEAR,
     'open': lambda status: status == STATUS_OPEN,
-    'none': lambda status: False,
 }
 
 
@@ -69,18 +69,16 @@ class Flags:
 
     def done(self, map_data: Mapping[str, Any]) -> dict[str, list[bool]]:
         """{category: [done or not, per object in map_data order]}."""
-        return {cat: self._layer(cat, rule, map_data.get(key, [])) for cat, (key, rule) in CATEGORIES.items()}
+        rules = {name: self._status(test) for name, test in STATUS_RULES.items()}
+        return progress.layers(CATEGORIES, map_data, {**rules, 'guid': self._opened, 'none': progress.nothing_to_do})
 
     def found(self, map_data: Mapping[str, Any]) -> dict[str, list[bool]]:
         """Shrines found (their door opened, or entered) but not finished yet."""
         shrines = map_data.get('shrines', [])
         return {'shrine': [self.table.get(o['completion_hash']) in (STATUS_OPEN, STATUS_ENTER) for o in shrines]}
 
-    def _layer(self, cat: str, rule: str, objs: list[dict[str, Any]]) -> list[bool]:
-        if rule == 'guid':
-            return [self._opened(cat, o) for o in objs]
-        status_done = STATUS_RULES[rule]
-        return [status_done(self.table.get(o.get('completion_hash'))) for o in objs]
+    def _status(self, test: Callable[[int | None], bool]) -> progress.Rule:
+        return lambda cat, obj: test(self.table.get(obj.get('completion_hash')))
 
     def _opened(self, cat: str, obj: dict[str, Any]) -> bool:
         if int(obj['guid_hash']) in self.guids:

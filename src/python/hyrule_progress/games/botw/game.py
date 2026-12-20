@@ -4,7 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ...core.game import Assets, Progress
+from ...core.game import Progress
 from ...core.paths import WEB
 from ...core.port import DataPart, GameCode, PortedGame, read_meta
 from . import gamelang, install, savefile
@@ -31,11 +31,6 @@ class BotW(PortedGame):
     code = GameCode(install.LAYOUT, savefile, gamelang)
     web = WEB / 'games' / id  # its part of the page, built from src/web/games/<id>
     live = True
-
-    def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:
-        quests = (assets.quests or {}).get('quests')
-        outfits = (assets.outfits or {}).get('sets')
-        return savefile.parse(path, assets.map_data, quests, outfits)
 
     def tiles_current(self, assets: Path) -> bool:
         from . import maptiles

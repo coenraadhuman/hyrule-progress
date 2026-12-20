@@ -1,4 +1,5 @@
-"""Read a Tears of the Kingdom progress.sav and work out which map objects are done.
+"""Read a Tears of the Kingdom progress.sav: which map objects, quests and outfits are done (core/progress.py puts
+the answer together).
 
 The save starts with a header (magic, version id, where the table ends), then a table of (u32 hash, u32 value)
 pairs from offset 0x28. Its last entry, the save type's (MetaData.SaveTypeHash), holds the offset of a u64 GUID array
@@ -12,6 +13,7 @@ from pathlib import Path
 from ...core import progress
 from .completion import Flags
 from .gamehash import mmh3
+from .questlog import QuestLog
 
 HEADER_MAGIC = 0x01020304
 TABLE_START = 0x28
@@ -45,23 +47,15 @@ def _string64(buf, off):
     return buf[off : off + 64].split(b'\0', 1)[0].decode('utf-8', 'replace')
 
 
-def parse_outfits(path, outfits):
-    """({piece id: [best level ever had (-1: never), best level in the inventory now (-1: not carried)]},
-    {material actor: count in the inventory}).
-
-    Each upgrade level is its own actor with its own IsGet.<actor> flag (set when Link first gets it, kept when
-    sold); the inventory is Pouch.Armor / Pouch.Material (64-byte names, and counts for materials).
-    """
-    buf = Path(path).read_bytes()
-    table, _ = read_table(buf)
+def _outfits(buf, table, sets):
+    """(outfit_levels of each piece, materials carried). Each upgrade level is its own actor with its own
+    IsGet.<actor> flag (set when Link first gets it, kept when sold); the inventory is Pouch.Armor / Pouch.Material
+    (64-byte names, and counts for materials)."""
     carried = set(_array(buf, table, ARMOR_NAMES, _string64, 64))
     names = _array(buf, table, MATERIAL_NAMES, _string64, 64)
     counts = _array(buf, table, MATERIAL_COUNTS, lambda b, o: struct.unpack_from('<i', b, o)[0], 4)
-    mats = {}
-    for n, c in zip(names, counts, strict=False):  # a torn save may have fewer counts
-        if n and c > 0:
-            mats[n] = mats.get(n, 0) + c
-    return progress.outfit_levels(outfits, lambda flag: bool(table.get(flag)), carried), mats
+    mats = progress.materials(zip(names, counts, strict=False))  # a torn save may have fewer counts
+    return progress.outfit_levels(sets, lambda flag: bool(table.get(flag)), carried), mats
 
 
 def _table_end(buf):
@@ -108,25 +102,34 @@ def player_position(buf, table):
     return progress.position(*struct.unpack_from('<3f', buf, off))
 
 
-def save_info(path):
-    """Version id and play time (seconds) of a progress.sav, without full parsing."""
-    buf = Path(path).read_bytes()
-    table, _ = read_table(buf)
-    return {
-        'version_id': struct.unpack_from('<I', buf, 4)[0],
-        'playtime': table.get(PLAYTIME_HASH, 0),
-    }
+class Save:
+    """A progress.sav, read once: core/progress.py's Save."""
+
+    def __init__(self, buf):
+        self.buf = buf
+        self.table, guid_offset = read_table(buf)
+        self.flags = Flags(self.table, read_guids(buf, guid_offset))
+
+    def info(self):
+        return {'version_id': struct.unpack_from('<I', self.buf, 4)[0], 'playtime': self.table.get(PLAYTIME_HASH, 0)}
+
+    def player(self):
+        return player_position(self.buf, self.table)
+
+    def done(self, map_data):
+        return self.flags.done(map_data)
+
+    def found(self, map_data):
+        return self.flags.found(map_data)
+
+    def quests(self, quests):
+        """{quest id: [status, current step name, can start]}, by the game's own logic (quests.json's)."""
+        log = QuestLog(self.table, quests.get('logic'))
+        return {q['id']: log.status(q) for q in quests['quests']}
+
+    def outfits(self, sets):
+        return _outfits(self.buf, self.table, sets)
 
 
-def parse(path, map_data):
-    """Return {category: [bool done per object, in map_data order]} plus metadata."""
-    buf = Path(path).read_bytes()
-    table, guid_offset = read_table(buf)
-    flags = Flags(table, read_guids(buf, guid_offset))
-    return {
-        'version_id': struct.unpack_from('<I', buf, 4)[0],
-        'playtime': table.get(PLAYTIME_HASH, 0),
-        'player': player_position(buf, table),
-        'done': flags.done(map_data),
-        'found': flags.found(map_data),
-    }
+def load(path):
+    return Save(Path(path).read_bytes())

@@ -1,4 +1,5 @@
-"""Read a Breath of the Wild game_data.sav and work out which map objects and quests are done.
+"""Read a Breath of the Wild game_data.sav: which map objects, quests and outfits are done (core/progress.py puts
+the answer together).
 
 Switch format (game 1.6 and later): u32 version, u32 0xFFFFFFFF, u32 1, then (u32 hash, u32 value) pairs to the
 end of the file, sorted by hash. The hash is the CRC32 of the flag name. Vectors, strings and arrays are
@@ -108,10 +109,40 @@ def _first(table, h):
     return v[0] if v else None
 
 
-def save_info(path):
-    buf = Path(path).read_bytes()
-    table = read_table(buf)
-    return {'version_id': struct.unpack_from('<I', buf, 0)[0], 'playtime': _first(table, PLAYTIME_HASH) or 0}
+class Save:
+    """A game_data.sav, read once: core/progress.py's Save."""
+
+    def __init__(self, buf):
+        self.buf, self.table = buf, read_table(buf)
+
+    def info(self):
+        return {'version_id': struct.unpack_from('<I', self.buf, 0)[0], 'playtime': self._first(PLAYTIME_HASH) or 0}
+
+    def player(self):
+        return player_position(self.table)
+
+    def done(self, map_data):
+        return progress.layers(CATEGORIES, map_data, {'nonzero': self._set, 'none': progress.nothing_to_do})
+
+    def found(self, map_data):
+        """Shrines found (their location discovered); the page shows those not finished yet."""
+        return {'shrine': [bool(self._first(o.get('found_hash'))) for o in map_data.get('shrines', [])]}
+
+    def quests(self, quests):
+        return parse_quests(self.table, quests['quests'])
+
+    def outfits(self, sets):
+        return parse_outfits(self.table, sets)
+
+    def _set(self, category, obj):
+        return bool(self._first(obj.get('completion_hash')))
+
+    def _first(self, h):
+        return _first(self.table, h)
+
+
+def load(path):
+    return Save(Path(path).read_bytes())
 
 
 def parse_quests(table, quests):
@@ -157,44 +188,9 @@ def parse_outfits(table, outfits):
     """
     inv = porch(table)
     carried = {n for n, _ in inv}
-    mats = {}
-    for n, v in inv:
-        if not n.startswith(('Armor_', 'Weapon_')) and v < 0x80000000:
-            mats[n] = mats.get(n, 0) + v
+    mats = progress.materials((n, _signed(v)) for n, v in inv if not n.startswith(('Armor_', 'Weapon_')))
     return progress.outfit_levels(outfits, lambda flag: bool(_first(table, flag)), carried), mats
 
 
-def parse(path, map_data, quests=None, outfits=None):
-    """{done: {category: [bool per object, in map_data order]}, ...} plus metadata."""
-    buf = Path(path).read_bytes()
-    table = read_table(buf)
-
-    done = {}
-    for cat, (key, rule) in CATEGORIES.items():
-        flags = []
-        for obj in map_data.get(key, []):
-            if rule == 'none' or obj.get('completion_hash') is None:
-                flags.append(False)
-            else:
-                flags.append(bool(_first(table, obj['completion_hash'])))
-        done[cat] = flags
-    # shrines found (their location discovered) but not finished
-    found = {
-        'shrine': [
-            bool(o.get('found_hash') is not None and _first(table, o['found_hash']))
-            for o in map_data.get('shrines', [])
-        ]
-    }
-    result = {
-        'version_id': struct.unpack_from('<I', buf, 0)[0],
-        'playtime': _first(table, PLAYTIME_HASH) or 0,
-        'player': player_position(table),
-        'done': done,
-        'found': found,
-        'korok_seeds': _first(table, crc('HiddenKorok_Number')),
-    }
-    if quests:
-        result['quests'] = parse_quests(table, quests)
-    if outfits:
-        result['outfits'], result['materials'] = parse_outfits(table, outfits)
-    return result
+def _signed(u32):
+    return u32 - (1 << 32) if u32 & (1 << 31) else u32

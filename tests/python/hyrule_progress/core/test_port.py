@@ -9,7 +9,7 @@ import pytest
 from fake_port import Port, SaveError
 
 from hyrule_progress.core import port as ported
-from hyrule_progress.core.game import BuildJob, Built
+from hyrule_progress.core.game import Assets, BuildJob, Built
 
 
 def test_a_ported_game_takes_its_binary_saves_and_languages_from_its_code():
@@ -24,8 +24,14 @@ def test_a_ported_game_asks_its_code(tmp_path: Path):
     assert port.inspect(tmp_path)['path'] == str(tmp_path)
     assert port.detect_installs() == [{'path': 'found'}]
     assert port.saves(tmp_path) == [(0, tmp_path / 'slot0')]
-    assert port.save_info(tmp_path / 'slot0') == {'play_time': 60}
+    assert port.save_info(tmp_path / 'slot0') == {'play_time': 60, 'opened': 'slot0'}
     assert port.game_language('C:/Games') == 'lang of C:/Games'
+
+
+def test_a_ported_game_reads_progress_from_the_save_its_code_opens(tmp_path: Path):
+    result = Port().read_progress(tmp_path / 'slot0', Assets(map_data={}))
+
+    assert result == {'play_time': 60, 'opened': 'slot0', 'player': None, 'done': {}, 'found': {}}
 
 
 def test_a_part_of_the_build_reports_its_share_of_the_whole():

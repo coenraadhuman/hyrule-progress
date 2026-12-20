@@ -11,8 +11,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, ClassVar
 
-from .game import BuildJob, Built, Game, Progress
+from .game import Assets, BuildJob, Built, Game, Progress
 from .installs import InstallLayout
+from .progress import read as read_save
 
 log = logging.getLogger(__name__)
 
@@ -66,8 +67,8 @@ class DataPart:
 
 @dataclass(frozen=True)
 class GameCode:
-    """A PC port's own parts: its install layout, and its savefile (SaveError, save_info) and gamelang (LANGUAGES,
-    DEFAULT, LOCALES, game_language, available) modules."""
+    """A PC port's own parts: its install layout, and its savefile (SaveError, load: a save as a progress.Save) and
+    gamelang (LANGUAGES, DEFAULT, LOCALES, game_language, available) modules."""
 
     install: InstallLayout
     savefile: ModuleType
@@ -97,7 +98,10 @@ class PortedGame(Game):
         return self.code.install.saves(save_dir)
 
     def save_info(self, path: Path) -> dict[str, Any]:
-        return self.code.savefile.save_info(path)
+        return self.code.savefile.load(path).info()
+
+    def read_progress(self, path: Path, assets: Assets) -> dict[str, Any]:
+        return read_save(self.code.savefile.load(path), assets)
 
     def game_language(self, install_path: str | None) -> str:
         return self.code.gamelang.game_language(install_path)
