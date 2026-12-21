@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from ...core.gamefiles import UNREADABLE
 from . import droptables, gamefiles
-from .build_mapdata import crc
+from .gamefiles import crc
 
 ARMOR = 'Armor_'
 AMIIBO_DROPS = 'Item_Amiibo_DropTable_'  # what the amiibo rune brings: one such actor's drop table per figure

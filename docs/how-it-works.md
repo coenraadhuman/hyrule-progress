@@ -121,8 +121,8 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
 
 The hidden Korok (`Npc_HiddenKorokGround/Fly`) has no links of its own: a `LinkTagOr` `Create`s it, fed by the
 puzzle's actors through `LinkTagAnd/Or/NAnd`, `SwitchTimeLag` and `ActorObserverTag` (watches for an actor,
-`ActorName`). `KorokPuzzles.sources()` walks those links back from the Korok (skipping its respawn link
-`CopyWaitRevival`) and collects the actors and watched names; first match wins:
+`ActorName`). `Links.sources()` (`mapsections.py`) walks those links back from the Korok (skipping its respawn
+link `CopyWaitRevival`) and collects the actors and watched names; first match wins:
 
 | Found | Type | Count |
 |---|---|---|

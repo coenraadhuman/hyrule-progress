@@ -10,7 +10,7 @@ import re
 from ...core import outfitsources as shared
 from ...core.spots import point
 from .armory import clean
-from .build_mapdata import static_doc
+from .mapsections import static_doc
 from .outfitfiles import ARMOR, Goods, dropped
 
 # the four Great Fairies' upgrade shops: Npc_DressFairy_<n> upgrades to ★n+1 (and needs n+1 fairies restored)

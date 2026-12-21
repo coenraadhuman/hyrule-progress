@@ -16,8 +16,8 @@ from ...core.outfiticons import Pictures
 from ...core.outfitsets import by_series
 from . import cli, eventflows
 from .armory import Armory
-from .build_mapdata import placed_actors
 from .build_quests import logged_names, quest_list
+from .mapsections import placed_actors
 from .outfitfiles import amiibo_drops, shop_lists, shrine_chests
 from .outfitsources import Landmarks, Sources
 from .paths import ASSETS

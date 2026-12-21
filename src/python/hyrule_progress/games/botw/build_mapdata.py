@@ -16,11 +16,12 @@ from pathlib import Path
 from typing import Any
 
 from ...core import jsonfile
-from ...core.rails import STEPS, along, route
+from ...core.rails import route
 from ...core.services import Service, services
 from ...core.spots import dist, pos
 from . import cli, droptables, gamefiles
 from .gamefiles import crc
+from .mapsections import LOGIC, Links, base, placed_actors, rail_points, static_doc
 from .paths import ASSETS
 
 OUT = ASSETS / 'map_data.json'
@@ -29,52 +30,6 @@ OUT = ASSETS / 'map_data.json'
 PLACE_ICONS = {'Village', 'Hatago', 'CheckPoint', 'Labo', 'Castle', 'StartPoint', None}
 # Placed enemies tracked once each (the DLC's monster medals keep a flag per actor: MainField_IsDefeat_<actor>_<id>)
 BOSSES = (('Enemy_Giant', 'hinoxes'), ('Enemy_Golem', 'taluses'), ('Enemy_Sandworm', 'moldugas'))
-
-
-def static_doc(rf):
-    """Map/MainField/Static.smubin: the DLC's copy when installed (it adds the DLC shrines), else the base."""
-    if rf.exists('Map/MainField/Static.smubin'):
-        return gamefiles.byml(rf.read('Map/MainField/Static.smubin'))
-    return gamefiles.byml(rf.pack('Pack/Bootup.pack', dlc=False)['Map/MainField/Static.smubin'])
-
-
-def placed_actors(rf, log=print, rails=None):
-    """Every actor placed in the 80 MainField sections, read once per build. The DLC's copies of a section win over
-    the base game's. Pass a dict as `rails` to also get the sections' rails by HashId (the paths moving things
-    follow)."""
-    objs, found = rf.memo('placed actors', lambda: _read_sections(rf, log))
-    if rails is not None:
-        rails.update(found)
-    return objs
-
-
-SECTIONS = [f'{c}-{r}' for c in 'ABCDEFGHIJ' for r in range(1, 9)]
-
-
-def _read_sections(rf, log):
-    titlebg = rf.pack('Pack/TitleBG.pack', dlc=False)
-    aoc = rf.pack('Pack/AocMainField.pack') if rf.exists('Pack/AocMainField.pack') else {}
-    objs, rails = [], {}
-    for sec in SECTIONS:
-        for kind in ('Static', 'Dynamic'):
-            data = _section(rf, f'Map/MainField/{sec}/{sec}_{kind}.smubin', titlebg, aoc)
-            doc = gamefiles.byml(data) if data else {}
-            objs.extend(doc.get('Objs', []))
-            for rail in doc.get('Rails') or ():
-                rails.setdefault(rail.get('HashId'), rail)
-        if sec.endswith('8'):
-            log(f'map data: section {sec[0]} read')
-    return objs, rails
-
-
-def _section(rf, rel, titlebg, aoc):
-    """A section file: the DLC's own copy, else the one in the DLC's or the base game's pack, else the loose one."""
-    if rf.aoc and rf.path(rel) and rf.path(rel) != rf.base / rel:
-        return rf.read(rel)
-    for pack in (aoc, titlebg):
-        if rel in pack:
-            return pack[rel]
-    return rf.read(rel, dlc=False) if rf.exists(rel) else None
 
 
 def place_kind(m):
@@ -90,7 +45,6 @@ def place_kind(m):
 # What each Korok puzzle is, from the actors whose links lead to the hidden Korok (Npc_HiddenKorokGround/Fly). The
 # Korok has no links of its own: a LinkTagOr 'Create's it, fed by the puzzle's actors through LinkTagAnd/Or/NAnd,
 # SwitchTimeLag and ActorObserverTag ("this actor is here") tags. The table is in docs/how-it-works.md.
-LOGIC = ('LinkTag', 'SwitchTimeLag', 'ActorObserver')
 SOURCE_TYPES = (  # (actor linked to the Korok, or watched by an ActorObserverTag on its way, type): first match wins
     ('FldObj_KorokGoal_A', 'Race to the goal'),
     ('Obj_Plant_Korok_A', 'Flower trail'),
@@ -112,40 +66,15 @@ NEARBY = ('FldObj_KorokPinwheel', 'Obj_KorokPlate', 'Obj_Plant_KorokColor', *FRU
 FLOWER = 'Obj_Plant_Korok_A'
 
 
-def base(name):
-    return re.sub(r'_\d+$', '', name or '')
-
-
-def rail_points(rail, per=STEPS):
-    """Points along a placed rail, as positions (core.rails.along): each point's two ControlPoints, on a Bezier rail,
-    are relative to it ([0] towards the previous point, [1] towards the next). None for a rail of fewer than two
-    points."""
-    bezier = rail.get('RailType') == 'Bezier'
-
-    def point(p):
-        t, controls = p['Translate'], p.get('ControlPoints') if bezier else None
-        if not controls:
-            return t, None, None
-        arriving, leaving = ([t[j] + c[j] for j in range(3)] for c in controls)
-        return t, arriving, leaving
-
-    line = along([point(p) for p in rail.get('RailPoints') or []], rail.get('IsClosed'), per)
-    return line and [pos(q) for q in line]
-
-
-class KorokPuzzles:
+class KorokPuzzles(Links):
     """The puzzle of each hidden Korok, from the placed actors: `puzzles(korok actor)` -> (type or None, path).
     `rails`: placed_actors' rails, for the loop a moving light flies."""
 
     def __init__(self, objs, rails=None):
+        super().__init__(objs)
         self.rails = rails or {}
-        self.by_hash = {}
-        self.into = {}  # HashId -> [(actor linking to it, link name)]
         self.grid = {}  # 50 m cells of the NEARBY actors
         for o in objs:
-            self.by_hash.setdefault(o.get('HashId'), o)
-            for link in o.get('LinksToObj') or ():
-                self.into.setdefault(link.get('DestUnitHashId'), []).append((o, link.get('DefinitionName')))
             if o['UnitConfigName'].startswith(NEARBY):
                 t = o['Translate']
                 self.grid.setdefault((int(t[0] // 50), int(t[2] // 50)), []).append(o)
@@ -177,24 +106,6 @@ class KorokPuzzles:
                     if o['UnitConfigName'].startswith(prefix) and dist(o['Translate'], t) < r:
                         return True
         return False
-
-    def sources(self, h):
-        """The actors whose signals lead to `h` through the logic tags (not the Korok's own respawn link,
-        CopyWaitRevival), and the actor names the ActorObserverTags along the way watch."""
-        actors, watched, todo, seen = [], set(), [h], {h}
-        while todo:
-            for o, link in self.into.get(todo.pop(), ()):
-                if link == 'CopyWaitRevival' or o['HashId'] in seen:
-                    continue
-                seen.add(o['HashId'])
-                u = o['UnitConfigName']
-                if u.startswith(LOGIC):
-                    if u == 'ActorObserverTag':
-                        watched.add(base((o.get('!Parameters') or {}).get('ActorName')))
-                    todo.append(o['HashId'])
-                else:
-                    actors.append(o)
-        return actors, watched
 
     def __call__(self, k):
         p = k.get('!Parameters') or {}

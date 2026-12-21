@@ -13,8 +13,8 @@ from botw_outfit_files import SHOP_AT, shop, shrine
 from botw_romfs import crc
 
 from hyrule_progress.games.botw import build_outfits
-from hyrule_progress.games.botw.build_mapdata import placed_actors
 from hyrule_progress.games.botw.gamefiles import Romfs
+from hyrule_progress.games.botw.mapsections import placed_actors
 
 
 def built(extracted: Path, tmp_path: Path) -> tuple[dict, list[str]]:

@@ -1,5 +1,5 @@
-"""The map build's readings of the placed actors: each Korok's puzzle, how a chest is hidden, the points along a
-rail and where a dragon's route begins. Made-up actors."""
+"""The map build's readings of the placed actors: each Korok's puzzle, how a chest is hidden and where a dragon's
+route begins. Made-up actors."""
 
 from typing import Any
 
@@ -11,7 +11,6 @@ from hyrule_progress.games.botw.build_mapdata import (
     _strings,
     chest_hint,
     dragon_starts,
-    rail_points,
 )
 
 HERE = [0.0, 0.0, 0.0]
@@ -117,21 +116,6 @@ def test_a_dlc_chest_without_reaction_is_not_dug_up():
     c = chest('TBox_Field_Wood_NoReaction', IsInGround=True)
 
     assert chest_hint(c, KorokPuzzles([c])) is None
-
-
-def point(x: float, *control: list[float]) -> dict:
-    p: dict = {'Translate': [x, 0.0, 0.0]}
-    if control:
-        p['ControlPoints'] = list(control)
-    return p
-
-
-def test_rail_points_straight_closed_and_curved():
-    assert rail_points({'RailPoints': [point(0)]}) is None
-    assert rail_points({'RailPoints': [point(0), point(8)]}) == [pos(0), pos(8)]
-    assert rail_points({'RailPoints': [point(0), point(8)], 'IsClosed': True}) == [pos(0), pos(8), pos(0)]
-    curve = {'RailType': 'Bezier', 'RailPoints': [point(0, HERE, HERE), point(8, HERE, HERE)]}
-    assert rail_points(curve, per=2) == [pos(0), pos(4), pos(8)]
 
 
 def test_a_dragon_route_begins_where_no_other_piece_ends():

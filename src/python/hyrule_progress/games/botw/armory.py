@@ -6,7 +6,7 @@ import unicodedata
 
 from ...core.effects import EffectNames
 from . import gamefiles
-from .build_mapdata import crc
+from .gamefiles import crc
 
 SLOTS = {'ArmorHead': 'head', 'ArmorUpper': 'body', 'ArmorLower': 'legs'}
 MAX_LEVELS = 6  # a piece and its upgrades

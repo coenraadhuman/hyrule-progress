@@ -17,7 +17,8 @@ from ...core.quests import start as quest_start
 from ...core.quests import start_counts
 from ...core.spots import point
 from . import cli, gamefiles
-from .build_mapdata import crc, placed_actors, static_doc
+from .gamefiles import crc
+from .mapsections import placed_actors, static_doc
 from .paths import ASSETS
 from .prerequisites import Prerequisites
 
