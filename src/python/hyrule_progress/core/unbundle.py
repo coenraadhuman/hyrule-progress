@@ -34,6 +34,16 @@ def unbundled_env(env, bundle):
     return env
 
 
+def restore_system_libraries(env):
+    """The packaged Linux app itself: PyInstaller points LD_LIBRARY_PATH at its bundle, and the programs the app
+    starts (the browser, the folder picker) need the system's own libraries back (kept as LD_LIBRARY_PATH_ORIG)."""
+    orig = env.pop('LD_LIBRARY_PATH_ORIG', None)
+    if orig is None:
+        env.pop('LD_LIBRARY_PATH', None)
+    else:
+        env['LD_LIBRARY_PATH'] = orig
+
+
 class NoBundleDllDirectory:
     """While starting a program on Windows: the packaged app's DLL directory (PyInstaller sets it to the bundle with
     SetDllDirectory, and child processes inherit it) is cleared, then set back."""

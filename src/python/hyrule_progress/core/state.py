@@ -1,5 +1,5 @@
 """The app's state: the game shown, its install and save folder, what setup built from its game files, and the
-setup job. Every game's part goes through its Game (core/game.py); the HTTP handler in server.py calls in here."""
+setup job. Every game's part goes through its Game (core/game.py); the routes in api/ call in here."""
 
 import threading
 from collections.abc import Callable

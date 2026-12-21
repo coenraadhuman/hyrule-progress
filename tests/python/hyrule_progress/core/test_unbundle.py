@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from hyrule_progress.core import unbundle
-from hyrule_progress.core.unbundle import NoBundleDllDirectory, unbundled_env
+from hyrule_progress.core.unbundle import NoBundleDllDirectory, restore_system_libraries, unbundled_env
 
 BUNDLE = '/tmp/_MEI123'
 
@@ -41,6 +41,19 @@ def test_the_bundle_leaves_the_library_path():
 
     assert kept == {'PATH': '', 'LD_LIBRARY_PATH': '/opt/lib'}
     assert only_bundle == {'PATH': ''}
+
+
+@pytest.mark.parametrize(
+    ('env', 'left'),
+    [
+        ({'LD_LIBRARY_PATH': BUNDLE, 'LD_LIBRARY_PATH_ORIG': '/lib', 'HOME': '/h'}, {'LD_LIBRARY_PATH': '/lib'}),
+        ({'LD_LIBRARY_PATH': BUNDLE, 'HOME': '/h'}, {}),
+    ],
+)
+def test_the_app_itself_gets_the_systems_libraries_back(env: dict[str, str], left: dict[str, str]):
+    restore_system_libraries(env)
+
+    assert env == {'HOME': '/h', **left}
 
 
 @pytest.fixture

@@ -7,11 +7,12 @@ one's are kept in the ui prefs (key 'mini', written here, never by the page) for
 
 import logging
 import webbrowser
+from importlib import import_module
 from typing import Any
 
 from . import prefs
 from .menuguard import guard
-from .paths import WINDOWS
+from .paths import DATA, FROZEN, WINDOWS
 from .threads import Threads
 from .windowplace import MIN_SIZE, MINI_MIN, NORMAL_SIZE, maximized, mini_rect, set_min_size, work_areas
 
@@ -19,6 +20,21 @@ log = logging.getLogger(__name__)
 
 QUIT_DELAY_S = 0.3  # quitting from the page waits this long, so the page gets its answer first
 VIEWS = ('mini', 'normal')
+TITLE = 'Hyrule Progress'
+BACKGROUND = '#14181d'  # the page's own, shown while it loads
+
+
+def _pywebview():
+    """pywebview, or None: the packaged Linux build leaves it out, and running from source it may not be there."""
+    if FROZEN and not WINDOWS:
+        return None
+    try:
+        return import_module('webview')
+    except ImportError as e:
+        log.info('No pywebview (%s): using the browser', e)
+    except Exception:  # an install that fails to load: logged, the browser instead
+        log.exception('pywebview could not load: using the browser')
+    return None
 
 
 def _centre(window):
@@ -39,6 +55,42 @@ class AppWindow:
         self.view = 'normal'
         self.normal = None  # (x, y, width, height, maximized) before going mini
         self.state = None
+
+    def open(self, url) -> bool:
+        """The page in the app's own window, until it is closed: False when there is none (no pywebview, or its GUI
+        can't open one: no WebView2 runtime on an old or stripped-down Windows, no GTK or Qt web view on Linux), and
+        the caller uses the browser."""
+        webview = _pywebview()
+        if webview is None:
+            return False
+        try:
+            self._show(webview, url)
+        except (
+            Exception
+        ):  # each GUI (WebView2 through pythonnet, GTK, Qt) fails its own way: logged, the browser instead
+            log.exception('No app window: using the browser')
+            self.window, self.mode = None, 'browser'
+            return False
+        return True
+
+    def _show(self, webview, url) -> None:
+        webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
+        window = webview.create_window(
+            TITLE,
+            url + '?app=1',
+            width=NORMAL_SIZE[0],
+            height=NORMAL_SIZE[1],
+            min_size=MIN_SIZE,
+            background_color=BACKGROUND,
+            text_select=True,
+        )
+        if window is None:  # (only when made after webview.start, from another thread)
+            raise RuntimeError('pywebview made no window')
+        self.window = window
+        window.events.closing += self.save_mini  # closed while mini: keep its place for next time
+        window.events.shown += self.start_menu_guard
+        self.mode = 'window'
+        webview.start(gui='edgechromium' if WINDOWS else None, private_mode=False, storage_path=str(DATA / 'webview'))
 
     def focus(self) -> None:
         """Bring the window to the front (a second launch of the app asks for this)."""

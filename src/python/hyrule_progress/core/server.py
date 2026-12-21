@@ -11,178 +11,138 @@ it draws the map and builds the collectibles and quest list from your own game f
 """
 
 import argparse
-import json
+import logging
 import os
-import sys
 import threading
 import time
-import traceback
-import urllib.request
-import webbrowser
 
 from . import dialogs, oldapps
 from .api import Services, make_app
 from .api.files import static_folders
-from .api.guard import CSRF_HEADER
+from .applog import start_log
 from .appwindow import AppWindow
 from .changes import FolderWatch
 from .config import move_old_data
 from .embedded import EmbeddedServer
 from .lan import Lan
 from .launcher import Launcher
-from .paths import (
-    APP_ID,
-    APP_NAME,
-    DATA,
-    FROZEN,
-    LOG,
-    OLD_APPS,
-    PORTABLE,
-    PORTABLE_NOTE,
-    VERSION,
-    WINDOWS,
-)
+from .paths import APP_NAME, DATA, FROZEN, LOG, OLD_APPS, PORTABLE, PORTABLE_NOTE, VERSION, WINDOWS
+from .running import Running
 from .state import State
+from .unbundle import restore_system_libraries
 from .updates import Updates
-from .windowplace import MIN_SIZE
 
-# ---------------------------------------------------------------- HTTP
+log = logging.getLogger(__name__)
 
-
-def already_running(host, port):
-    try:
-        with urllib.request.urlopen(f'http://{host}:{port}/api/ping', timeout=1.5) as r:
-            return json.loads(r.read()).get('app') == APP_ID
-    except OSError, ValueError:
-        return False
+DEFAULT_PORT = 8788
+PORTS_TRIED = 10  # from --port on
+LOCAL = '127.0.0.1'
+BROWSER_DELAY_S = 0.6  # the server answers before the browser asks
 
 
-def main(games):
+def options(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--save-dir', help='read saves from this folder instead of the configured install')
-    ap.add_argument('--port', type=int, default=int(os.environ.get('PORT', 8788)))
-    ap.add_argument('--host', default='127.0.0.1')
+    ap.add_argument('--port', type=int, default=int(os.environ.get('PORT', DEFAULT_PORT)))
+    ap.add_argument('--host', default=LOCAL)
     ap.add_argument('--browser', action='store_true', help='show the map in your browser instead of the app window')
     ap.add_argument('--no-browser', action='store_true', help="don't open a window or browser (server only)")
-    args = ap.parse_args()
-
-    if FROZEN and not WINDOWS:
-        # PyInstaller points LD_LIBRARY_PATH at its bundle; the programs this app starts (the browser, the
-        # folder picker) need the system's own libraries back.
-        orig = os.environ.pop('LD_LIBRARY_PATH_ORIG', None)
-        if orig is None:
-            os.environ.pop('LD_LIBRARY_PATH', None)
-        else:
-            os.environ['LD_LIBRARY_PATH'] = orig
-    # No console window (Windows exe, Linux binary started from the desktop): keep a log next to the data.
-    if FROZEN and not (sys.stdout and sys.stdout.isatty()):
-        DATA.mkdir(parents=True, exist_ok=True)
-        sys.stdout = sys.stderr = open(LOG, 'a', encoding='utf-8', buffering=1)  # noqa: SIM115 (open while the app runs)
-    print(f'--- {APP_NAME} {VERSION} starting {time.ctime()}')
-    copied = oldapps.adopt(DATA, OLD_APPS) if OLD_APPS else []
-    moved = move_old_data(DATA)
-
-    found = listen(games, args)
-    if found is None:
-        return
-    state, srv = found
-    url = f'http://{browse_host(args.host)}:{srv.port}/'
-    for note in (PORTABLE_NOTE, *copied, moved):
-        if note:
-            print(note)
-    print(f'Data folder: {DATA}' + (' (portable)' if PORTABLE else ''))
-    print(f'Game: {state.game.name}  install: {(state.install or {}).get("path")}  ready={state.ready()}')
-    if state.ready() and state.view.needs_game_build():
-        print('Map not built from the game files yet: updating in the background')
-        state.start_upgrade()
-    elif state.ready() and state.view.needs_icons():
-        threading.Thread(target=state.view.build_icons, daemon=True).start()
-    WINDOW.url, WINDOW.server = url, srv
-    LAN.port = srv.port
-    if state.cfg.get('lan') and args.host == '127.0.0.1':
-        LAN.start(state)
-    UPDATES.start(state)
-    print(f'Serving {url}', flush=True)
-    if args.no_browser:
-        srv.wait()
-    elif args.browser or not run_window(srv, url):
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
-        srv.wait()
-    print('Stopped.')
-
-
-PORTS_TRIED = 10  # from --port on
+    return ap.parse_args(argv)
 
 
 def browse_host(host):
-    return 'localhost' if host in ('127.0.0.1', '0.0.0.0') else host
+    return 'localhost' if host in (LOCAL, '0.0.0.0') else host
+
+
+def page_url(host, port):
+    return f'http://{browse_host(host)}:{port}/'
 
 
 def listen(games, args):
     """The app on the first free port from --port on: (state, server), or None when none is free or the app
     already runs on one of them (a second launch: that one is brought to the front)."""
     for port in range(args.port, args.port + PORTS_TRIED):
-        if already_running('127.0.0.1', port):
-            print(f'Already running on {port}')
+        if RUNNING.on(LOCAL, port):
+            log.info('Already running on %s', port)
             if not args.no_browser:
-                focus_running(port, f'http://{browse_host(args.host)}:{port}/')
+                RUNNING.focus(port, page_url(args.host, port))
             return None
-        state = State(games, DATA, args.save_dir)
-        srv = EmbeddedServer(make_app(state, SERVICES), args.host, port, static_folders(state))
-        try:
-            srv.start()
-        except OSError:
-            continue
-        saves = FolderWatch(state.changes)  # (the pages hear of a new save as the game writes it)
-        state.follow_saves = saves.follow
-        saves.follow(state.view.save_dir)
-        return state, srv
-    print('No free port found.')
+        found = _serve_on(games, args, port)
+        if found:
+            return found
+    log.warning('No free port found.')
     return None
 
 
-def run_window(srv, url):
-    """Show the page in the app's own window; closing it stops the app. Returns False, before serving
-    anything, when pywebview isn't available; the caller then uses the browser. If the window can't open
-    (no WebView2 runtime, e.g. an old or stripped-down Windows; no GTK or Qt web view on Linux), it falls
-    back to the browser itself. The packaged Linux build has no pywebview and always uses the browser."""
-    if FROZEN and not WINDOWS:
-        return False
+def _serve_on(games, args, port):
+    state = State(games, DATA, args.save_dir)
+    srv = EmbeddedServer(make_app(state, SERVICES), args.host, port, static_folders(state))
     try:
-        import webview
-    except ImportError as e:
-        print(f'No pywebview ({e}): using the browser')
-        return False
-    except Exception:
-        traceback.print_exc()
-        return False
-    try:
-        webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
-        window = webview.create_window(
-            'Hyrule Progress',
-            url + '?app=1',
-            width=1400,
-            height=900,
-            min_size=MIN_SIZE,
-            background_color='#14181d',
-            text_select=True,
-        )
-        if window is None:  # (only when made after webview.start, from another thread)
-            raise RuntimeError('pywebview made no window')
-        WINDOW.window = window
-        window.events.closing += WINDOW.save_mini  # closed while mini: keep its place for next time
-        window.events.shown += WINDOW.start_menu_guard
-        WINDOW.mode = 'window'
-        webview.start(gui='edgechromium' if WINDOWS else None, private_mode=False, storage_path=str(DATA / 'webview'))
-    except Exception:
-        traceback.print_exc()
-        print('No app window: using the browser')
-        WINDOW.window, WINDOW.mode = None, 'browser'
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        srv.start()
+    except OSError:  # the port is taken: the caller tries the next one
+        return None
+    saves = FolderWatch(state.changes)  # (the pages hear of a new save as the game writes it)
+    state.follow_saves = saves.follow
+    saves.follow(state.view.save_dir)
+    return state, srv
+
+
+def report(state, notes):
+    for note in filter(None, notes):
+        log.info(note)
+    log.info('Data folder: %s%s', DATA, ' (portable)' if PORTABLE else '')
+    log.info('Game: %s  install: %s  ready=%s', state.game.name, (state.install or {}).get('path'), state.ready())
+
+
+def catch_up(state):
+    """In the background: the map rebuilt when an older version built it, else the map icons drawn when missing."""
+    if not state.ready():
+        return
+    if state.view.needs_game_build():
+        log.info('Map not built from the game files yet: updating in the background')
+        state.start_upgrade()
+    elif state.view.needs_icons():
+        threading.Thread(target=state.view.build_icons, daemon=True).start()
+
+
+def start_services(state, srv, args):
+    """The window knows the app's address; the phone view (when it was on, and the app is only on this PC) and the
+    update check start."""
+    WINDOW.url, WINDOW.server = page_url(args.host, srv.port), srv
+    LAN.port = srv.port
+    if state.cfg.get('lan') and args.host == LOCAL:
+        LAN.start(state)
+    UPDATES.start(state)
+
+
+def show(srv, args):
+    """The page in the app window until it is closed; else in the browser (or nowhere: --no-browser) until stopped."""
+    log.info('Serving %s', WINDOW.url)
+    if args.no_browser:
         srv.wait()
-        return True
-    srv.stop()  # window closed
-    return True
+    elif not args.browser and WINDOW.open(WINDOW.url):
+        srv.stop()  # the window was closed
+    else:
+        WINDOW.threads.after(BROWSER_DELAY_S, WINDOW.open_browser)
+        srv.wait()
+
+
+def main(games, argv=None):
+    args = options(argv)
+    if FROZEN and not WINDOWS:
+        restore_system_libraries(os.environ)
+    start_log(FROZEN, LOG)
+    log.info('--- %s %s starting %s', APP_NAME, VERSION, time.ctime())
+    notes = [PORTABLE_NOTE, *(oldapps.adopt(DATA, OLD_APPS) if OLD_APPS else []), move_old_data(DATA)]
+    found = listen(games, args)
+    if found is None:
+        return
+    state, srv = found
+    report(state, notes)
+    catch_up(state)
+    start_services(state, srv, args)
+    show(srv, args)
+    log.info('Stopped.')
 
 
 def lan_listener(state, ip, port):
@@ -192,6 +152,7 @@ def lan_listener(state, ip, port):
     return srv
 
 
+RUNNING = Running()
 WINDOW = AppWindow()
 UPDATES = Updates()
 LAN = Lan(lan_listener)
@@ -205,20 +166,6 @@ SERVICES = Services(
     open_browser=WINDOW.open_browser,
     old_apps=OLD_APPS,
 )
-
-
-def focus_running(port, url):
-    try:
-        req = urllib.request.Request(
-            f'http://127.0.0.1:{port}/api/focus',
-            data=b'{}',
-            method='POST',
-            headers={CSRF_HEADER: '1', 'Content-Type': 'application/json'},
-        )
-        with urllib.request.urlopen(req, timeout=3) as r:
-            json.loads(r.read())
-    except OSError, ValueError:
-        webbrowser.open(url)
 
 
 def run(games):
