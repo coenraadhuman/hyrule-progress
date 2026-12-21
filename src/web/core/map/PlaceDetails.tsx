@@ -75,7 +75,7 @@ function Extra({ o, done }: { o: Place; done: boolean }) {
 export function PlaceDetails({ cat, o, done, found }: { cat: Cat; o: Place; done: boolean; found: boolean }) {
   return (
     <>
-      <Row>{label(cat)}{placeLayerNote(o)}</Row>
+      <Row>{label(cat)}{placeLayerNote(o)}{o.dlc && <> <span class="badge">{t('pop.dlc')}</span></>}</Row>
       <Extra o={o} done={done} />
       <Status cat={cat} done={done} found={found} />
       <Where at={o.position} />

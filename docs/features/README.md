@@ -24,6 +24,7 @@ What Hyrule Progress does, a page per feature. The [README](../../README.md) lis
 - [More layers](botw-layers.md): Captured Memories, Zora Stone Monuments, the dragons, and how chests and shrines are
   hidden
 - [Live position, target and teleport](live.md): the map follows Link while you play
+- [The DLC](dlc.md): found in your game files; its shrines and chests marked
 
 ## Tears of the Kingdom
 

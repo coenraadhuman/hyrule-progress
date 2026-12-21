@@ -1,12 +1,13 @@
 """Where the map build finds its files when they differ: the text in another language, the DLC's Static.smubin,
 files the game files don't have, and the command line. Made-up files."""
 
+import shutil
 import sys
 from pathlib import Path
 
 import botw_world as world
 import pytest
-from botw_map_files import FLAGS, SECTION_B2, STATIC, map_files, section
+from botw_map_files import FLAGS, SECTION_A1, SECTION_B2, STATIC, bootup, map_files, section, titlebg
 from botw_romfs import game_data, message_pack
 from game_files import byml, sarc
 
@@ -43,6 +44,49 @@ def test_the_dlc_copy_of_static_smubin_wins(tmp_path: Path):
     data = build(extracted, tmp_path)
 
     assert (len(data['shrines']), len(data['towers']), data['koroks']) == (0, 1, [])
+
+
+def test_the_shrines_and_chests_only_the_dlc_adds_are_marked(tmp_path: Path):
+    shrines = [m for m in STATIC['LocationMarker'] if m.get('MessageID') != 'Dungeon120']
+    chests = [o for o in SECTION_A1 if o['HashId'] != 36]
+    base = {
+        'romfs/Pack/Bootup.pack': bootup({**STATIC, 'LocationMarker': shrines}),
+        'romfs/Pack/TitleBG.pack': titlebg(chests),
+    }
+    dlc = {
+        'aoc1/Map/MainField/Static.smubin': byml(STATIC),
+        'aoc1/Map/MainField/A-1/A-1_Static.smubin': section(SECTION_A1),
+    }
+    extracted = map_files(tmp_path / 'extracted', base | dlc)
+
+    data = build(extracted, tmp_path)
+
+    assert [s['internal_name'] for s in data['shrines'] if s.get('dlc')] == ['Dungeon120']
+    assert [c.get('drop') for c in data['treasure_chests'] if c.get('dlc')] == ['Obj_AncientArrow_A_01']
+    assert data['meta']['dlc'] is True
+
+
+def test_a_master_mode_chest_is_not_marked_as_the_dlcs(tmp_path: Path):
+    hard = world.actor(
+        'TBox_Field_Wood', 36, world.near(world.CHEST_AT, 500), IsHardModeActor=True, DropActor='Item_Fruit_A'
+    )
+    chests = [o for o in SECTION_A1 if o['HashId'] != 36]
+    dlc = {'aoc1/Map/MainField/A-1/A-1_Static.smubin': section([*chests, hard])}
+    extracted = map_files(tmp_path / 'extracted', {'romfs/Pack/TitleBG.pack': titlebg(chests)} | dlc)
+
+    data = build(extracted, tmp_path)
+
+    assert [c for c in data['treasure_chests'] if c.get('dlc')] == []
+
+
+def test_without_the_dlc_nothing_is_marked(tmp_path: Path):
+    extracted = map_files(tmp_path / 'extracted')
+    shutil.rmtree(extracted / 'aoc1')
+
+    data = build(extracted, tmp_path)
+
+    assert [k for k, v in data.items() if isinstance(v, list) and any(o.get('dlc') for o in v)] == []
+    assert data['meta']['dlc'] is False
 
 
 def test_no_region_names_without_their_file(tmp_path: Path):

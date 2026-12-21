@@ -199,6 +199,8 @@
   "games.hint": "Each game keeps its own map, markers and settings. Switching shows the other game's map, or its setup if it isn't set up yet.",
   "games.notSetUp": "{name} (not set up yet)",
   "games.switchTo": "Switch to {name}",
+  "game.dlc": "DLC",
+  "game.dlcFound": "The DLC was found in your game files: its shrines and chests are on the map, each marked DLC.",
   "lang.title": "Language",
   "lang.hint": "The app, and the place, item and quest names and quest texts, are shown in this language. Names and quest texts come from your game files. <i>Same as the game</i> follows Savage Wind's text language setting.",
   "lang.auto": "Same as the game ({name})",
@@ -399,5 +401,6 @@
   "pop.dragon": "Flies every day; not part of your progress",
   "pop.dragonRises": "Rises at {place}",
   "pop.dragonDrops": "Drops: {items}",
+  "pop.dlc": "DLC",
   "hint.dragon": "Shoot a part with an arrow and it falls to the ground. The dashed line is the route it flies."
 }

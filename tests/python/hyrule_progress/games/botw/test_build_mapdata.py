@@ -17,7 +17,7 @@ def test_says_what_it_read_and_built(map_build: MapBuild):
     placed = len(SECTION_A1) + len(SECTION_B2) + len(SETTERS) + len(world.DRAGONS) + len(OUTFIT_ACTORS)
     assert lines[11] == f'map data: {placed} placed actors'
     assert lines[-1].startswith('map data: koroks 4, shrines 7, towers 1, ')
-    assert data['meta'] == {'lang': 'USen', 'built': data['meta']['built']}
+    assert data['meta'] == {'lang': 'USen', 'built': data['meta']['built'], 'dlc': True}
 
 
 def test_shrines_with_their_trial_and_what_seals_them(map_build: MapBuild):

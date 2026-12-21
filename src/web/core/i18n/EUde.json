@@ -199,6 +199,8 @@
   "games.hint": "Jedes Spiel hat eigene Karte, Markierungen und Einstellungen. Beim Wechseln erscheint die Karte des anderen Spiels oder seine Einrichtung, falls es noch nicht eingerichtet ist.",
   "games.notSetUp": "{name} (noch nicht eingerichtet)",
   "games.switchTo": "Zu {name} wechseln",
+  "game.dlc": "DLC",
+  "game.dlcFound": "Der DLC wurde in deinen Spieldateien gefunden: Seine Schreine und Truhen sind auf der Karte, jeweils als DLC markiert.",
   "lang.title": "Sprache",
   "lang.hint": "Die App sowie Orts-, Gegenstands- und Aufgabennamen und Aufgabentexte erscheinen in dieser Sprache. Namen und Aufgabentexte stammen aus deinen Spieldateien. <i>Wie im Spiel</i> folgt der Textsprache von Savage Wind.",
   "lang.auto": "Wie im Spiel ({name})",
@@ -399,5 +401,6 @@
   "pop.dragon": "Fliegt jeden Tag; zählt nicht zum Fortschritt",
   "pop.dragonRises": "Steigt auf bei {place}",
   "pop.dragonDrops": "Lässt fallen: {items}",
+  "pop.dlc": "DLC",
   "hint.dragon": "Triff einen Teil mit einem Pfeil, dann fällt er zu Boden. Die gestrichelte Linie ist seine Flugroute."
 }

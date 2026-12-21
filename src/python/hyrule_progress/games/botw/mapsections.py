@@ -3,7 +3,9 @@ the actors and rails placed in the 80 map sections (Map/MainField/<A-J>-<1-8>_St
 those actors' signals lead to which (LinksToObj, through the logic tags)."""
 
 import re
+from dataclasses import dataclass
 
+from ...core.bymlfields import field_of_each
 from ...core.rails import STEPS, along
 from ...core.spots import pos
 from . import gamefiles
@@ -20,40 +22,98 @@ def static_doc(rf):
     return gamefiles.byml(rf.pack('Pack/Bootup.pack', dlc=False)['Map/MainField/Static.smubin'])
 
 
+@dataclass(frozen=True)
+class DlcAdds:
+    """What only the DLC puts on the map: placed actors by HashId, location markers (its shrines) by save flag."""
+
+    actors: frozenset = frozenset()
+    markers: frozenset = frozenset()
+
+
+def dlc_adds(rf, static, objs):
+    """What `static` and `objs`, read with the DLC on top, have that the base game's own copies don't, Master Mode's
+    actors left out (the DLC brings them too, for Master Mode only). Nothing without the DLC."""
+    if not rf.aoc:
+        return DlcAdds()
+    hard = _hashes(o for o in objs if (o.get('!Parameters') or {}).get('IsHardModeActor'))
+    markers = _save_flags(static) - _save_flags(static_doc(rf.without_dlc()))
+    return DlcAdds(frozenset(_new_actors(rf) - hard), frozenset(markers))
+
+
+def _new_actors(rf):
+    """The actors of the sections the DLC brings its own copy of that the base game's copy hasn't (of the base copies
+    only the HashIds are read: reading all of them would add half a minute to the build)."""
+    base_files = _SectionFiles(rf.without_dlc())
+    dlc_sections = rf.memo('placed actors', lambda: _read_sections(rf, print))[2]
+    return set().union(*(have - _section_hashes(base_files(rel)) for rel, have in dlc_sections.items()))
+
+
+def _section_hashes(data):
+    return set(field_of_each(data, 'Objs', 'HashId')) if data else set()
+
+
+def _hashes(objs):
+    return {o.get('HashId') for o in objs}
+
+
+def _save_flags(static):
+    return {m.get('SaveFlag') for m in static.get('LocationMarker', [])}
+
+
 def placed_actors(rf, log=print, rails=None):
     """Every actor placed in the 80 MainField sections, read once per build. The DLC's copies of a section win over
     the base game's. Pass a dict as `rails` to also get the sections' rails by HashId (the paths moving things
     follow)."""
-    objs, found = rf.memo('placed actors', lambda: _read_sections(rf, log))
+    objs, found, _ids = rf.memo('placed actors', lambda: _read_sections(rf, log))
     if rails is not None:
         rails.update(found)
     return objs
 
 
 def _read_sections(rf, log):
-    titlebg = rf.pack('Pack/TitleBG.pack', dlc=False)
-    aoc = rf.pack('Pack/AocMainField.pack') if rf.exists('Pack/AocMainField.pack') else {}
-    objs, rails = [], {}
+    """The placed actors, the rails by HashId, and the HashIds of the actors of each section the DLC brings."""
+    files = _SectionFiles(rf)
+    objs, rails, ids = [], {}, {}
+    for rel in _section_files(log):
+        doc = gamefiles.byml(data) if (data := files(rel)) else {}
+        objs.extend(doc.get('Objs', []))
+        if files.from_dlc(rel):
+            ids[rel] = _hashes(doc.get('Objs', []))
+        for rail in doc.get('Rails') or ():
+            rails.setdefault(rail.get('HashId'), rail)
+    return objs, rails, ids
+
+
+def _section_files(log):
     for sec in SECTIONS:
         for kind in SECTION_KINDS:
-            data = _section(rf, f'Map/MainField/{sec}/{sec}_{kind}.smubin', titlebg, aoc)
-            doc = gamefiles.byml(data) if data else {}
-            objs.extend(doc.get('Objs', []))
-            for rail in doc.get('Rails') or ():
-                rails.setdefault(rail.get('HashId'), rail)
+            yield f'Map/MainField/{sec}/{sec}_{kind}.smubin'
         if sec.endswith('8'):
             log(f'map data: section {sec[0]} read')
-    return objs, rails
 
 
-def _section(rf, rel, titlebg, aoc):
+class _SectionFiles:
     """A section file: the DLC's own copy, else the one in the DLC's or the base game's pack, else the loose one."""
-    if rf.aoc and rf.path(rel) and rf.path(rel) != rf.base / rel:
-        return rf.read(rel)
-    for pack in (aoc, titlebg):
-        if rel in pack:
-            return pack[rel]
-    return rf.read(rel, dlc=False) if rf.exists(rel) else None
+
+    def __init__(self, rf):
+        self.rf = rf
+        self.titlebg = rf.pack('Pack/TitleBG.pack', dlc=False)
+        self.aoc = rf.pack('Pack/AocMainField.pack') if rf.exists('Pack/AocMainField.pack') else {}
+
+    def from_dlc(self, rel):
+        return self._own_dlc_copy(rel) or rel in self.aoc
+
+    def _own_dlc_copy(self, rel):
+        path = self.rf.path(rel)
+        return bool(self.rf.aoc and path and path != self.rf.base / rel)
+
+    def __call__(self, rel):
+        if self._own_dlc_copy(rel):
+            return self.rf.read(rel)
+        for pack in (self.aoc, self.titlebg):
+            if rel in pack:
+                return pack[rel]
+        return self.rf.read(rel, dlc=False) if self.rf.exists(rel) else None
 
 
 def base(name):

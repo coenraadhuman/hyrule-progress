@@ -199,6 +199,8 @@
   "games.hint": "Chaque jeu a sa propre carte, ses repères et ses paramètres. Changer de jeu affiche la carte de l'autre jeu, ou sa configuration s'il n'est pas encore configuré.",
   "games.notSetUp": "{name} (pas encore configuré)",
   "games.switchTo": "Passer à {name}",
+  "game.dlc": "DLC",
+  "game.dlcFound": "Le DLC a été trouvé dans vos fichiers de jeu : ses sanctuaires et ses coffres sont sur la carte, chacun marqué DLC.",
   "lang.title": "Langue",
   "lang.hint": "L'application, ainsi que les noms de lieux, d'objets et de quêtes et les textes des quêtes, s'affichent dans cette langue. Les noms et les textes des quêtes viennent de vos fichiers de jeu. <i>Comme le jeu</i> suit la langue des textes de Savage Wind.",
   "lang.auto": "Comme le jeu ({name})",
@@ -399,5 +401,6 @@
   "pop.dragon": "Vole chaque jour ; ne compte pas dans votre progression",
   "pop.dragonRises": "S'élève à {place}",
   "pop.dragonDrops": "Fait tomber : {items}",
+  "pop.dlc": "DLC",
   "hint.dragon": "Touchez une partie du corps avec une flèche et elle tombe au sol. La ligne pointillée est la route qu'il suit."
 }

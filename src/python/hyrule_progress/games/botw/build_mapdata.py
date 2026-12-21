@@ -22,7 +22,7 @@ from ...core.spots import dist, pos
 from . import cli, droptables, gamefiles
 from .gamefiles import crc
 from .koroks import KorokPuzzles, koroks
-from .mapsections import Links, placed_actors, rail_points, static_doc
+from .mapsections import Links, dlc_adds, placed_actors, rail_points, static_doc
 from .paths import ASSETS
 
 OUT = ASSETS / 'map_data.json'
@@ -293,6 +293,7 @@ def build(rf, out=OUT, lang='USen', log=print):
     rails = {}
     objs = placed_actors(rf, log, rails=rails)
     log(f'map data: {len(objs)} placed actors')
+    dlc = dlc_adds(rf, static, objs)
     monuments = text.file(
         'EventFlowMsg/FldObj_RockZoraRelief_A_M_01_ma'
     )  # every monument's text: Talk_ZoraRelief_Mess_NN
@@ -359,6 +360,8 @@ def build(rf, out=OUT, lang='USen', log=print):
                 'completion_hash': flag(f'Clear_{mid}'),
                 'found_hash': flag(sf),
             }
+            if sf in dlc.markers:
+                o['dlc'] = True
             sub = dungeons.get(f'{mid}_sub')
             if sub:
                 o['subtitle'] = sub
@@ -469,6 +472,8 @@ def build(rf, out=OUT, lang='USen', log=print):
             drop = (o.get('!Parameters') or {}).get('DropActor') or ''
             key = 'armor_chests' if drop.startswith('Armor_') else 'treasure_chests'
             entry = {'completion_hash': f, 'position': pos(t), 'actor': u}
+            if hid in dlc.actors:
+                entry['dlc'] = True
             hint = chest_hint(o, links)
             if hint:
                 entry['hint'] = hint
@@ -497,7 +502,8 @@ def build(rf, out=OUT, lang='USen', log=print):
     data['dragons'] = dragons(rf, objs, rails, actor_name, lambda t: nearest(t, named))
     data['memories'] = memories(rf, objs, text, flags, Path(out).parent / 'memories')
     data['region_names'] = region_names(rf, places)  # text on the map, not markers: nothing to track
-    data['meta'] = {'lang': lang, 'built': int(time.time())}  # (built: a new URL for the memory photos after a rebuild)
+    # (built: a new URL for the memory photos after a rebuild; dlc: whether the DLC was found)
+    data['meta'] = {'lang': lang, 'built': int(time.time()), 'dlc': bool(rf.aoc)}
     jsonfile.write(out, data)
     summary = ', '.join(f'{k} {len(v)}' for k, v in data.items() if k != 'meta')
     log(f'map data: {summary}')

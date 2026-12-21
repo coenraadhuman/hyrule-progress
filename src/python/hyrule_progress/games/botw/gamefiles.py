@@ -27,6 +27,13 @@ class Romfs(Reads):
         self.aoc = [p for p in (self.root / 'aoc1', self.root / 'aoc2') if p.is_dir()]
         self._packs = {}
 
+    def without_dlc(self):
+        """The same game files as the base game has them, to tell what the DLC adds (the base packs read once)."""
+        plain = Romfs(self.root)
+        plain.aoc = []
+        plain._packs = self._packs
+        return plain
+
     def path(self, rel, dlc=True):
         if dlc:
             for a in self.aoc:
@@ -51,7 +58,7 @@ class Romfs(Reads):
 
     def pack(self, rel, dlc=True):
         """{name: bytes} of a .pack (cached)."""
-        key = (rel, dlc)
+        key = (rel, dlc and bool(self.aoc))
         if key not in self._packs:
             self._packs[key] = sarc(self.read(rel, dlc))
         return self._packs[key]

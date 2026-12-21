@@ -42,6 +42,7 @@ export interface Place {
   route?: [number, number][][];
   layer?: string; // shown on this layer, whatever its height
   path?: KorokPath;
+  dlc?: boolean; // only the DLC puts it there
 }
 
 export interface Region {
@@ -52,7 +53,7 @@ export interface Region {
 }
 
 // map_data.json: a list of places per category (Cat.data), the region names and when it was built
-export type MapData = Record<string, unknown> & { region_names?: Region[]; meta?: { built?: number } };
+export type MapData = Record<string, unknown> & { region_names?: Region[]; meta?: { built?: number; dlc?: boolean } };
 
 // [status, step reached, ..., the step after it (BotW's saves say which)]
 export type QuestState = [string, string, unknown?, string?];

@@ -199,6 +199,8 @@
   "games.hint": "Elk spel heeft een eigen kaart, markeringen en instellingen. Wisselen toont de kaart van het andere spel, of het instellen als dat nog niet is gebeurd.",
   "games.notSetUp": "{name} (nog niet ingesteld)",
   "games.switchTo": "Wisselen naar {name}",
+  "game.dlc": "DLC",
+  "game.dlcFound": "De DLC is gevonden in je gamebestanden: de heiligdommen en kisten ervan staan op de kaart, elk gemarkeerd als DLC.",
   "lang.title": "Taal",
   "lang.hint": "De app, en de namen van plaatsen, voorwerpen en missies en de missieteksten, worden in deze taal getoond. Namen en missieteksten komen uit je spelbestanden. <i>Zoals het spel</i> volgt de teksttaal van Savage Wind.",
   "lang.auto": "Zoals het spel ({name})",
@@ -399,5 +401,6 @@
   "pop.dragon": "Vliegt elke dag; telt niet mee voor je voortgang",
   "pop.dragonRises": "Stijgt op bij {place}",
   "pop.dragonDrops": "Laat vallen: {items}",
+  "pop.dlc": "DLC",
   "hint.dragon": "Raak een lichaamsdeel met een pijl en het valt op de grond. De stippellijn is de route die hij vliegt."
 }

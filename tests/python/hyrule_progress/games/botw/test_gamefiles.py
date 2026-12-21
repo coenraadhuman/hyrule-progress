@@ -31,6 +31,25 @@ def test_the_dlc_copy_of_a_file_wins_unless_asked_for_the_base(rf: Romfs):
         rf.read('Map/Missing.smubin')
 
 
+def test_the_game_files_as_they_are_without_the_dlc(rf: Romfs):
+    plain = rf.without_dlc()
+
+    assert plain.read('Map/Static.smubin') == b'base'
+    assert (bool(rf.aoc), plain.aoc) == (True, [])
+
+
+def test_without_the_dlc_the_base_packs_are_read_once_and_never_the_dlcs(tmp_path: Path):
+    files = {'romfs/Pack/Title.pack': sarc({'a.txt': b'base'}), 'aoc1/Pack/Title.pack': sarc({'a.txt': b'dlc'})}
+    rf = Romfs(extracted(tmp_path / 'extracted', files))
+    assert (rf.pack('Pack/Title.pack'), rf.pack('Pack/Title.pack', dlc=False)) == (
+        {'a.txt': b'dlc'},
+        {'a.txt': b'base'},
+    )
+    (rf.base / 'Pack/Title.pack').unlink()
+
+    assert rf.without_dlc().pack('Pack/Title.pack') == {'a.txt': b'base'}
+
+
 def test_lists_the_base_files_and_reads_a_pack_once(rf: Romfs):
     assert rf.glob('Map/*.smubin') == ['Map/Only.smubin', 'Map/Static.smubin']
     assert rf.pack('Pack/Title.pack') == {'a.txt': b'A'}

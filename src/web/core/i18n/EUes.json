@@ -199,6 +199,8 @@
   "games.hint": "Cada juego tiene su propio mapa, marcadores y ajustes. Al cambiar se muestra el mapa del otro juego, o su configuración si aún no está configurado.",
   "games.notSetUp": "{name} (aún sin configurar)",
   "games.switchTo": "Cambiar a {name}",
+  "game.dlc": "DLC",
+  "game.dlcFound": "Se ha encontrado el DLC en los archivos de tu juego: sus santuarios y cofres están en el mapa, cada uno marcado como DLC.",
   "lang.title": "Idioma",
   "lang.hint": "La aplicación, los nombres de lugares, objetos y misiones y los textos de misiones se muestran en este idioma. Los nombres y textos de misiones salen de tus archivos del juego. <i>Igual que el juego</i> sigue el idioma de texto configurado en Savage Wind.",
   "lang.auto": "Igual que el juego ({name})",
@@ -399,5 +401,6 @@
   "pop.dragon": "Vuela todos los días; no cuenta para tu progreso",
   "pop.dragonRises": "Aparece en {place}",
   "pop.dragonDrops": "Suelta: {items}",
+  "pop.dlc": "DLC",
   "hint.dragon": "Dispara a una parte con una flecha y caerá al suelo. La línea discontinua es la ruta que sigue al volar."
 }

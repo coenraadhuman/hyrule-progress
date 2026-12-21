@@ -129,7 +129,7 @@ ARRAY, DICT = 0xC0, 0xC1
 _WIDE = {0xD4: 'q', 0xD5: 'Q', 0xD6: 'd'}  # 64-bit values: stored at the offset the node holds
 
 
-class _Byml:
+class Byml:
     """A BYML document being read: its byte order and its key and string tables."""
 
     def __init__(self, data):
@@ -140,13 +140,13 @@ class _Byml:
         _ver, key_off, str_off, self.root = struct.unpack_from(self.e + 'HIII', data, 2)
         self.keys, self.strings = self._table(key_off), self._table(str_off)
 
-    def _count(self, off):
+    def count(self, off):
         return int.from_bytes(self.data[off + 1 : off + 4], self.order)
 
     def _table(self, off):
         if not off:
             return []
-        offs = struct.unpack_from(f'{self.e}{self._count(off)}I', self.data, off + 4)
+        offs = struct.unpack_from(f'{self.e}{self.count(off)}I', self.data, off + 4)
         return [self.data[off + o : self.data.index(b'\0', off + o)].decode('utf-8') for o in offs]
 
     def reinterpret(self, raw, fmt):
@@ -170,14 +170,14 @@ class _Byml:
         raise ValueError(f'unsupported BYML node 0x{kind:02x}')
 
     def _array(self, off):
-        cnt = self._count(off)
+        cnt = self.count(off)
         kinds = self.data[off + 4 : off + 4 + cnt]
         values = off + 4 + ((cnt + 3) & ~3)
         return [self.value(kinds[i], self.u32.unpack_from(self.data, values + i * 4)[0]) for i in range(cnt)]
 
     def _dict(self, off):
         out = {}
-        for i in range(self._count(off)):
+        for i in range(self.count(off)):
             p = off + 4 + i * 8
             key = self.keys[int.from_bytes(self.data[p : p + 3], self.order)]
             out[key] = self.value(self.data[p + 3], self.u32.unpack_from(self.data, p + 4)[0])
@@ -196,5 +196,5 @@ _INLINE = {
 
 def byml(data):
     """Parse a BYML (v2-v4) document into Python objects."""
-    doc = _Byml(yaz0(data))
+    doc = Byml(yaz0(data))
     return doc.node(doc.root) if doc.root else None

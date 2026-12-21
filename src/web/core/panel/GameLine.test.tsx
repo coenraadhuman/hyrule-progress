@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { asked, fakeApi } from '../../test/fake-api.ts';
 import { games } from '../games.ts';
 import { page } from '../page.ts';
+import { data } from '../state.ts';
 import { GameLine } from './GameLine.tsx';
 
 let reloads: ReturnType<typeof spyOn>;
@@ -14,7 +15,24 @@ beforeEach(() => {
   ];
 });
 
-afterEach(() => reloads.mockRestore());
+afterEach(() => {
+  reloads.mockRestore();
+  data.value = null;
+});
+
+test('the game line says the DLC was found in the game files', () => {
+  data.value = { meta: { dlc: true } };
+  render(<GameLine remote={false} />);
+
+  expect(document.querySelector('#dlc-found')?.textContent).toBe('game.dlc');
+  expect(document.querySelector('#dlc-found')?.getAttribute('title')).toBe('game.dlcFound');
+});
+
+test('without the DLC, or for a game without one, the game line says nothing of it', () => {
+  data.value = { meta: { dlc: false } };
+  render(<GameLine remote={false} />);
+  expect(document.querySelector('#dlc-found')).toBeNull();
+});
 
 test('under the title: the game shown, and a button naming the other', () => {
   render(<GameLine remote={false} />);

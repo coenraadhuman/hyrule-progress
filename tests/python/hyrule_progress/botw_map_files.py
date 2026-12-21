@@ -118,28 +118,34 @@ def section(objs: list[dict], rails: list[dict] | None = None) -> bytes:
     return byml({'Objs': objs, 'Rails': rails or []})
 
 
+def titlebg(a1: list[dict] = SECTION_A1) -> bytes:
+    """The base game's pack of map sections (and quests), with these actors in section A-1."""
+    return sarc(
+        {
+            'Map/MainField/A-1/A-1_Static.smubin': section(a1),
+            'Map/MainField/A-1/A-1_Dynamic.smubin': section([world.actor('Enemy_Lynel_Overridden', 16, [0, 0, 0])]),
+            'Map/MainField/D-4/D-4_Static.smubin': section(SETTERS),
+            'Map/MainField/E-5/E-5_Static.smubin': section(OUTFIT_ACTORS),
+            'Quest/QuestProduct.sbquestpack': byml(QUESTS),
+        }
+    )
+
+
 def sections() -> dict[str, bytes]:
     """The map sections, each from another of the places the game keeps them."""
-    titlebg = {
-        'Map/MainField/A-1/A-1_Static.smubin': section(SECTION_A1),
-        'Map/MainField/A-1/A-1_Dynamic.smubin': section([world.actor('Enemy_Lynel_Overridden', 16, [0, 0, 0])]),
-        'Map/MainField/D-4/D-4_Static.smubin': section(SETTERS),
-        'Map/MainField/E-5/E-5_Static.smubin': section(OUTFIT_ACTORS),
-        'Quest/QuestProduct.sbquestpack': byml(QUESTS),
-    }
     return {
-        'romfs/Pack/TitleBG.pack': sarc(titlebg),
+        'romfs/Pack/TitleBG.pack': titlebg(),
         'aoc1/Map/MainField/A-1/A-1_Dynamic.smubin': section([]),
         'aoc1/Pack/AocMainField.pack': sarc({'Map/MainField/B-2/B-2_Static.smubin': section(SECTION_B2)}),
         'romfs/Map/MainField/C-3/C-3_Dynamic.smubin': section(world.DRAGONS, world.RAILS),
     }
 
 
-def bootup() -> bytes:
+def bootup(static: dict = STATIC) -> bytes:
     return sarc(
         {
             'GameData/gamedata.ssarc': game_data(FLAGS, ['Number_Flag']),
-            'Map/MainField/Static.smubin': byml(STATIC),
+            'Map/MainField/Static.smubin': byml(static),
             'Map/MainField/Location.smubin': byml(REGION_NAMES),
         }
     )
