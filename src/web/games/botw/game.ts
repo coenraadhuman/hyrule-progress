@@ -27,7 +27,7 @@ const game: Game = {
     { key: 'tech_lab', data: 'tech_labs', icon: 'tech_lab', group: 'places', on: true, find: true },
     // Malanya brings back a horse that died: a place to go, nothing to complete
     { key: 'horse_god', data: 'horse_gods', icon: 'horse_god', group: 'places', on: true, track: false, note: 'pop.horse_god', find: true },
-    // Farosh, Dinraal and Naydra where they rise, with the routes they fly (build_mapdata.dragons)
+    // Farosh, Dinraal and Naydra where they rise, with the routes they fly (dragons.py)
     { key: 'dragon', data: 'dragons', icon: 'dragon', group: 'places', on: true, track: false, note: 'pop.dragon' },
     // the 13th memory (`last`) is the one the twelve lead to: shown once they're all recalled, like in the game
     { key: 'memory', data: 'memories', icon: 'memory', group: 'memories', on: true, finale: true },

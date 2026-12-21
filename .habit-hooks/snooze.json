@@ -1,1 +1,1 @@
-["python/hyrule_progress/games/botw/build_mapdata.py", "src/python/hyrule_progress/core/server.py", "src/python/hyrule_progress/games/botw/build_mapdata.py", "src/python/hyrule_progress/games/botw/gamefiles.py", "src/python/hyrule_progress/games/botw/gamelang.py", "web/games/botw/game.ts", "web/games/totk/game.ts"]
+["src/python/hyrule_progress/core/server.py", "src/python/hyrule_progress/games/botw/gamefiles.py", "src/python/hyrule_progress/games/botw/gamelang.py", "web/games/botw/game.ts", "web/games/totk/game.ts"]
