@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.12.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.12.1...1.12.2) (2026-12-21)
+
+### Bug Fixes
+
+* Play starts Savage Wind's AppImage on Linux ([00cfb5f](https://github.com/coenraadhuman/hyrule-progress/commit/00cfb5f33cfb8e4bd18c3fe91c847bf482e009261748f3a59f5a112eca741198))
+
+### Code Refactoring
+
+* the check for a newer release in a module of its own ([d942d30](https://github.com/coenraadhuman/hyrule-progress/commit/d942d3082b90e22a1ebb320c5674ee033e03caf7994cb1487ee263f9ddfdb1f1))
+* the folder and file windows in a module of their own ([8a3d273](https://github.com/coenraadhuman/hyrule-progress/commit/8a3d273f076c56735fad0be7fcb3e979c8841eec294b9e03d5aa81debee534c7))
+* the live position and teleport belong to Breath of the Wild ([321cc2a](https://github.com/coenraadhuman/hyrule-progress/commit/321cc2aaa21255f88fc7ef50f0d050222897475663e4b2f8478e2f44e0704a4f))
+* the phone view's listener in a module of its own ([e93967c](https://github.com/coenraadhuman/hyrule-progress/commit/e93967c63c499c70c67c685c11b2d2829a384c0a772be495b7f2f4ce11e77734))
+
 ## [1.12.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.12.0...1.12.1) (2026-12-21)
 
 ### Bug Fixes
