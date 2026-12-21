@@ -14,7 +14,8 @@ opening the exe again while it runs brings the window to the front.
 Progress Map and TotK Progress Map: on first start it copies each game's settings from their folders
 (`BotWProgressMap`, `TotKProgressMap`), and from BotW Progress Map your markers and its built data too (its map tiles
 still fit, so setup only brings the map data up to date). Their folders stay as they were, so going back to either app
-loses nothing; `app.log` says what was copied.
+loses nothing; `app.log` says what was copied. Later, **⚙** moves markers between them
+([BotW and TotK Progress Map](old-apps.md)).
 
 **Portable mode:** to keep everything next to the exe instead (on a USB stick, say), create an empty file named
 `portable.txt` next to `HyruleProgress.exe` (Linux: next to the binary or the AppImage; not on macOS). Settings, the built map data, the log and

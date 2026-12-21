@@ -86,3 +86,13 @@ def save(path, markers):
     part.write_text(json.dumps(kept, ensure_ascii=False, indent=1), encoding='utf-8')
     os.replace(part, path)
     return kept
+
+
+def merge(path, markers):
+    """Add to the markers kept in `path` those of `markers` it doesn't have (by id: a marker it has stays as it is).
+    Says how many were added; ValueError when the list would get too long."""
+    kept = load(path)
+    have = {m['id'] for m in kept}
+    added = [m for m in markers if m['id'] not in have]
+    save(path, kept + added)
+    return len(added)

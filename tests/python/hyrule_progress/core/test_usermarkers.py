@@ -121,3 +121,33 @@ def test_an_unreadable_file_means_no_markers(tmp_path, content):
     path = tmp_path / 'markers.json'
     path.write_text(content, encoding='utf-8')
     assert usermarkers.load(path) == []
+
+
+def test_merging_adds_the_markers_the_file_does_not_have(tmp_path):
+    path = tmp_path / 'markers.json'
+    usermarkers.save(path, [marker(), marker(id='m2', title='Mine')])
+
+    added = usermarkers.merge(path, [marker(id='m2', title='Theirs'), marker(id='m3')])
+
+    assert added == 1
+    assert [(m['id'], m['title']) for m in usermarkers.load(path)] == [
+        ('m1', 'Mushroom spot'),
+        ('m2', 'Mine'),  # (the same marker: the one kept here stays)
+        ('m3', 'Mushroom spot'),
+    ]
+
+
+def test_merging_into_no_file_writes_one(tmp_path):
+    path = tmp_path / 'new' / 'markers.json'
+
+    assert usermarkers.merge(path, [marker()]) == 1
+    assert usermarkers.load(path) == [marker()]
+
+
+def test_merging_past_the_limit_is_refused_and_keeps_the_file(tmp_path):
+    path = tmp_path / 'markers.json'
+    usermarkers.save(path, [marker(id=f'm{i}') for i in range(usermarkers.MAX_MARKERS)])
+
+    with pytest.raises(ValueError):
+        usermarkers.merge(path, [marker(id='one-more')])
+    assert len(usermarkers.load(path)) == usermarkers.MAX_MARKERS

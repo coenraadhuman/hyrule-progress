@@ -16,6 +16,7 @@ from pathlib import Path
 from playwright.sync_api import Browser, Page, sync_playwright
 
 from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, open_page, save, screen_xy, set_language
+from .settings import old_apps
 
 SHOT_LANGUAGE = 'TWzh'  # the language shot: Traditional Chinese, the one players asked for
 SEARCH_FOR = 'Tower'  # the app's own word for a kind of place, typed into the search box
@@ -116,6 +117,7 @@ def botw(page: Page, out: Path) -> None:
     save(page, out, 'target')
     page.locator('#target-clear').click()
     tabs(page, out, '')
+    old_apps(page, out)
 
 
 def tabs(page: Page, out: Path, prefix: str) -> None:

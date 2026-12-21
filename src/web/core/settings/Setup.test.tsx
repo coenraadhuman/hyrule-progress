@@ -7,6 +7,7 @@ import { gameInfo, gameMsg, liveOn } from '../live.ts';
 import { page } from '../page.ts';
 import { bye } from '../state.ts';
 import { update } from '../update.ts';
+import { oldApp } from './oldapp.ts';
 import { firstRun, info, job, selected, setupError, setupOpen } from './setup.ts';
 import { Bye, Setup } from './Setup.tsx';
 
@@ -27,8 +28,12 @@ beforeEach(() => {
   selected.value = FOUND[0];
   job.value = null;
   setupError.value = '';
+});
+beforeEach(() => {
   lan.value = { enabled: false };
   update.value = null;
+  oldApp.value = { available: false };
+  fakeApi({ '/api/oldapp': [200, { available: false }] });
 });
 afterEach(() => {
   reloads.mockRestore();
@@ -76,6 +81,24 @@ test('the dialog at the first setup has no Close, no live position and no phone 
   expect(document.querySelector('#live-step')).toBeNull();
   expect(document.querySelector('#lan-step')).toBeNull();
   expect(document.querySelector('#rebuild-row')).toBeNull();
+  expect(document.querySelector('#oldapp-step')).toBeNull();
+});
+
+test('the first setup offers the settings of the old app', async () => {
+  firstRun.value = true;
+  fakeApi({ '/api/oldapp': [200, { available: true, name: 'Old App', folder: '/old', found: true, markers: null, settings: true }] });
+  render(<Setup />);
+
+  await waitFor(() => expect(document.querySelector('#oldapp-step')).toBeTruthy());
+  const step = document.querySelector('#oldapp-step') as Element;
+  expect(step.compareDocumentPosition(document.querySelector('#lang-step') as Element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test('Settings shows the old app of the game shown', async () => {
+  fakeApi({ '/api/oldapp': [200, { available: true, name: 'Old App', folder: '/old', found: true, markers: 0, settings: false }] });
+  render(<Setup />);
+
+  await waitFor(() => expect(document.querySelector('#oldapp-step')).toBeTruthy());
 });
 
 test('the steps show the other game, and reload with it', async () => {
@@ -85,7 +108,7 @@ test('the steps show the other game, and reload with it', async () => {
   fireEvent.change(document.querySelector('#game-sel') as HTMLSelectElement, { target: { value: 'b' } });
 
   await waitFor(() => expect(reloads).toHaveBeenCalled());
-  expect(asked[0].body).toEqual({ id: 'b' });
+  expect(asked.find((a) => a.url === '/api/games/show')?.body).toEqual({ id: 'b' });
 });
 
 test('the steps change the language, and say why one could not be', async () => {

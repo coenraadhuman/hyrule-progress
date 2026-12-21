@@ -8,6 +8,7 @@ import { Html } from '../ui/Html.tsx';
 import { DataStep } from './DataStep.tsx';
 import { FolderStep } from './FolderStep.tsx';
 import { LanStep, LiveStep } from './LiveLan.tsx';
+import { OldAppStep } from './OldApp.tsx';
 import { apply, firstRun, info, job, selected, setupError, setupOpen } from './setup.ts';
 import { GameStep, LangStep, UpdateStep } from './Steps.tsx';
 
@@ -41,11 +42,12 @@ function Foot() {
   return <div class="setup-foot muted" id="setup-foot">{t('setup.version', { v: st.version }) + (st.install ? t('setup.folder', { path: st.install.path }) : '')}</div>;
 }
 
-function MapSteps() {
+function MapSteps({ first }: { first: boolean }) {
   return (
     <>
       <GameStep />
       <FolderStep />
+      {first && <OldAppStep first />}
       <DataStep />
     </>
   );
@@ -58,6 +60,7 @@ function OtherSteps({ first }: { first: boolean }) {
       <UpdateStep />
       {!first && GAME.live && <LiveStep />}
       {!first && <LanStep />}
+      {!first && <OldAppStep />}
     </>
   );
 }
@@ -67,7 +70,7 @@ function SetupCard({ first }: { first: boolean }) {
     <div class="setup-card" role="dialog" aria-labelledby="setup-title">
       <h2 id="setup-title">{t(first ? 'setup.title' : 'settings')}</h2>
       <Html tag="p" class="lead" k="setup.lead" />
-      <MapSteps />
+      <MapSteps first={first} />
       <OtherSteps first={first} />
       <Actions />
       <Foot />

@@ -1077,6 +1077,7 @@ SERVICES = Services(
     pick_folder=pick_folder,
     quit=Ui.quit_soon,
     open_browser=Ui.open_browser,
+    old_apps=OLD_APPS,
 )
 
 

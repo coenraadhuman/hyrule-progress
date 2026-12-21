@@ -14,7 +14,7 @@ from typing import Any
 from fastapi import Depends, FastAPI
 
 from ..state import State
-from . import files, live, push, saves, settings, setup, window
+from . import files, live, oldapps, push, saves, settings, setup, window
 from .context import ApiError, Context, Services
 from .guard import answer_errors, guard
 
@@ -26,7 +26,8 @@ def make_app(state: State, services: Services, remote: bool = False) -> FastAPI:
     when the player allows it."""
     app = FastAPI(dependencies=[Depends(guard)], openapi_url=None, docs_url=None, redoc_url=None)
     app.state.context = Context(state, services, remote)
-    for module in (setup, saves, window, settings, live, push, files):  # files last: it ends in the page's files
+    # (files last: it ends in the page's files)
+    for module in (setup, saves, window, settings, oldapps, live, push, files):
         app.include_router(module.router)
     app.add_api_route('/{rest:path}', _not_found, methods=['POST'])
     answer_errors(app, (OSError, *(e for game in state.games.values() for e in game.save_errors)))

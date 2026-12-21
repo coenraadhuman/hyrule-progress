@@ -121,6 +121,7 @@ class App:
     updates: FakeUpdates = field(default_factory=FakeUpdates)
     launcher: FakeLauncher = field(default_factory=FakeLauncher)
     calls: Calls = field(default_factory=Calls)
+    old_apps: Path | None = None  # the folder the old apps' data folders are in (packaged app only)
 
     def services(self) -> Services:
         return Services(
@@ -131,6 +132,7 @@ class App:
             pick_folder=self.calls.pick_folder,
             quit=self.calls.quit,
             open_browser=self.calls.open_browser,
+            old_apps=self.old_apps,
         )
 
     @property

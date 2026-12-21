@@ -4,6 +4,7 @@ the request comes from another device (the phone view's listener)."""
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Annotated, Any, Protocol
 
 from fastapi import Depends, Request
@@ -63,6 +64,7 @@ class Services:
     pick_folder: Callable[[str | None, str], str | None]  # the system's folder window: (start folder, game exe)
     quit: Callable[[], None]
     open_browser: Callable[[], None]  # the app's address in the browser
+    old_apps: Path | None = None  # the folder BotW and TotK Progress Map kept their data in: none from source
 
 
 @dataclass(frozen=True)

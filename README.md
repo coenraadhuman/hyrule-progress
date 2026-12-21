@@ -41,6 +41,8 @@ One app means less code, fewer bugs, and every improvement reaching both games.
   Goddess Statues and cooking pots.
 - **[Mini map](docs/features/mini-map.md)** on top of the game, and a view on your **[phone](docs/features/phone.md)**
   or another computer, of either game (read-only, or adding markers if you allow it).
+- **[BotW and TotK Progress Map](docs/features/old-apps.md):** import their markers and settings, and export your
+  markers back to BotW Progress Map (**⚙**).
 
 ### Breath of the Wild
 
@@ -76,7 +78,7 @@ It only reads your game and save files and never writes to them. Settings and th
 are in `%LOCALAPPDATA%\HyruleProgress` (Linux: `~/.local/share/HyruleProgress`, macOS:
 `~/Library/Application Support/HyruleProgress`); delete that folder to reset. Coming from BotW Progress Map or TotK
 Progress Map, your settings (and BotW's markers) are copied from them on first start; their own folders stay as they
-were.
+were, and **⚙** imports from and exports to them later too.
 
 ## Documentation
 
