@@ -30,7 +30,7 @@ class Window(Protocol):
 
 
 class Lan(Protocol):
-    """The phone view's listener (server.Lan)."""
+    """The phone view's listener (lan.Lan)."""
 
     def status(self) -> dict[str, Any]: ...
 

@@ -33,6 +33,7 @@ from .api.guard import CSRF_HEADER
 from .changes import FolderWatch
 from .config import move_old_data
 from .embedded import EmbeddedServer
+from .lan import Lan
 from .paths import (
     APP_ID,
     APP_NAME,
@@ -763,74 +764,6 @@ class Launcher:
 # ---------------------------------------------------------------- HTTP
 
 
-def lan_ip():
-    """This PC's address on the local network (the one with the default route), or None."""
-    import socket
-
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        s.connect(('10.255.255.255', 1))  # UDP: picks the outgoing interface, sends nothing
-        ip = s.getsockname()[0]
-    except OSError:
-        return None
-    finally:
-        s.close()
-    return None if ip.startswith('127.') or ip.startswith('169.254.') else ip
-
-
-class Lan:
-    """Optional, read-only copy of the page for phones and tablets on the same network (Settings ->
-    Open on your phone). A second listener on the LAN address with a handler that only allows reading."""
-
-    srv = None
-    url = None
-    port = 0  # set at start
-    services: Any = None  # the routes' Services, set at start
-    error = None
-
-    @classmethod
-    def start(cls, state):
-        if cls.srv:
-            return
-        ip = lan_ip()
-        if not ip:
-            cls.error = 'No network connection found. Connect this PC to your Wi-Fi or network first.'
-            return
-        srv = EmbeddedServer(make_app(state, cls.services, remote=True), ip, cls.port, static_folders(state))
-        try:
-            srv.start()
-        except OSError as e:
-            cls.error = f'Could not open port {cls.port} on {ip}: {e}'
-            return
-        cls.srv, cls.url, cls.error = srv, f'http://{ip}:{cls.port}/', None
-        print(f'Also serving {cls.url} (read-only, local network)')
-
-    @classmethod
-    def stop(cls):
-        if cls.srv:
-            srv, cls.srv, cls.url = cls.srv, None, None
-            threading.Thread(target=srv.stop, daemon=True).start()
-
-    @classmethod
-    def set_enabled(cls, state, enabled):
-        cls.start(state) if enabled else cls.stop()
-        state.cfg['lan'] = bool(enabled and cls.srv)
-        state.save()
-        return cls.status()
-
-    @classmethod
-    def status(cls):
-        st = {'enabled': bool(cls.srv), 'url': cls.url, 'error': cls.error}
-        if cls.url:
-            try:
-                import segno
-
-                st['qr'] = segno.make(cls.url, error='m').svg_inline(scale=5, border=2, dark='#000', light='#fff')
-            except Exception:
-                traceback.print_exc()
-        return st
-
-
 def already_running(host, port):
     try:
         with urllib.request.urlopen(f'http://{host}:{port}/api/ping', timeout=1.5) as r:
@@ -880,9 +813,9 @@ def main(games):
     elif state.ready() and state.view.needs_icons():
         threading.Thread(target=state.view.build_icons, daemon=True).start()
     Ui.url, Ui.server = url, srv
-    Lan.port, Lan.services = srv.port, SERVICES
+    LAN.port = srv.port
     if state.cfg.get('lan') and args.host == '127.0.0.1':
-        Lan.start(state)
+        LAN.start(state)
     UPDATES.start(state)
     print(f'Serving {url}', flush=True)
     if args.no_browser:
@@ -968,10 +901,18 @@ def run_window(srv, url):
     return True
 
 
+def lan_listener(state, ip, port):
+    """The phone view's listener: the page, read-only, on this PC's address on the local network."""
+    srv = EmbeddedServer(make_app(state, SERVICES, remote=True), ip, port, static_folders(state))
+    srv.start()
+    return srv
+
+
 UPDATES = Updates()
+LAN = Lan(lan_listener)
 SERVICES = Services(
     window=Ui,
-    lan=Lan,
+    lan=LAN,
     updates=UPDATES,
     launcher=Launcher,
     pick_folder=pick_folder,
