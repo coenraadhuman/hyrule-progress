@@ -68,7 +68,8 @@ or TotK Recomp with your Tears of the Kingdom game files (game version 1.2.1 or 
 
 1. Download `HyruleProgress.exe` from [Releases](../../releases/latest) and double-click it (it isn't code-signed:
    *More info* → *Run anyway*). On Linux or a Steam Deck in Desktop Mode: `HyruleProgress-linux-x86_64` or the
-   AppImage `HyruleProgress-linux-x86_64.AppImage`, `chmod +x` it and run it. Or
+   AppImage `HyruleProgress-linux-x86_64.AppImage`, `chmod +x` it and run it (or let
+   [Gear Lever](docs/gear-lever.md) put it in your app menu and keep it up to date). Or
    [run it from source](docs/development.md) (Python 3.14 or newer, with uv), as on a Mac for now.
 
    Experimental: an AppImage for Linux ARM64 (`HyruleProgress-linux-aarch64.AppImage`).
@@ -85,6 +86,7 @@ were, and **⚙** imports from and exports to them later too.
 ## Documentation
 
 - [Live position, target and teleport](docs/features/live.md)
+- [Gear Lever](docs/gear-lever.md): the AppImage in your Linux app menu, updated from the releases
 - [How it works](docs/how-it-works.md): what is read from which game file, and the save format
 - [Development](docs/development.md): running from source, building, releases
 - [Benchmarks](docs/benchmarks.md): how fast it sets up and serves the map, against the apps it was made from
