@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.10.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.12...1.10.0) (2026-12-21)
+
+### Features
+
+* import and export markers and settings with BotW and TotK Progress Map ([d4af3ba](https://github.com/coenraadhuman/hyrule-progress/commit/d4af3baf5a9573a375aa9e178f605c83ba097216b413a7ba5c15fe1e75f15a18))
+
 ## [1.9.12](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.11...1.9.12) (2026-12-21)
 
 ### Bug Fixes
