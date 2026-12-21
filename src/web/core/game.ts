@@ -39,6 +39,7 @@ export interface Game {
   routeColors: Record<string, string>;
   qcats: string[];
   outfitQuests: boolean;
+  towers?: string; // the category of the towers that uncover the map (reveal.ts)
   summary: (done: (key: string) => number, all: (data: string) => number) => SummaryRow[];
 }
 

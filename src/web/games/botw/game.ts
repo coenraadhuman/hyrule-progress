@@ -60,6 +60,7 @@ const game: Game = {
   // a dragon's route colour, by the kind in its actor's name (Enemy_Dragon_Fire)
   routeColors: { Electric: '#d6e34a', Fire: '#ef6a3a', Ice: '#7cc8f2' },
   qcats: ['main', 'side_quest', 'shrine'],
+  towers: 'tower',
   outfitQuests: true,   // the DLC's EX treasure quests are named after the outfit piece they lead to
   // [label's key, done, of how many] for the summary at the top of the map tab
   summary: (done, all) => [

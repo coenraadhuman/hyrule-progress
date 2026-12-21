@@ -35,6 +35,8 @@
   "mystery.label": "未發現",
   "mystery.pop": "尚未找到的東西",
   "mystery.note": "每個 ? 都是你尚未找到的東西。下方圖層只顯示已找到的內容。",
+  "reveal.toggle": "地圖：只顯示塔已開放的區域",
+  "reveal.hint": "尚未啟動該地區的塔的地方，會像遊戲內地圖一樣顯示為未開放的藍圖",
   "update.title": "更新",
   "update.switch": "有新版本時通知我",
   "update.hint": "在應用程式啟動時及每 12 小時向 GitHub 查詢最新版本。不會下載或安裝任何內容，也不會傳送任何關於你或你的遊戲的資訊。",

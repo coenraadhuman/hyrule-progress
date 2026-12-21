@@ -62,11 +62,13 @@ def set_language(base: str, lang: str) -> str:
     return was
 
 
-MADE_UP = {'prefs': {}, 'markers': {'markers': []}, 'update': {'enabled': False}}
+# The map whole, as before any tower: the map reveal's own shot turns it on (legend.py)
+MADE_UP = {'prefs': {'reveal': False}, 'markers': {'markers': []}, 'update': {'enabled': False}}
 
 
 def _made_up(route: Route) -> None:
-    """A new player's settings and no markers of their own; nothing the page sends back is kept."""
+    """A new player's settings (the whole map shown) and no markers of their own; nothing the page sends back is
+    kept."""
     if route.request.method == 'GET':
         route.fulfill(json=MADE_UP[route.request.url.rsplit('/', 1)[-1]])
     else:

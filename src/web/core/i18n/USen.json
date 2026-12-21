@@ -35,6 +35,8 @@
   "mystery.label": "Undiscovered",
   "mystery.pop": "Something you haven't found yet",
   "mystery.note": "Each ? is something you haven't found. The layers below only show what you've found.",
+  "reveal.toggle": "Map: only what your towers have uncovered",
+  "reveal.hint": "Shows the blueprint wherever you haven't activated that region's tower yet, as the game's own map does",
   "update.title": "Updates",
   "update.switch": "Tell me when a new version is out",
   "update.hint": "Asks GitHub for the latest release when the app starts and every 12 hours. Nothing is downloaded or installed, and nothing about you or your game is sent.",

@@ -2,7 +2,8 @@ import { beforeEach, expect, test } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { NAMES, UNK } from '../cats.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
-import { data, hidden, mystery, progress } from '../state.ts';
+import { revealable } from '../reveal.ts';
+import { data, hidden, mystery, progress, reveal } from '../state.ts';
 import { Legend } from './Legend.tsx';
 
 const at = { x: 0, y: 0, z: 0 };
@@ -17,6 +18,8 @@ beforeEach(() => {
   mineOff.value = false;
   mineEdit.value = true;
   placing.value = false;
+  reveal.value = true;
+  revealable.value = {};
 });
 
 test("a layer shows how many are done, and that it's complete", () => {
@@ -80,4 +83,21 @@ test('your own markers have no add button where they cannot be changed', () => {
   render(<Legend />);
 
   expect(screen.queryByText('mine.add')).toBeNull();
+});
+
+test('the map can show what your towers have not uncovered yet as the blueprint, or all of it', () => {
+  revealable.value = { surface: ['Tower01'] };
+  render(<Legend />);
+  const toggle = screen.getByLabelText('reveal.toggle') as HTMLInputElement;
+
+  expect(toggle.checked).toBe(true);
+  fireEvent.click(toggle);
+
+  expect(reveal.value).toBe(false);
+});
+
+test('with tiles drawn before the towers were, there is no such setting', () => {
+  render(<Legend />);
+
+  expect(screen.queryByLabelText('reveal.toggle')).toBeNull();
 });

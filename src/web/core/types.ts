@@ -25,6 +25,7 @@ interface KorokPath {
 // One marker's thing in map_data.json; most fields only on some kinds.
 export interface Place {
   position: Pos;
+  internal_name?: string;
   display_name?: string;
   type?: string;
   kind?: string;

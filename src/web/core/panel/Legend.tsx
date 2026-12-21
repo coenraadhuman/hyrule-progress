@@ -1,10 +1,11 @@
-// The map tab's legend: spoiler-free mode, a row per layer under its group (with the place names), and your own
-// markers.
+// The map tab's legend: spoiler-free mode, the map as your towers uncovered it, a row per layer under its group (with
+// the place names), and your own markers.
 import { CATS, groupLabel } from '../cats.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
-import { mystery } from '../state.ts';
+import { revealable } from '../reveal.ts';
+import { mystery, reveal } from '../state.ts';
 import { MineBadge } from '../ui/MineBadge.tsx';
 import { CatRow, NamesRow, Row, UnknownRow } from './LegendRows.tsx';
 
@@ -76,10 +77,21 @@ function MysteryToggle() {
   );
 }
 
+function RevealToggle() {
+  if (!Object.keys(revealable.value).length) return null;
+  return (
+    <label class="check mystery" title={t('reveal.hint')}>
+      <input type="checkbox" id="reveal" checked={reveal.value} onChange={(e) => { reveal.value = e.currentTarget.checked; }} />
+      <span>{t('reveal.toggle')}</span>
+    </label>
+  );
+}
+
 export function Legend() {
   return (
     <>
       <MysteryToggle />
+      <RevealToggle />
       {mystery.value && <UnknownRow cats={CATS} />}
       <Groups />
       <MineRows />

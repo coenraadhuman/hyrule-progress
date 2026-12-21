@@ -51,6 +51,8 @@ export const qstarts = persisted('qstarts', false);
 export const qsecrets = persisted('qsecrets', false); // hidden quest goals: spoilers, off until asked for
 // Spoiler-free: everything not found yet is a plain "?" (no type, name or Korok route)
 export const mystery = persisted('mystery', false);
+// The map as uncovered in the save: the blueprint where no tower has uncovered it yet (reveal.ts)
+export const reveal = persisted('reveal', true);
 export const qopen = persisted<Record<string, boolean>>('qopen', Object.fromEntries(GAME.qcats.map((k) => [k, true])));
 export const oopen = persisted<Record<string, boolean>>('oopen', {});
 export const target = persisted<(Spot & { name?: string }) | null>('target', null);

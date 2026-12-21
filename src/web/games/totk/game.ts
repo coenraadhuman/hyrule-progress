@@ -71,6 +71,7 @@ const game: Game = {
   dataPatterns: [[/^Old map \((\d+)\)$/, 'data.oldMap'], [/^Dragon's Tear (\d+)$/, 'data.dragonTear']],
   routeColors: { Electric: '#d6e34a', Fire: '#ef6a3a', Ice: '#7cc8f2', Light: '#f6e7a1' },
   qcats: ['main', 'side_adventure', 'side_quest', 'shrine'],
+  towers: 'skyview_tower',
   outfitQuests: false,
   summary: (done, all) => [
     ['sum.korokSeeds', done('hidden_korok') + done('carry_korok'), all('hidden_koroks') + all('carry_koroks')],

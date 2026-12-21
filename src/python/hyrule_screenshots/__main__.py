@@ -15,6 +15,7 @@ from pathlib import Path
 
 from playwright.sync_api import Browser, Page, sync_playwright
 
+from .legend import setting_shots
 from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, open_page, save, screen_xy, set_language
 from .settings import old_apps
 
@@ -109,10 +110,7 @@ def botw(page: Page, out: Path) -> None:
     save(page, out, 'search')
     page.locator('#search').press('Escape')
     page.locator('#search').fill('')
-    page.locator('#mystery').check()
-    go(page, 'hyrule.link()', 1)
-    save(page, out, 'spoiler_free')
-    page.locator('#mystery').uncheck()
+    setting_shots(page, out)
     add_marker(page)
     save(page, out, 'markers')
     page.locator('.mine-cancel').click()

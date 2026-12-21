@@ -35,6 +35,8 @@
   "mystery.label": "Non scoperto",
   "mystery.pop": "Qualcosa che non hai ancora trovato",
   "mystery.note": "Ogni ? è qualcosa che non hai trovato. I livelli qui sotto mostrano solo ciò che hai trovato.",
+  "reveal.toggle": "Mappa: solo ciò che le tue torri hanno rivelato",
+  "reveal.hint": "Mostra il progetto ovunque tu non abbia ancora attivato la torre di quella regione, come la mappa del gioco",
   "update.title": "Aggiornamenti",
   "update.switch": "Avvisami quando esce una nuova versione",
   "update.hint": "Chiede a GitHub l'ultima versione all'avvio dell'app e ogni 12 ore. Non viene scaricato né installato nulla, e non viene inviato nulla su di te o sulla tua partita.",
