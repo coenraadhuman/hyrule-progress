@@ -22,16 +22,13 @@ from ...core.spots import dist, pos
 from . import cli, droptables, gamefiles
 from .gamefiles import crc
 from .koroks import KorokPuzzles, koroks
+from .mapactors import ActorNames, PlacedActors
 from .mapplaces import Markers, nearest_place, region_names
 from .mapsections import Links, dlc_adds, placed_actors, rail_points, static_doc
 from .paths import ASSETS
 from .shrineseals import ShrineSeals
 
 OUT = ASSETS / 'map_data.json'
-
-# Placed enemies tracked once each (the DLC's monster medals keep a flag per actor: MainField_IsDefeat_<actor>_<id>)
-BOSSES = (('Enemy_Giant', 'hinoxes'), ('Enemy_Golem', 'taluses'), ('Enemy_Sandworm', 'moldugas'))
-
 
 # Captured Memories: the 13 spots are RememberTag actors named after the cutscene they play (Demo126_0 ... Demo138_0;
 # IsPlayed_<name> is set once it's recalled), in the album's order: photo N is UI/Album/pict_<NNN>.jpg, the place it
@@ -70,33 +67,6 @@ def memories(rf, objs, text, flags, photo_dir):
                 entry['place'] = places[f'{i:04d}']
         out.append(entry)
     return out
-
-
-ZORA_MONUMENT = re.compile(r'FldObj_RockZoraRelief_A_M_(\d\d)_ma')  # ZoraRelief_Check_NN: monument NN was read
-
-
-# ---- hints: how a chest is hidden, what keeps a shrine hidden or sealed. Keys, worded by the page (src/web/core/i18n
-# and src/web/games/botw/i18n: hint.chest.<key>, hint.shrine.<key>).
-def chest_hint(o, links):
-    """`links`: who links to what (mapsections.Links). A chest stacked on a lookout tower, frozen (a Freeze link or an
-    IceWall), in an enemy camp (TBox_Field_Enemy, opens once the camp is cleared), or created when a dog digs
-    (Animal_Dog), a cracked wall (WallCrack) or breakable rocks (Obj_RockBroken) are dealt with; else buried
-    (IsInGround), for Magnesis unless it's a NoReaction chest (the DLC's EX treasure, the dogs')."""
-    u = o['UnitConfigName']
-    into = links.into.get(o['HashId'], ())
-    if u.startswith('TBox_Field_Enemy'):
-        return 'camp'
-    if any(link == 'StackLink' and s['UnitConfigName'].startswith('FldObj_EnemyLookout') for s, link in into):
-        return 'lookout'
-    if any(link == 'Freeze' or s['UnitConfigName'].startswith('IceWall') for s, link in into):
-        return 'ice'
-    sources = {s['UnitConfigName'] for s in links.sources(o['HashId'])[0]}
-    for prefix, key in (('Animal_Dog', 'dog'), ('WallCrack', 'wall'), ('Obj_RockBroken', 'rocks')):
-        if any(n.startswith(prefix) for n in sources):
-            return key
-    if (o.get('!Parameters') or {}).get('IsInGround') and 'NoReaction' not in u:
-        return 'buried'
-    return None
 
 
 # Places to use, not to find (core.services): every Goddess Statue variant (TwnObj_GoddesStatue_A_02, ...) and the
@@ -193,7 +163,6 @@ def build(rf, out=OUT, lang='USen', log=print):
     text, lang = rf.messages(lang)
     places = text.file('StaticMsg/LocationMarker')
     dungeons = text.file('StaticMsg/Dungeon')  # shrine names and their trial subtitles (DungeonNNN_sub)
-    actors = text.folder('ActorType')
     flags = rf.flags()
     log(f'map data: {len(flags)} save flags')
     static = static_doc(rf)
@@ -201,29 +170,8 @@ def build(rf, out=OUT, lang='USen', log=print):
     objs = placed_actors(rf, log, rails=rails)
     log(f'map data: {len(objs)} placed actors')
     dlc = dlc_adds(rf, static, objs)
-    monuments = text.file(
-        'EventFlowMsg/FldObj_RockZoraRelief_A_M_01_ma'
-    )  # every monument's text: Talk_ZoraRelief_Mess_NN
-
-    def flag(name):
-        return crc(name) if name in flags else None
-
-    def actor_name(a):
-        """The game's name for an actor. A variant without a name of its own takes the name of the actor it
-        varies: Enemy_Giant_Bone_AllDay (the Stalnox that stays up by day) is Enemy_Giant_Bone, and a single
-        Obj_AncientArrow_A_01 from a chest is AncientArrow."""
-        tries = [a, a.replace('Put', '', 1)]
-        if a.startswith('Obj_'):
-            tries.append(a[4:])
-        for n in tries:
-            if f'{n}_Name' in actors:
-                return actors[f'{n}_Name']
-        for n in tries:
-            while '_' in n:
-                n = n.rsplit('_', 1)[0]
-                if n not in ('Obj', 'Enemy', 'Npc', 'Item') and f'{n}_Name' in actors:
-                    return actors[f'{n}_Name']
-        return None
+    monuments = text.file('EventFlowMsg/FldObj_RockZoraRelief_A_M_01_ma')  # every monument's text
+    actor_name = ActorNames(text.folder('ActorType'))
 
     data = {
         k: []
@@ -255,76 +203,7 @@ def build(rf, out=OUT, lang='USen', log=print):
     data['koroks'] = koroks(static, flags, KorokPuzzles(links, objs, rails))
 
     # ---- placed actors: Great Fairies, bosses, Lynels, treasure chests
-    for o in objs:
-        u = o['UnitConfigName']
-        hid = o.get('HashId')
-        t = o.get('Translate')
-        if t is None:
-            continue
-        zm = ZORA_MONUMENT.fullmatch(u)
-        if zm:
-            n = int(zm.group(1))
-            title = (monuments.get(f'Talk_ZoraRelief_Mess_{n:02d}') or '').split('\n', 1)[0].strip()
-            data['zora_monuments'].append(
-                {
-                    'display_name': title or None,
-                    'number': n,
-                    'position': pos(t),
-                    'actor': u,
-                    'completion_hash': flag(f'ZoraRelief_Check_{n:02d}'),
-                }
-            )
-            continue
-        if u.startswith('HorseGod'):  # Malanya, who brings back a horse that died; TraversePos: where Link stands
-            tp = (o.get('!Parameters') or {}).get('TraversePos')
-            data['horse_gods'].append({'display_name': actor_name(u) or u, 'actor': u, 'position': pos(tp or t)})
-            continue
-        if u.startswith('Npc_DressFairy_'):  # the Great Fairy of fountain N (RevivalGreatFairyN+1 when restored)
-            n = int(u.rsplit('_', 1)[1]) + 1
-            data['great_fairies'].append(
-                {
-                    'display_name': actor_name(u) or 'Great Fairy',
-                    'position': pos(t),
-                    'completion_hash': flag(f'RevivalGreatFairy{n}'),
-                    'actor': u,
-                }
-            )
-            continue
-        for prefix, key in BOSSES:
-            # (the Champions' Ballad's Igneo Talus Titan and Molduking, Enemy_Golem_Fire_R / Enemy_SandwormR, are
-            # quest bosses: their IsDefeat flag stays 0 even in a 100% save)
-            if u.startswith(prefix) and not u.endswith('R'):
-                f = flag(f'MainField_IsDefeat_{u}_{hid}')
-                if f is not None:
-                    entry = {'display_name': actor_name(u) or u, 'completion_hash': f, 'position': pos(t), 'actor': u}
-                    # a Hinox's necklace: the weapons it drops (EquipItem1-5; Default: an empty slot)
-                    p = o.get('!Parameters') or {}
-                    worn = [p.get(f'EquipItem{i}') for i in range(1, 6)]
-                    worn = [n for n in (actor_name(w) for w in worn if w and w != 'Default') if n]
-                    if prefix == 'Enemy_Giant' and worn:
-                        entry['necklace'] = worn
-                    data[key].append(entry)
-                break
-        if u.startswith('Enemy_Lynel'):
-            data['lynels'].append({'display_name': actor_name(u) or 'Lynel', 'position': pos(t), 'actor': u})
-        elif u.startswith('TBox_'):
-            f = flag(f'MainField_{u}_{hid}')
-            if f is None:
-                continue
-            drop = (o.get('!Parameters') or {}).get('DropActor') or ''
-            key = 'armor_chests' if drop.startswith('Armor_') else 'treasure_chests'
-            entry = {'completion_hash': f, 'position': pos(t), 'actor': u}
-            if hid in dlc.actors:
-                entry['dlc'] = True
-            hint = chest_hint(o, links)
-            if hint:
-                entry['hint'] = hint
-            if drop:
-                entry['display_name'] = actor_name(drop) or drop
-                entry['drop'] = drop
-            data[key].append(entry)
-
-    data['zora_monuments'].sort(key=lambda o: o['number'])
+    data.update(PlacedActors(actor_name, flags, links, monuments, dlc.actors).entries(objs))
     data: dict[str, Any] = {
         k: [o for o in v if o.get('completion_hash') is not None or k in ('lynels', 'horse_gods')]
         for k, v in data.items()
