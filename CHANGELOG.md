@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.12.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.12.0...1.12.1) (2026-12-21)
+
+### Bug Fixes
+
+* a Windows that won't say its display language is logged instead of hidden ([d791119](https://github.com/coenraadhuman/hyrule-progress/commit/d7911190fbf08024aac0a8a8a2f94acc1d4259891bab56627af41258c77eb4e5))
+
+### Documentation
+
+* install and update the AppImage with Gear Lever ([bfbb983](https://github.com/coenraadhuman/hyrule-progress/commit/bfbb983463caee9221ca77046bff3c05c789e75305d79a21d82399dae5acf121))
+
+### Code Refactoring
+
+* Breath of the Wild reads its places from the location markers in a module of their own ([66e71fe](https://github.com/coenraadhuman/hyrule-progress/commit/66e71fe9a9c06ea5823ba5c0b924da6d96b2a2bf9396ac2b45d072b1d1b8d550))
+* Breath of the Wild reads parameter files in small steps ([e6d9ef1](https://github.com/coenraadhuman/hyrule-progress/commit/e6d9ef1d903197f97e56b05428a99dc06f6bb91d89f9045591cccb48ddda2758))
+* Breath of the Wild reads what its placed actors give the map in a module of their own ([5679188](https://github.com/coenraadhuman/hyrule-progress/commit/567918869da15d42bacfd3c4106360317f59fe5941cbac243aa0dbe3b8625d02))
+* Breath of the Wild's map build in small modules, as Tears of the Kingdom's ([2705454](https://github.com/coenraadhuman/hyrule-progress/commit/27054543681e65c03a60b376d54561e74f6f983c487bd78afa6d8abc702a5ed9))
+
 ## [1.12.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.11.0...1.12.0) (2026-12-21)
 
 ### Features
