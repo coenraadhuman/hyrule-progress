@@ -13,14 +13,12 @@ it draws the map and builds the collectibles and quest list from your own game f
 import argparse
 import json
 import os
-import subprocess
 import sys
 import threading
 import time
 import traceback
 import urllib.request
 import webbrowser
-from pathlib import Path
 from typing import Any
 
 from . import dialogs, oldapps, prefs
@@ -31,6 +29,7 @@ from .changes import FolderWatch
 from .config import move_old_data
 from .embedded import EmbeddedServer
 from .lan import Lan
+from .launcher import Launcher
 from .paths import (
     APP_ID,
     APP_NAME,
@@ -287,211 +286,6 @@ class Ui:
         threading.Timer(QUIT_DELAY_S, cls.quit).start()
 
 
-# ---------------------------------------------------------------- state
-
-
-# ---------------------------------------------------------------- folder picker
-
-
-def pick_game_file(initial=None, exe='savagewind'):
-    """The system's file picker for the game: savagewind.exe, or on Windows a .cmd/.bat that starts it (a dev build
-    that needs its own PATH, say). Returns a path or None."""
-    title = f'Select {exe}' + (' or the .cmd you start it with' if WINDOWS else ' or its AppImage')
-    kinds = (
-        (('Savage Wind', 'savagewind.exe *.cmd *.bat'), ('All files', '*.*'))
-        if WINDOWS
-        else (('Savage Wind', 'savagewind *.AppImage'), ('All files', '*'))
-    )
-    return dialogs.pick_file(initial, title, kinds)
-
-
-# ---------------------------------------------------------------- starting the game with the live map
-
-LAUNCHERS = ('.cmd', '.bat') if WINDOWS else ('.appimage',)  # (Linux releases are an AppImage)
-
-
-def game_file_ok(path, names=('savagewind.exe', 'savagewind')):
-    """Only Savage Wind's own binary, a .cmd/.bat launcher (Windows) or its AppImage (Linux), picked in the file
-    window. An AppImage must be executable (chmod +x), as for starting it by hand."""
-    p = Path(path)
-    if not p.is_file():
-        return False
-    if not WINDOWS and p.suffix.lower() == '.appimage':
-        return 'savage' in p.name.lower() and os.access(p, os.X_OK)
-    return p.name.lower() in names or p.suffix.lower() in LAUNCHERS
-
-
-def game_process_running():
-    """Is a Savage Wind already running (with or without its control port)?"""
-    try:
-        if WINDOWS:
-            r = subprocess.run(
-                ['tasklist', '/FI', 'IMAGENAME eq savagewind.exe', '/NH', '/FO', 'CSV'],
-                capture_output=True,
-                text=True,
-                timeout=5,
-                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
-            )
-            return 'savagewind.exe' in r.stdout.lower()
-        r = subprocess.run(['pgrep', '-x', 'savagewind'], capture_output=True, timeout=5)
-        return r.returncode == 0
-    except OSError, subprocess.TimeoutExpired:
-        return False
-
-
-APPIMAGE_VARS = ('APPIMAGE', 'APPDIR', 'ARGV0', 'OWD')  # set by the AppImage runtime for the app it runs
-
-
-def unbundled_env(env, bundle):
-    """`env` for a program the packaged app starts, without the app's own unpacked folder (`bundle`, PyInstaller's
-    _MEIPASS) in its library search path: a game that loads DLLs or .so files from there keeps them open, so the app
-    can't remove the folder when it closes ("Failed to remove temporary directory"), or runs with the wrong library.
-    On Linux, PyInstaller keeps the path from before it started as LD_LIBRARY_PATH_ORIG. Run from an AppImage, the
-    variables its runtime sets about this app (APPIMAGE, APPDIR...) are left out too, so the game doesn't take them
-    for its own (Savage Wind's AppImage updates itself)."""
-    env = {k: v for k, v in env.items() if k not in APPIMAGE_VARS}
-    if not bundle:
-        return env
-
-    def same(d):
-        return os.path.normcase(os.path.abspath(d)) == os.path.normcase(os.path.abspath(bundle))
-
-    env['PATH'] = os.pathsep.join(d for d in env.get('PATH', '').split(os.pathsep) if d and not same(d))
-    if 'LD_LIBRARY_PATH_ORIG' in env:
-        env['LD_LIBRARY_PATH'] = env.pop('LD_LIBRARY_PATH_ORIG')
-    elif 'LD_LIBRARY_PATH' in env:
-        rest = [d for d in env['LD_LIBRARY_PATH'].split(os.pathsep) if d and not same(d)]
-        if rest:
-            env['LD_LIBRARY_PATH'] = os.pathsep.join(rest)
-        else:
-            del env['LD_LIBRARY_PATH']
-    return env
-
-
-class _NoBundleDllDirectory:
-    """While starting a program on Windows: the packaged app's DLL directory (PyInstaller sets it to the bundle with
-    SetDllDirectory, and child processes inherit it) is cleared, then set back."""
-
-    def __init__(self, bundle):
-        self.bundle = bundle if WINDOWS else None
-
-    def __enter__(self):
-        if self.bundle:
-            import ctypes
-
-            ctypes.windll.kernel32.SetDllDirectoryW(None)
-        return self
-
-    def __exit__(self, *exc):
-        if self.bundle:
-            import ctypes
-
-            ctypes.windll.kernel32.SetDllDirectoryW(self.bundle)
-
-
-class Launcher:
-    """Start Savage Wind from the map with SAVAGEWIND_CONTROL=<port> in its environment, so the map can follow
-    Link (games/botw) without a launcher script. Nothing in the game or its folder changes: the variable only
-    lives in the environment of the process started here. The file started is the one the player picked in the
-    file window, or savagewind.exe in the game folder; the page can only ask to start it, never say what. Only for a
-    game whose PC port reports Link's position (Game.live_position): Breath of the Wild."""
-
-    lock = threading.Lock()
-    proc = None
-
-    @staticmethod
-    def exe(state):
-        if state.view.live is None:
-            return None
-        chosen = state.settings.get('game_exe')
-        if chosen and game_file_ok(chosen, state.game.exe_names):
-            return Path(chosen)
-        install = (state.install or {}).get('path')
-        if install:
-            for name in state.game.exe_names:
-                if (Path(install) / name).is_file():
-                    return Path(install) / name
-        return None
-
-    @classmethod
-    def status(cls, state):
-        exe = cls.exe(state)
-        with cls.lock:
-            started = cls.proc is not None and cls.proc.poll() is None
-        return {
-            'exe': str(exe) if exe else None,
-            'chosen': bool(state.settings.get('game_exe')),
-            'started': started,
-            'port': state.view.live.port if state.view.live else None,
-        }
-
-    @classmethod
-    def choose(cls, state):
-        exe = cls.exe(state)
-        if state.view.live is None:
-            raise ValueError(f"{state.game.name} can't be started from the map.")
-        chosen = pick_game_file(str(exe.parent) if exe else (state.install or {}).get('path'), state.game.exe)
-        if chosen:
-            if not game_file_ok(chosen, state.game.exe_names):
-                raise ValueError(
-                    f'Pick {state.game.exe}'
-                    + (
-                        ' or a .cmd/.bat that starts it.'
-                        if WINDOWS
-                        else ' or its AppImage (made executable with chmod +x).'
-                    )
-                )
-            with state.lock:
-                state.settings['game_exe'] = str(Path(chosen))
-                state.save()
-        return cls.status(state)
-
-    @classmethod
-    def start(cls, state):
-        exe = cls.exe(state)
-        if not exe:
-            raise ValueError(f'{state.game.exe} not found: choose it in Settings -> Live position.')
-        with cls.lock:
-            if (cls.proc is not None and cls.proc.poll() is None) or game_process_running():
-                raise ValueError(
-                    'Savage Wind is already running. To follow Link live, close it and start it here again.'
-                )
-            bundle = getattr(sys, '_MEIPASS', None)
-            env = unbundled_env(os.environ, bundle)
-            env['SAVAGEWIND_CONTROL'] = str(state.view.live.port)
-            install = (state.install or {}).get('path')
-            # a binary outside the data folder this map reads: point the game at that folder, as a launcher would
-            if (
-                exe.name.lower() in state.game.exe_names
-                and install
-                and Path(install) != exe.parent
-                and 'SAVAGEWIND_DATA_ROOT' not in env
-            ):
-                env['SAVAGEWIND_DATA_ROOT'] = install
-            cmd = ['cmd.exe', '/c', str(exe)] if exe.suffix.lower() in LAUNCHERS else [str(exe)]
-            # its own process (no console window for a .cmd): closing the map leaves the game running
-            kw: dict[str, Any] = (
-                {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS}
-                if WINDOWS
-                else {'start_new_session': True}
-            )
-            print(f'Starting {exe} with SAVAGEWIND_CONTROL={state.view.live.port}')
-            try:
-                with _NoBundleDllDirectory(bundle):
-                    cls.proc = subprocess.Popen(
-                        cmd,
-                        cwd=str(exe.parent),
-                        env=env,
-                        stdin=subprocess.DEVNULL,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        **kw,
-                    )
-            except OSError as e:
-                raise ValueError(f'Could not start {exe.name}: {e}') from e
-        return cls.status(state)
-
-
 # ---------------------------------------------------------------- HTTP
 
 
@@ -644,7 +438,7 @@ SERVICES = Services(
     window=Ui,
     lan=LAN,
     updates=UPDATES,
-    launcher=Launcher,
+    launcher=Launcher(),
     pick_folder=dialogs.pick_folder,
     quit=Ui.quit_soon,
     open_browser=Ui.open_browser,

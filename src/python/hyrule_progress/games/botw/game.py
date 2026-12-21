@@ -4,7 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ...core.game import Progress
+from ...core.game import PortStart, Progress
 from ...core.paths import WEB
 from ...core.port import DataPart, GameCode, PortedGame, read_meta
 from . import gamelang, install, savefile
@@ -33,6 +33,8 @@ class BotW(PortedGame):
     data_version = DATA_VERSION
     code = GameCode(install.LAYOUT, savefile, gamelang)
     web = WEB / 'games' / id  # its part of the page, built from src/web/games/<id>
+    # Savage Wind (its AppImage: Savage_Wind-<version>.AppImage) opens its control port with SAVAGEWIND_CONTROL=<port>
+    port_start = PortStart('Savage Wind', 'savage', 'SAVAGEWIND_CONTROL', 'SAVAGEWIND_DATA_ROOT')
 
     def live_position(self, settings: dict[str, Any]) -> LiveGame:
         """Savage Wind started with SAVAGEWIND_CONTROL=<port> says where Link is (livegame.py)."""

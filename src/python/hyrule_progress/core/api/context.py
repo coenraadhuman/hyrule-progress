@@ -46,7 +46,7 @@ class Updates(Protocol):
 
 
 class Launcher(Protocol):
-    """Starting the game with its live position on (server.Launcher)."""
+    """Starting the game with its live position on (launcher.Launcher)."""
 
     def status(self, state: State) -> dict[str, Any]: ...
 

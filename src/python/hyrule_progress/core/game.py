@@ -51,6 +51,16 @@ class LivePosition(Protocol):
     def teleport(self, x: Any, y: Any, z: Any) -> dict[str, Any]: ...
 
 
+@dataclass(frozen=True)
+class PortStart:
+    """How ▶ Play starts a game's PC port with Link's position on (core/launcher.py)."""
+
+    name: str  # the port, as the player knows it: 'Savage Wind'
+    appimage_word: str  # in its AppImage's name, any case (Linux releases are an AppImage)
+    port_var: str  # the environment variable that turns its control port on, set to the port
+    data_var: str  # the one that points it at a game data folder elsewhere
+
+
 class Game(ABC):
     id: ClassVar[str]  # 'botw': config key, data folder name
     name: ClassVar[str]  # 'Breath of the Wild'
@@ -61,6 +71,7 @@ class Game(ABC):
     default_lang: ClassVar[str]
     locales: ClassVar[dict[str, str]]  # {game language code: BCP 47 locale} for the page's numbers and plurals
     web: ClassVar[Path]  # the game's part of the page (game.js, its icons and words): core/web/games/<id>, built
+    port_start: ClassVar[PortStart | None] = None  # how ▶ Play starts its PC port, for a port that can be followed
 
     @property
     def exe(self) -> str:
