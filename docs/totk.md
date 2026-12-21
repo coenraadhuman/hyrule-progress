@@ -60,3 +60,19 @@ same way.
   (`src/web/games/totk/i18n/USen.json`).
 - **`--save-dir`** applies to whichever game is shown, not to one game.
 - **Screenshots:** the docs show Breath of the Wild only; Tears of the Kingdom's need its real game files.
+
+## What each Skyview Tower uncovers (`towerregions.py`)
+
+- Surface (`G`) and sky (`S`) tiles come in a version for every set of the towers that uncover them, a letter per
+  tower (`_TF`: the first uncovered, the second not), some also in world states (`_A`, `_B`; A is drawn). The
+  blueprint (all `F`) is drawn to `blueprint/<layer>/<lod>`. The Depths (`U`) have one version: their darkness is
+  lit around the Lightroots instead.
+- `UI/Map/MainFieldOpenMask/G_OpenMask_<NN>.bntx.zs` is the region of `Tower<NN>` (white in alpha), a whole number
+  of 135 px tiles wide and high, with nothing saying where it lies. It is laid where it best matches the towers'
+  parts of the 135 px tiles under it (a tower's part: where the version with only its letter `T` looks like the
+  uncovered tile rather than the blueprint). On the user's files all 15 lie around their own tower and cover the
+  surface with no gap.
+- `S_OpenMask_<NN>[_A|_B]` are the same size as the surface's and lie wholly inside them (only the islands of each
+  region), so the surface's regions serve the sky too: `reveal/surface/` and `reveal/sky/` hold the same masks.
+- The layout (`Common.Product.140.Nin_NX_NVN.blarc.zs`, `Pa_AppMapOpenEf*`) only has the animation's panes, not the
+  masks' places.

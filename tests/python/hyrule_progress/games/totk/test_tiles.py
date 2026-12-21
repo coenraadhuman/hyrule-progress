@@ -58,14 +58,46 @@ def test_the_complete_revealed_variant_of_each_tile_is_drawn():
     }
 
 
+def test_the_blueprint_variant_of_each_tile_is_the_one_with_no_tower_uncovered():
+    rf = FakeRomfs(
+        [f'{TILES}S_03-04_02_T_A.bntx.zs', f'{TILES}S_03-04_02_F_A.bntx.zs', f'{TILES}S_03-04_02_F_B.bntx.zs']
+    )
+
+    assert maptiles.pick_variants(rf, TILES, shown='F') == {('S', '02', 3, 4): f'{TILES}S_03-04_02_F_A.bntx.zs'}
+
+
+def test_the_blueprint_of_the_surface_and_the_sky_is_drawn_beside_them(tmp_path: Path):
+    rf = romfs(tmp_path / 'romfs', ['G_01-02_02_T.bntx.zs', 'G_01-02_02_F.bntx.zs', 'U_01-02_02.bntx.zs'])
+    out = tmp_path / 'tiles'
+
+    n = maptiles.build_tiles(rf, out, lods=('02',), workers=1)
+
+    assert n == 3
+    assert (out / 'blueprint' / 'surface' / '02' / '1-2.webp').is_file()
+    assert not (out / 'blueprint' / 'depths').exists()
+    assert json.loads((out / 'meta.json').read_text())['reveal'] == {}
+
+
+def test_what_each_tower_uncovers_of_the_surface_and_the_sky_is_saved_with_the_tiles(tmp_path: Path):
+    files = [f'{TILES}G_01-02_03_{letters}.bntx.zs' for letters in ('F', 'T')]
+    files.append('UI/Map/MainFieldOpenMask/G_OpenMask_07.bntx.zs')
+    rf = gamefiles.Romfs(game_romfs(tmp_path / 'romfs', {f: f.encode() for f in files}))
+    out = tmp_path / 'tiles'
+
+    maptiles.build_tiles(rf, out, lods=('02',), workers=1)
+
+    assert json.loads((out / 'meta.json').read_text())['reveal'] == {'surface': ['Tower07'], 'sky': ['Tower07']}
+    assert (out / 'reveal' / 'sky' / 'Tower07.png').is_file()
+
+
 def test_tiles_are_drawn_per_layer_and_level_with_the_closest_cut_into_pieces(tmp_path: Path, decoded: list[bytes]):
     rf = romfs(tmp_path / 'romfs', ['U_01-02_00.bntx.zs', 'G_01-02_02.bntx.zs', 'S_00-00_04.bntx.zs'])
     out = tmp_path / 'tiles'
 
     n = maptiles.build_tiles(rf, out, workers=1)
 
-    assert n == 2
-    assert decoded == [b'G_01-02_02.bntx.zs', b'U_01-02_00.bntx.zs']  # the coarse levels first
+    assert n == 3  # and the surface's blueprint
+    assert decoded == [b'G_01-02_02.bntx.zs', b'G_01-02_02.bntx.zs', b'U_01-02_00.bntx.zs']  # the coarse levels first
     assert (out / 'surface' / '02' / '1-2.webp').is_file()
     pieces = sorted(p.name for p in (out / 'depths' / '00').iterdir())
     # piece (sx, sy) of tile (col, row) is named by its place in the grid of pieces: col * 4 + sx, row * 4 + sy

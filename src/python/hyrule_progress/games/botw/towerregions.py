@@ -10,18 +10,17 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 from ...core import tiles
+from ...core.regions import ON, shown
 
 Spot = tuple[int, int]  # a tile's (col, row)
 Load = Callable[[int, int, str], Image.Image]  # a tile's version by its suffix: '' uncovered, '_0' the blueprint
 
 COLS = 'ZABCDEFGHIJK'  # the tile names' columns, west to east
 VERSION = re.compile(r'/MapTex2_([A-Z])-(\d)(?:_(\d+))?\.sbmaptex$')  # the 300 px level; `_<bits>-<n>`: a town's stage
-SHOWN = 8  # how much closer to the uncovered tile than to the blueprint a pixel looks, to be the tower's
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
-ON = 255
 
 
 def tower_name(bit: int) -> str:
@@ -39,13 +38,6 @@ def tile_towers(names: Iterable[str]) -> dict[Spot, int]:
         spot = (COLS.index(m[1]), int(m[2]))
         towers[spot] = towers.get(spot, 0) | int(m[3] or 0)
     return towers
-
-
-def shown(own: Image.Image, blueprint: Image.Image, uncovered: Image.Image) -> Image.Image:
-    """ON where a tower's own version of a tile looks like the uncovered tile rather than the blueprint."""
-    from_blueprint = ImageChops.difference(own, blueprint).convert('L')
-    from_uncovered = ImageChops.difference(own, uncovered).convert('L')
-    return ImageChops.subtract(from_blueprint, from_uncovered).point(lambda v: ON if v > SHOWN else 0)
 
 
 class RegionMap:
