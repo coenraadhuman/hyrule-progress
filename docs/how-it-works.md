@@ -85,7 +85,7 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
 - Hidden goals: where placed actors set a step's flag (`SaveFlag`), merged within 250 m; `Open_DungeonNNN` is the
   shrine itself. Only shown when that's one place, and not where a step already pins.
 
-## Outfits (`build_outfits.py`)
+## Outfits (`build_outfits.py`, `armory.py`, `outfitfiles.py`, `outfitsources.py`)
 
 - Armor = `Actor/ActorInfo.product.sbyml` actors with profile `ArmorHead/Upper/Lower`; each Great Fairy level is its
   own actor (`armorNextRankName`), with the materials for that level in `normal0ItemName0N/Num0N`. 107 pieces once

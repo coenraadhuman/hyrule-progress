@@ -40,7 +40,6 @@ def test_the_sets_in_the_game_order(extracted: Path, tmp_path: Path):
         ('Cap of the Wind', ['Armor_200_Head']),
         ('Phantom', ['Armor_170_Head', 'Armor_175_Lower']),
     ]
-    assert lines[0] == 'outfits: 5 shops sell armor'
     assert lines[-1] == 'outfits: 8 pieces in 6 sets; no source for 0: '
     assert data['lang'] == 'USen'
 
@@ -119,6 +118,12 @@ def test_inventory_icons_written_when_they_can_be_read(extracted: Path, tmp_path
     assert [k for k, p in pieces(data).items() if p.get('icon')] == ['Armor_001_Upper', 'Armor_200_Head']
     assert 'outfits: no icon for Armor_116_Upper: IndexError: list index out of range' in lines
     assert all('iconActor' not in p for p in pieces(data).values())
+
+
+def test_an_unreadable_actor_pack_is_reported_and_left_out(extracted: Path, tmp_path: Path):
+    _, lines = built(extracted, tmp_path)
+
+    assert lines[:2] == ['outfits: no shop list in Npc_Broken: ValueError: not a SARC', 'outfits: 5 shops sell armor']
 
 
 def test_a_source_not_on_the_map_has_no_points(tmp_path: Path):

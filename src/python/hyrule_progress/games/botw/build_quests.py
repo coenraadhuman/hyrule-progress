@@ -8,17 +8,15 @@ step and the places they point to) and the adventure log texts (QuestMsg/QL_<que
 region names from Pack/Bootup_<lang>.pack.
 """
 
-import argparse
 import re
-import sys
-from pathlib import Path
+from collections import Counter
 
 from ...core import jsonfile
 from ...core.gametext import tidy
 from ...core.quests import start as quest_start
 from ...core.quests import start_counts
 from ...core.spots import point
-from . import gamefiles
+from . import cli, gamefiles
 from .build_mapdata import crc, placed_actors, static_doc
 from .paths import ASSETS
 from .prerequisites import Prerequisites
@@ -46,6 +44,7 @@ def points(step):
 # a flag set in more places than MAX_GOAL_POINTS says nothing about where to go.
 GOAL_MERGE = 250
 MAX_GOAL_POINTS = 8
+NEAR_PIN = 60  # a goal this close to the step's own pin is that pin
 
 
 def goal_finder(objs, static):
@@ -87,91 +86,90 @@ def logged_names(pack, text):
     return {qid: name for qid, name in names.items() if name}
 
 
-def build(rf, out=OUT, lang='USen', log=print, objs=None):
-    text, lang = rf.messages(lang)
-    places = text.file('StaticMsg/LocationMarker')
-    actors = text.folder('ActorType')
-    flags = rf.flags()
-    pack = quest_list(rf)
-    # quest givers: where the NPC who gives the quest is placed (when there's just one of them)
-    if objs is None:
-        objs = placed_actors(rf, log=lambda m: None)
-    find_goal = goal_finder(objs, static_doc(rf))
+def npc_spots(objs):
+    """{NPC actor: where it is placed}."""
     where = {}
-    for o in objs:
-        u = o['UnitConfigName']
-        if u.startswith('Npc_') and 'Translate' in o:
-            t = o['Translate']
-            where.setdefault(u, []).append(point(t))
+    for o in (o for o in objs if o['UnitConfigName'].startswith('Npc_') and 'Translate' in o):
+        where.setdefault(o['UnitConfigName'], []).append(point(o['Translate']))
+    return where
 
-    names, prerequisites = logged_names(pack, text), Prerequisites(pack)
-    quests = []
-    for i, q in enumerate(pack):
-        qid = q['Name']
-        msg = text.file(f'QuestMsg/QL_{qid}')
-        name = names.get(qid)
-        if not name:
-            continue
-        # a step's real goal when the game keeps it apart from the step (StepDependencyFlags: a flag that has to be
-        # set before the step's own NextFlag can be, e.g. Misko's treasure found before reporting back)
-        needs = {}
-        for d in q.get('StepDependencyFlags') or []:
-            if d.get('NextFlag') and d.get('DependencyFlag'):
-                needs.setdefault(d['NextFlag'], []).append(d['DependencyFlag'])
-        steps = []
-        for s in q.get('Steps', []):
-            nf = s.get('NextFlag')
-            step = {
-                'name': s.get('Name', ''),
-                'flag': crc(nf) if nf and nf in flags else None,
-                'text': tidy(msg.get(f'QL_{qid}_{s.get("MessageName")}', '')),
-                'points': points(s),
-            }
-            goal = [p for f in needs.get(nf, ()) for p in find_goal(f)]
-            if not goal and not step['points']:  # no pin at all: where the game sets the step's own flag
-                goal = find_goal(nf)
-            # only a goal that is one place (not the quest's first step, Ready: that's where it starts), and not
-            # where the step's own pin already is
-            near_pin = goal and any(abs(goal[0][0] - p[0]) + abs(goal[0][2] - p[2]) < 60 for p in step['points'])
-            if len(goal) == 1 and step['name'] != 'Ready' and not near_pin:
-                step['goal'] = goal
-            steps.append(step)
-        giver = q.get('Orderer') or ''
-        spots = where.get(giver, [])
-        at_giver = spots if len(spots) <= MAX_GIVER_SPOTS else []
-        ready = f'{qid}_Ready'
-        quests.append(
-            {
-                'id': qid,
-                'name': name,
-                'category': CATEGORY.get(q.get('Type'), 'side_quest'),
-                'sort': i,
-                'giver': actors.get(f'{giver}_Name', '') if giver.startswith('Npc') else '',
-                'region': places.get(q.get('Location') or '', ''),
-                'ready': crc(ready) if ready in flags else None,
-                'start': quest_start(at_giver, steps),
-                'requires': prerequisites.requirement(q, names),
-                'steps': steps,
-            }
-        )
+
+def step_needs(quest):
+    """A step's real goal when the game keeps it apart from the step (StepDependencyFlags: a flag that has to be set
+    before the step's own NextFlag can be, e.g. Misko's treasure found before reporting back)."""
+    needs = {}
+    for d in quest.get('StepDependencyFlags') or []:
+        if d.get('NextFlag') and d.get('DependencyFlag'):
+            needs.setdefault(d['NextFlag'], []).append(d['DependencyFlag'])
+    return needs
+
+
+class Quests:
+    """The quests in the adventure log as quests.json entries, named in the game text's language."""
+
+    def __init__(self, rf, text, objs):
+        self.text, self.flags, self.pack = text, rf.flags(), quest_list(rf)
+        self.places, self.actors = text.file('StaticMsg/LocationMarker'), text.folder('ActorType')
+        self.names, self.prerequisites = logged_names(self.pack, text), Prerequisites(self.pack)
+        self.find_goal, self.givers = goal_finder(objs, static_doc(rf)), npc_spots(objs)
+
+    def entries(self):
+        return [self._entry(i, q) for i, q in enumerate(self.pack) if self.names.get(q['Name'])]
+
+    def _entry(self, sort, quest):
+        qid, giver, ready = quest['Name'], quest.get('Orderer') or '', f'{quest["Name"]}_Ready'
+        steps, spots = self._steps(quest), self.givers.get(giver, [])
+        return {
+            'id': qid,
+            'name': self.names[qid],
+            'category': CATEGORY.get(quest.get('Type'), 'side_quest'),
+            'sort': sort,
+            'giver': self.actors.get(f'{giver}_Name', '') if giver.startswith('Npc') else '',
+            'region': self.places.get(quest.get('Location') or '', ''),
+            'ready': crc(ready) if ready in self.flags else None,
+            'start': quest_start(spots if len(spots) <= MAX_GIVER_SPOTS else [], steps),
+            'requires': self.prerequisites.requirement(quest, self.names),
+            'steps': steps,
+        }
+
+    def _steps(self, quest):
+        qid, needs = quest['Name'], step_needs(quest)
+        msg = self.text.file(f'QuestMsg/QL_{qid}')
+        return [
+            self._step(s, tidy(msg.get(f'QL_{qid}_{s.get("MessageName")}', '')), needs) for s in quest.get('Steps', [])
+        ]
+
+    def _step(self, s, text, needs):
+        nf = s.get('NextFlag')
+        step = {'name': s.get('Name', ''), 'flag': crc(nf) if nf and nf in self.flags else None, 'text': text}
+        step['points'] = points(s)
+        goal = self._goal(step, needs.get(nf, ()), nf)
+        return step | {'goal': goal} if goal else step
+
+    def _goal(self, step, needs, flag):
+        """Where the game sets what the step waits for, when it is one place: not the quest's first step (Ready:
+        that's where it starts), and not where the step's own pin already is. With no pin at all, where the game
+        sets the step's own flag."""
+        goal = [p for f in needs for p in self.find_goal(f)]
+        if not goal and not step['points']:
+            goal = self.find_goal(flag)
+        near_pin = goal and any(abs(goal[0][0] - p[0]) + abs(goal[0][2] - p[2]) < NEAR_PIN for p in step['points'])
+        return goal if len(goal) == 1 and step['name'] != 'Ready' and not near_pin else None
+
+
+def build(rf, out=OUT, lang='USen', log=print, objs=None):
+    """Write quests.json. `objs`: the placed actors, when already read."""
+    text, lang = rf.messages(lang)
+    quests = Quests(rf, text, placed_actors(rf, log=lambda m: None) if objs is None else objs).entries()
     quests.sort(key=lambda x: (ORDER.get(x['category'], 9), x['sort']))
     jsonfile.write(out, {'lang': lang, 'quests': quests})
-    by = {}
-    for x in quests:
-        by[x['category']] = by.get(x['category'], 0) + 1
+    by = dict(Counter(q['category'] for q in quests))
     log(f'{len(quests)} quests {by}; {start_counts(quests)}')
     return quests
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--extracted', required=True)
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--lang', default='USen')
-    args = ap.parse_args()
-    if not (Path(args.extracted) / 'romfs').is_dir():
-        sys.exit('Not a Savage Wind extracted folder (no romfs inside).')
-    build(gamefiles.Romfs(args.extracted), args.out, args.lang)
+    cli.run(__doc__, build, OUT)
 
 
 if __name__ == '__main__':

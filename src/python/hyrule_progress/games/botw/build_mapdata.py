@@ -9,10 +9,8 @@ _Dynamic), the save-data flag list (GameData/gamedata.ssarc) and the names in Pa
 Each object carries the CRC32 of the save flag that says it's done (`completion_hash`).
 """
 
-import argparse
 import collections
 import re
-import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -21,7 +19,7 @@ from ...core import jsonfile
 from ...core.rails import STEPS, along, route
 from ...core.services import Service, services
 from ...core.spots import dist, pos
-from . import droptables, gamefiles
+from . import cli, droptables, gamefiles
 from .gamefiles import crc
 from .paths import ASSETS
 
@@ -718,14 +716,7 @@ def build(rf, out=OUT, lang='USen', log=print):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--extracted', required=True, help="Savage Wind's extracted folder (romfs, aoc1, ...)")
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--lang', default='USen')
-    args = ap.parse_args()
-    if not (Path(args.extracted) / 'romfs').is_dir():
-        sys.exit('Not a Savage Wind extracted folder (no romfs inside).')
-    build(gamefiles.Romfs(args.extracted), args.out, args.lang)
+    cli.run(__doc__, build, OUT)
 
 
 if __name__ == '__main__':

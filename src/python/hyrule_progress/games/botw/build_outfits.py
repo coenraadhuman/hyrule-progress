@@ -3,71 +3,26 @@
     uv run python -m hyrule_progress.games.botw.build_outfits \\
         --extracted <Savage Wind data folder>\\extracted [--lang USen]
 
-Every armor piece (Actor/ActorInfo.product.sbyml, profiles ArmorHead / ArmorUpper / ArmorLower) with its upgrade
-levels (armorNextRankName: each Great Fairy upgrade is its own actor), the materials each upgrade takes, its set
-and effect, and where to get it, all from the game files:
-  - shops: the shop lists (Actor/ShopData/*.bshop in the NPC actor packs) and the armor shop mannequins placed on
-    the map (Mannequin_*, EquipArmorName1, linked ForSale to the shopkeeper);
-  - treasure chests on the map (TBox_*, DropActor) and inside shrines (Pack/DungeonNNN.pack);
-  - what the amiibo rune brings (the Item_Amiibo_DropTable_NNN drop tables);
-  - quest rewards and people's gifts: the event flows that hand a piece out (eventflows.py).
-The save has an IsGet_<actor> flag per piece and level, and the inventory (PorchItem) with counts.
+Every armor piece with its upgrade levels, set and effect (armory.py), where to get it (outfitsources.py) and its
+inventory picture, all from the game files. The save has an IsGet_<actor> flag per piece and level, and the
+inventory (PorchItem) with counts.
 """
 
-import argparse
-import re
-import sys
 import time
-import unicodedata
 from pathlib import Path
 
 from ...core import icons, jsonfile, outfiticons, texture
-from ...core.effects import EffectNames
 from ...core.outfiticons import Pictures
 from ...core.outfitsets import by_series
-from ...core.outfitsources import Places, Sources
-from ...core.spots import point
-from . import droptables, eventflows, gamefiles
-from .build_mapdata import crc, placed_actors, static_doc
+from . import cli, eventflows
+from .armory import Armory
+from .build_mapdata import placed_actors
 from .build_quests import logged_names, quest_list
+from .outfitfiles import amiibo_drops, shop_lists, shrine_chests
+from .outfitsources import Landmarks, Sources
 from .paths import ASSETS
 
 OUT = ASSETS / 'outfits.json'
-SLOTS = {'ArmorHead': 'head', 'ArmorUpper': 'body', 'ArmorLower': 'legs'}
-# the four Great Fairies' upgrade shops: Npc_DressFairy_<n> upgrades to ★n+1 (and needs n+1 fairies restored)
-FAIRY_SHOPS = {f'Npc_DressFairy_0{i}' for i in range(4)}
-# places a shop is named after when it's close to one (else the nearest place of any kind)
-TOWN_ICONS = {'Village', 'Hatago', 'Labo', 'CheckPoint'}
-NEAR_TOWN = 350  # a shop or chest this close to a town, stable or lab is named after it
-
-EFFECT_TEXT = 'StaticMsg/SpecialStatus'  # the effects' names: <name>_Name
-# armorEffectEffectType -> the name StaticMsg/SpecialStatus files it under, where they differ
-EFFECT_ALIASES = {
-    'ResistBurn': 'Fireproof',
-    'SwimSpeed': 'SwimSpeedUp',
-    'ClimbSpeed': 'ClimbSpeedUp',
-    'ResistAncient': 'ReduceAncientEnemyDamge',
-    'SandMove': 'SandMoveSpeedUp',
-    'SnowMove': 'SnowMovingSpeed',
-    'BeamPowerUp': 'Cb_MasterSwordPowUp',
-}
-AMIIBO_DROPS = 'Item_Amiibo_DropTable_'  # what the amiibo rune brings: one such actor's drop table per figure
-
-
-def clean(s):
-    """Game text without control and private-use characters (icons, ruby tags)."""
-    return ''.join(c for c in (s or '') if unicodedata.category(c) not in ('Cc', 'Co', 'Cs')).strip()
-
-
-def amiibo_drops(rf, actors):
-    """The pieces the amiibo rune can bring: what every amiibo drop table lists."""
-    packs = (droptables.pack(rf, a) for a in actors if a.startswith(AMIIBO_DROPS))
-    return {item for files in packs for items in droptables.tables(files).values() for item in items}
-
-
-def effect_names(text):
-    names = {label.removesuffix('_Name'): clean(t) for label, t in text.file(EFFECT_TEXT).items()}
-    return EffectNames(names, EFFECT_ALIASES)
 
 
 def inventory_pictures(rf):
@@ -86,257 +41,32 @@ def inventory_pictures(rf):
     return Pictures(path, read)
 
 
-def flat(pt):
-    """A point at height 0: Rito Village's shops sit high up its tower, too far above the town for a 3D distance."""
-    return (pt[0], 0, pt[2])
-
-
-def flow_source(flow, quests, giver):
-    """Where a piece an event flow hands out comes from: the quest the flow is named after, or the person (`giver`
-    makes their source); None for a flow that is neither (a cutscene's)."""
-    if flow in quests:
-        return {'type': 'quest', 'quest': flow, 'text': quests[flow]}
-    return giver(flow)
-
-
-def shop_lists(rf, log):
-    """{shop actor: [(item, look_get_flag, adjust_price), ...]} from every NPC's .bshop."""
-    out = {}
-    packs = sorted(rf.base.glob('Actor/Pack/Npc_*.sbactorpack')) + sorted(rf.base.glob('Actor/Pack/NPC_*.sbactorpack'))
-    for a in rf.aoc:
-        packs += sorted((a / 'Actor' / 'Pack').glob('Npc_*.sbactorpack'))
-    seen = set()
-    for p in packs:
-        actor = p.name[: -len('.sbactorpack')]
-        if actor.lower() in seen:
-            continue
-        seen.add(actor.lower())
-        try:
-            files = gamefiles.sarc(p.read_bytes())
-        except Exception:
-            continue
-        shop = next((d for n, d in files.items() if n.endswith('.bshop')), None)
-        if shop is None:
-            continue
-        objs = gamefiles.aamp(shop)
-        header = objs.get(crc('Header'), {})
-        items = []
-        for t in range(1, (header.get(crc('TableNum')) or 0) + 1):
-            table = header.get(crc(f'Table{t:02d}'))
-            o = objs.get(crc(table or ''), {})
-            for i in range(1, (o.get(crc('ColumnNum')) or 0) + 1):
-                item = o.get(crc(f'ItemName{i:03d}'))
-                if isinstance(item, str) and item.startswith('Armor_'):
-                    items.append(
-                        (item, bool(o.get(crc(f'ItemLookGetFlg{i:03d}'))), o.get(crc(f'ItemAdjustPrice{i:03d}')) or 0)
-                    )
-        if items:
-            out[actor] = items
-    log(f'outfits: {len(out)} shops sell armor')
-    return out
-
-
-def shrine_chests(rf):
-    """[(shrine id DungeonNNN, armor actor)] of the chests inside shrines (DLC shrines included)."""
-    packs = {f'Pack/{p.name}' for p in rf.base.glob('Pack/Dungeon*.pack')}
-    for a in rf.aoc:
-        packs |= {f'Pack/{p.name}' for p in (a / 'Pack').glob('Dungeon*.pack')}
-    out = []
-    for rel in sorted(packs):
-        did = rel.rsplit('/', 1)[1][: -len('.pack')]
-        for n, data in rf.pack(rel).items():
-            if n.endswith(('_Static.smubin', '_Dynamic.smubin')):
-                for o in gamefiles.byml(data).get('Objs', []):
-                    drop = (o.get('!Parameters') or {}).get('DropActor') or ''
-                    if drop.startswith('Armor_'):
-                        out.append((did, drop))
-    return out
-
-
 def build(rf, out=OUT, lang='USen', log=print, objs=None):
+    """Write outfits.json: every armor piece and where to get it. `objs`: the placed actors, when already read."""
     text, lang = rf.messages(lang)
-    names = text.folder('ActorType')
-    places = text.file('StaticMsg/LocationMarker')
-    dungeons = text.file('StaticMsg/Dungeon')
-    effects = effect_names(text)
-    flags = rf.flags()
-    info = {a['name']: a for a in gamefiles.byml(rf.read('Actor/ActorInfo.product.sbyml'))['Actors']}
-    amiibo = amiibo_drops(rf, info)
-    armor = {n: a for n, a in info.items() if a.get('profile') in SLOTS}
-    if objs is None:
-        objs = placed_actors(rf, log=lambda m: None)
-
-    def name(actor):
-        return clean(names.get(f'{actor}_Name')) or ''
-
-    # ---- places: the location markers, to say where a shop or chest is and to show it on the map
-    static = static_doc(rf)
-    markers, towns, shrine_pos = [], [], {}
-    for m in static.get('LocationMarker', []) + static.get('LocationPointer', []):
-        mid = m.get('MessageID')
-        if not mid or 'Translate' not in m:
-            continue
-        pt = point(m['Translate'])
-        if m.get('Icon') == 'Dungeon':
-            shrine_pos.setdefault(mid, pt)
-        elif places.get(mid):
-            markers.append((places[mid], flat(pt)))
-            if m.get('Icon') in TOWN_ICONS:
-                towns.append((places[mid], flat(pt)))
-    shops = Places(towns, markers, NEAR_TOWN)
-
-    def place(pt):
-        return shops.shop(flat(pt))
-
-    # ---- pieces and their upgrade chains
-    upgraded = {a['armorNextRankName'] for a in armor.values() if a.get('armorNextRankName')}
-    pieces, seen_names = [], set()
-    for base in sorted(armor, key=lambda n: armor[n].get('sortKey', 0)):
-        a = armor[base]
-        nm = name(base)
-        if base in upgraded or f'IsGet_{base}' not in flags or not nm or nm in seen_names:
-            continue  # an upgrade, a hood-down variant, an unused test piece, or a second copy of a name
-        seen_names.add(nm)
-        chain = [base]
-        while armor.get(chain[-1], {}).get('armorNextRankName') in armor and len(chain) < 6:
-            chain.append(armor[chain[-1]]['armorNextRankName'])
-        levels = []
-        for i, act in enumerate(chain):
-            mats = []
-            if i:
-                b = armor[act]
-                for j in range(1, 6):
-                    item = b.get(f'normal0ItemName{j:02d}')
-                    if item and not item.startswith('Armor_'):
-                        mats.append([item, name(item) or item, b.get(f'normal0ItemNum{j:02d}', 1)])
-            levels.append(
-                {'actor': act, 'flag': crc(f'IsGet_{act}') if f'IsGet_{act}' in flags else None, 'mats': mats}
-            )
-        series = a.get('seriesArmorSeriesType') or ''
-        piece = {
-            'id': base,
-            'name': nm,
-            'slot': SLOTS[a['profile']],
-            'series': series,
-            'sort': a.get('sortKey', 0),
-            'effect': effects.label(a.get('armorEffectEffectType')),
-            'bonus': bool(a.get('seriesArmorEnableCompBonus')),
-            'price': a['itemBuyingPrice'] if a.get('itemBuyingPrice', -1) > 0 else None,
-            'levels': levels,
-            'sources': [],
-            'iconActor': a.get('itemUseIconActorName') or base,
-        }
-        pieces.append(piece)
-    sources = Sources(pieces)
-    add = sources.add
-
-    # ---- shops: shopkeepers' lists and the mannequins on display
-    npc_at = {}
-    for o in objs:
-        u = o['UnitConfigName']
-        if u.lower().startswith('npc_') and 'Translate' in o:
-            npc_at.setdefault(u.lower(), []).append(point(o['Translate']))
-
-    def places_of(pts):
-        return ' · '.join(w for w in dict.fromkeys(place(p) for p in pts) if w)
-
-    def giver(actor):
-        pts = npc_at.get(actor.lower(), [])[:3]
-        return name(actor) and {'type': 'gift', 'who': name(actor), 'place': places_of(pts), 'points': pts}
-
-    def shop(actor, item, rebuy=False, adjust=0, points=None):
-        # a second copy of a shopkeeper for later in the game (Npc_oasis050_2: Rhondson in Tarrey Town) has no
-        # name of its own; copies without any name are left out
-        who = name(actor) or name(re.sub(r'_\d+$', '', actor))
-        if not who:
-            return
-        # (Kilton's shop moves around: all of its spots)
-        pts = points or npc_at.get(actor.lower(), [])[:8]
-        price = (armor.get(item, {}).get('itemBuyingPrice') or 0) + (adjust or 0)
-        add(
-            item,
-            {
-                'type': 'shop',
-                'who': who,
-                'place': places_of(pts),
-                'points': pts,
-                'price': price if price > 0 else None,
-                'rebuy': rebuy,
-            },
-        )
-
-    for actor, items in shop_lists(rf, log).items():
-        if actor in FAIRY_SHOPS:
-            continue
-        for item, look_get, adjust in items:
-            # ItemLookGetFlg: on sale only once you've found it yourself (Rhondson, Grant, Natie, ...)
-            shop(actor, item, rebuy=look_get, adjust=adjust)
-    by_hash = {o.get('HashId'): o for o in objs}
-    for o in objs:
-        if not o['UnitConfigName'].startswith('Mannequin_'):
-            continue
-        item = (o.get('!Parameters') or {}).get('EquipArmorName1')
-        keeper = next(
-            (
-                by_hash.get(link.get('DestUnitHashId'))
-                for link in o.get('LinksToObj') or []
-                if link.get('DefinitionName') == 'ForSale'
-            ),
-            None,
-        )
-        if item and keeper:
-            shop(
-                keeper['UnitConfigName'],
-                item,
-                points=npc_at.get(keeper['UnitConfigName'].lower(), [])[:3] or [point(o['Translate'])],
-            )
-
-    # ---- treasure chests: on the map (DLC ones included) and inside shrines
-    for o in objs:
-        drop = (o.get('!Parameters') or {}).get('DropActor') or ''
-        if o['UnitConfigName'].startswith('TBox_') and drop.startswith('Armor_') and 'Translate' in o:
-            pt = point(o['Translate'])
-            add(drop, {'type': 'chest', 'place': place(pt), 'points': [pt]})
-    for did, drop in shrine_chests(rf):
-        pt = shrine_pos.get(did)
-        add(drop, {'type': 'shrine', 'place': clean(dungeons.get(did)) or did, 'points': [pt] if pt else []})
-
-    # ---- quest rewards and people's gifts: the event flows that hand armor out
-    quests = logged_names(quest_list(rf), text)
-    for item, flows in eventflows.armor_gifts(rf).items():
-        for src in (flow_source(f, quests, giver) for f in flows):
-            if src:
-                add(item, src)
-
-    for p in pieces:
-        if p['id'] in amiibo:
-            add(p['id'], {'type': 'amiibo'})
+    armory = Armory(rf, text)
+    sources = Sources(armory, Landmarks(rf, text), placed_actors(rf, log=lambda m: None) if objs is None else objs)
+    sources.add_shops(shop_lists(rf, log))
+    sources.add_chests(shrine_chests(rf), text.file('StaticMsg/Dungeon'))
+    sources.add_gifts(eventflows.armor_gifts(rf), logged_names(quest_list(rf), text))
+    sources.add_amiibo(amiibo_drops(rf, armory.actors))
     sources.sort()
-
+    pieces = sources.pieces
     outfiticons.write(inventory_pictures(rf), pieces, Path(out).parent / 'outfiticons', log)
-    for p in pieces:
-        p.pop('iconActor', None)
-    sets = by_series(pieces)
-    data = {
-        'lang': lang,
-        'built': int(time.time()),
-        'sets': sets,
-    }
+    data = {'lang': lang, 'built': int(time.time()), 'sets': by_series([_without_icon(p) for p in pieces])}
     jsonfile.write(out, data)
     nosrc = [p['name'] for p in pieces if not p['sources']]
-    log(f'outfits: {len(pieces)} pieces in {len(sets)} sets; no source for {len(nosrc)}: {", ".join(nosrc)}')
+    log(f'outfits: {len(pieces)} pieces in {len(data["sets"])} sets; no source for {len(nosrc)}: {", ".join(nosrc)}')
     return data
 
 
+def _without_icon(piece):
+    piece.pop('iconActor', None)
+    return piece
+
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--extracted', required=True)
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--lang', default='USen')
-    args = ap.parse_args()
-    if not (Path(args.extracted) / 'romfs').is_dir():
-        sys.exit('Not a Savage Wind extracted folder (no romfs inside).')
-    build(gamefiles.Romfs(args.extracted), args.out, args.lang)
+    cli.run(__doc__, build, OUT)
 
 
 if __name__ == '__main__':
