@@ -26,6 +26,7 @@ class GameView:
         self.save_dir: Path | None = None
         self.built = Assets()
         self.saves = Saves(game, None, self.built)
+        self.live = game.live_position(self.settings)  # where Link is while the game runs, if its PC port says
 
     def reload(self, save_override: str | None = None) -> None:
         """Re-read the install folder and what setup built; `save_override` reads the saves from another folder."""

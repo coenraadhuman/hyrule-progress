@@ -1,5 +1,5 @@
-"""Link's position while the game runs (Savage Wind's control port, `pos` only), starting the game with it on, and
-teleporting (`goto`, this PC only): for a game whose PC port reports the position (Game.live)."""
+"""Link's position while the game runs, starting the game with it on, and teleporting (this PC only): for a game
+whose PC port reports the position (Game.live_position)."""
 
 from fastapi import APIRouter
 
@@ -12,16 +12,16 @@ router = APIRouter()
 async def live(c: Ctx, v: Viewed) -> Json:
     """Where Link is in the game this PC shows (another device looking at the other game: nowhere)."""
     state = c.state
-    shown = v is state.view and v.game.live
-    return Json(state.live.status() if shown else {'live': False, 'reason': 'none'})
+    shown = v.live if v is state.view else None
+    return Json(shown.status() if shown else {'live': False, 'reason': 'none'})
 
 
 @router.post('/api/teleport')
 def teleport(c: Ctx, body: Body) -> Json:
-    state = c.state
-    if not state.game.live:
+    live = c.state.view.live
+    if live is None:
         raise ApiError(404, 'not found')
-    return Json(state.live.teleport(body.get('x'), body.get('y'), body.get('z')))
+    return Json(live.teleport(body.get('x'), body.get('y'), body.get('z')))
 
 
 @router.get('/api/game')

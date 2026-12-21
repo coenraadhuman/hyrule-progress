@@ -76,6 +76,7 @@ class FakeLauncher:
 @dataclass
 class FakeLive:
     x: float = 1.0
+    port: int = 7777
     teleports: list[tuple[Any, Any, Any]] = field(default_factory=list)
 
     def status(self) -> dict[str, Any]:
@@ -87,7 +88,14 @@ class FakeLive:
 
 
 class LiveBotW(FakeBotW):
-    live = True
+    """A game whose PC port says where Link is."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.position = FakeLive()
+
+    def live_position(self, settings: dict[str, Any]) -> FakeLive:
+        return self.position
 
 
 @dataclass

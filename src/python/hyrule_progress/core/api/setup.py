@@ -22,7 +22,7 @@ def setup(c: Ctx, v: Viewed, scan: str = '0') -> Json:
             'remote': True,
             'job': {'running': state.job['running']},
             'lang': {'effective': v.effective_lang()},
-            'game': {'id': v.game.id, 'name': v.game.name, 'live': v.game.live and v is state.view},
+            'game': {'id': v.game.id, 'name': v.game.name, 'live': v.live is not None and v is state.view},
         }
     )
 

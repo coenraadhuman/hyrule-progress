@@ -8,6 +8,8 @@ from ...core.game import Progress
 from ...core.paths import WEB
 from ...core.port import DataPart, GameCode, PortedGame, read_meta
 from . import gamelang, install, savefile
+from .livegame import LiveGame
+from .livereply import live_port
 
 # Bump when what build_mapdata, build_quests or build_outfits write changes: existing installs then rebuild their
 # data (not the tiles).
@@ -31,7 +33,10 @@ class BotW(PortedGame):
     data_version = DATA_VERSION
     code = GameCode(install.LAYOUT, savefile, gamelang)
     web = WEB / 'games' / id  # its part of the page, built from src/web/games/<id>
-    live = True
+
+    def live_position(self, settings: dict[str, Any]) -> LiveGame:
+        """Savage Wind started with SAVAGEWIND_CONTROL=<port> says where Link is (livegame.py)."""
+        return LiveGame(live_port(settings))
 
     def tiles_current(self, assets: Path) -> bool:
         from . import maptiles

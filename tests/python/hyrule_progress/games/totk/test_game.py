@@ -17,7 +17,7 @@ def test_totk_is_one_of_the_games():
 
     assert isinstance(totk, TotK)
     assert totk.name == 'Tears of the Kingdom'
-    assert not totk.live
+    assert totk.live_position({}) is None
     assert totk.data_version == game.DATA_VERSION
 
 

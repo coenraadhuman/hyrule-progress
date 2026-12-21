@@ -3,15 +3,13 @@ the position."""
 
 from pathlib import Path
 
-from api_client import FakeLive, LiveBotW, make
+from api_client import LiveBotW, make
 
 from hyrule_progress.core.game import Game
 
 
 def live_app(tmp_path: Path, games: dict[str, Game]):
-    app = make(tmp_path, {**games, 'botw': LiveBotW()})
-    app.state.live = FakeLive()
-    return app
+    return make(tmp_path, {**games, 'botw': LiveBotW()})
 
 
 def test_a_game_without_a_live_position(tmp_path: Path, games: dict[str, Game]):
@@ -32,7 +30,7 @@ def test_teleport_sends_the_spot_to_the_game(tmp_path: Path, games: dict[str, Ga
     r = app.post('/api/teleport', {'x': 1, 'y': 2, 'z': 3}).json()
 
     assert r == {'ok': True}
-    assert app.state.live.teleports == [(1, 2, 3)]
+    assert app.state.view.live.teleports == [(1, 2, 3)]
 
 
 def test_no_teleport_in_a_game_without_a_live_position(tmp_path: Path, games: dict[str, Game]):

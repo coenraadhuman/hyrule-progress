@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Protocol
 
 from .paths import WINDOWS
 
@@ -41,6 +41,16 @@ class Assets:
     outfits: dict | None = None
 
 
+class LivePosition(Protocol):
+    """Where Link is while the game runs, asked of its PC port, and teleporting him."""
+
+    port: int
+
+    def status(self) -> dict[str, Any]: ...
+
+    def teleport(self, x: Any, y: Any, z: Any) -> dict[str, Any]: ...
+
+
 class Game(ABC):
     id: ClassVar[str]  # 'botw': config key, data folder name
     name: ClassVar[str]  # 'Breath of the Wild'
@@ -51,7 +61,6 @@ class Game(ABC):
     default_lang: ClassVar[str]
     locales: ClassVar[dict[str, str]]  # {game language code: BCP 47 locale} for the page's numbers and plurals
     web: ClassVar[Path]  # the game's part of the page (game.js, its icons and words): core/web/games/<id>, built
-    live: ClassVar[bool] = False  # the PC port reports Link's position while it runs (Savage Wind's control port)
 
     @property
     def exe(self) -> str:
@@ -97,6 +106,10 @@ class Game(ABC):
     @abstractmethod
     def build_icons(self, install: dict[str, Any], assets: Path) -> None:
         """Map icons from the game files (a second or so)."""
+
+    def live_position(self, settings: dict[str, Any]) -> LivePosition | None:
+        """Link's position from the PC port while the game runs, for a port that reports it (settings: the game's)."""
+        return None
 
     def platform_text(self, text: str) -> str:
         """The page's words are written for Windows: elsewhere they name this system's game binary."""

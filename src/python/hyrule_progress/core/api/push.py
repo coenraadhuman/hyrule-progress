@@ -29,7 +29,7 @@ from ..state import State
 from ..view import GameView
 from .context import Ctx, Viewed
 
-LIVE_S = 0.25  # while the live position is watched (the game is asked as often, core/server.py LiveGame)
+LIVE_S = 0.25  # while the live position is watched (the game is asked as often, games/botw/livegame.py)
 OTHER_GAME_S = 5.0  # another device's game this PC doesn't show: its save folder isn't watched, so look this often
 POSITION = ('live', 'in_world', 'reason', 'x', 'y', 'z', 'heading')  # what a live message changes with
 
@@ -74,7 +74,7 @@ class Watch:
 
     def _shows_link(self) -> bool:
         """Link's position is sent for the game this PC shows, when its port reports it and the page watches it."""
-        return self.live and self._viewed() is self.state.view and self.state.game.live
+        return self.live and self._viewed() is self.state.view and self.state.view.live is not None
 
     def interval(self) -> float | None:
         """How long to wait for a change before looking again (None: wait for one)."""
@@ -98,8 +98,9 @@ class Watch:
         except (ValueError, OSError, *view.game.save_errors) as e:
             self._send(out, 'error', {'error': str(e)}, str(e))
             self.sent.pop('progress', None)  # (the page shows the error instead: send the progress again once it reads)
-        if self._shows_link():
-            position = state.live.status()
+        live = state.view.live
+        if self._shows_link() and live:
+            position = live.status()
             self._send(out, 'live', position, tuple(position.get(k) for k in POSITION))
         return out
 

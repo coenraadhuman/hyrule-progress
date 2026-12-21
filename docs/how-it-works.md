@@ -104,8 +104,11 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   or else the nearest named place (`core/outfitsources.py`). Decompressing the ~1,000 packs takes ~35 s of Python,
   so they're read in worker processes (`core/workers.py`).
 
-## Live position (`server.LiveGame`)
+## Live position (`games/botw/livegame.py`, its replies read by `livereply.py`)
 
+- A game whose PC port says where Link is gives it through `Game.live_position` (the core asks only that: `status`,
+  `teleport`, `port`); only Breath of the Wild does, as Savage Wind has the control port below. Each game's view
+  (`core/view.py`) holds what it gives.
 - Savage Wind started with `SAVAGEWIND_CONTROL=<port>` answers text commands on 127.0.0.1, one JSON line each; a
   connection that starts with an HTTP request is closed. The poller sends only `pos`: 4 Hz while a page watches it
   (over its WebSocket, or `/api/live`), stopping 6 s after the last ask; 1.5 s timeout; backoff 1 to 10 s. A reply

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from api_client import FakeLive, LiveBotW, make
+from api_client import LiveBotW, make
 
 from hyrule_progress.core.api.push import LIVE_S, Watch
 from hyrule_progress.core.game import Game
@@ -65,17 +65,16 @@ def test_a_message_that_isnt_a_watch_is_ignored(tmp_path: Path, games: dict[str,
 
 
 def test_links_position_while_watched_in_a_live_game(tmp_path: Path, games: dict[str, Game]):
-    app = make(tmp_path, {**games, 'botw': LiveBotW()})
+    botw = LiveBotW()
+    app = make(tmp_path, {**games, 'botw': botw})
     app.set_up(slots=SLOTS)
-    live = FakeLive()
-    app.state.live = live
     watch = Watch(app.state)
     watch.changes()
 
     unwatched = watch.changes()
     watch.ask('{"live": true}')
     first, still = watch.changes(), watch.changes()
-    live.x = 9.0
+    botw.position.x = 9.0
     moved = watch.changes()
 
     assert unwatched == []
@@ -87,7 +86,6 @@ def test_links_position_while_watched_in_a_live_game(tmp_path: Path, games: dict
 def test_watching_again_sends_where_link_is_though_he_hasnt_moved(tmp_path: Path, games: dict[str, Game]):
     app = make(tmp_path, {**games, 'botw': LiveBotW()})
     app.set_up(slots=SLOTS)
-    app.state.live = FakeLive()
     watch = Watch(app.state)
     watch.ask('{"live": true}')
     watch.changes()

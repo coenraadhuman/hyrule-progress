@@ -13,9 +13,7 @@ it draws the map and builds the collectibles and quest list from your own game f
 import argparse
 import json
 import os
-import re
 import shutil
-import socket
 import subprocess
 import sys
 import threading
@@ -290,189 +288,6 @@ class Ui:
         threading.Timer(QUIT_DELAY_S, cls.quit).start()
 
 
-# ---------------------------------------------------------------- live position
-
-LIVE_PORT = 7777  # Savage Wind's control port when it is started with SAVAGEWIND_CONTROL=7777
-LIVE_POLL_S = 0.25  # four times a second while the game answers
-LIVE_STALE_S = 2.0  # no good answer for this long: not live any more
-LIVE_IDLE_S = 6.0  # stop asking the game when no page has asked /api/live for this long
-LIVE_TIMEOUT_S = 1.5  # connect and reply timeout; a reply normally comes within one frame
-TELEPORT_TIMEOUT_S = 5.0  # `goto` answers once it has started the move
-TELEPORT_LIFT_M = 2.0  # Link is put this far above the spot and drops onto the ground (Savage Wind's own lift is 1-3)
-_YAW = re.compile(r'(?:^|\s)yaw=(-?\d+(?:\.\d+)?)(?:\s|$)')
-
-
-def parse_pos_reply(line):
-    """One reply line of Savage Wind's `pos` command -> /api/live fields.
-    {"ok":true,"data":{"x","y","z","stamina","place":"swr:1 x=.. y=.. z=.. yaw=.. pitch=.. hour=.."}} gives
-    {'live': True, 'in_world': True, 'x', 'y', 'z'[, 'yaw', 'heading']}; {"ok":false,"error":"No world loaded"}
-    (title screen, loading) gives {'live': False, 'in_world': False, 'reason': 'not_in_world', 'error': ...}.
-    The yaw is the camera's (Savage Wind: 0 looks along +z, 90 along +x), which during play is roughly the way
-    Link goes; heading turns it into degrees clockwise from map north (-z), like the TotK map's live file."""
-    try:
-        d = json.loads(line)
-    except ValueError:
-        return {'live': False, 'in_world': False, 'reason': 'unreadable'}
-    if not isinstance(d, dict):
-        return {'live': False, 'in_world': False, 'reason': 'unreadable'}
-    # TotK's recomp speaks the same protocol and also defaults to port 7777: take only Savage Wind's own answers
-    # (its error before a save is loaded, and a place line starting with "swr:").
-    if not d.get('ok'):
-        err = str(d.get('error') or '')[:200]
-        return {
-            'live': False,
-            'in_world': False,
-            'reason': 'not_in_world' if err == 'No world loaded' else 'unreadable',
-            'error': err,
-        }
-    data = d.get('data')
-    if not isinstance(data, dict) or not str(data.get('place') or '').startswith('swr:'):
-        return {'live': False, 'in_world': False, 'reason': 'unreadable'}
-    try:
-        x, y, z = (float(data[k]) for k in ('x', 'y', 'z'))
-    except KeyError, TypeError, ValueError:
-        return {'live': False, 'in_world': False, 'reason': 'unreadable'}
-    if not all(abs(v) < 100000 for v in (x, y, z)):  # also rejects nan and inf
-        return {'live': False, 'in_world': False, 'reason': 'unreadable'}
-    out = {'live': True, 'in_world': True, 'x': x, 'y': y, 'z': z}
-    m = _YAW.search(str(data.get('place') or ''))
-    if m:
-        yaw = float(m.group(1))
-        if abs(yaw) <= 720:
-            out['yaw'] = yaw
-            out['heading'] = (180.0 - yaw) % 360
-    return out
-
-
-def live_port(cfg):
-    """Savage Wind's control port: BotW's `savagewind_control_port` setting, or LIVE_PORT."""
-    port = ((cfg.get('games') or {}).get('botw') or {}).get('savagewind_control_port', LIVE_PORT)
-    return port if isinstance(port, int) and 0 < port < 65536 else LIVE_PORT
-
-
-class LiveGame:
-    """Link's position right now, from a running Savage Wind's local control socket (127.0.0.1, only when the game
-    was started with SAVAGEWIND_CONTROL=<port>). Text in, one JSON line out. That port also takes developer
-    commands: the poller only ever sends `pos`, which only reads, and teleport() sends `goto` when the person asks for
-    it on this PC (a Teleport button; /api/teleport refuses other devices like every POST). A thread asks four times a
-    second while a page wants the live position (its WebSocket or /api/live asks) and nothing at all otherwise; while
-    the game isn't there it tries again after 1, 2, 4 ... up to 10 seconds. A connection that stops answering is closed
-    and opened anew."""
-
-    REQUEST = b'pos\n'  # the one command the poller sends
-
-    def __init__(self, port):
-        self.port = port
-        self.lock = threading.Lock()
-        self.wanted = 0.0  # monotonic time of the last /api/live
-        self.result: dict[str, Any] = {'live': False, 'in_world': False, 'reason': 'missing'}
-        self.good_at = 0.0  # monotonic time of the last position
-        self.seq = 0
-        self.thread = None
-
-    def status(self):
-        """The /api/live answer; starts the poller when it isn't running."""
-        with self.lock:
-            self.wanted = time.monotonic()
-            if not (self.thread and self.thread.is_alive()):
-                self.thread = threading.Thread(target=self._run, name='live-pos', daemon=True)
-                self.thread.start()
-            out = dict(self.result)
-            if out.get('live'):
-                age = time.monotonic() - self.good_at
-                if age > LIVE_STALE_S:
-                    out = {'live': False, 'in_world': False, 'reason': 'stale'}
-                else:
-                    out['age_ms'] = round(age * 1000)
-            out['port'] = self.port
-            return out
-
-    def teleport(self, x, y, z):
-        """Move Link to x y z with Savage Wind's `goto` (it waits for the ground there to load, a few seconds). Its
-        own connection, so the poller's replies don't mix with this one. y is lifted by TELEPORT_LIFT_M: a target
-        below the ground makes Link fall, and many things sit at ground level or in it."""
-        try:
-            x, y, z = (float(v) for v in (x, y, z))
-        except TypeError, ValueError:
-            return {'ok': False, 'error': 'bad position'}
-        if not all(abs(v) < 10000 for v in (x, y, z)):  # Hyrule is about ±6000 across (also rejects nan and inf)
-            return {'ok': False, 'error': 'bad position'}
-        y += TELEPORT_LIFT_M
-        try:
-            with socket.create_connection(('127.0.0.1', self.port), timeout=TELEPORT_TIMEOUT_S) as sock:
-                sock.sendall(f'goto {x:.2f} {y:.2f} {z:.2f}\n'.encode())
-                buf = b''
-                while b'\n' not in buf and len(buf) < 65536:
-                    chunk = sock.recv(4096)
-                    if not chunk:
-                        break
-                    buf += chunk
-        except OSError:  # refused (game not running or not started with SAVAGEWIND_CONTROL), timed out
-            return {'ok': False, 'error': 'not_running'}
-        try:
-            d = json.loads(buf.split(b'\n', 1)[0].decode('utf-8', 'replace'))
-        except ValueError:
-            return {'ok': False, 'error': 'unreadable'}
-        if not isinstance(d, dict) or not d.get('ok'):
-            return {'ok': False, 'error': str((d if isinstance(d, dict) else {}).get('error') or 'failed')[:200]}
-        return {'ok': True}
-
-    def _set(self, r):
-        with self.lock:
-            if r.get('live'):
-                self.seq += 1
-                r['seq'] = self.seq
-                r['t'] = round(time.time() * 1000)
-                self.good_at = time.monotonic()
-            elif (
-                r.get('reason') in ('missing', 'unreadable')
-                and self.result.get('live')
-                and time.monotonic() - self.good_at < LIVE_STALE_S
-            ):
-                return  # one bad poll: the last position stands until it is stale
-            self.result = r
-
-    def _run(self):
-        sock, buf, backoff = None, b'', 1.0
-        try:
-            while True:
-                with self.lock:
-                    if time.monotonic() - self.wanted > LIVE_IDLE_S:
-                        self.thread = None  # (status() starts a new one)
-                        self.result = {'live': False, 'in_world': False, 'reason': 'missing'}
-                        return
-                started = time.monotonic()
-                try:
-                    if sock is None:
-                        sock = socket.create_connection(('127.0.0.1', self.port), timeout=LIVE_TIMEOUT_S)
-                        buf = b''
-                    sock.sendall(self.REQUEST)
-                    deadline = time.monotonic() + LIVE_TIMEOUT_S
-                    while b'\n' not in buf:
-                        left = deadline - time.monotonic()
-                        if left <= 0 or len(buf) > 65536:
-                            raise TimeoutError('no reply')
-                        sock.settimeout(left)
-                        chunk = sock.recv(4096)
-                        if not chunk:
-                            raise ConnectionError('closed')
-                        buf += chunk
-                    line, buf = buf.split(b'\n', 1)
-                    self._set(parse_pos_reply(line.decode('utf-8', 'replace')))
-                    backoff = 1.0
-                    wait = LIVE_POLL_S - (time.monotonic() - started)
-                except OSError:  # refused (game not running or no SAVAGEWIND_CONTROL), timed out, closed
-                    if sock is not None:
-                        sock.close()
-                        sock = None
-                    self._set({'live': False, 'in_world': False, 'reason': 'missing'})
-                    wait, backoff = backoff, min(backoff * 2, 10.0)
-                time.sleep(max(wait, 0.02))
-        finally:
-            if sock is not None:
-                sock.close()
-
-
 # ---------------------------------------------------------------- state
 
 
@@ -660,17 +475,17 @@ class _NoBundleDllDirectory:
 
 class Launcher:
     """Start Savage Wind from the map with SAVAGEWIND_CONTROL=<port> in its environment, so the map can follow
-    Link (see LiveGame) without a launcher script. Nothing in the game or its folder changes: the variable only
+    Link (games/botw) without a launcher script. Nothing in the game or its folder changes: the variable only
     lives in the environment of the process started here. The file started is the one the player picked in the
     file window, or savagewind.exe in the game folder; the page can only ask to start it, never say what. Only for a
-    game whose PC port reports Link's position (Game.live): Breath of the Wild."""
+    game whose PC port reports Link's position (Game.live_position): Breath of the Wild."""
 
     lock = threading.Lock()
     proc = None
 
     @staticmethod
     def exe(state):
-        if not state.game.live:
+        if state.view.live is None:
             return None
         chosen = state.settings.get('game_exe')
         if chosen and game_file_ok(chosen, state.game.exe_names):
@@ -691,13 +506,13 @@ class Launcher:
             'exe': str(exe) if exe else None,
             'chosen': bool(state.settings.get('game_exe')),
             'started': started,
-            'port': state.live.port,
+            'port': state.view.live.port if state.view.live else None,
         }
 
     @classmethod
     def choose(cls, state):
         exe = cls.exe(state)
-        if not state.game.live:
+        if state.view.live is None:
             raise ValueError(f"{state.game.name} can't be started from the map.")
         chosen = pick_game_file(str(exe.parent) if exe else (state.install or {}).get('path'), state.game.exe)
         if chosen:
@@ -727,7 +542,7 @@ class Launcher:
                 )
             bundle = getattr(sys, '_MEIPASS', None)
             env = unbundled_env(os.environ, bundle)
-            env['SAVAGEWIND_CONTROL'] = str(state.live.port)
+            env['SAVAGEWIND_CONTROL'] = str(state.view.live.port)
             install = (state.install or {}).get('path')
             # a binary outside the data folder this map reads: point the game at that folder, as a launcher would
             if (
@@ -744,7 +559,7 @@ class Launcher:
                 if WINDOWS
                 else {'start_new_session': True}
             )
-            print(f'Starting {exe} with SAVAGEWIND_CONTROL={state.live.port}')
+            print(f'Starting {exe} with SAVAGEWIND_CONTROL={state.view.live.port}')
             try:
                 with _NoBundleDllDirectory(bundle):
                     cls.proc = subprocess.Popen(
@@ -843,7 +658,6 @@ def listen(games, args):
                 focus_running(port, f'http://{browse_host(args.host)}:{port}/')
             return None
         state = State(games, DATA, args.save_dir)
-        state.live = LiveGame(live_port(state.cfg))
         srv = EmbeddedServer(make_app(state, SERVICES), args.host, port, static_folders(state))
         try:
             srv.start()

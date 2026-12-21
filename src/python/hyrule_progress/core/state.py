@@ -28,7 +28,6 @@ class State:
             self.save()  # in the new form straight away, not only at the next change
         self.save_override = save_override
         self.job: dict[str, Any] = dict(IDLE_JOB)
-        self.live: Any = None  # the live position, for a game whose PC port reports it (set by the server)
         self.changes = Changes()  # tells the open pages (core/api/push.py)
         self.follow_saves: Callable[[Path | None], None] = lambda _folder: None  # (the server's FolderWatch.follow)
         self.views: dict[str, GameView] = {}
@@ -113,7 +112,7 @@ class State:
             'ready': self.ready(),
             'install': self.install,
             'save_override': self.save_override,
-            'game': {'id': self.game.id, 'name': self.game.name, 'live': self.game.live},
+            'game': {'id': self.game.id, 'name': self.game.name, 'live': self.view.live is not None},
             'games': self.game_list(),
             'game_exe': self.game.exe,
             'assets': {
