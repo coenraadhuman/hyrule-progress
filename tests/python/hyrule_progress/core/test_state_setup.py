@@ -11,6 +11,16 @@ from hyrule_progress.core.game import Game
 from hyrule_progress.core.state import State
 
 
+@pytest.fixture
+def set_up(tmp_path: Path, games: dict[str, Game]) -> tuple[State, FakeGame]:
+    """The app with BotW set up (in its PC port's language, EUde)."""
+    botw = games['botw']
+    assert isinstance(botw, FakeGame)
+    state = SyncState(games, tmp_path / 'data')
+    state.start_setup(str(install(tmp_path, 'botw')))
+    return state, botw
+
+
 def test_setup_shows_the_game_whose_folder_was_picked(tmp_path: Path, games: dict[str, Game]):
     data = tmp_path / 'data'
     folder = install(tmp_path, 'totk')
@@ -44,11 +54,8 @@ def test_a_folder_no_game_knows_is_refused(tmp_path: Path, games: dict[str, Game
         state.start_setup(str(tmp_path))
 
 
-def test_picking_another_language_rebuilds_in_it(tmp_path: Path, games: dict[str, Game]):
-    botw = games['botw']
-    assert isinstance(botw, FakeGame)
-    state = SyncState(games, tmp_path / 'data')
-    state.start_setup(str(install(tmp_path, 'botw')))
+def test_picking_another_language_rebuilds_in_it(set_up: tuple[State, FakeGame]):
+    state, botw = set_up
     assert state.effective_lang() == 'EUde'
 
     state.set_lang('USen')
@@ -102,11 +109,8 @@ def test_nothing_changes_while_setup_runs(tmp_path: Path, games: dict[str, Game]
             change()
 
 
-def test_rebuild_sets_up_the_same_folder_again(tmp_path: Path, games: dict[str, Game]):
-    botw = games['botw']
-    assert isinstance(botw, FakeGame)
-    state = SyncState(games, tmp_path / 'data')
-    state.start_setup(str(install(tmp_path, 'botw')))
+def test_rebuild_sets_up_the_same_folder_again(set_up: tuple[State, FakeGame]):
+    state, botw = set_up
 
     state.rebuild()
 

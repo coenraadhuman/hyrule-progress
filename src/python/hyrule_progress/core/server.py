@@ -19,14 +19,13 @@ import time
 from . import dialogs, oldapps
 from .api import Services, make_app
 from .api.files import static_folders
-from .applog import start_log
 from .appwindow import AppWindow
 from .changes import FolderWatch
 from .config import move_old_data
 from .embedded import EmbeddedServer
 from .lan import Lan
 from .launcher import Launcher
-from .paths import APP_NAME, DATA, FROZEN, LOG, OLD_APPS, PORTABLE, PORTABLE_NOTE, VERSION, WINDOWS
+from .paths import APP_NAME, DATA, FROZEN, OLD_APPS, PORTABLE, PORTABLE_NOTE, VERSION, WINDOWS
 from .running import Running
 from .state import State
 from .unbundle import restore_system_libraries
@@ -131,7 +130,6 @@ def main(games, argv=None):
     args = options(argv)
     if FROZEN and not WINDOWS:
         restore_system_libraries(os.environ)
-    start_log(FROZEN, LOG)
     log.info('--- %s %s starting %s', APP_NAME, VERSION, time.ctime())
     notes = [PORTABLE_NOTE, *(oldapps.adopt(DATA, OLD_APPS) if OLD_APPS else []), move_old_data(DATA)]
     found = listen(games, args)

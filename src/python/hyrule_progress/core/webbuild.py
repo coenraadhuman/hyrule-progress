@@ -3,6 +3,7 @@ committed. Before the app starts, it builds the page again if what it is built f
 package.json, bun.lock, tsconfig.json), so `uv run hyrule-progress` always serves the page as written. The packaged
 app has the page built in and builds nothing."""
 
+import logging
 import os
 import shutil
 import subprocess
@@ -11,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .paths import FROZEN, ROOT, WEB
+
+log = logging.getLogger(__name__)
 
 SOURCES = ('src/web', 'package.json', 'bun.lock', 'tsconfig.json')  # what the page is built from, in the repository
 BUN_SITE = 'https://bun.sh'
@@ -55,11 +58,11 @@ def build_if_changed(root: Path, marker: Path, bun: Bun | None) -> bool:
     if not needs_build(root, marker):
         return False
     if bun is None and marker.is_file():
-        print(f'The page changed but bun is not installed ({BUN_SITE}): serving it as it was last built', flush=True)
+        log.warning('The page changed but bun is not installed (%s): serving it as it was last built', BUN_SITE)
         return False
     if bun is None:
         raise PageBuildError(f'running from source needs bun to build the page: install it from {BUN_SITE}')
-    print('Building the page (bun run build:web): src/web changed', flush=True)
+    log.info('Building the page (bun run build:web): src/web changed')
     if not (root / 'node_modules').is_dir():
         bun(root, 'install', '--frozen-lockfile')
     bun(root, 'run', 'build:web')

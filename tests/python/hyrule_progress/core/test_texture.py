@@ -2,12 +2,30 @@
 icons and pictures use. Made-up textures, laid out as the games' are."""
 
 import pytest
-from texture_files import Texture, bntx, swizzle
+from texture_files import Texture, address, bntx, swizzle
 
 from hyrule_progress.core import texture
 
 BC1, ASTC_4X4, RGBA, UNKNOWN = 0x1A, 0x2D, 0x0B, 0x07
 WHITE_BC1 = b'\xff\xff\x00\x00' + bytes(4)  # colour 0 white, every pixel colour 0
+
+
+@pytest.mark.parametrize(
+    ('x', 'y', 'gobs_wide', 'block_height', 'at'),
+    [
+        (5, 0, 1, 1, 5),  # in a GOB: 16 bytes in a row,
+        (0, 1, 1, 1, 16),  # the next row after them,
+        (16, 0, 1, 1, 32),  # the next 16 bytes after two rows,
+        (0, 2, 1, 1, 64),  # rows 2 and 3 after 64 bytes,
+        (32, 0, 1, 1, 256),  # and the right half after the left: 512 bytes in all
+        (64, 0, 2, 1, 512),  # the next GOB to the right,
+        (0, 8, 2, 1, 1024),  # below: after the whole row of GOBs
+        (0, 8, 2, 2, 512),  # two GOBs high: the GOB below comes next,
+        (64, 0, 2, 2, 1024),  # the one to the right after both
+    ],
+)
+def test_the_made_up_layout_puts_bytes_where_the_switch_does(x, y, gobs_wide, block_height, at):
+    assert address(x, y, gobs_wide, block_height) == at
 
 
 @pytest.mark.parametrize(

@@ -66,7 +66,8 @@ def phone_view(listener: Listener, ip: str | None = IP) -> Lan:
     return view
 
 
-def test_turned_on_it_listens_on_the_local_network_once():
+def test_turned_on_it_listens_on_the_local_network_once(caplog: pytest.LogCaptureFixture):
+    caplog.set_level('INFO')
     listener = Listener()
     view = phone_view(listener)
 
@@ -77,6 +78,7 @@ def test_turned_on_it_listens_on_the_local_network_once():
     st = view.status()
     assert (st['enabled'], st['url'], st['error']) == (True, f'http://{IP}:{PORT}/', None)
     assert st['qr'].startswith('<svg')
+    assert [r.message for r in caplog.records] == [f'Also serving http://{IP}:{PORT}/ (read-only, local network)']
 
 
 def test_without_a_network_it_says_so():

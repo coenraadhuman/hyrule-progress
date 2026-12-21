@@ -7,23 +7,26 @@ from dataclasses import dataclass
 GOB_BYTES, GOB_WIDTH, GOB_ROWS = 512, 64, 8  # a Tegra X1 GOB: 64 bytes x 8 rows
 
 
+def address(x: int, y: int, gobs_wide: int, block_height: int) -> int:
+    """Where byte x of row y of the linear image goes: GOBs are grouped `block_height` high, the groups laid out
+    row by row; in a GOB, 16 bytes of one row run together, two rows of them make 32 bytes, and the left 32 bytes of
+    all 8 rows come before the right 32."""
+    group_row, gob_in_group = divmod(y // GOB_ROWS, block_height)
+    group = group_row * gobs_wide + x // GOB_WIDTH
+    in_gob = (x % 64 // 32) * 256 + (y % 8 // 2) * 64 + (x % 32 // 16) * 32 + (y % 2) * 16 + x % 16
+    return (group * block_height + gob_in_group) * GOB_BYTES + in_gob
+
+
 def swizzle(linear: bytes, width_blocks: int, height_blocks: int, bpp: int, block_height_log2: int = 0) -> bytes:
-    """Linear blocks -> the Switch's block-linear layout, one byte at a time by the plain address formula."""
+    """Linear blocks -> the Switch's block-linear layout, one byte at a time."""
     block_height = 1 << block_height_log2
     row_bytes = width_blocks * bpp
     gobs_wide = -(-row_bytes // GOB_WIDTH)
-    gob_blocks = -(-height_blocks // (GOB_ROWS * block_height))
-    out = bytearray(gobs_wide * gob_blocks * block_height * GOB_BYTES)
-    for y in range(height_blocks):
-        y_base = (
-            (y // (8 * block_height)) * 512 * block_height * gobs_wide
-            + (y % (8 * block_height) // 8) * 512
-            + ((y % 8) // 2) * 64
-            + (y % 2) * 16
-        )
-        for xb in range(row_bytes):
-            at = y_base + (xb // 64) * 512 * block_height + ((xb % 64) // 32) * 256 + ((xb % 32) // 16) * 32 + xb % 16
-            out[at] = linear[y * row_bytes + xb]
+    gob_rows = -(-height_blocks // (GOB_ROWS * block_height)) * block_height
+    out = bytearray(gobs_wide * gob_rows * GOB_BYTES)
+    for i, byte in enumerate(linear):
+        y, x = divmod(i, row_bytes)
+        out[address(x, y, gobs_wide, block_height)] = byte
     return bytes(out)
 
 

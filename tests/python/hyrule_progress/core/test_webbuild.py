@@ -95,11 +95,11 @@ def test_a_failed_build_says_what_failed(tmp_path):
         build_if_changed(root, marker, Bun('bun', FakeRunner(code=1)))
 
 
-def test_without_bun_an_older_page_is_still_served(tmp_path, capsys):
+def test_without_bun_an_older_page_is_still_served(tmp_path, caplog):
     root, marker = repo(tmp_path)
     touch(root / 'package.json')
     assert not build_if_changed(root, marker, None)
-    assert 'bun' in capsys.readouterr().out
+    assert [(r.levelname, 'bun is not installed' in r.message) for r in caplog.records] == [('WARNING', True)]
 
 
 def test_without_bun_and_without_a_page_it_says_how_to_get_bun(tmp_path):

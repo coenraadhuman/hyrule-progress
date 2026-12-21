@@ -59,7 +59,7 @@ class Lan:
             self.error = f'Could not open port {self.port} on {ip}: {e}'
             return
         self.srv, self.url, self.error = srv, f'http://{ip}:{self.port}/', None
-        print(f'Also serving {self.url} (read-only, local network)')
+        log.info('Also serving %s (read-only, local network)', self.url)
 
     def stop(self):
         if self.srv:

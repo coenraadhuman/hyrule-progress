@@ -114,14 +114,13 @@ def test_the_whole_start(monkeypatch: pytest.MonkeyPatch, games: dict[str, Game]
     monkeypatch.setattr(server, 'FROZEN', True)
     monkeypatch.setattr(server, 'WINDOWS', False)
     monkeypatch.setattr(server, 'restore_system_libraries', asked.append)
-    monkeypatch.setattr(server, 'start_log', lambda frozen, log_file: asked.append((frozen, log_file)))
     monkeypatch.setattr(server, 'OLD_APPS', Path('/old'))
     monkeypatch.setattr(server.oldapps, 'adopt', lambda data, old: ['Copied your old markers'])
     monkeypatch.setattr(server, 'move_old_data', lambda data: None)
 
     server.main(games, ['--no-browser', '--port', '8788'])
 
-    assert asked == [server.os.environ, (True, server.LOG)]
+    assert asked == [server.os.environ]
     said = [r.message for r in caplog.records]
     assert said[0].startswith('--- HyruleProgress ')
     assert 'Copied your old markers' in said
@@ -129,7 +128,6 @@ def test_the_whole_start(monkeypatch: pytest.MonkeyPatch, games: dict[str, Game]
 
 
 def test_a_second_launch_stops_at_once(monkeypatch: pytest.MonkeyPatch, games: dict[str, Game]):
-    monkeypatch.setattr(server, 'start_log', lambda frozen, log_file: None)
     monkeypatch.setattr(server, 'RUNNING', Running(8788))
 
     server.main(games, ['--no-browser', '--port', '8788'])
