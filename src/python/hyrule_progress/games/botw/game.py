@@ -16,8 +16,9 @@ from . import gamelang, install, savefile
 # 9: chest/shrine/Hinox hints, Stables, Goddess Statues, cooking pots, 10: hidden quest goals (quests.json),
 # 11: dragons, 12: what unlocks a quest, 13: armor effects in the game text's words,
 # 14: set names from what their pieces' names share, 15: amiibo rewards from the amiibo drop tables,
-# 16: quest rewards and gifts from the event flows, 17: what only the DLC adds (its shrines and chests)
-DATA_VERSION = 17
+# 16: quest rewards and gifts from the event flows, 17: what only the DLC adds (its shrines and chests),
+# 18: the DLC's quests and armor (marked, or left out without the DLC)
+DATA_VERSION = 18
 
 
 def _romfs(info: dict[str, Any]) -> Path:

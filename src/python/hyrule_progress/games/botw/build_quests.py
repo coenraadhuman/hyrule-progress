@@ -105,6 +105,10 @@ def step_needs(quest):
     return needs
 
 
+def _dlc_mark(quest):
+    return {'dlc': True} if quest.get('AocVersion') else {}
+
+
 class Quests:
     """The quests in the adventure log as quests.json entries, named in the game text's language."""
 
@@ -113,9 +117,14 @@ class Quests:
         self.places, self.actors = text.file('StaticMsg/LocationMarker'), text.folder('ActorType')
         self.names, self.prerequisites = logged_names(self.pack, text), Prerequisites(self.pack)
         self.find_goal, self.givers = goal_finder(objs, static_doc(rf)), npc_spots(objs)
+        self.has_dlc = bool(rf.aoc)
 
     def entries(self):
-        return [self._entry(i, q) for i, q in enumerate(self.pack) if self.names.get(q['Name'])]
+        return [self._entry(i, q) | _dlc_mark(q) for i, q in enumerate(self.pack) if self._shown(q)]
+
+    def _shown(self, quest):
+        """In the adventure log, and the DLC's (AocVersion) only with the DLC: without it they can't be started."""
+        return bool(self.names.get(quest['Name'])) and (self.has_dlc or not quest.get('AocVersion'))
 
     def _entry(self, sort, quest):
         qid, giver, ready = quest['Name'], quest.get('Orderer') or '', f'{quest["Name"]}_Ready'

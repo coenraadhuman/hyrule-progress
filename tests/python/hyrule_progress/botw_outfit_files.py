@@ -2,6 +2,8 @@
 levels, the shops' lists in the NPC actor packs, the mannequins, chests and shrine chests that hold a piece, the event
 flows of the quests and people that hand pieces out, and the inventory icons."""
 
+from pathlib import Path
+
 from botw_events import event_pack, flow
 from botw_romfs import ParamList, aamp, drop_table
 from botw_world import actor
@@ -103,13 +105,21 @@ OUTFIT_ACTORS = [
 ]
 
 
-def shop(name: str, items: list[tuple[str, bool, int]]) -> bytes:
+def shop(name: str, items: list[tuple[str, bool, int]], table_name: str = 'Normal') -> bytes:
     """An NPC's actor pack with its shop list (.bshop): one table of (item, ItemLookGetFlg, ItemAdjustPrice)."""
     table: dict[str, object] = {'ColumnNum': len(items)}
     for i, (item, look_get, adjust) in enumerate(items, 1):
         table |= {f'ItemName{i:03d}': item, f'ItemLookGetFlg{i:03d}': look_get, f'ItemAdjustPrice{i:03d}': adjust}
-    plist = ParamList({'Header': {'TableNum': 1, 'Table01': 'Normal'}, 'Normal': table})
+    plist = ParamList({'Header': {'TableNum': 1, 'Table01': table_name}, table_name: table})
     return sarc({f'Actor/ShopData/{name}.bshop': aamp(plist)})
+
+
+def dlc_rebuy(extracted: Path) -> None:
+    """A shop that re-sells, on its DLC table, a piece the DLC brings (the game's AoC_Additional_Shop)."""
+    rebuy = shop(
+        'Npc_Rebuy', [('Armor_175_Lower', True, 0), ('Armor_999_Dyed', True, 0)], table_name='AoC_Additional_Shop'
+    )
+    (extracted / 'romfs/Actor/Pack/Npc_Rebuy.sbactorpack').write_bytes(rebuy)
 
 
 def shrine(name: str, *drops: str) -> bytes:

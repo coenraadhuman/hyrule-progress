@@ -55,7 +55,10 @@ QUESTS = [
         'StepDependencyFlags': [{'NextFlag': 'Qst_Many_Lost', 'DependencyFlag': f} for f in MANY_NEEDS],
         **needs('Qst_Main_Find'),
     },
-    {'Name': 'Qst_Sign', 'Type': 'Odd', 'Orderer': 'Sign_Board', 'Steps': SIGN_STEPS, **needs('Flag_Dlc')},
+    {
+        'Name': 'Qst_Sign', 'Type': 'Odd', 'Orderer': 'Sign_Board', 'Steps': SIGN_STEPS, 'AocVersion': 1,
+        **needs('Flag_Dlc'),
+    },
 ]  # fmt: skip
 QUEST_TEXTS = {
     'QuestMsg/QL_Qst_Seal': {'QL_Qst_Seal_Name': 'The Seal'},

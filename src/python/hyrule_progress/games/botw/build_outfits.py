@@ -51,7 +51,7 @@ def build(rf, out=OUT, lang='USen', log=print, objs=None):
     sources.add_gifts(eventflows.armor_gifts(rf), logged_names(quest_list(rf), text))
     sources.add_amiibo(amiibo_drops(rf, armory.actors))
     sources.sort()
-    pieces = sources.pieces
+    pieces = [p for p in sources.pieces if rf.aoc or not p.get('dlc')]  # (the DLC's can't be had without it)
     outfiticons.write(inventory_pictures(rf), pieces, Path(out).parent / 'outfiticons', log)
     data = {'lang': lang, 'built': int(time.time()), 'sets': by_series([_without_icon(p) for p in pieces])}
     jsonfile.write(out, data)

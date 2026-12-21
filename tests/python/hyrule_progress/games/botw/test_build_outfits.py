@@ -3,13 +3,14 @@ effect, and where to get it (shops, mannequins, chests, shrine chests, quests an
 icon. Made-up files, laid out as the game's are."""
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
 import botw_map_files
 import pytest
 from botw_map_files import map_files, marker
-from botw_outfit_files import SHOP_AT, shop, shrine
+from botw_outfit_files import SHOP_AT, dlc_rebuy, shop, shrine
 from botw_romfs import crc
 
 from hyrule_progress.games.botw import build_outfits
@@ -26,6 +27,24 @@ def built(extracted: Path, tmp_path: Path) -> tuple[dict, list[str]]:
 
 def pieces(data: dict) -> dict[str, dict]:
     return {p['id']: p for s in data['sets'] for p in s['pieces']}
+
+
+def test_the_dlcs_armor_is_marked(extracted: Path, tmp_path: Path):
+    dlc_rebuy(extracted)
+
+    data, _ = built(extracted, tmp_path)
+
+    assert [i for i, p in pieces(data).items() if p.get('dlc')] == ['Armor_175_Lower']
+
+
+def test_without_the_dlc_its_armor_is_left_out(extracted: Path, tmp_path: Path):
+    dlc_rebuy(extracted)
+    shutil.rmtree(extracted / 'aoc1')
+
+    data, _ = built(extracted, tmp_path)
+
+    assert 'Armor_175_Lower' not in pieces(data)
+    assert 'Armor_170_Head' in pieces(data)
 
 
 def test_the_sets_in_the_game_order(extracted: Path, tmp_path: Path):

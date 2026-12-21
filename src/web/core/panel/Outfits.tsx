@@ -5,6 +5,7 @@ import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts,
 import { oopen, openOutfit, outfits, search } from '../state.ts';
 import type { OutfitSet, Piece } from '../types.ts';
 import { Big } from '../ui/Big.tsx';
+import { DlcBadge } from '../ui/DlcBadge.tsx';
 import { Html } from '../ui/Html.tsx';
 import { keepOpen } from './keepOpen.ts';
 import { OutfitImg, SourceRow, Stars, Upgrades } from './OutfitParts.tsx';
@@ -30,7 +31,7 @@ function carriedNote(p: Piece): string {
 
 function OutfitTitle({ p }: { p: Piece }) {
   const st = oStatus(p);
-  return <div class="t"><b>{p.name}</b><Stars n={oState(p)[0]} max={maxLevel(p)} /><span class={`chip ${st}`}>{t(`ost.${st}`)}</span></div>;
+  return <div class="t"><b>{p.name}</b><DlcBadge dlc={p.dlc} /><Stars n={oState(p)[0]} max={maxLevel(p)} /><span class={`chip ${st}`}>{t(`ost.${st}`)}</span></div>;
 }
 
 function OutfitRow({ p }: { p: Piece }) {

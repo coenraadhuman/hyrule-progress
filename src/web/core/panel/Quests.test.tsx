@@ -81,3 +81,11 @@ test('the summary counts active, done, ready and waiting quests', () => {
   const numbers = [...document.querySelectorAll('.big b')].map((b) => b.textContent);
   expect(numbers).toEqual(['1', '0 / 2', '1', '0']);
 });
+
+test("a quest only the DLC adds says so, and the base game's say nothing of it", () => {
+  quests.value = [{ ...QUESTS[0], dlc: true }, QUESTS[1]];
+  render(<Quests />);
+
+  const badges = [...document.querySelectorAll('.quest')].map((q) => q.querySelector('.badge')?.textContent ?? '');
+  expect(badges).toEqual(['pop.dlc', '']);
+});

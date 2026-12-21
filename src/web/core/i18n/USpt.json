@@ -200,7 +200,7 @@
   "games.notSetUp": "{name} (ainda não configurado)",
   "games.switchTo": "Trocar para {name}",
   "game.dlc": "DLC",
-  "game.dlcFound": "O DLC foi encontrado nos arquivos do seu jogo: os santuários e baús dele estão no mapa, cada um marcado como DLC.",
+  "game.dlcFound": "O DLC foi encontrado nos arquivos do seu jogo: os santuários e baús dele estão no mapa, e as missões e armaduras nas abas delas, cada um marcado como DLC.",
   "lang.title": "Idioma",
   "lang.hint": "O app e os nomes de lugares, itens e missões, além dos textos das missões, aparecem neste idioma. Nomes e textos das missões vêm dos seus arquivos do jogo. <i>Igual ao jogo</i> segue a configuração de idioma do texto do Savage Wind.",
   "lang.auto": "Igual ao jogo ({name})",

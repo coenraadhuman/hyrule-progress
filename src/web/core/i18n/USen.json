@@ -200,7 +200,7 @@
   "games.notSetUp": "{name} (not set up yet)",
   "games.switchTo": "Switch to {name}",
   "game.dlc": "DLC",
-  "game.dlcFound": "The DLC was found in your game files: its shrines and chests are on the map, each marked DLC.",
+  "game.dlcFound": "The DLC was found in your game files: its shrines and chests are on the map, and its quests and armor in their tabs, each marked DLC.",
   "lang.title": "Language",
   "lang.hint": "The app, and the place, item and quest names and quest texts, are shown in this language. Names and quest texts come from your game files. <i>Same as the game</i> follows Savage Wind's text language setting.",
   "lang.auto": "Same as the game ({name})",

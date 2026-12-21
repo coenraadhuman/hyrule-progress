@@ -200,7 +200,7 @@
   "games.notSetUp": "{name} (pas encore configuré)",
   "games.switchTo": "Passer à {name}",
   "game.dlc": "DLC",
-  "game.dlcFound": "Le DLC a été trouvé dans vos fichiers de jeu : ses sanctuaires et ses coffres sont sur la carte, chacun marqué DLC.",
+  "game.dlcFound": "Le DLC a été trouvé dans vos fichiers de jeu : ses sanctuaires et coffres sont sur la carte, ses quêtes et armures dans leurs onglets, chacun marqué DLC.",
   "lang.title": "Langue",
   "lang.hint": "L'application, ainsi que les noms de lieux, d'objets et de quêtes et les textes des quêtes, s'affichent dans cette langue. Les noms et les textes des quêtes viennent de vos fichiers de jeu. <i>Comme le jeu</i> suit la langue des textes de Savage Wind.",
   "lang.auto": "Comme le jeu ({name})",

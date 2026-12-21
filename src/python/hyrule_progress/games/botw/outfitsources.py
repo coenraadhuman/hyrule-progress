@@ -105,7 +105,14 @@ class Sources(shared.Sources):
     def _spots(self, actor, most):
         return self.npc_at.get(actor.lower(), [])[:most]
 
+    def _mark_dlc(self, actor):
+        piece = self.by_actor.get(actor)
+        if piece is not None:
+            piece['dlc'] = True
+
     def _sell(self, actor, goods, spots=None):
+        if goods.dlc:
+            self._mark_dlc(goods.item)
         # a second copy of a shopkeeper for later in the game (Npc_oasis050_2: Rhondson in Tarrey Town) has no name
         # of its own; copies without any name are left out
         who = self.armory.name(actor) or self.armory.name(re.sub(r'_\d+$', '', actor))

@@ -2,7 +2,8 @@
 
 ![Quests tab: what's left to do, with the quest giver, and the open quest's goals shown on the map](../screenshots/quests.webp)
 
-The **Quests** tab lists the 152 adventure-log quests (Main Quests, Side Quests, Shrine Quests, with the DLC's) with
+The **Quests** tab lists the 152 adventure-log quests (Main Quests, Side Quests, Shrine Quests, with the DLC's: 134 without
+it, see [The DLC](dlc.md)) with
 their status (in progress, not started, not available yet, done), the quest giver and region, and the adventure log
 text of the step you're on. "Show on map" jumps to where the quest wants you to go, and active quest targets can be
 shown on the map (gold). "Where to start quests" puts a blue **!** where the quest giver stands.

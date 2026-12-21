@@ -200,7 +200,7 @@
   "games.notSetUp": "{name} (nog niet ingesteld)",
   "games.switchTo": "Wisselen naar {name}",
   "game.dlc": "DLC",
-  "game.dlcFound": "De DLC is gevonden in je gamebestanden: de heiligdommen en kisten ervan staan op de kaart, elk gemarkeerd als DLC.",
+  "game.dlcFound": "De DLC is gevonden in je gamebestanden: de heiligdommen en kisten ervan staan op de kaart en de missies en uitrusting in hun tabbladen, elk gemarkeerd als DLC.",
   "lang.title": "Taal",
   "lang.hint": "De app, en de namen van plaatsen, voorwerpen en missies en de missieteksten, worden in deze taal getoond. Namen en missieteksten komen uit je spelbestanden. <i>Zoals het spel</i> volgt de teksttaal van Savage Wind.",
   "lang.auto": "Zoals het spel ({name})",

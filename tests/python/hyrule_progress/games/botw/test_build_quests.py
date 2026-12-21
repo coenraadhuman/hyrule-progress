@@ -2,6 +2,7 @@
 flag that ends each step, where it points and where its goal really is. Made-up files, laid out as the game's are."""
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -33,6 +34,21 @@ def test_the_quests_in_the_adventure_log_main_first(extracted: Path, tmp_path: P
         ('Qst_Shrine', 'shrine', 5),
     ]
     assert lines == ["6 quests {'main': 1, 'side_quest': 4, 'shrine': 1}; starts: 1 exact, 1 approximate, 4 none"]
+
+
+def test_the_dlcs_quests_are_marked(extracted: Path, tmp_path: Path):
+    quests, _ = built(extracted, tmp_path)
+
+    assert [qid for qid, q in quests.items() if q.get('dlc')] == ['Qst_Sign']
+
+
+def test_without_the_dlc_its_quests_are_left_out(extracted: Path, tmp_path: Path):
+    shutil.rmtree(extracted / 'aoc1')
+
+    quests, _ = built(extracted, tmp_path)
+
+    assert 'Qst_Sign' not in quests
+    assert len(quests) == 5
 
 
 def test_a_quest_with_its_giver_region_and_steps(extracted: Path, tmp_path: Path):

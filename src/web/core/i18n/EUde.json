@@ -200,7 +200,7 @@
   "games.notSetUp": "{name} (noch nicht eingerichtet)",
   "games.switchTo": "Zu {name} wechseln",
   "game.dlc": "DLC",
-  "game.dlcFound": "Der DLC wurde in deinen Spieldateien gefunden: Seine Schreine und Truhen sind auf der Karte, jeweils als DLC markiert.",
+  "game.dlcFound": "Der DLC wurde in deinen Spieldateien gefunden: Seine Schreine und Truhen sind auf der Karte, seine Aufgaben und Rüstungen in ihren Reitern, jeweils als DLC markiert.",
   "lang.title": "Sprache",
   "lang.hint": "Die App sowie Orts-, Gegenstands- und Aufgabennamen und Aufgabentexte erscheinen in dieser Sprache. Namen und Aufgabentexte stammen aus deinen Spieldateien. <i>Wie im Spiel</i> folgt der Textsprache von Savage Wind.",
   "lang.auto": "Wie im Spiel ({name})",

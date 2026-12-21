@@ -6,6 +6,7 @@ import { coords } from '../format.ts';
 import { layerName, t } from '../i18n.ts';
 import { data } from '../state.ts';
 import type { Place, Spot } from '../types.ts';
+import { DlcBadge } from '../ui/DlcBadge.tsx';
 
 // " · Sky": which layer, for a game with more than one
 export const layerNote = (y: number): string => onLayer(GAME.layerOf(y));
@@ -75,7 +76,7 @@ function Extra({ o, done }: { o: Place; done: boolean }) {
 export function PlaceDetails({ cat, o, done, found }: { cat: Cat; o: Place; done: boolean; found: boolean }) {
   return (
     <>
-      <Row>{label(cat)}{placeLayerNote(o)}{o.dlc && <> <span class="badge">{t('pop.dlc')}</span></>}</Row>
+      <Row>{label(cat)}{placeLayerNote(o)}<DlcBadge dlc={o.dlc} /></Row>
       <Extra o={o} done={done} />
       <Status cat={cat} done={done} found={found} />
       <Where at={o.position} />

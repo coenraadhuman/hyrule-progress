@@ -10,15 +10,18 @@ from .gamefiles import crc
 
 ARMOR = 'Armor_'
 AMIIBO_DROPS = 'Item_Amiibo_DropTable_'  # what the amiibo rune brings: one such actor's drop table per figure
+DLC_TABLE = 'AoC'  # a shop's list of what the DLC brings (AoC_Additional_Shop: Granté's re-buys)
 
 
 class Goods(NamedTuple):
     """A piece on a shop's list: `rebuy` when it is sold only once you've found it yourself (ItemLookGetFlg:
-    Rhondson, Grant, Natie, ...); `adjust` is added to its price."""
+    Rhondson, Grant, Natie, ...); `adjust` is added to its price; `dlc` when it is on the shop's list of what the DLC
+    brings."""
 
     item: str
     rebuy: bool = False
     adjust: int = 0
+    dlc: bool = False
 
 
 def amiibo_drops(rf, actors):
@@ -59,10 +62,13 @@ def _npc_packs(rf):
 def _armor_goods(shop):
     objs = gamefiles.aamp(shop)
     header = objs.get(crc('Header'), {})
-    tables = (objs.get(crc(header.get(crc(f'Table{t:02d}')) or ''), {}) for t in _count(header, 'TableNum'))
-    rows = ((table, i) for table in tables for i in _count(table, 'ColumnNum'))
-    goods = (Goods(o.get(crc(f'ItemName{i:03d}')), *_terms(o, i)) for o, i in rows)
+    names = [header.get(crc(f'Table{t:02d}')) or '' for t in _count(header, 'TableNum')]
+    goods = (g for name in names for g in _table_goods(objs.get(crc(name), {}), name.startswith(DLC_TABLE)))
     return [g for g in goods if isinstance(g.item, str) and g.item.startswith(ARMOR)]
+
+
+def _table_goods(table, dlc):
+    return (Goods(table.get(crc(f'ItemName{i:03d}')), *_terms(table, i), dlc) for i in _count(table, 'ColumnNum'))
 
 
 def _count(obj, key):

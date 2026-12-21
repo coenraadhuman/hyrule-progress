@@ -92,6 +92,7 @@ export interface Quest {
   requires?: { quests?: string[] };
   start?: { points?: Pt[]; exact?: boolean };
   steps: QuestStep[];
+  dlc?: boolean;
 }
 
 export interface Source {
@@ -121,6 +122,7 @@ export interface Piece {
   icon?: boolean;
   levels: Level[];
   sources: Source[];
+  dlc?: boolean;
 }
 
 export interface OutfitSet {

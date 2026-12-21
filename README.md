@@ -48,9 +48,9 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 
 - **[More layers](docs/features/botw-layers.md):** Divine Beasts, Captured Memories with their photos, Zora Stone
   Monuments, and the dragons and the routes they fly. Popups say how a shrine is hidden.
-- **[The DLC](docs/features/dlc.md):** found in your game files on its own: its shrines and chests are on the map,
-  each marked DLC.
-- **[Quests](docs/features/quests.md):** all 152.
+- **[The DLC](docs/features/dlc.md):** found in your game files on its own: its shrines, chests, quests and armor
+  are in the app, each marked DLC.
+- **[Quests](docs/features/quests.md):** all 152 (134 without the DLC).
 - **[Live position](docs/features/live.md):** start the game from the app and the map follows Link while you play. Set a
   **target** and an arrow shows the way; **teleport** to any spot on the map.
 

@@ -2,7 +2,7 @@
 
 ![Outfits tab: every armor piece with its picture, where to buy it and what upgrading takes, and the shop shown on the map](../screenshots/outfits.webp)
 
-The **Outfits** tab lists all 107 armor pieces with their pictures, set by set: which ones you've found, the upgrade
+The **Outfits** tab lists all 107 armor pieces (88 without [the DLC](dlc.md)) with their pictures, set by set: which ones you've found, the upgrade
 level (★) you have, and how to get the rest: the shopkeeper and town that sell it (and the price), the treasure
 chest or shrine it's in, or the quest, person or amiibo that gives it. "Show on map" marks the shop or chest. For upgrades
 it shows what each Great Fairy level takes, with how many of each material you carry. A piece of a set that gives a

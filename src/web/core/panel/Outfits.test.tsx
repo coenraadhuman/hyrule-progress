@@ -108,3 +108,12 @@ test('the summary is empty without an outfit list', () => {
 
   expect(container.textContent).toBe('');
 });
+
+test("a piece only the DLC adds says so, and the base game's say nothing of it", () => {
+  outfits.value = [{ name: 'Hiker', pieces: [{ ...SETS[0].pieces[0], dlc: true }, SETS[0].pieces[1]] }];
+  oopen.value = { Hiker: true };
+  render(<Outfits />);
+
+  const badges = [...document.querySelectorAll('.outfit')].map((p) => p.querySelector('.badge')?.textContent ?? '');
+  expect(badges).toEqual(['pop.dlc', '']);
+});
