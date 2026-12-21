@@ -13,7 +13,6 @@ it draws the map and builds the collectibles and quest list from your own game f
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -24,7 +23,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
-from . import oldapps, prefs
+from . import dialogs, oldapps, prefs
 from .api import Services, make_app
 from .api.files import static_folders
 from .api.guard import CSRF_HEADER
@@ -293,100 +292,17 @@ class Ui:
 
 # ---------------------------------------------------------------- folder picker
 
-_dialog_lock = threading.Lock()
-
-
-def _desktop_folder_dialog(start, title, directory=True):
-    """Linux: the desktop's own folder (or file) picker through zenity (GNOME and most others) or kdialog (KDE,
-    Steam Deck). Returns (shown, path): shown is False when neither could open a window."""
-    if directory:
-        tools = [
-            ['zenity', '--file-selection', '--directory', f'--title={title}', f'--filename={start.rstrip("/")}/'],
-            ['kdialog', '--title', title, '--getexistingdirectory', start],
-        ]
-    else:
-        tools = [
-            ['zenity', '--file-selection', f'--title={title}', f'--filename={start.rstrip("/")}/'],
-            ['kdialog', '--title', title, '--getopenfilename', start],
-        ]
-    if 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP', '').upper():
-        tools.reverse()
-    for cmd in tools:
-        if not shutil.which(cmd[0]):
-            continue
-        try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
-        except OSError, subprocess.TimeoutExpired:
-            continue
-        if r.returncode == 0:
-            return True, r.stdout.strip() or None
-        if r.returncode == 1 and not r.stderr.strip():  # cancelled
-            return True, None
-        print(f'{cmd[0]} failed ({r.returncode}): {r.stderr.strip()[:200]}')
-    return False, None
-
-
-def pick_folder(initial=None, exe='the game'):
-    """Open the system's folder picker (on Windows on top of everything). Returns a path or None."""
-    start = initial or str(Path.home())
-    title = f'Select the game folder (the one with {exe})'
-    with _dialog_lock:
-        if not WINDOWS:
-            shown, chosen = _desktop_folder_dialog(start, title)
-            if shown:
-                return chosen
-        try:
-            import tkinter
-            from tkinter import filedialog
-
-            root = tkinter.Tk()
-        except Exception as e:  # no Tk in this Python, or no display
-            if WINDOWS:
-                raise
-            print(f'No folder window: {e}')
-            raise ValueError(
-                'Could not open a folder window here. Install zenity or kdialog, or type the folder in.'
-            ) from e
-        root.withdraw()
-        root.attributes('-topmost', True)
-        try:
-            chosen = filedialog.askdirectory(parent=root, mustexist=True, initialdir=start, title=title)
-        finally:
-            root.destroy()
-        return chosen or None
-
 
 def pick_game_file(initial=None, exe='savagewind'):
     """The system's file picker for the game: savagewind.exe, or on Windows a .cmd/.bat that starts it (a dev build
     that needs its own PATH, say). Returns a path or None."""
-    start = initial or str(Path.home())
     title = f'Select {exe}' + (' or the .cmd you start it with' if WINDOWS else ' or its AppImage')
-    with _dialog_lock:
-        if not WINDOWS:
-            shown, chosen = _desktop_folder_dialog(start, title, directory=False)
-            if shown:
-                return chosen
-        try:
-            import tkinter
-            from tkinter import filedialog
-
-            root = tkinter.Tk()
-        except Exception as e:
-            if WINDOWS:
-                raise
-            raise ValueError(f'Could not open a file window here ({e}). Install zenity or kdialog.') from e
-        root.withdraw()
-        root.attributes('-topmost', True)
-        kinds = (
-            [('Savage Wind', 'savagewind.exe *.cmd *.bat'), ('All files', '*.*')]
-            if WINDOWS
-            else [('Savage Wind', 'savagewind *.AppImage'), ('All files', '*')]
-        )
-        try:
-            chosen = filedialog.askopenfilename(parent=root, initialdir=start, title=title, filetypes=kinds)
-        finally:
-            root.destroy()
-        return chosen or None
+    kinds = (
+        (('Savage Wind', 'savagewind.exe *.cmd *.bat'), ('All files', '*.*'))
+        if WINDOWS
+        else (('Savage Wind', 'savagewind *.AppImage'), ('All files', '*'))
+    )
+    return dialogs.pick_file(initial, title, kinds)
 
 
 # ---------------------------------------------------------------- starting the game with the live map
@@ -729,7 +645,7 @@ SERVICES = Services(
     lan=LAN,
     updates=UPDATES,
     launcher=Launcher,
-    pick_folder=pick_folder,
+    pick_folder=dialogs.pick_folder,
     quit=Ui.quit_soon,
     open_browser=Ui.open_browser,
     old_apps=OLD_APPS,
