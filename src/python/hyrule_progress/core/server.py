@@ -188,7 +188,7 @@ class Ui:
     def _maximized(cls):
         try:
             return str(cls.window.native.WindowState) == 'Maximized'
-        except Exception:
+        except AttributeError:  # not a WinForms window (GTK or Qt, from source): never asked to stay maximized
             return False
 
     @classmethod

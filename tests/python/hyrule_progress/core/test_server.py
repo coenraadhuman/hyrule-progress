@@ -2,6 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from hyrule_progress.core import server
 from hyrule_progress.core.api.guard import markers_editable, post_allowed
 from hyrule_progress.core.server import State
 
@@ -67,3 +68,31 @@ def test_the_switch_opens_nothing_but_markers(path):
 def test_only_a_real_true_turns_it_on():
     assert not post_allowed('/api/markers', remote=True, cfg={'lan_markers': 'yes'})
     assert not markers_editable(remote=True, cfg={'lan_markers': 1})
+
+
+def window(native: object) -> SimpleNamespace:
+    return SimpleNamespace(native=native)
+
+
+def test_a_windows_app_window_says_when_it_is_maximized(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(server.Ui, 'window', window(SimpleNamespace(WindowState='Maximized')))
+
+    assert server.Ui._maximized() is True
+
+
+def test_an_app_window_without_a_window_state_is_not_maximized(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(server.Ui, 'window', window(SimpleNamespace()))  # (GTK or Qt, from source)
+
+    assert server.Ui._maximized() is False
+
+
+def test_a_bug_in_asking_the_window_is_not_hidden(monkeypatch: pytest.MonkeyPatch):
+    class Broken:
+        @property
+        def WindowState(self) -> str:
+            raise RuntimeError('window gone')
+
+    monkeypatch.setattr(server.Ui, 'window', window(Broken()))
+
+    with pytest.raises(RuntimeError):
+        server.Ui._maximized()
