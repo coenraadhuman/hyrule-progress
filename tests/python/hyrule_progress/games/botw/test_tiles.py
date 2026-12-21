@@ -32,14 +32,14 @@ def romfs(folder: Path, names: list[str]) -> Romfs:
     return Romfs(extracted(folder, {f'{MAPTEX}{n}.sbmaptex': f'BRTI {n}'.encode() for n in names}))
 
 
-def test_the_fully_revealed_tiles_are_drawn_the_coarse_levels_first(tmp_path: Path, decoded: list[bytes]):
+def test_the_tiles_are_drawn_the_coarse_levels_first(tmp_path: Path, decoded: list[bytes]):
     rf = romfs(tmp_path / 'extracted', ['MapTex_A-2', 'MapTex2_Z-0', 'MapTex2_Z-0_0', 'MapTex3_B-1'])
     out = tmp_path / 'tiles'
 
     n = maptiles.build_tiles(rf, out, workers=1)
 
-    assert n == 2
-    assert decoded == [b'BRTI MapTex2_Z-0', b'BRTI MapTex_A-2']
+    assert n == 3
+    assert decoded == [b'BRTI MapTex2_Z-0', b'BRTI MapTex2_Z-0_0', b'BRTI MapTex_A-2']
     assert (out / 'surface' / '02' / '0-0.webp').is_file()
     pieces = sorted(p.name for p in (out / 'surface' / '00').iterdir())
     assert pieces == sorted(f'{4 + sx}-{8 + sy}.webp' for sx in range(4) for sy in range(4))
@@ -49,6 +49,27 @@ def test_the_fully_revealed_tiles_are_drawn_the_coarse_levels_first(tmp_path: Pa
         {'02': 1, '01': 1, '00': 4},
         ['surface'],
     )
+
+
+def test_the_blueprint_tiles_are_drawn_beside_them(tmp_path: Path, decoded: list[bytes]):
+    rf = romfs(tmp_path / 'extracted', ['MapTex2_Z-0', 'MapTex2_Z-0_0'])
+    out = tmp_path / 'tiles'
+
+    n = maptiles.build_tiles(rf, out, workers=1)
+
+    assert n == 2
+    assert (out / 'blueprint' / 'surface' / '02' / '0-0.webp').is_file()
+    assert json.loads((out / 'meta.json').read_text())['reveal'] == {}
+
+
+def test_what_each_tower_uncovers_is_saved_with_the_tiles(tmp_path: Path):
+    rf = romfs(tmp_path / 'extracted', ['MapTex2_A-0', 'MapTex2_A-0_0', 'MapTex2_A-0_2', 'MapTex2_A-0_4'])
+    out = tmp_path / 'tiles'
+
+    maptiles.build_tiles(rf, out, lods=('02',), workers=1)
+
+    assert json.loads((out / 'meta.json').read_text())['reveal'] == {'surface': ['Tower02', 'Tower03']}
+    assert (out / 'reveal' / 'surface' / 'Tower03.png').is_file()
 
 
 def test_a_tile_file_without_a_texture_is_an_error(tmp_path: Path):

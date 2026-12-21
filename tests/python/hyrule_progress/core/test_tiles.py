@@ -61,7 +61,24 @@ def test_the_meta_file_says_how_the_tiles_lie(tmp_path: Path, monkeypatch: pytes
         'tile_world': 1000,
         'origin': [-6000, -5000],
         'layers': ['surface'],
+        'reveal': {},
     }
+
+
+def test_the_meta_file_names_the_masks_of_what_each_tower_uncovers(tmp_path: Path):
+    tiles.write_meta(tmp_path, tiles.TileSet(3, ['02'], {}, ['surface'], reveal={'surface': ['Tower01']}))
+
+    assert json.loads((tmp_path / 'meta.json').read_text())['reveal'] == {'surface': ['Tower01']}
+
+
+def test_what_each_tower_uncovers_is_saved_as_a_mask_of_the_whole_layer(tmp_path: Path):
+    masks = {'Tower02': Image.new('L', (12, 10), 255), 'Tower01': Image.new('L', (12, 10))}
+
+    names = tiles.save_regions(tmp_path, 'sky', masks)
+
+    assert names == ['Tower01', 'Tower02']
+    saved = Image.open(tmp_path / 'reveal' / 'sky' / 'Tower02.png')
+    assert (saved.mode, saved.size, saved.getpixel((5, 5))) == ('L', (12, 10), 255)
 
 
 def test_tiles_drawn_by_older_tile_code_are_cleared(tmp_path: Path):

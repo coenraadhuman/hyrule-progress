@@ -62,6 +62,14 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   BC1 0.4 s, WebP method 2 0.8 s. All 360 tiles on a 4-core low-power CPU: 84 s with 4 workers. The 3000 px level
   is 49 MB; all built data about 59 MB.
 - No suffix = fully revealed map; `_0` = unexplored blueprint; other numbers = partly revealed (tower region bits).
+  `_<bits>-<n>` (Akkala, Eldin) look like a town's building stages and are left out.
+- The blueprint is drawn too (`blueprint/surface/<lod>`), and what each Sheikah Tower uncovers
+  (`towerregions.py`): bit i is `Tower<i+1>`. A tile two or more towers share has a version for every set of them,
+  so at the 300 px level a pixel is a tower's where its own version (`_<1 << i>`) looks more like the uncovered tile
+  than the blueprint. A tile one tower uncovers has no versions (about 30): it takes the tower most of its
+  neighbours' facing edges belong to. Saved as a white-on-black PNG of the whole map per tower
+  (`reveal/surface/Tower01.png`, 3600 x 3000, about 20 KB each), named in `meta.json` `reveal`. `UI/MapOpen/` holds
+  the reveal animation around a tower, not the regions.
 - Yaz0 -> BFRES with an embedded BNTX; BC1 sRGB, block linear. The BNTX isn't relocated: mip pointers are 0 and
   relative to the `BRTD` data (`BRTD + 0x10`).
 

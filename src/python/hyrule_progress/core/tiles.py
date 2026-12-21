@@ -1,6 +1,7 @@
 """What both games' map tiles share: each map layer is a 12 x 10 grid of tiles of 1000 x 1000 world units
 (x -6000..6000, z -5000..5000), drawn as WebP in a few detail levels; the closest levels are cut into pieces so
-the page loads only those on screen. meta.json tells the page how they lie."""
+the page loads only those on screen. A layer the towers uncover also has its blueprint tiles (blueprint/<layer>)
+and a mask of the whole layer for each tower (reveal/<layer>/<tower>.png). meta.json tells the page how they lie."""
 
 import concurrent.futures as cf
 import json
@@ -12,8 +13,10 @@ import shutil
 import time
 from collections.abc import Callable
 from concurrent.futures.process import BrokenProcessPool
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from PIL.Image import Image
 
 from .port import read_meta
 
@@ -34,12 +37,14 @@ log = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class TileSet:
-    """A game's tiles: its tile code's version, the detail levels drawn, {level: pieces a side}, the layers."""
+    """A game's tiles: its tile code's version, the detail levels drawn, {level: pieces a side}, the layers, and
+    {layer: the towers that uncover it} of the layers with blueprint tiles and towers' masks."""
 
     version: int
     lods: list[str]
     pieces: dict[str, int]
     layers: list[str]
+    reveal: dict[str, list[str]] = field(default_factory=dict)
 
 
 def pieces(n, col, row):
@@ -140,5 +145,16 @@ def write_meta(out_dir, tile_set):
         'tile_world': TILE_WORLD,
         'origin': list(ORIGIN),
         'layers': list(tile_set.layers),
+        'reveal': tile_set.reveal,
     }
     (Path(out_dir) / 'meta.json').write_text(json.dumps(meta))
+
+
+def save_regions(out_dir, layer: str, masks: dict[str, Image]) -> list[str]:
+    """Save each tower's mask of a layer (white where it uncovers the map) as reveal/<layer>/<tower>.png; the towers'
+    names, sorted."""
+    folder = Path(out_dir) / 'reveal' / layer
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, mask in masks.items():
+        mask.save(folder / f'{name}.png', optimize=True)
+    return sorted(masks)
