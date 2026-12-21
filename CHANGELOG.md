@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.12.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.11.0...1.12.0) (2026-12-21)
+
+### Features
+
+* Breath of the Wild's DLC quests and armor marked DLC, and left out without the DLC ([3be1018](https://github.com/coenraadhuman/hyrule-progress/commit/3be1018710456891ed947843b9f2a7dd36db52633f295f64639fb53884d6b312))
+
 ## [1.11.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.10.0...1.11.0) (2026-12-21)
 
 ### Features
