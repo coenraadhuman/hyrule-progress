@@ -22,53 +22,15 @@ from ...core.spots import dist, pos
 from . import cli, droptables, gamefiles
 from .gamefiles import crc
 from .koroks import KorokPuzzles, koroks
+from .mapplaces import Markers, nearest_place, region_names
 from .mapsections import Links, dlc_adds, placed_actors, rail_points, static_doc
 from .paths import ASSETS
+from .shrineseals import ShrineSeals
 
 OUT = ASSETS / 'map_data.json'
 
-# Location marker icons that are a place you discover (shops sit inside towns and get no marker here)
-PLACE_ICONS = {'Village', 'Hatago', 'CheckPoint', 'Labo', 'Castle', 'StartPoint', None}
 # Placed enemies tracked once each (the DLC's monster medals keep a flag per actor: MainField_IsDefeat_<actor>_<id>)
 BOSSES = (('Enemy_Giant', 'hinoxes'), ('Enemy_Golem', 'taluses'), ('Enemy_Sandworm', 'moldugas'))
-
-
-def place_kind(m):
-    """What sort of place a location is, for the zoom level its name shows from on the map (src/web/games/botw/game.ts
-    PLACE_TIERS): the marker's icon (Village, Castle, Hatago = stable, Labo, CheckPoint, StartPoint; Kingdom = the one
-    icon-less marker, "Hyrule Kingdom"), or for the plain name pointers 'Spot' (ShowLevel 4) / 'Detail' (8: the
-    castle's rooms, small bridges), as the game shows them when zoomed in."""
-    if 'ShowLevel' in m or 'PointerType' in m:
-        return 'Detail' if (m.get('ShowLevel') or 0) > 4 else 'Spot'
-    return m.get('Icon') or 'Kingdom'
-
-
-# The game map's own names for regions, lakes, mountains and forests (Map/MainField/Location.smubin): MessageID (its
-# text is in StaticMsg/LocationMarker), ShowLevel (the map zoom it shows at: 1 the whole map ... 8 close up) and Type
-# (0 water, 3 lava, 4 forest, 5 land, 6 region, 7 mountain). The game repeats a name along a long river or meadow:
-# one within NAME_REPEAT metres of the same name is left out.
-NAME_REPEAT = 700
-NAME_KINDS = {0: 'water', 3: 'lava', 4: 'forest', 5: 'land', 6: 'region', 7: 'mountain'}
-
-
-def region_names(rf, places):
-    try:
-        doc = gamefiles.byml(rf.pack('Pack/Bootup.pack', dlc=False)['Map/MainField/Location.smubin'])
-    except KeyError:
-        return []
-    out, seen = [], {}
-    for m in doc:
-        name = places.get(m.get('MessageID') or '')
-        if not name or 'Translate' not in m:
-            continue
-        p = pos(m['Translate'])
-        if any(abs(p['x'] - q['x']) + abs(p['z'] - q['z']) < NAME_REPEAT for q in seen.get(name, ())):
-            continue
-        seen.setdefault(name, []).append(p)
-        out.append(
-            {'name': name, 'level': m.get('ShowLevel', 4), 'kind': NAME_KINDS.get(m.get('Type'), 'land'), 'position': p}
-        )
-    return out
 
 
 # Captured Memories: the 13 spots are RememberTag actors named after the cutscene they play (Demo126_0 ... Demo138_0;
@@ -135,61 +97,6 @@ def chest_hint(o, links):
     if (o.get('!Parameters') or {}).get('IsInGround') and 'NoReaction' not in u:
         return 'buried'
     return None
-
-
-# The parts of a shrine's entrance. The SP ones belong to a shrine that appears later; the parts wait for a save flag
-# (a LinkTag 'Create's them) when the shrine is hidden or sealed until something is done.
-SHRINE_PARTS = (
-    'DgnObj_DungeonEntrance',
-    'DgnObj_EntranceShutter',
-    'DgnObj_EntranceElevator',
-    'DgnObj_WarpPoint',
-    'DgnObj_EntranceTerminal',
-)
-
-
-class ShrineSeals:
-    """`seals(shrine marker)` -> (key, quest name or None) when the shrine is hidden or sealed: 'ice' (an IceWall
-    holds it), 'appears' / 'sealed_quest' (after a quest: the one whose steps set the flag the entrance waits for,
-    or whose name the flag starts with), 'hidden' / 'sealed' (by something else)."""
-
-    def __init__(self, rf, objs, links, text):
-        self.links = links
-        self.parts = [o for o in objs if o['UnitConfigName'].startswith(SHRINE_PARTS)]
-        pack = gamefiles.byml(rf.pack('Pack/TitleBG.pack', dlc=False)['Quest/QuestProduct.sbquestpack'])
-        self.quest_of_flag = {}
-        for q in pack:
-            for f in [st.get('NextFlag') for st in q.get('Steps', [])] + [
-                d.get('DependencyFlag') for d in q.get('StepDependencyFlags') or []
-            ]:
-                if f:
-                    self.quest_of_flag.setdefault(f, q['Name'])
-        self.quests = sorted((q['Name'] for q in pack), key=len, reverse=True)  # longest name first
-        self.text = text
-
-    def quest_name(self, flag):
-        qid = self.quest_of_flag.get(flag) or next((q for q in self.quests if flag.startswith(q + '_')), None)
-        return qid and self.text.file(f'QuestMsg/QL_{qid}').get(f'QL_{qid}_Name')
-
-    def __call__(self, m):
-        t = m['Translate']
-        parts = [o for o in self.parts if abs(o['Translate'][0] - t['X']) < 40 and abs(o['Translate'][2] - t['Z']) < 40]
-        into = [(s, link) for o in parts for s, link in self.links.into.get(o['HashId'], ())]
-        if any(s['UnitConfigName'].startswith('IceWall') for s, _ in into):
-            return 'ice', None
-        flags = collections.Counter(
-            (s.get('!Parameters') or {}).get('SaveFlag')
-            for s, link in into
-            if link == 'Create' and s['UnitConfigName'].startswith('LinkTag')
-        )
-        flags.pop(None, None)
-        if not flags:
-            return None, None
-        quest = self.quest_name(flags.most_common(1)[0][0])
-        later = any('SP' in o['UnitConfigName'] for o in parts)
-        if quest:
-            return ('appears' if later else 'sealed_quest'), quest
-        return ('hidden' if later else 'sealed'), None
 
 
 # Places to use, not to find (core.services): every Goddess Statue variant (TwnObj_GoddesStatue_A_02, ...) and the
@@ -343,72 +250,7 @@ def build(rf, out=OUT, lang='USen', log=print):
     # ---- location markers: shrines, towers, Divine Beasts, villages, stables and other places
     links = Links(objs)  # (who links to what: for the Korok puzzles, the chest and shrine hints)
     seals = ShrineSeals(rf, objs, links, text)
-    seen = set()
-    for m in static.get('LocationMarker', []) + static.get('LocationPointer', []):
-        sf, mid, icon = m.get('SaveFlag'), m.get('MessageID'), m.get('Icon')
-        if not sf or sf in seen or not mid:
-            continue
-        # the Champions' Ballad shrines (Dungeon120-135) have no LocationMarker text, only StaticMsg/Dungeon
-        name = places.get(mid) or dungeons.get(mid) or mid
-        p = pos(m['Translate'])
-        if icon == 'Dungeon':
-            seen.add(sf)
-            o = {
-                'internal_name': mid,
-                'display_name': name,
-                'position': p,
-                'completion_hash': flag(f'Clear_{mid}'),
-                'found_hash': flag(sf),
-            }
-            if sf in dlc.markers:
-                o['dlc'] = True
-            sub = dungeons.get(f'{mid}_sub')
-            if sub:
-                o['subtitle'] = sub
-            seal, quest = seals(m)
-            if seal:
-                o['seal'] = seal
-                if quest:
-                    o['seal_quest'] = quest
-            data['shrines'].append(o)
-        elif icon == 'Tower':
-            seen.add(sf)
-            n = re.sub(r'\D', '', mid)
-            data['towers'].append(
-                {
-                    'internal_name': mid,
-                    'display_name': name,
-                    'position': p,
-                    'completion_hash': flag(f'MapTower_{int(n):02d}') if n else None,
-                }
-            )
-        elif icon and icon.startswith('Remains'):
-            if icon in {o['internal_name'] for o in data['divine_beasts']}:
-                continue
-            seen.add(sf)
-            data['divine_beasts'].append(
-                {
-                    'internal_name': icon,
-                    'display_name': places.get(icon) or name,
-                    'position': p,
-                    'completion_hash': flag(f'Clear_{icon}'),
-                }
-            )
-        elif (icon in PLACE_ICONS) and sf.startswith('Location_') and sf in flags:
-            seen.add(sf)
-            # the Ancient Tech Labs (Hateno, Akkala) and the stables are their own categories
-            data['tech_labs' if icon == 'Labo' else 'stables' if icon == 'Hatago' else 'locations'].append(
-                {
-                    'internal_name': mid,
-                    'display_name': name,
-                    'position': p,
-                    'completion_hash': crc(sf),
-                    'kind': place_kind(m),
-                }
-            )
-    # a Divine Beast marker moves with the beast; the location marker with Clear_ is the one that counts
-    data['shrines'].sort(key=lambda o: o['internal_name'])
-    data['towers'].sort(key=lambda o: o['internal_name'])
+    data.update(Markers(places, dungeons, flags, seals, dlc.markers).entries(static))
 
     data['koroks'] = koroks(static, flags, KorokPuzzles(links, objs, rails))
 
@@ -487,19 +329,10 @@ def build(rf, out=OUT, lang='USen', log=print):
         k: [o for o in v if o.get('completion_hash') is not None or k in ('lynels', 'horse_gods')]
         for k, v in data.items()
     }
-    # (a statue is named after the town or spring it stands in: not after a shrine or tower next to it)
-    named = [
-        (m['Translate'], places[m['MessageID']])
-        for m in static.get('LocationMarker', []) + static.get('LocationPointer', [])
-        if places.get(m.get('MessageID') or '') and m.get('Icon') not in ('Dungeon', 'Tower')
-    ]
-
-    def nearest(t, among):
-        return min(among, key=lambda p: (p[0]['X'] - t[0]) ** 2 + (p[0]['Z'] - t[2]) ** 2)[1] if among else None
-
+    near = nearest_place(static, places)
     placed = ((o['UnitConfigName'], o.get('Translate')) for o in objs)
-    data.update(services(placed, SERVICES, lambda t: nearest(t, named)))
-    data['dragons'] = dragons(rf, objs, rails, actor_name, lambda t: nearest(t, named))
+    data.update(services(placed, SERVICES, near))
+    data['dragons'] = dragons(rf, objs, rails, actor_name, near)
     data['memories'] = memories(rf, objs, text, flags, Path(out).parent / 'memories')
     data['region_names'] = region_names(rf, places)  # text on the map, not markers: nothing to track
     # (built: a new URL for the memory photos after a rebuild; dlc: whether the DLC was found)

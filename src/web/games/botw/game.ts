@@ -2,7 +2,7 @@
 // the server sends when it is the game shown.
 import type { Game } from '../../core/game.ts';
 
-// a location's name tier by its kind (build_mapdata.place_kind): from which zoom it shows
+// a location's name tier by its kind (mapplaces.place_kind): from which zoom it shows
 const PLACE_TIERS: Record<string, number> = { Village: 1, Castle: 1, Hatago: 2, Labo: 2, CheckPoint: 2, StartPoint: 2, Spot: 3, Detail: 4 };
 
 const game: Game = {
@@ -51,7 +51,7 @@ const game: Game = {
   doneWords: ['korok', 'tower', 'divine_beast', 'location', 'great_fairy', 'hinox', 'talus', 'molduga', 'armor_chest',
     'treasure_chest', 'memory', 'zora_monument'],
   doneAs: { tech_lab: 'location', stable: 'location' },
-  // place names (tier n shows from the page's LABEL_ZOOM[n - 1]): locations by their kind (build_mapdata.place_kind),
+  // place names (tier n shows from the page's LABEL_ZOOM[n - 1]): locations by their kind (mapplaces.place_kind),
   // plus shrines, towers and Divine Beasts
   labelCats: {
     divine_beast: 1, tower: 2, stable: 2, tech_lab: 2, shrine: 3,

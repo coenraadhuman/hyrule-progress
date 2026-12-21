@@ -50,7 +50,7 @@ function Dragon({ o }: { o: Place }) {
   );
 }
 
-// how to get at it, from the game files (build_mapdata.chest_hint, ShrineSeals): only while it's still to do
+// how to get at it, from the game files (build_mapdata.chest_hint, shrineseals.py): only while it's still to do
 function Hints({ o, done }: { o: Place; done: boolean }) {
   if (done) return null;
   return (

@@ -20,7 +20,7 @@ import type { Region } from '../types.ts';
 import { FONT, map } from './view.ts';
 
 const LABEL_ZOOM = [-0.75, 0.5, 1.5, 2.5];
-// The game map's names for regions, lakes, mountains and forests (build_mapdata.region_names), by the game's ShowLevel:
+// The game map's names for regions, lakes, mountains and forests (mapplaces.region_names), by the game's ShowLevel:
 // [from, below] this map's zoom. The 8 regions only on the zoomed-out map, like the game; they win over other names
 // there (rank 0), the rest give way to the place names (rank 5).
 const REGION_ZOOM: Record<number, [number, number]> = { 1: [-Infinity, 0.5], 2: [-0.75, 1.5], 4: [0.5, Infinity], 8: [1.5, Infinity] };
