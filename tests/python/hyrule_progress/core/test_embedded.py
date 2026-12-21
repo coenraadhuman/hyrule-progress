@@ -125,6 +125,6 @@ def test_a_port_in_use_is_an_os_error(app: FastAPI):
         taken.listen()
         srv = EmbeddedServer(app, HOST, taken.getsockname()[1], {})
 
-        with pytest.raises(OSError, match='in use'):
+        with pytest.raises(OSError):  # (Linux: address in use; Windows may say access denied, os error 10013)
             srv.start()
     assert not srv.running()

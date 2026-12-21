@@ -114,11 +114,13 @@ def test_nothing_is_known_without_a_save_folder(games: dict[str, Game]):
     assert (saves.known_listing(), saves.known_progress('latest')) == (None, None)
 
 
-def test_a_save_gone_while_looking_is_a_change(tmp_path: Path, games: dict[str, Game]):
+def test_a_save_gone_while_looking_is_a_change(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, games: dict[str, Game]):
     folder = install(tmp_path, 'botw', {0: {'playtime': 5, 'found': 1}})
-    saves = Saves(games['botw'], folder / 'saves', Assets())
+    botw = games['botw']
+    saves = Saves(botw, folder / 'saves', Assets())
     saves.listing()
+    listed = botw.saves
 
-    (folder / 'saves' / '3.sav').symlink_to(tmp_path / 'gone.sav')
+    monkeypatch.setattr(botw, 'saves', lambda found: [*listed(found), (3, found / '3.sav')])  # listed, then removed
 
     assert saves.known_listing() is None

@@ -1,6 +1,7 @@
 """Reading Tears of the Kingdom's game files: TotK Recomp's romfs.bin, zstd with the game's dictionaries, SARC
 archives, MSBT message files and BYML documents. Made-up files, laid out as the game's are."""
 
+import ctypes
 import sys
 import types
 from pathlib import Path
@@ -87,7 +88,9 @@ def test_the_windows_locale_is_asked_of_windows(monkeypatch: pytest.MonkeyPatch)
     assert gamelang.system_locale() == 'it-IT'
 
 
-def test_no_windows_locale_elsewhere():
+def test_no_windows_locale_elsewhere(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delattr(ctypes, 'windll', raising=False)  # (as on Linux and macOS)
+
     assert gamelang.windows_locale() is None
 
 

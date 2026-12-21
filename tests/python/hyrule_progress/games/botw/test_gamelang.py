@@ -1,6 +1,7 @@
 """Which display language Windows has, for Savage Wind's `auto` text language: asked of Windows itself, logged when
 Windows won't say. A made-up ctypes stands in for Windows."""
 
+import ctypes
 import sys
 import types
 
@@ -39,7 +40,9 @@ def test_a_language_windows_has_no_name_for_is_none(monkeypatch: pytest.MonkeyPa
     assert gamelang.windows_locale() is None
 
 
-def test_no_windows_display_language_elsewhere(caplog: pytest.LogCaptureFixture):
+def test_no_windows_display_language_elsewhere(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture):
+    monkeypatch.delattr(ctypes, 'windll', raising=False)  # (as on Linux and macOS)
+
     assert gamelang.windows_locale() is None
     assert 'Windows did not say its display language' in caplog.text
 
