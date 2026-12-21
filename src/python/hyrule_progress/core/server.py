@@ -19,12 +19,12 @@ import time
 import traceback
 import urllib.request
 import webbrowser
-from typing import Any
 
-from . import dialogs, oldapps, prefs
+from . import dialogs, oldapps
 from .api import Services, make_app
 from .api.files import static_folders
 from .api.guard import CSRF_HEADER
+from .appwindow import AppWindow
 from .changes import FolderWatch
 from .config import move_old_data
 from .embedded import EmbeddedServer
@@ -44,247 +44,7 @@ from .paths import (
 )
 from .state import State
 from .updates import Updates
-
-QUIT_DELAY_S = 0.3  # quitting from the page waits this long, so the page gets its answer first
-
-
-class Ui:
-    """How the page is shown: in the app's own window (pywebview: Edge WebView2 on Windows, GTK or Qt on
-    Linux when running from source) or in the browser (always, in the packaged Linux build)."""
-
-    mode = 'browser'
-    window: Any = None  # the pywebview window, once there is one
-    url = ''  # the app's own address, set at start
-    server: Any = None  # the app's EmbeddedServer, set at start
-
-    @classmethod
-    def focus(cls):
-        """Bring the window to the front (a second launch of the exe asks for this)."""
-        w = cls.window
-        if not w:
-            if cls.url:
-                webbrowser.open(cls.url)
-            return
-        try:
-            w.restore()
-            w.show()
-            w.on_top = True
-            w.on_top = cls.view == 'mini'  # the mini map stays on top
-        except Exception:
-            traceback.print_exc()
-
-    # Mini map (/api/window): a small window in a corner of the screen that stays on top of the game, with only
-    # the map following Link. The normal window keeps its size and place to go back to; the mini one's are kept
-    # in the ui prefs (key 'mini', written here, never by the page) for next time.
-    MIN_SIZE = (760, 520)  # the normal window: side panel and map
-    MINI_SIZE = (360, 360)
-    MINI_MIN = (240, 240)  # below this the zoom buttons and the way back no longer fit
-    MINI_MARGIN = 16
-    view = 'normal'
-    normal = None  # (x, y, width, height, maximized) before going mini
-    state = None
-
-    @classmethod
-    def set_view(cls, view, state):
-        w = cls.window
-        if not w:
-            raise ValueError('only in the app window')
-        if view not in ('mini', 'normal'):
-            raise ValueError('mode must be mini or normal')
-        cls.state = state
-        if view == cls.view:
-            return view
-        if view == 'mini':
-            maxed = cls._maximized()
-            if maxed:
-                w.restore()
-            cls.normal = (w.x, w.y, w.width, w.height, maxed)
-            x, y, width, height = cls._mini_rect((state.settings.get('ui') or {}).get('mini'))
-            cls._set_min_size(cls.MINI_MIN)
-            w.resize(width, height)
-            w.move(x, y)
-            w.on_top = True
-        else:
-            cls.save_mini()
-            w.on_top = False
-            cls._set_min_size(cls.MIN_SIZE)
-            x, y, width, height, maxed = cls.normal or (None, None, 1400, 900, False)
-            w.resize(max(width, cls.MIN_SIZE[0]), max(height, cls.MIN_SIZE[1]))
-            if x is not None:
-                w.move(x, y)
-            if maxed:
-                w.maximize()
-        cls.view = view
-        return view
-
-    @classmethod
-    def save_mini(cls):
-        """Keep where the mini window is now (the user may have moved or resized it) for next time."""
-        if cls.view != 'mini' or not (cls.window and cls.state):
-            return
-        try:
-            w = cls.window
-            prefs.keep_one(cls.state, 'mini', {'x': w.x, 'y': w.y, 'w': w.width, 'h': w.height})
-        except Exception:
-            traceback.print_exc()
-
-    @classmethod
-    def _mini_rect(cls, saved):
-        """The kept mini window while it's still on a screen (a monitor may be gone since), else the default size
-        in the bottom right corner of the screen the window is on, above the taskbar."""
-        areas = cls._work_areas()
-        if isinstance(saved, dict) and all(isinstance(saved.get(k), int) for k in ('x', 'y', 'w', 'h')):
-            x, y = saved['x'], saved['y']
-            width, height = max(saved['w'], cls.MINI_MIN[0]), max(saved['h'], cls.MINI_MIN[1])
-            # its title bar must be on a screen, so it can still be dragged
-            if any(ax <= x + width // 2 < ax + aw and ay <= y + 10 < ay + ah for ax, ay, aw, ah in areas):
-                return x, y, width, height
-        ax, ay, aw, ah = cls._area_of_window(areas)
-        width, height = min(cls.MINI_SIZE[0], aw), min(cls.MINI_SIZE[1], ah)
-        return ax + aw - width - cls.MINI_MARGIN, ay + ah - height - cls.MINI_MARGIN, width, height
-
-    @classmethod
-    def _area_of_window(cls, areas):
-        w = cls.window
-        try:
-            cx, cy = w.x + w.width // 2, w.y + w.height // 2
-            for a in areas:
-                if a[0] <= cx < a[0] + a[2] and a[1] <= cy < a[1] + a[3]:
-                    return a
-        except Exception:
-            traceback.print_exc()
-        return areas[0]
-
-    @classmethod
-    def _work_areas(cls):
-        """Each screen's usable part (without the taskbar), in the units of window.move and window.x. Windows:
-        WinForms' Screen.WorkingArea (pywebview's window is a WinForms form; scaled like pywebview's own move);
-        elsewhere pywebview's screens, less room for a panel at the bottom."""
-        form = getattr(cls.window, 'native', None)
-        if WINDOWS and form is not None:
-            try:
-                from System.Windows.Forms import Screen
-
-                k = form._scale or 1
-                return [
-                    (int(a.X / k), int(a.Y / k), int(a.Width / k), int(a.Height / k))
-                    for a in (sc.WorkingArea for sc in Screen.AllScreens)
-                ]
-            except Exception:
-                traceback.print_exc()
-        try:
-            import webview
-
-            areas = [(sc.x, sc.y, sc.width, sc.height - 48) for sc in webview.screens]
-            if areas:
-                return areas
-        except Exception:
-            traceback.print_exc()
-        return [(0, 0, 1280, 720)]
-
-    @classmethod
-    def _maximized(cls):
-        try:
-            return str(cls.window.native.WindowState) == 'Maximized'
-        except AttributeError:  # not a WinForms window (GTK or Qt, from source): never asked to stay maximized
-            return False
-
-    @classmethod
-    def _set_min_size(cls, size):
-        """pywebview has no call to change the smallest size once the window is open, and the normal one's is
-        too big for the mini map. On Windows its WinForms form (window.native) has it; elsewhere (GTK or Qt, from
-        source) the mini window can't get smaller than the normal one's minimum."""
-        w = cls.window
-        w.min_size = size
-        form = getattr(w, 'native', None)
-        if not (WINDOWS and form is not None):
-            return
-        try:
-            from System import Action
-            from System.Drawing import Size
-
-            def apply():
-                k = form._scale or 1
-                form.MinimumSize = Size(int(size[0] * k), int(size[1] * k))
-
-            if form.InvokeRequired:
-                form.Invoke(Action(apply))
-            else:
-                apply()
-        except Exception:
-            traceback.print_exc()
-
-    # An Alt tap that reaches the window (Alt alone, or a tool that taps Alt to bring the game forward) puts the
-    # WinForms form in Windows' system-menu mode, the invisible menu of a window without a menu bar. That mode holds
-    # the mouse capture, and the WebView2 windows inside share this thread's input state, so the whole page stops
-    # (no timers, no /api/live: the mini map freezes over the game) until a click or another Alt ends it. On a window
-    # that isn't in front it never ends by itself, so a thread cancels it there. Alt+Space and the title bar's menu
-    # still work while the window is the active one.
-    MENU_GUARD_S = 0.25
-
-    @classmethod
-    def start_menu_guard(cls):
-        if not WINDOWS:
-            return
-        try:
-            hwnd = cls.window.native.Handle.ToInt64()
-        except Exception:
-            traceback.print_exc()
-            return
-        threading.Thread(target=cls._menu_guard, args=(hwnd,), name='menu-guard', daemon=True).start()
-
-    @classmethod
-    def _menu_guard(cls, hwnd):
-        import ctypes
-        from ctypes import wintypes as W
-
-        class GUITHREADINFO(ctypes.Structure):
-            _fields_ = [
-                ('cbSize', W.DWORD),
-                ('flags', W.DWORD),
-                ('hwndActive', W.HWND),
-                ('hwndFocus', W.HWND),
-                ('hwndCapture', W.HWND),
-                ('hwndMenuOwner', W.HWND),
-                ('hwndMoveSize', W.HWND),
-                ('hwndCaret', W.HWND),
-                ('rcCaret', W.RECT),
-            ]
-
-        GUI_INMENUMODE, GA_ROOT, WM_CANCELMODE = 0x4, 2, 0x1F
-        user32 = ctypes.WinDLL('user32')
-        user32.GetWindowThreadProcessId.argtypes = (W.HWND, ctypes.c_void_p)
-        user32.GetGUIThreadInfo.argtypes = (W.DWORD, ctypes.POINTER(GUITHREADINFO))
-        user32.GetAncestor.argtypes = (W.HWND, W.UINT)
-        user32.GetAncestor.restype = W.HWND
-        user32.GetForegroundWindow.restype = W.HWND
-        user32.IsWindow.argtypes = (W.HWND,)
-        user32.PostMessageW.argtypes = (W.HWND, W.UINT, W.WPARAM, W.LPARAM)
-        tid = user32.GetWindowThreadProcessId(hwnd, None)
-        info = GUITHREADINFO(cbSize=ctypes.sizeof(GUITHREADINFO))
-        while user32.IsWindow(hwnd):
-            if user32.GetGUIThreadInfo(tid, ctypes.byref(info)) and info.flags & GUI_INMENUMODE:
-                fg = user32.GetForegroundWindow()
-                if not fg or user32.GetAncestor(fg, GA_ROOT) != hwnd:
-                    user32.PostMessageW(info.hwndMenuOwner or hwnd, WM_CANCELMODE, 0, 0)
-            time.sleep(cls.MENU_GUARD_S)
-
-    @classmethod
-    def quit(cls):
-        if cls.window:
-            cls.window.destroy()  # ends webview.start(); main() then stops the server
-        else:
-            cls.server.stop()
-
-    @classmethod
-    def open_browser(cls):
-        webbrowser.open(cls.url)
-
-    @classmethod
-    def quit_soon(cls):
-        """Quit from the page: on a thread of its own, after the answer has gone out."""
-        threading.Timer(QUIT_DELAY_S, cls.quit).start()
-
+from .windowplace import MIN_SIZE
 
 # ---------------------------------------------------------------- HTTP
 
@@ -337,7 +97,7 @@ def main(games):
         state.start_upgrade()
     elif state.ready() and state.view.needs_icons():
         threading.Thread(target=state.view.build_icons, daemon=True).start()
-    Ui.url, Ui.server = url, srv
+    WINDOW.url, WINDOW.server = url, srv
     LAN.port = srv.port
     if state.cfg.get('lan') and args.host == '127.0.0.1':
         LAN.start(state)
@@ -403,21 +163,21 @@ def run_window(srv, url):
             url + '?app=1',
             width=1400,
             height=900,
-            min_size=Ui.MIN_SIZE,
+            min_size=MIN_SIZE,
             background_color='#14181d',
             text_select=True,
         )
         if window is None:  # (only when made after webview.start, from another thread)
             raise RuntimeError('pywebview made no window')
-        Ui.window = window
-        window.events.closing += Ui.save_mini  # closed while mini: keep its place for next time
-        window.events.shown += Ui.start_menu_guard
-        Ui.mode = 'window'
+        WINDOW.window = window
+        window.events.closing += WINDOW.save_mini  # closed while mini: keep its place for next time
+        window.events.shown += WINDOW.start_menu_guard
+        WINDOW.mode = 'window'
         webview.start(gui='edgechromium' if WINDOWS else None, private_mode=False, storage_path=str(DATA / 'webview'))
     except Exception:
         traceback.print_exc()
         print('No app window: using the browser')
-        Ui.window, Ui.mode = None, 'browser'
+        WINDOW.window, WINDOW.mode = None, 'browser'
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
         srv.wait()
         return True
@@ -432,16 +192,17 @@ def lan_listener(state, ip, port):
     return srv
 
 
+WINDOW = AppWindow()
 UPDATES = Updates()
 LAN = Lan(lan_listener)
 SERVICES = Services(
-    window=Ui,
+    window=WINDOW,
     lan=LAN,
     updates=UPDATES,
     launcher=Launcher(),
     pick_folder=dialogs.pick_folder,
-    quit=Ui.quit_soon,
-    open_browser=Ui.open_browser,
+    quit=WINDOW.quit_soon,
+    open_browser=WINDOW.open_browser,
     old_apps=OLD_APPS,
 )
 

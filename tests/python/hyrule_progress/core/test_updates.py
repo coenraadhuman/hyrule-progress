@@ -13,7 +13,7 @@ import pytest
 
 from hyrule_progress.core import updates
 from hyrule_progress.core.paths import VERSION
-from hyrule_progress.core.updates import EVERY_S, Threads, Updates, release, version_tuple
+from hyrule_progress.core.updates import EVERY_S, Updates, release, version_tuple
 
 NEWER = {'version': '999.0.0', 'url': 'https://example.org/r', 'name': 'Big one'}
 
@@ -152,13 +152,3 @@ def test_certificates_come_from_certifi_or_else_the_system(monkeypatch: pytest.M
     assert updates.tls() is not None
     monkeypatch.setitem(sys.modules, 'certifi', None)
     assert updates.tls() is not None
-
-
-def test_threads_run_work_now_and_later():
-    done = threading.Event(), threading.Event()
-
-    Threads().now(done[0].set)
-    Threads().after(0.0, done[1].set)
-    Threads().after(60.0, done[1].clear).cancel()
-
-    assert done[0].wait(5) and done[1].wait(5)

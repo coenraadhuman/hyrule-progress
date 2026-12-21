@@ -1,6 +1,6 @@
 // The mini map (https://github.com/phatnguyen-v1/botw-progress/issues/5, app window only): the window shrinks to a
-// corner of the screen and stays on top of the game (server.Ui.set_view), showing only the map following Link and the
-// zoom buttons. Back to the full window with the button at the top right, or Esc. The browser (and the packaged
+// corner of the screen and stays on top of the game (appwindow.AppWindow.set_view), showing only the map following
+// Link and the zoom buttons. Back to the full window with the button at the top right, or Esc. The browser (and the packaged
 // Linux build, which always uses it) has no window to shrink: no button there.
 import { effect } from '@preact/signals';
 import { getJSON, post } from '../api.ts';

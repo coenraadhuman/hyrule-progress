@@ -18,7 +18,7 @@ GAME_COOKIE = 'hyrule_game'  # the game another device looks at (the phone view 
 
 
 class Window(Protocol):
-    """The page's window (server.Ui): the app's own, or the browser."""
+    """The page's window (appwindow.AppWindow): the app's own, or the browser."""
 
     mode: str
     view: str

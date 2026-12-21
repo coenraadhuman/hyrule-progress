@@ -8,6 +8,7 @@ import threading
 import urllib.request
 
 from .paths import APP_ID, VERSION
+from .threads import Threads
 
 log = logging.getLogger(__name__)
 
@@ -54,19 +55,6 @@ def latest_release():
     headers = {'Accept': 'application/vnd.github+json', 'User-Agent': f'{APP_ID}/{VERSION}'}
     with urllib.request.urlopen(urllib.request.Request(LATEST, headers=headers), timeout=TIMEOUT_S, context=tls()) as r:
         return release(json.loads(r.read().decode('utf-8')))
-
-
-class Threads:
-    """Runs work in the background: now, or after a while (the timer it gives back can be cancelled)."""
-
-    def now(self, work):
-        threading.Thread(target=work, daemon=True).start()
-
-    def after(self, seconds, work):
-        timer = threading.Timer(seconds, work)
-        timer.daemon = True
-        timer.start()
-        return timer
 
 
 class Updates:
