@@ -38,7 +38,7 @@ class Lan(Protocol):
 
 
 class Updates(Protocol):
-    """The check for a newer release (server.Updates)."""
+    """The check for a newer release (updates.Updates)."""
 
     def status(self, state: State) -> dict[str, Any]: ...
 

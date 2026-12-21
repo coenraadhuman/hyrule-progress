@@ -46,6 +46,7 @@ from .paths import (
     WINDOWS,
 )
 from .state import State
+from .updates import Updates
 
 QUIT_DELAY_S = 0.3  # quitting from the page waits this long, so the page gets its answer first
 
@@ -761,108 +762,6 @@ class Launcher:
 
 # ---------------------------------------------------------------- HTTP
 
-# ---------------------------------------------------------------- new versions
-
-
-class Updates:
-    """Is a newer release out? Asks GitHub for the latest release of this app when it starts and then every
-    12 hours (Settings -> Updates turns it off). Only compares version numbers: nothing is downloaded or
-    installed, and nothing about the player is sent; the page shows a notice with a link to the release."""
-
-    REPO = 'coenraadhuman/hyrule-progress'
-    EVERY = 12 * 3600
-    lock = threading.Lock()
-    latest = None  # {'version', 'url', 'name'} of the latest release, once known
-    error = None
-    checked = 0.0
-    timer = None
-
-    @staticmethod
-    def parse(v):
-        try:
-            return tuple(int(x) for x in str(v).strip().lstrip('vV').split('-')[0].split('.'))
-        except ValueError:
-            return None
-
-    @classmethod
-    def enabled(cls, state):
-        return state.cfg.get('update_check', True)
-
-    @staticmethod
-    def tls():
-        """Certificates from certifi (bundled with the app): Windows only adds a missing root certificate to its
-        store when Windows itself checks a site, so Python's own check of api.github.com can fail on a PC
-        where that root was never needed before ('unable to get issuer certificate')."""
-        import ssl
-
-        try:
-            import certifi
-
-            return ssl.create_default_context(cafile=certifi.where())
-        except ImportError:
-            return ssl.create_default_context()
-
-    @classmethod
-    def check(cls):
-        req = urllib.request.Request(
-            f'https://api.github.com/repos/{cls.REPO}/releases/latest',
-            headers={'Accept': 'application/vnd.github+json', 'User-Agent': f'{APP_ID}/{VERSION}'},
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=10, context=cls.tls()) as r:
-                rel = json.loads(r.read().decode('utf-8'))
-            tag = rel.get('tag_name') or ''
-            with cls.lock:
-                cls.latest = {
-                    'version': tag.lstrip('vV'),
-                    'url': rel.get('html_url') or f'https://github.com/{cls.REPO}/releases/latest',
-                    'name': rel.get('name') or tag,
-                }
-                cls.error = None
-        except Exception as e:  # offline, rate limited, GitHub down: try again next time
-            with cls.lock:
-                cls.error = str(e)
-        cls.checked = time.time()
-
-    @classmethod
-    def start(cls, state):
-        """Check now (in the background) and then every 12 hours, while checking is on."""
-        if cls.timer:
-            cls.timer.cancel()
-            cls.timer = None
-        if not cls.enabled(state):
-            return
-
-        def run():
-            cls.check()
-            if cls.enabled(state):
-                cls.timer = threading.Timer(cls.EVERY, run)
-                cls.timer.daemon = True
-                cls.timer.start()
-
-        threading.Thread(target=run, daemon=True).start()
-
-    @classmethod
-    def status(cls, state):
-        with cls.lock:
-            latest, error = cls.latest, cls.error
-        cur, new = cls.parse(VERSION), latest and cls.parse(latest['version'])
-        return {
-            'enabled': cls.enabled(state),
-            'current': VERSION,
-            'latest': latest,
-            'error': error,
-            'newer': bool(cls.enabled(state) and cur and new and new > cur),
-        }
-
-    @classmethod
-    def set_enabled(cls, state, on):
-        with state.lock:
-            state.cfg['update_check'] = bool(on)
-            state.save()
-        cls.start(state)
-        return cls.status(state)
-
 
 def lan_ip():
     """This PC's address on the local network (the one with the default route), or None."""
@@ -984,7 +883,7 @@ def main(games):
     Lan.port, Lan.services = srv.port, SERVICES
     if state.cfg.get('lan') and args.host == '127.0.0.1':
         Lan.start(state)
-    Updates.start(state)
+    UPDATES.start(state)
     print(f'Serving {url}', flush=True)
     if args.no_browser:
         srv.wait()
@@ -1069,10 +968,11 @@ def run_window(srv, url):
     return True
 
 
+UPDATES = Updates()
 SERVICES = Services(
     window=Ui,
     lan=Lan,
-    updates=Updates,
+    updates=UPDATES,
     launcher=Launcher,
     pick_folder=pick_folder,
     quit=Ui.quit_soon,

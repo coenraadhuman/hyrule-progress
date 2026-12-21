@@ -1,4 +1,4 @@
-// New versions: the app asks GitHub (server.Updates) when switched on; the page asks the app.
+// New versions: the app asks GitHub (updates.Updates) when switched on; the page asks the app.
 import { signal } from '@preact/signals';
 import { getJSON, post } from './api.ts';
 import { REMOTE } from './env.ts';
