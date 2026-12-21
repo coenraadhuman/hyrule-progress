@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.9.12](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.11...1.9.12) (2026-12-21)
+
+### Bug Fixes
+
+* going back to BotW Progress Map keeps its settings and markers ([ab16082](https://github.com/coenraadhuman/hyrule-progress/commit/ab16082015843e6116d51d5eeac2b71fa4c1e830f53178fb83e0bd7e0e519a40))
+
+### Code Refactoring
+
+* both games find where a quest starts through one shared module ([1ca0154](https://github.com/coenraadhuman/hyrule-progress/commit/1ca015407ec3ae0dcb22cddf42dd16c3ee578e676ec20dae6c57656db43c3af1))
+* both games find where to get each outfit piece through one shared module ([e862d36](https://github.com/coenraadhuman/hyrule-progress/commit/e862d368f78ff29218089d4cb02b18ee6defead3079110592fdbe23168870ef6))
+* both games write the outfit pictures through one shared module ([04885a5](https://github.com/coenraadhuman/hyrule-progress/commit/04885a5b2b57b4eee8f0d3701515c00450d78761d292a59becb3aeb0cb939f50))
+* Breath of the Wild builds its outfits and quests the way Tears of the Kingdom does ([640a1f3](https://github.com/coenraadhuman/hyrule-progress/commit/640a1f3cf0f505c4a54f6901b85a49f45440339360ab07ac86b1bff9cb35385f))
+* Breath of the Wild reads its map sections in a module of their own ([e1ed1b3](https://github.com/coenraadhuman/hyrule-progress/commit/e1ed1b3f2c1d74ea828f2347c0d6cbf72a8a23e9872633632fd68f1e4833d03f))
+
 ## [1.9.11](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.10...1.9.11) (2026-12-20)
 
 ### Performance Improvements
