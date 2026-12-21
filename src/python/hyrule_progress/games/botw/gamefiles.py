@@ -95,40 +95,56 @@ def crc(name):
     return zlib.crc32(name.encode('utf-8'))
 
 
+# AAMP v2: the parameter IO's offset sits at PIO_AT, the root list follows the header (ROOT_AT on). A list is
+# (name CRC32, its lists' offset and count, its objects' offset and count), LIST_SIZE bytes; an object (name CRC32,
+# its parameters' offset and count) and a parameter (name CRC32, type << 24 | offset) OBJECT_SIZE bytes each.
+# Offsets count 4-byte words from where they're read. The parameter types read: bool, f32, int, u32 and strings.
+PIO_AT, ROOT_AT, LIST_SIZE, OBJECT_SIZE, WORD = 0x14, 0x30, 12, 8, 4
+AAMP_BOOL = 0
+AAMP_NUMBERS = {AAMP_BOOL: '<I', 1: '<f', 2: '<i', 17: '<I'}
+AAMP_STRINGS = (7, 8, 15, 20)
+
+
+class _AampReader:
+    """Reads the objects of every list, from the root down, into `objects`."""
+
+    def __init__(self, data):
+        self.data = data
+        self.objects = {}
+
+    def plist(self, at):
+        _crc, lists_rel, n_lists, objs_rel, n_objs = struct.unpack_from('<IHHHH', self.data, at)
+        for i in range(n_objs):
+            self.object(at + objs_rel * WORD + i * OBJECT_SIZE)
+        for i in range(n_lists):
+            self.plist(at + lists_rel * WORD + i * LIST_SIZE)
+
+    def object(self, at):
+        name, params_rel, n_params = struct.unpack_from('<IHH', self.data, at)
+        params = self.objects.setdefault(name, {})
+        for j in range(n_params):
+            self.param(params, at + params_rel * WORD + j * OBJECT_SIZE)
+
+    def param(self, params, at):
+        name, word = struct.unpack_from('<II', self.data, at)
+        params[name] = self.value(word >> 24, at + (word & 0xFFFFFF) * WORD)
+
+    def value(self, kind, at):
+        if kind in AAMP_STRINGS:
+            return self.data[at : self.data.index(b'\0', at)].decode('utf-8', 'replace')
+        number = AAMP_NUMBERS.get(kind)
+        if number is None:
+            return None
+        v = struct.unpack_from(number, self.data, at)[0]
+        return bool(v) if kind == AAMP_BOOL else v
+
+
 def aamp(data):
     """Objects of an AAMP v2 parameter file (little endian; .bshop shop lists, ...) as
     {object name CRC32: {parameter name CRC32: value}}, from the root list and every list below it.
     Only the parameter types the shop lists use are read (bool, f32, int, u32, strings); others are None."""
     data = yaz0(data)
     assert data[:4] == b'AAMP', 'not AAMP'
-    pio_off = struct.unpack_from('<I', data, 0x14)[0]
-    out = {}
-
-    def value(t, off):
-        if t == 0:
-            return bool(struct.unpack_from('<I', data, off)[0])
-        if t == 1:
-            return struct.unpack_from('<f', data, off)[0]
-        if t == 2:
-            return struct.unpack_from('<i', data, off)[0]
-        if t == 17:
-            return struct.unpack_from('<I', data, off)[0]
-        if t in (7, 8, 15, 20):
-            return data[off : data.index(b'\0', off)].decode('utf-8', 'replace')
-        return None
-
-    def plist(off):
-        _crc, lists_rel, n_lists, objs_rel, n_objs = struct.unpack_from('<IHHHH', data, off)
-        for i in range(n_objs):
-            o = off + objs_rel * 4 + i * 8
-            ocrc, params_rel, n_params = struct.unpack_from('<IHH', data, o)
-            params = out.setdefault(ocrc, {})
-            for j in range(n_params):
-                p = o + params_rel * 4 + j * 8
-                pcrc, word = struct.unpack_from('<II', data, p)
-                params[pcrc] = value(word >> 24, p + (word & 0xFFFFFF) * 4)
-        for i in range(n_lists):
-            plist(off + lists_rel * 4 + i * 12)
-
-    plist(0x30 + pio_off)
-    return out
+    reader = _AampReader(data)
+    reader.plist(ROOT_AT + struct.unpack_from('<I', data, PIO_AT)[0])
+    return reader.objects
