@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.11.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.10.0...1.11.0) (2026-12-21)
+
+### Features
+
+* the map finds Breath of the Wild's DLC and marks what it adds ([86a5819](https://github.com/coenraadhuman/hyrule-progress/commit/86a5819b47f52f5ccae6d5d8be3efcb4ad132c132e42117ac01c63de61f5b6f8))
+
 ## [1.10.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.9.12...1.10.0) (2026-12-21)
 
 ### Features
