@@ -26,7 +26,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
-from . import prefs
+from . import oldapps, prefs
 from .api import Services, make_app
 from .api.files import static_folders
 from .api.guard import CSRF_HEADER
@@ -37,9 +37,9 @@ from .paths import (
     APP_ID,
     APP_NAME,
     DATA,
-    DATA_NOTE,
     FROZEN,
     LOG,
+    OLD_APPS,
     PORTABLE,
     PORTABLE_NOTE,
     VERSION,
@@ -962,6 +962,7 @@ def main(games):
         DATA.mkdir(parents=True, exist_ok=True)
         sys.stdout = sys.stderr = open(LOG, 'a', encoding='utf-8', buffering=1)  # noqa: SIM115 (open while the app runs)
     print(f'--- {APP_NAME} {VERSION} starting {time.ctime()}')
+    copied = oldapps.adopt(DATA, OLD_APPS) if OLD_APPS else []
     moved = move_old_data(DATA)
 
     found = listen(games, args)
@@ -969,7 +970,7 @@ def main(games):
         return
     state, srv = found
     url = f'http://{browse_host(args.host)}:{srv.port}/'
-    for note in (PORTABLE_NOTE, DATA_NOTE, moved):
+    for note in (PORTABLE_NOTE, *copied, moved):
         if note:
             print(note)
     print(f'Data folder: {DATA}' + (' (portable)' if PORTABLE else ''))

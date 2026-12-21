@@ -21,7 +21,8 @@ from ...core.services import Service, services
 from ...core.spots import dist, pos
 from . import cli, droptables, gamefiles
 from .gamefiles import crc
-from .mapsections import LOGIC, Links, base, placed_actors, rail_points, static_doc
+from .koroks import KorokPuzzles, koroks
+from .mapsections import Links, placed_actors, rail_points, static_doc
 from .paths import ASSETS
 
 OUT = ASSETS / 'map_data.json'
@@ -40,115 +41,6 @@ def place_kind(m):
     if 'ShowLevel' in m or 'PointerType' in m:
         return 'Detail' if (m.get('ShowLevel') or 0) > 4 else 'Spot'
     return m.get('Icon') or 'Kingdom'
-
-
-# What each Korok puzzle is, from the actors whose links lead to the hidden Korok (Npc_HiddenKorokGround/Fly). The
-# Korok has no links of its own: a LinkTagOr 'Create's it, fed by the puzzle's actors through LinkTagAnd/Or/NAnd,
-# SwitchTimeLag and ActorObserverTag ("this actor is here") tags. The table is in docs/how-it-works.md.
-SOURCE_TYPES = (  # (actor linked to the Korok, or watched by an ActorObserverTag on its way, type): first match wins
-    ('FldObj_KorokGoal_A', 'Race to the goal'),
-    ('Obj_Plant_Korok_A', 'Flower trail'),
-    ('FldObj_KorokTarget_A', 'Shoot the balloon'),
-    ('Obj_KorokPot_A', 'Shoot the acorn'),
-    ('FldObj_KorokStoneLift_A', 'Complete the stone pattern'),
-    ('Obj_LiftRock', 'Complete the rock circle'),
-    ('IceWall', 'Melt the ice block'),
-    ('Obj_KorokIronRock_A', 'Metal cube puzzle'),
-    ('FldObj_PushRock', 'Block puzzle'),
-    ('Obj_BoxIron_A', 'Block puzzle'),
-    ('FidObj_TorchStand', 'Light the torches'),
-    ('Obj_Plant_IvyBurn_A', 'Burn the vines'),
-    ('BrokenSnowBall', 'Roll a snowball here'),
-)
-OFFERINGS = ('Item_Fruit_', 'Item_Boiled', 'Item_Ore_')  # watched next to an Obj_KorokPlate_A: an offering plate
-FRUIT_TREES = ('Obj_TreeApple', 'Obj_TreeCactusMini', 'Obj_TreeDorian', 'Obj_TreePalm')  # or a tree missing its fruit
-NEARBY = ('FldObj_KorokPinwheel', 'Obj_KorokPlate', 'Obj_Plant_KorokColor', *FRUIT_TREES)  # looked up by position
-FLOWER = 'Obj_Plant_Korok_A'
-
-
-class KorokPuzzles(Links):
-    """The puzzle of each hidden Korok, from the placed actors: `puzzles(korok actor)` -> (type or None, path).
-    `rails`: placed_actors' rails, for the loop a moving light flies."""
-
-    def __init__(self, objs, rails=None):
-        super().__init__(objs)
-        self.rails = rails or {}
-        self.grid = {}  # 50 m cells of the NEARBY actors
-        for o in objs:
-            if o['UnitConfigName'].startswith(NEARBY):
-                t = o['Translate']
-                self.grid.setdefault((int(t[0] // 50), int(t[2] // 50)), []).append(o)
-        # flower trails: each flower 'Create's the next one (through a LinkTag and a SwitchTimeLag)
-        self.prev_flower: dict[int, dict[str, Any]] = {}  # flower HashId -> the flower before it
-        for o in objs:
-            if base(o['UnitConfigName']) == FLOWER:
-                for n in self._next_flowers(o):
-                    if n is not o:  # (a flower also re-creates itself)
-                        self.prev_flower.setdefault(n['HashId'], o)
-
-    def _next_flowers(self, o, depth=0, seen=None):
-        seen = seen if seen is not None else set()
-        for link in o.get('LinksToObj') or ():
-            d = self.by_hash.get(link.get('DestUnitHashId'))
-            if not d or d['HashId'] in seen:
-                continue
-            seen.add(d['HashId'])
-            if base(d['UnitConfigName']) == FLOWER:
-                if link.get('DefinitionName') == 'Create':
-                    yield d
-            elif d['UnitConfigName'].startswith(LOGIC) and depth < 4:
-                yield from self._next_flowers(d, depth + 1, seen)
-
-    def near(self, t, prefix, r):
-        for i in range(int(t[0] // 50) - 1, int(t[0] // 50) + 2):
-            for j in range(int(t[2] // 50) - 1, int(t[2] // 50) + 2):
-                for o in self.grid.get((i, j), ()):
-                    if o['UnitConfigName'].startswith(prefix) and dist(o['Translate'], t) < r:
-                        return True
-        return False
-
-    def __call__(self, k):
-        p = k.get('!Parameters') or {}
-        t = k['Translate']
-        if p.get('IsHiddenKorokLiftAppear'):
-            return 'Lift the rock', None
-        if p.get('IsInvisibleKorok') and k.get('LinksToRail'):
-            # an invisible Korok running along a rail, leaving sparkles: the rail is the loop it flies
-            rail = self.rails.get(k['LinksToRail'][0].get('DestUnitHashId'))
-            loop = rail and rail_points(rail)
-            return 'Moving light', loop and {'loop': loop}
-        actors, watched = self.sources(k['HashId'])
-        names = {base(o['UnitConfigName']) for o in actors} | watched
-        kind = next((ty for prefix, ty in SOURCE_TYPES if any(n.startswith(prefix) for n in names)), None)
-        if kind == 'Race to the goal':  # the goal ring links to its starting block (Reference)
-            goal = next(o for o in actors if base(o['UnitConfigName']) == 'FldObj_KorokGoal_A')
-            blocks = [self.by_hash.get(link.get('DestUnitHashId')) for link in goal.get('LinksToObj') or ()]
-            start = next((b for b in blocks if b and b['UnitConfigName'].startswith('FldObj_KorokStartingBlock')), None)
-            return kind, start and {'start': pos(start['Translate']), 'end': pos(goal['Translate'])}
-        if kind == 'Flower trail':  # the last flower (IsLastKorokFlower) creates the Korok
-            trail = [next(o for o in actors if base(o['UnitConfigName']) == FLOWER)]
-            while trail[-1]['HashId'] in self.prev_flower and len(trail) < 60:
-                before = self.prev_flower[trail[-1]['HashId']]
-                if before in trail:  # the last flower also re-creates the first (the trail starts over)
-                    break
-                trail.append(before)
-            return kind, len(trail) > 1 and {'flowers': [{'position': pos(f['Translate'])} for f in reversed(trail)]}
-        if kind in ('Shoot the balloon', 'Shoot the acorn') and self.near(t, 'FldObj_KorokPinwheel', 10):
-            return ('Pinwheel balloons' if kind == 'Shoot the balloon' else 'Pinwheel acorns'), None
-        if kind:
-            return kind, None
-        if any(n.startswith(OFFERINGS) for n in watched) and self.near(t, 'Obj_KorokPlate', 15):
-            return 'Offering plate', None
-        if any(n.startswith('Item_Fruit_') for n in watched) and self.near(t, FRUIT_TREES, 20):
-            return 'Matching fruit trees', None  # one tree or cactus of a group is missing its fruit
-        areas = [o for o in actors if o['UnitConfigName'] == 'Area']
-        if any((o.get('!Parameters') or {}).get('Shape') == 'Cylinder' for o in areas):
-            return 'Dive into the lily pads', None  # a 3 m wide ring on the water, 7.6 m under the Korok
-        if areas and self.near(t, 'Obj_Plant_KorokColor', 20):
-            return 'Flower patches in order', None  # patches of 1 to 5 flowers, each in its own Area
-        if p.get('IsAppearCheck') and not watched and all(o['UnitConfigName'] == 'Area' for o in actors):
-            return 'Glowing light', None  # a sparkle that turns into the Korok when touched
-        return None, None
 
 
 # The game map's own names for regions, lakes, mountains and forests (Map/MainField/Location.smubin): MessageID (its
@@ -224,7 +116,7 @@ ZORA_MONUMENT = re.compile(r'FldObj_RockZoraRelief_A_M_(\d\d)_ma')  # ZoraRelief
 # ---- hints: how a chest is hidden, what keeps a shrine hidden or sealed. Keys, worded by the page (src/web/core/i18n
 # and src/web/games/botw/i18n: hint.chest.<key>, hint.shrine.<key>).
 def chest_hint(o, links):
-    """`links`: KorokPuzzles (who links to what). A chest stacked on a lookout tower, frozen (a Freeze link or an
+    """`links`: who links to what (mapsections.Links). A chest stacked on a lookout tower, frozen (a Freeze link or an
     IceWall), in an enemy camp (TBox_Field_Enemy, opens once the camp is cleared), or created when a dog digs
     (Animal_Dog), a cracked wall (WallCrack) or breakable rocks (Obj_RockBroken) are dealt with; else buried
     (IsInGround), for Magnesis unless it's a NoReaction chest (the DLC's EX treasure, the dogs')."""
@@ -448,8 +340,8 @@ def build(rf, out=OUT, lang='USen', log=print):
     }
 
     # ---- location markers: shrines, towers, Divine Beasts, villages, stables and other places
-    puzzles = KorokPuzzles(objs, rails)  # (who links to what: for the Korok puzzles, the chest and shrine hints)
-    seals = ShrineSeals(rf, objs, puzzles, text)
+    links = Links(objs)  # (who links to what: for the Korok puzzles, the chest and shrine hints)
+    seals = ShrineSeals(rf, objs, links, text)
     seen = set()
     for m in static.get('LocationMarker', []) + static.get('LocationPointer', []):
         sf, mid, icon = m.get('SaveFlag'), m.get('MessageID'), m.get('Icon')
@@ -515,21 +407,7 @@ def build(rf, out=OUT, lang='USen', log=print):
     data['shrines'].sort(key=lambda o: o['internal_name'])
     data['towers'].sort(key=lambda o: o['internal_name'])
 
-    # ---- Korok seeds: Static.smubin's KorokLocation list, with the hidden Korok's save flag
-    by_hash = puzzles.by_hash
-    for k in static.get('KorokLocation', []):
-        f = k.get('Flag')
-        if not f or f not in flags:
-            continue
-        hid = int(f.rsplit('_', 1)[1]) if f.rsplit('_', 1)[-1].isdigit() else None
-        actor = by_hash.get(hid, {})
-        o = {'completion_hash': crc(f), 'position': pos(k['Translate'])}
-        kind, path = puzzles(actor) if actor else (None, None)
-        if kind:
-            o['type'] = kind
-        if path:
-            o['path'] = path
-        data['koroks'].append(o)
+    data['koroks'] = koroks(static, flags, KorokPuzzles(links, objs, rails))
 
     # ---- placed actors: Great Fairies, bosses, Lynels, treasure chests
     for o in objs:
@@ -591,7 +469,7 @@ def build(rf, out=OUT, lang='USen', log=print):
             drop = (o.get('!Parameters') or {}).get('DropActor') or ''
             key = 'armor_chests' if drop.startswith('Armor_') else 'treasure_chests'
             entry = {'completion_hash': f, 'position': pos(t), 'actor': u}
-            hint = chest_hint(o, puzzles)
+            hint = chest_hint(o, links)
             if hint:
                 entry['hint'] = hint
             if drop:

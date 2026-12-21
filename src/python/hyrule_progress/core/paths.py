@@ -3,8 +3,8 @@ web files in the package. As the packaged app: web files inside the
 bundle, data (assets, config, log) in %LOCALAPPDATA%\HyruleProgress on Windows, in
 ~/Library/Application Support/HyruleProgress on macOS and in $XDG_DATA_HOME/HyruleProgress
 (~/.local/share/HyruleProgress) on Linux. Portable mode: a portable.txt next to the packaged app (on Linux next to
-the AppImage) keeps the data in that folder instead (if it can be written to). A data folder left by the app's old name
-(BotWProgressMap) is moved to the new one on first start."""
+the AppImage) keeps the data in that folder instead (if it can be written to). The data folders of BotW Progress Map
+and TotK Progress Map, the apps Hyrule Progress is made from, are beside it (OLD_APPS: see oldapps.py)."""
 
 import os
 import sys
@@ -12,7 +12,6 @@ from pathlib import Path
 
 APP_NAME = 'HyruleProgress'
 APP_ID = 'hyrule-progress'  # what /api/ping answers, so a second launch knows the app on the port is this one
-OLD_APP_NAME = 'BotWProgressMap'  # the name up to 1.0.0: its data folder moves to APP_NAME on first start
 VERSION = '1.9.11'
 FROZEN = getattr(sys, 'frozen', False)
 HERE = Path(__file__).resolve().parent  # src/python/hyrule_progress/core
@@ -22,19 +21,6 @@ WEB = BUNDLE / 'web'
 
 WINDOWS = os.name == 'nt'
 MACOS = sys.platform == 'darwin'
-
-
-def adopt_old_folder(new: Path, old: Path) -> tuple[Path, str]:
-    """The data folder to use, after moving the one with the app's old name to the new name, so settings, markers and
-    the built map data carry over. If it can't be moved (in use, no permission), the old one stays in use. Also says
-    what happened, for the log (it isn't open yet here)."""
-    if new.exists() or not old.is_dir():
-        return new, ''
-    try:
-        old.rename(new)
-    except OSError as e:
-        return old, f'could not move {old} to {new} ({e}): using {old}'
-    return new, f'moved the data from {old} to {new}'
 
 
 # Portable mode: portable.txt next to the packaged app keeps everything in the app's own folder.
@@ -52,7 +38,7 @@ if FROZEN:
         except OSError as e:
             PORTABLE_NOTE = f'portable.txt found, but {_exe_dir} is not writable ({e}): using the normal data folder'
 
-DATA_NOTE = ''  # the data folder moved from OLD_APP_NAME, or couldn't be; logged at startup
+OLD_APPS = None  # the folder the old apps' data folders are in: none in portable mode or running from source
 if PORTABLE:
     DATA = _exe_dir
 elif FROZEN:
@@ -62,7 +48,7 @@ elif FROZEN:
         _base = Path.home() / 'Library' / 'Application Support'
     else:
         _base = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
-    DATA, DATA_NOTE = adopt_old_folder(_base / APP_NAME, _base / OLD_APP_NAME)
+    DATA, OLD_APPS = _base / APP_NAME, _base
 else:
     DATA = ROOT
 ASSETS = DATA / 'assets'

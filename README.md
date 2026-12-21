@@ -74,8 +74,9 @@ or TotK Recomp with your Tears of the Kingdom game files (game version 1.2.1 or 
 
 It only reads your game and save files and never writes to them. Settings and the data built from your game files
 are in `%LOCALAPPDATA%\HyruleProgress` (Linux: `~/.local/share/HyruleProgress`, macOS:
-`~/Library/Application Support/HyruleProgress`); delete that folder to reset. Coming from BotW Progress Map, its
-`BotWProgressMap` folder is moved there on first start, with your settings and markers.
+`~/Library/Application Support/HyruleProgress`); delete that folder to reset. Coming from BotW Progress Map or TotK
+Progress Map, your settings (and BotW's markers) are copied from them on first start; their own folders stay as they
+were.
 
 ## Documentation
 

@@ -57,10 +57,10 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
 - `games/botw/` and `games/totk/`: one game each, a `PortedGame` in `game.py`: finding its installs and saves
   (`install.py`), reading the save (`savefile.py`: `load` gives a `progress.Save`), its game files and languages
   (`gamefiles.py`, `gamelang.py`), and building the map data, quests, outfits, icons and tiles from them
-  (`build_*.py`, `maptiles.py`; the builders hand parts to modules of their own, such as `armory.py`,
-  `outfitsources.py` and `prerequisites.py` in both games and `mapplaces.py` and `koroks.py` in Tears of the
-  Kingdom, each saying what it reads in its first lines; Breath of the Wild's builders share their command line in
-  `cli.py`).
+  (`build_*.py`, `maptiles.py`; the builders hand parts to modules of their own, such as `armory.py`, `koroks.py`,
+  `outfitsources.py` and `prerequisites.py` in both games, `mapplaces.py` in Tears of the Kingdom and
+  `mapsections.py` in Breath of the Wild, each saying what it reads in its first lines; Breath of the Wild's builders
+  share their command line in `cli.py`).
   Its part of the page is in `src/web/games/<id>/`: `game.ts` (its layers, categories, words and summary), its
   icons and its own words in `i18n/`, served before the core's.
 

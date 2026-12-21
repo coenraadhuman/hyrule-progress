@@ -10,9 +10,11 @@ opening the exe again while it runs brings the window to the front.
 
 **Where the data lives:** settings and the data built from your game files are kept in
 `%LOCALAPPDATA%\HyruleProgress` (Linux: `~/.local/share/HyruleProgress`, macOS:
-`~/Library/Application Support/HyruleProgress`); delete that folder to reset. The app was called BotW Progress Map
-up to version 1.0.0: on first start it moves the `BotWProgressMap` folder there, so settings, markers and the built map data
-carry over (if it can't, it keeps using the old folder and `app.log` says why).
+`~/Library/Application Support/HyruleProgress`); delete that folder to reset. Hyrule Progress is made from BotW
+Progress Map and TotK Progress Map: on first start it copies each game's settings from their folders
+(`BotWProgressMap`, `TotKProgressMap`), and from BotW Progress Map your markers and its built data too (its map tiles
+still fit, so setup only brings the map data up to date). Their folders stay as they were, so going back to either app
+loses nothing; `app.log` says what was copied.
 
 **Portable mode:** to keep everything next to the exe instead (on a USB stick, say), create an empty file named
 `portable.txt` next to `HyruleProgress.exe` (Linux: next to the binary or the AppImage; not on macOS). Settings, the built map data, the log and
