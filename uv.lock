@@ -413,7 +413,7 @@ wheels = [
 
 [[package]]
 name = "hyrule-progress"
-version = "1.13.10"
+version = "1.14.0"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },

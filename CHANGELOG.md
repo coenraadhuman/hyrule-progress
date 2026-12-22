@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.14.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.10...1.14.0) (2026-12-22)
+
+### Features
+
+* the panel slides over the map on phones and tablets, and hides on a PC ([b01e87e](https://github.com/coenraadhuman/hyrule-progress/commit/b01e87e561311266e573cea503f63f2f9588f8a3711a974b72c15e84855b685a))
+
 ## [1.13.10](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.9...1.13.10) (2026-12-22)
 
 ### Bug Fixes
