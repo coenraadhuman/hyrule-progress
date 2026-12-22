@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.13.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.12.2...1.13.0) (2026-12-22)
+
+### Features
+
+* places your towers haven't uncovered stay off the map ([5d9122e](https://github.com/coenraadhuman/hyrule-progress/commit/5d9122e325a7a319f055e02554c0ebe608496a7cc9c60ae2642b00fd6ceead9b))
+* the map shows only what your towers have uncovered ([b426707](https://github.com/coenraadhuman/hyrule-progress/commit/b4267076db13ab1f2b66f180399eb9b070f5e64efb31caae976a2f7564d6de0f))
+
+### Code Refactoring
+
+* server.py only starts the app, and the app keeps a proper log ([b5792a0](https://github.com/coenraadhuman/hyrule-progress/commit/b5792a096e5db43417c7c50c738e6ddae217b6f85aa5e6609e243fd4af4b1d3f))
+* the app window and mini map in modules of their own ([86ff714](https://github.com/coenraadhuman/hyrule-progress/commit/86ff71445713dbf57c29837acd8c99eb109e5df77a11ec550a508e2c1649f4f8))
+* the page build and the phone view say what they do in the log ([8b53105](https://github.com/coenraadhuman/hyrule-progress/commit/8b5310590436293b9fe6c364a3925e641ce31d16f727b46ad4dc3109e4e966f8))
+
+### Tests
+
+* the tests hold on Windows too ([f87031c](https://github.com/coenraadhuman/hyrule-progress/commit/f87031cf4e8264039f3888aaf0288758c7443a1000045b13c7aa30a8e998a135))
+
+### Miscellaneous Chores
+
+* Breath of the Wild's setup also draws the blueprint map and what each tower uncovers ([8cc55eb](https://github.com/coenraadhuman/hyrule-progress/commit/8cc55ebfe8e2390ee612843dc71ad7f22bfa5a1b793d7b99dad057526a2198f9))
+* Tears of the Kingdom's setup also draws the blueprint map and what each tower uncovers ([766d09e](https://github.com/coenraadhuman/hyrule-progress/commit/766d09e5d3c9020b3194475ec1f2084e5fcfd44fb24ef28f7336009c253ca305))
+
 ## [1.12.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.12.1...1.12.2) (2026-12-21)
 
 ### Bug Fixes
