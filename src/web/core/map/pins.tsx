@@ -9,7 +9,8 @@ import { t } from '../i18n.ts';
 import { pieceById, sourceWhere } from '../outfits.ts';
 import { OutfitImg } from '../panel/OutfitParts.tsx';
 import { questText, qStatus, secretPoints, startPoints, targetPoints } from '../quests.ts';
-import { layer, outfits, panelOpen, progress, qstarts, qtargets, quests } from '../state.ts';
+import { closeDrawer } from '../layout.ts';
+import { layer, outfits, progress, qstarts, qtargets, quests } from '../state.ts';
 import type { Pt, Quest } from '../types.ts';
 import { lightMarker, marks } from './highlight.ts';
 import { type Item, items, stackable } from './items.ts';
@@ -19,7 +20,6 @@ import { flyTo, getZoom, map, view } from './view.ts';
 const FOCUS_ZOOM = 1.5;
 const FLY_S = 0.6;
 const ROOM = 0.3; // around several spots, of their spread
-const PHONE_PX = 760; // narrower: the panel covers the map, so it closes
 interface PinLook {
   text: string;
   size: number;
@@ -98,9 +98,6 @@ function flyToPoints(pts: Pt[]): void {
   const box = boundingExtent(pts.map(ptXY));
   view().fit(buffer(box, Math.max(box[2] - box[0], box[3] - box[1]) * ROOM), { duration: FLY_S * 1000, minResolution: resOf(FOCUS_ZOOM) });
 }
-export const closeOnPhone = (): void => {
-  if (window.innerWidth <= PHONE_PX) panelOpen.value = false;
-};
 export function showQuest(id: string, goal: boolean): void {
   const q = quests.value?.find((x) => x.id === id);
   const text = q && questText(q);
@@ -109,7 +106,7 @@ export function showQuest(id: string, goal: boolean): void {
   layer.value = GAME.layerOf(p[1]);
   questFocus.value = id;
   flyToPoints([p]);
-  closeOnPhone();
+  closeDrawer();
 }
 // the layer with most of the spots (TotK's Bargainer Statues: one at Lookout Landing, six in the Depths), and only the
 // spots on it; the others show when you switch layers
@@ -122,5 +119,5 @@ export function showOutfitSource(id: string, i: number): void {
   outfitShown.value = { id, i };
   layer.value = best;
   flyToPoints(pts.filter((pt) => GAME.layerOf(pt[1]) === best));
-  closeOnPhone();
+  closeDrawer();
 }

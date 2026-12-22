@@ -10,6 +10,9 @@ inside). A yellow arrow marks where Link was when the game last saved; the **Lin
 The button at the top of the panel says which save the map and lists show: the latest one (the default) or a slot
 you pick from its list, each with its play time and when it was saved.
 
+**«** at the top of the panel hides it to give the map the whole window, and **☰** brings it back; the app remembers
+which ([on a phone or tablet](phone.md#the-panel) the panel slides over the map instead).
+
 The map starts with Koroks, shrines, towers, Divine Beasts, Great Fairies and armor chests; turn on more in the
 legend. Your choices (legend, filters, tab) are kept by the app. The map updates on its own the moment the game
 saves.

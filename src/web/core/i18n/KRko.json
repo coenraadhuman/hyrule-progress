@@ -5,6 +5,7 @@
   "close": "닫기",
   "panel.close": "패널 닫기",
   "panel.toggle": "패널 보이기/숨기기",
+  "panel.hide": "패널 숨기기",
   "tab.map": "맵",
   "tab.quests": "챌린지",
   "slot.label": "세이브",

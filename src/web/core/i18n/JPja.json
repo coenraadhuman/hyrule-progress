@@ -5,6 +5,7 @@
   "close": "閉じる",
   "panel.close": "パネルを閉じる",
   "panel.toggle": "パネルの表示切り替え",
+  "panel.hide": "パネルを隠す",
   "tab.map": "マップ",
   "tab.quests": "チャレンジ",
   "slot.label": "セーブ",

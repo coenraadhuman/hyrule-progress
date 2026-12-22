@@ -4,7 +4,7 @@ import { resOf } from '../coords.ts';
 import { GAME } from '../game.ts';
 import { layer } from '../state.ts';
 import { placeItem } from './markers.tsx';
-import { closeOnPhone } from './pins.tsx';
+import { closeDrawer } from '../layout.ts';
 import { openItem } from './stack.ts';
 import { getZoom, view } from './view.ts';
 
@@ -16,7 +16,7 @@ export function showPlace(catKey: string, i: number): void {
   const m = cat && placeItem(cat, i);
   if (!m?.st) return;
   layer.value = GAME.layerOf(m.st.at.y ?? 0);
-  closeOnPhone();
+  closeDrawer();
   // the popup once there: opened on the way, it would pull the map aside to fit
   view().animate({ center: m.xy, resolution: resOf(Math.max(getZoom(), PLACE_ZOOM)), duration: FLY_MS }, (done) => {
     if (done) openItem(m);

@@ -1,9 +1,10 @@
-// The top of the panel: the title with Settings and (on a small screen) close, the game shown, the status line, a new version's
+// The top of the panel: the title with Settings and close (a drawer) or hide (beside the map), the game shown, the status line, a new version's
 // banner and the tabs.
 import { REMOTE } from '../env.ts';
 import { t } from '../i18n.ts';
+import { closePanel, drawer } from '../layout.ts';
 import { openSetup } from '../settings/setup.ts';
-import { panelOpen, search, status, tab } from '../state.ts';
+import { search, status, tab } from '../state.ts';
 import { skipped, skipUpdate, update } from '../update.ts';
 import { GameLine } from './GameLine.tsx';
 
@@ -26,12 +27,17 @@ function UpdateBanner() {
   );
 }
 
+function PanelClose() {
+  const words = t(drawer.value ? 'panel.close' : 'panel.hide');
+  return <button type="button" id="panel-close" class="icon-btn panel-close" title={words} aria-label={words} onClick={closePanel}>{drawer.value ? '×' : '«'}</button>;
+}
+
 function TitleRow() {
   return (
     <div class="title-row">
       <h1>Hyrule Progress</h1>
       {!REMOTE && <button type="button" id="open-settings" class="icon-btn" title={t('settings')} aria-label={t('settings')} onClick={() => openSetup(false)}>⚙</button>}
-      <button type="button" id="panel-close" class="icon-btn panel-close" title={t('close')} aria-label={t('panel.close')} onClick={() => { panelOpen.value = false; }}>×</button>
+      <PanelClose />
     </div>
   );
 }

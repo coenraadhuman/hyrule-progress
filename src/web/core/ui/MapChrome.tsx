@@ -3,6 +3,7 @@
 import { IN_APP, REMOTE } from '../env.ts';
 import { t } from '../i18n.ts';
 import { commands } from '../commands.ts';
+import { togglePanel } from '../layout.ts';
 import { mini, panelOpen, target, toastText } from '../state.ts';
 import { targetView } from '../target.ts';
 import { MapButtons } from './MapButtons.tsx';
@@ -63,7 +64,7 @@ function Toast() {
 function PanelToggle() {
   return (
     <>
-      <button type="button" id="panel-toggle" class="panel-toggle" aria-label={t('panel.toggle')} onClick={() => { panelOpen.value = !panelOpen.value; }}>☰</button>
+      <button type="button" id="panel-toggle" class="panel-toggle" aria-label={t('panel.toggle')} onClick={togglePanel}>☰</button>
       <div id="panel-scrim" class="panel-scrim" onClick={() => { panelOpen.value = false; }} />
     </>
   );

@@ -149,8 +149,13 @@ select, input[type=search] {
 .player-pin.live { transition: transform .25s linear; }
 /* while the map itself moves (fly to Link, zoom, drag) the marker is placed every frame: no glide, or it lags */
 .map-moving .player-pin.live { transition: none; }
-.panel-toggle { display: none; }
-.panel-close, .panel-scrim { display: none; }
+.panel-toggle, .panel-scrim { display: none; }
+.panel-close { font-size: 20px; line-height: 1; margin-left: 4px; }
+/* beside the map, hidden: ☰ brings it back, where the zoom buttons were */
+body.panel-hidden #panel { display: none; }
+body.panel-hidden .panel-toggle, body.drawer .panel-toggle { display: block; position: absolute; z-index: 950; top: 12px; left: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+body.panel-hidden .ol-zoom { top: 56px; }
 
 /* markers */
 #map { --s: 1; }
@@ -323,19 +328,22 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
 .qmk.focus { animation: pulse 1.2s ease-out 3; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(227,194,122,.9); } 100% { box-shadow: 0 0 0 18px rgba(227,194,122,0); } }
 
-@media (max-width: 760px) {
-  body { display: block; }
-  #panel { position: fixed; inset: 0 auto 0 0; width: min(320px, 88vw); transform: translateX(-100%); transition: transform .2s; }
-  body.panel-open #panel { transform: none; }
-  .panel-close { display: inline-block; font-size: 24px; margin-left: 4px; }
-  body.panel-open .panel-scrim { display: block; position: fixed; inset: 0; z-index: 990; background: rgba(0,0,0,.45); }
-  #main { position: fixed; inset: 0; }
-  .panel-toggle { display: block; position: absolute; z-index: 950; top: 12px; left: 12px;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
-  /* longer layer names (e.g. Russian, German) scroll inside the bar rather than off the screen */
-  .layers { top: 56px; max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
-  .layers button { padding: 6px 10px; white-space: nowrap; flex: none; }
-  .ol-zoom { display: none; }   /* pinch to zoom; frees the corner for the panel button */
+/* the panel as a drawer over the map (layout.ts: a narrow or short screen, a touch screen held upright) */
+body.drawer { display: block; }
+body.drawer #panel { position: fixed; inset: 0 auto 0 0; width: min(320px, 88vw); transform: translateX(-100%); transition: transform .2s; }
+body.drawer.panel-open #panel { transform: none; }
+body.drawer .panel-close { font-size: 24px; }
+body.drawer.panel-open .panel-scrim { display: block; position: fixed; inset: 0; z-index: 990; background: rgba(0,0,0,.45); }
+body.drawer #main { position: fixed; inset: 0; }
+/* longer layer names (e.g. Russian, German) scroll inside the bar rather than off the screen */
+body.drawer .layers { top: 56px; max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
+body.drawer .layers button { padding: 6px 10px; white-space: nowrap; flex: none; }
+body.drawer .ol-zoom { display: none; }   /* pinch to zoom; frees the corner for the panel button */
+/* a phone held sideways: the head and controls alone fill the height, so the whole panel scrolls instead of its list */
+@media (max-height: 500px) {
+  #panel { overflow-y: auto; overscroll-behavior: contain; }
+  #panel > * { flex-shrink: 0; }
+  #panel .legend, #panel .quests { flex: none; overflow: visible; }
 }
 @media (max-width: 420px) {
   .layers button { padding: 6px 7px; gap: 4px; }

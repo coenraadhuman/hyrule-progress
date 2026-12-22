@@ -26,6 +26,7 @@ UI_PREFS = frozenset(
         'live',
         'mineOff',
         'reveal',
+        'panelHidden',
     }
 )
 

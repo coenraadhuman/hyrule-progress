@@ -69,5 +69,6 @@ export const openOutfit = signal<string | null>(null);
 export const status = signal<{ text: string; cls?: string }>({ text: '' });
 export const toastText = signal('');
 export const panelOpen = signal(false);
+export const panelHidden = persisted('panelHidden', false);
 export const mini = signal(false); // the app window shrunk to the mini map (map/mini.ts)
 export const bye = signal(false); // the app quit: the page says so

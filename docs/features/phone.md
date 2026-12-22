@@ -1,4 +1,6 @@
-# On your phone
+# On your phone and tablet
+
+![The map on a PC beside its panel, on a tablet held upright with a shrine's popup, and on a phone with its panel open](../screenshots/devices.webp)
 
 Click the phone button at the bottom right of the map, *Turn on*, and scan the QR code. Only phones and tablets on
 the **same Wi-Fi or network** as your PC can open it. They get the same map, read-only.
@@ -12,3 +14,9 @@ To add and edit your own markers from another device too (a laptop next to a Ste
 your phone* → *Other devices can add and edit my markers* on the PC that runs the app. Anyone who can open the map on
 your network can then change your markers (those of the game their phone shows); settings, Play, teleport and everything
 else stay on that PC.
+
+## The panel
+
+On a phone, a phone turned sideways and a tablet held upright, the panel slides over the map: **☰** at the top left
+opens it, and **×**, a tap on the map beside it or picking a place closes it. On a PC and a tablet held sideways it sits
+beside the map: **«** at its top hides it, and **☰** brings it back.

@@ -15,6 +15,7 @@ from pathlib import Path
 
 from playwright.sync_api import Browser, Page, sync_playwright
 
+from .devices import devices
 from .legend import setting_shots
 from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, open_page, save, screen_xy, set_language
 from .settings import old_apps
@@ -190,6 +191,7 @@ def main(base: str, out: Path) -> None:
             print(game)
             shots(open_page(browser, base, game), out)
         languages(browser, base, out)
+        devices(browser, base, out)
         browser.close()
 
 

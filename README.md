@@ -1,6 +1,6 @@
 # Hyrule Progress
 
-![The map around Gerudo Tower: what's still missing, with place names and a shrine's popup](docs/screenshots/map.webp)
+![The map on a PC beside its panel, on a tablet held upright with a shrine's popup, and on a phone with its panel open](docs/screenshots/devices.webp)
 
 A live progress map and quest tracker for the Zelda the native PC ports:
 
@@ -44,7 +44,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
   Traditional Chinese.
 - **[Stables, Tech Labs and services](docs/features/stables-and-services.md):** Stables, Ancient Tech Labs, Malanya,
   Goddess Statues and cooking pots.
-- **[Mini map](docs/features/mini-map.md)** on top of the game, and a view on your **[phone](docs/features/phone.md)**
+- **[Mini map](docs/features/mini-map.md)** on top of the game, and a view on your **[phone or tablet](docs/features/phone.md)**
   or another computer, of either game (read-only, or adding markers if you allow it).
 - **[BotW and TotK Progress Map](docs/features/old-apps.md):** import their markers and settings, and export your
   markers back to BotW Progress Map (**⚙**).

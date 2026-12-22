@@ -16,7 +16,7 @@ What Hyrule Progress does, a page per feature. The [README](../../README.md) lis
 - [Stables, Tech Labs and services](stables-and-services.md): Stables, Ancient Tech Labs, Malanya, Goddess Statues
   and cooking pots
 - [Mini map](mini-map.md): a small map on top of the game
-- [On your phone](phone.md): the map on your phone or another computer
+- [On your phone and tablet](phone.md): the map on your phone, tablet or another computer
 - [Settings](settings.md): the game folder, updates, where the data lives, portable mode
 - [BotW and TotK Progress Map](old-apps.md): import and export markers and settings with the apps it was made from
 

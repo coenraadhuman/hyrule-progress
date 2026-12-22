@@ -75,17 +75,20 @@ def _made_up(route: Route) -> None:
         route.fulfill(json={'ok': True})
 
 
-def open_page(browser: Browser, base: str, game: str) -> Page:
-    api(base, '/api/games/show', {'id': game})
-    page = browser.new_page(viewport=VIEWPORT)
+def opened(page: Page, url: str) -> Page:
+    """`url` opened in `page` with a new player's made-up settings, once the map is drawn."""
     page.on('pageerror', lambda e: print(f'  page error: {e}'))
-    page.route('**/api/prefs', _made_up)
-    page.route('**/api/markers', _made_up)
-    page.route('**/api/update', _made_up)
-    page.goto(base + '/')
+    for path in ('prefs', 'markers', 'update'):
+        page.route(f'**/api/{path}', _made_up)
+    page.goto(url)
     page.wait_for_function('window.hyrule && hyrule.ready()')
     page.wait_for_timeout(SETTLE_MS)
     return page
+
+
+def open_page(browser: Browser, base: str, game: str) -> Page:
+    api(base, '/api/games/show', {'id': game})
+    return opened(browser.new_page(viewport=VIEWPORT), base + '/')
 
 
 def go(page: Page, where: str, zoom: float) -> list[float]:

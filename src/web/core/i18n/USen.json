@@ -5,6 +5,7 @@
   "close": "Close",
   "panel.close": "Close panel",
   "panel.toggle": "Toggle panel",
+  "panel.hide": "Hide panel",
   "tab.map": "Map",
   "tab.quests": "Quests",
   "slot.label": "Save",
