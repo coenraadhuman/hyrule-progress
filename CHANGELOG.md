@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.6](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.5...1.13.6) (2026-12-22)
+
+### Performance Improvements
+
+* the closest map tiles are drawn about 40% faster at setup ([ff002d8](https://github.com/coenraadhuman/hyrule-progress/commit/ff002d8eb53a4616572d599b473f4ffb8c95a13e9f6a62192f11a192948e248a))
+
 ## [1.13.5](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.4...1.13.5) (2026-12-22)
 
 ### Performance Improvements
