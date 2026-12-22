@@ -50,32 +50,31 @@ def tower_masks(paths: Iterable[str]) -> dict[str, str]:
 
 
 def parts(versions: Versions, load: Load) -> list[Image.Image]:
-    """Each tower's part of a tile, in the order of its letters; none when a version it needs is missing."""
+    """Each tower's part of a tile (black and white), in the order of its letters; none when a version it needs is
+    missing."""
     n = len(next(iter(versions)))
     needed = ['F' * k + 'T' + 'F' * (n - k - 1) for k in range(n)]
     if not {'F' * n, 'T' * n, *needed} <= versions.keys():
         return []
     blueprint, uncovered = load(versions['F' * n]), load(versions['T' * n])
-    return [shown(load(versions[letters]), blueprint, uncovered) for letters in needed]
+    return [shown(load(versions[letters]), blueprint, uncovered).convert('1') for letters in needed]
 
 
 def fit(piece: Image.Image, tile_parts: list[Image.Image]) -> int:
-    """How well a mask's piece over a tile matches one tower's part of it: its pixels that match, less those that
-    don't (all of them, on a tile no tower uncovers)."""
+    """How well a mask's piece over a tile matches one tower's part of it (both black and white): its pixels that
+    match, less those that don't (all of them, on a tile no tower uncovers)."""
     on = piece.histogram()[ON]
     if not on or not tile_parts:
         return -on
-    mine = piece.convert('1')
     return max(
-        2 * ImageChops.logical_and(mine, part.convert('1')).histogram()[ON]
-        - ImageChops.logical_xor(mine, part.convert('1')).histogram()[ON]
+        2 * ImageChops.logical_and(piece, part).histogram()[ON] - ImageChops.logical_xor(piece, part).histogram()[ON]
         for part in tile_parts
     )
 
 
 def place(mask: Image.Image, tile_parts: dict[Spot, list[Image.Image]], px: int) -> Spot:
     """The tile a mask's top left corner lies on: where its pieces fit the tiles under them best."""
-    shape = mask.point(lambda v: ON if v >= HALF else 0)
+    shape = mask.point(lambda v: ON if v >= HALF else 0).convert('1')
     wide, high = mask.width // px, mask.height // px
 
     def score(at: Spot) -> int:
