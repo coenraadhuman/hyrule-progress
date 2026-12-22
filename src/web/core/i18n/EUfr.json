@@ -185,7 +185,7 @@
   "setup.dataNote": "La première fois, l'application dessine la carte et trouve chaque sanctuaire, Korogu, tour et quête dans vos propres fichiers de jeu (une à deux minutes, environ 60&nbsp;Mo). Rien n'est téléchargé. Tout est enregistré dans {dir}.",
   "setup.portable": "(mode portable)",
   "setup.go": "Configurer",
-  "setup.save": "Enregistrer",
+  "setup.useFolder": "Utiliser ce dossier",
   "setup.retry": "Réessayer",
   "setup.ready": "Prêt ! Chargement de votre carte…",
   "setup.readyWarn": "Prêt. {warning}",

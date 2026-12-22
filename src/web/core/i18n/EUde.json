@@ -185,7 +185,7 @@
   "setup.dataNote": "Beim ersten Mal zeichnet die App die Karte und findet jeden Schrein, jeden Krog, jeden Turm und jede Aufgabe in deinen eigenen Spieldateien (ein bis zwei Minuten, etwa 60&nbsp;MB). Nichts wird heruntergeladen. Alles wird gespeichert in {dir}.",
   "setup.portable": "(portabel)",
   "setup.go": "Einrichten",
-  "setup.save": "Speichern",
+  "setup.useFolder": "Diesen Ordner verwenden",
   "setup.retry": "Erneut versuchen",
   "setup.ready": "Fertig! Deine Karte wird geladen…",
   "setup.readyWarn": "Fertig. {warning}",

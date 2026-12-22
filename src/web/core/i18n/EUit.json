@@ -185,7 +185,7 @@
   "setup.dataNote": "La prima volta l'app disegna la mappa e trova ogni sacrario, Korogu, torre e missione nei tuoi file di gioco (un paio di minuti, circa 60&nbsp;MB). Non viene scaricato nulla. Tutto viene salvato in {dir}.",
   "setup.portable": "(portatile)",
   "setup.go": "Configura",
-  "setup.save": "Salva",
+  "setup.useFolder": "Usa questa cartella",
   "setup.retry": "Riprova",
   "setup.ready": "Pronto! Caricamento della mappa…",
   "setup.readyWarn": "Pronto. {warning}",

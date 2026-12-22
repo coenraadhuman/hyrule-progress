@@ -185,7 +185,7 @@
   "setup.dataNote": "第一次執行時，應用程式會根據你自己的遊戲檔案繪製地圖，並找出所有神廟、克洛格、塔和挑戰（約一兩分鐘，60&nbsp;MB 左右）。不會下載任何內容。所有內容都儲存在 {dir}。",
   "setup.portable": "（可攜版）",
   "setup.go": "設定",
-  "setup.save": "儲存",
+  "setup.useFolder": "使用此資料夾",
   "setup.retry": "重試",
   "setup.ready": "完成！正在載入地圖…",
   "setup.readyWarn": "完成。{warning}",

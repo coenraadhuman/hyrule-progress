@@ -185,7 +185,7 @@
   "setup.dataNote": "처음에는 내 게임 파일에서 맵을 그리고 모든 사당, 코로그, 타워, 챌린지를 찾습니다(1~2분, 약 60&nbsp;MB). 아무것도 다운로드하지 않습니다. 모두 {dir}에 저장됩니다.",
   "setup.portable": "(포터블)",
   "setup.go": "설정",
-  "setup.save": "저장",
+  "setup.useFolder": "이 폴더 사용",
   "setup.retry": "다시 시도",
   "setup.ready": "완료! 맵을 불러오는 중…",
   "setup.readyWarn": "완료. {warning}",

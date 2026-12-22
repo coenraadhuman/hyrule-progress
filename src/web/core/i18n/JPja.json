@@ -185,7 +185,7 @@
   "setup.dataNote": "初回は、あなたのゲームファイルからマップを描き、すべての祠、コログ、タワー、チャレンジを探します（1〜2分、約60&nbsp;MB）。何もダウンロードしません。すべて {dir} に保存されます。",
   "setup.portable": "（ポータブル）",
   "setup.go": "セットアップ",
-  "setup.save": "保存",
+  "setup.useFolder": "このフォルダーを使う",
   "setup.retry": "もう一度",
   "setup.ready": "完了！マップを読み込んでいます…",
   "setup.readyWarn": "完了。{warning}",

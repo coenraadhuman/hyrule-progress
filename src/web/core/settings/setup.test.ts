@@ -66,13 +66,14 @@ test('setting up starts the job with the folder chosen', async () => {
   expect(job.value?.running).toBe(true);
 });
 
-test('setting up just closes Settings when the folder is the one already set up', async () => {
-  fakeApi({ '/api/setup?scan=1': [200, ready] });
+test('trying again after an error in Settings sets the same folder up again', async () => {
+  fakeApi({ '/api/setup?scan=1': [200, ready], '/api/setup/apply': [200, { ok: true }], '/api/setup': [200, ready] });
   await openSetup(false);
+  setupError.value = 'made up';
 
   await apply();
 
-  expect(setupOpen.value).toBe(false);
+  expect(asked.map((a) => a.url)).toContain('/api/setup/apply');
 });
 
 test('setting up does nothing without a folder, and says why a job could not start', async () => {

@@ -10,7 +10,7 @@ import { DataStep } from './DataStep.tsx';
 import { FolderStep } from './FolderStep.tsx';
 import { LanStep, LiveStep } from './LiveLan.tsx';
 import { OldAppStep } from './OldApp.tsx';
-import { apply, firstRun, info, job, selected, setupError, setupOpen } from './setup.ts';
+import { apply, current, firstRun, info, job, selected, setupError, setupOpen } from './setup.ts';
 import { GameStep, LangStep, UpdateStep } from './Steps.tsx';
 
 const quit = async () => {
@@ -24,12 +24,19 @@ function AppButton() {
   return <button type="button" id="quit" class="btn quiet" title={t('quit.title')} onClick={quit}>{t('quit')}</button>;
 }
 
+// the folder's button: setting up, again after an error, or (in Settings, where all else applies at once) another one
+function goWords(): string | null {
+  if (setupError.value) return 'setup.retry';
+  if (firstRun.value) return 'setup.go';
+  return selected.value?.path === current() ? null : 'setup.useFolder';
+}
+
 function Actions() {
   const first = firstRun.value;
-  const words = setupError.value ? 'setup.retry' : first ? 'setup.go' : 'setup.save';
+  const words = goWords();
   return (
     <div class="setup-actions">
-      <button type="button" id="setup-go" class="btn primary" disabled={!selected.value?.ok || !!job.value?.running} onClick={apply}>{t(words)}</button>
+      {words && <button type="button" id="setup-go" class="btn primary" disabled={!selected.value?.ok || !!job.value?.running} onClick={apply}>{t(words)}</button>}
       {!first && <button type="button" id="setup-close" class="btn" onClick={closeSettings}>{t('close')}</button>}
       <span class="spacer" />
       <AppButton />

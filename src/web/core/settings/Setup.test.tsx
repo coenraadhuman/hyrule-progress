@@ -165,3 +165,16 @@ test('quitting stops the app and says so', async () => {
   await waitFor(() => expect(bye.value).toBe(true));
   expect(screen.getByText('bye.title')).toBeTruthy();
 });
+
+test('in Settings, with the folder already set up, there is no Save: everything else applies at once', () => {
+  render(<Setup />);
+
+  expect(document.querySelector('#setup-go')).toBeNull();
+});
+
+test('in Settings, picking another folder offers to use it', () => {
+  render(<Setup />);
+  fireEvent.click(screen.getByText('/two'));
+
+  expect(document.querySelector('#setup-go')?.textContent).toBe('setup.useFolder');
+});

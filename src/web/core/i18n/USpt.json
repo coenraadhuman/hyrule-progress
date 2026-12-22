@@ -185,7 +185,7 @@
   "setup.dataNote": "Na primeira vez, o app desenha o mapa e encontra todos os santuários, koroks, torres e missões nos seus próprios arquivos do jogo (um ou dois minutos, cerca de 60&nbsp;MB). Nada é baixado. Tudo fica salvo em {dir}.",
   "setup.portable": "(portátil)",
   "setup.go": "Configurar",
-  "setup.save": "Salvar",
+  "setup.useFolder": "Usar esta pasta",
   "setup.retry": "Tentar de novo",
   "setup.ready": "Pronto! Carregando seu mapa…",
   "setup.readyWarn": "Pronto. {warning}",

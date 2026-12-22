@@ -185,7 +185,7 @@
   "setup.dataNote": "De eerste keer tekent de app de kaart en vindt elke tempel, Korok, toren en missie in je eigen spelbestanden (een minuut of twee, ongeveer 60&nbsp;MB). Er wordt niets gedownload. Alles wordt opgeslagen in {dir}.",
   "setup.portable": "(draagbare versie)",
   "setup.go": "Instellen",
-  "setup.save": "Opslaan",
+  "setup.useFolder": "Deze map gebruiken",
   "setup.retry": "Opnieuw proberen",
   "setup.ready": "Klaar! Je kaart wordt geladen…",
   "setup.readyWarn": "Klaar. {warning}",

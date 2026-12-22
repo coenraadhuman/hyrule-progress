@@ -185,7 +185,7 @@
   "setup.dataNote": "The first time, the app draws the map and finds every shrine, Korok, tower and quest in your own game files (a minute or two, about 60&nbsp;MB). Nothing is downloaded. Everything is stored in {dir}.",
   "setup.portable": "(portable)",
   "setup.go": "Set up",
-  "setup.save": "Save",
+  "setup.useFolder": "Use this folder",
   "setup.retry": "Try again",
   "setup.ready": "Ready! Loading your map…",
   "setup.readyWarn": "Ready. {warning}",

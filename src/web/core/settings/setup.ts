@@ -134,10 +134,5 @@ export const rebuild = (): Promise<void> => start('/api/setup/rebuild', {});
 export async function apply(): Promise<void> {
   const folder = selected.value;
   if (!folder) return;
-  // Settings with the same, already set up folder: nothing to rebuild, just close.
-  if (!firstRun.value && folder.path === current()) {
-    setupOpen.value = false;
-    return;
-  }
   await start('/api/setup/apply', { path: folder.path });
 }

@@ -185,7 +185,7 @@
   "setup.dataNote": "La primera vez, la aplicación dibuja el mapa y encuentra cada santuario, kolog, torre y misión en tus propios archivos del juego (uno o dos minutos, unos 60&nbsp;MB). No se descarga nada. Todo se guarda en {dir}.",
   "setup.portable": "(portátil)",
   "setup.go": "Configurar",
-  "setup.save": "Guardar",
+  "setup.useFolder": "Usar esta carpeta",
   "setup.retry": "Reintentar",
   "setup.ready": "¡Listo! Cargando tu mapa…",
   "setup.readyWarn": "Listo. {warning}",
