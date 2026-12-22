@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.16.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.2...1.16.3) (2026-12-22)
+
+### Bug Fixes
+
+* the map opens filling the screen, not as a band on an upright phone ([377b1a3](https://github.com/coenraadhuman/hyrule-progress/commit/377b1a35100b8f59fd349a17d54a96d3ce19508e3aca838ff0f71bf342e95b5d))
+
 ## [1.16.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.1...1.16.2) (2026-12-22)
 
 ### Bug Fixes
