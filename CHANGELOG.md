@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.3...1.13.4) (2026-12-22)
+
+### Performance Improvements
+
+* Tears of the Kingdom's closest map tiles are drawn 14% faster ([3367b3a](https://github.com/coenraadhuman/hyrule-progress/commit/3367b3ad0a53f64a4f63295b2d0bb13aaccd01167d3d1bf00eccaaf0f337a1cd))
+* Tears of the Kingdom's setup finds what each tower uncovers twice as fast ([a2c28e0](https://github.com/coenraadhuman/hyrule-progress/commit/a2c28e021cd1c8f3ede981199a6f947b6d8dcfa728ec781fe6d87d135925bfee))
+
 ## [1.13.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.2...1.13.3) (2026-12-22)
 
 ### Performance Improvements
