@@ -13,6 +13,7 @@ import { SIZE, type XY } from '../coords.ts';
 import { ASSETS, GAME } from '../game.ts';
 import { revealable, revealing } from '../reveal.ts';
 import { layer } from '../state.ts';
+import { maskComposer } from './maskcomposer.ts';
 import { clipToTowers } from './reveal.ts';
 import { makeView, map, PROJ, view } from './view.ts';
 
@@ -59,7 +60,7 @@ function addRevealed(l: string, meta: TilesMeta | null): TileLayer {
   map.addLayer(blueprints[l]);
   const tiles = gameTileLayer(l, meta, `ol-layer reveal-${l}`);
   const url = (tower: string) => `${ASSETS}/tiles/reveal/${l}/${tower}.png?v=${stampOf(meta)}`;
-  clipToTowers(tiles, { layer: l, area: TILE_AREA, url });
+  clipToTowers(tiles, { layer: l, area: TILE_AREA, url }, maskComposer());
   return tiles;
 }
 function addLayer(l: string, meta: TilesMeta | null): void {

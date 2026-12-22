@@ -4,7 +4,7 @@
 //     bun run build:web
 //
 // The page (core/main.tsx, with Preact and OpenLayers) is bundled into core/web/app.js and app.css; each game's part
-// (games/<id>/game.ts) into core/web/games/<id>/game.js, beside its icons and words, where its Game looks for it.
+// (games/<id>/game.ts) into core/web/games/<id>/game.js, beside its icons and words; the mask worker into mask-worker.js.
 import { cp, mkdir, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -38,5 +38,6 @@ async function buildGames(): Promise<void> {
 await rm(OUT, { recursive: true, force: true });
 await copyInto(join(SOURCE, 'core'), OUT, CORE_FILES);
 await bundle(join(SOURCE, 'core', 'main.tsx'), OUT, 'app');
+await bundle(join(SOURCE, 'core', 'map', 'maskworker.ts'), OUT, 'mask-worker');
 await buildGames();
 console.log(`built ${OUT}`);

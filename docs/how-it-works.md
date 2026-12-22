@@ -71,7 +71,9 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   than the blueprint. A tile one tower uncovers has no versions (about 30): it takes the tower most of its
   neighbours' facing edges belong to. Saved as a white-on-black PNG of the whole map per tower
   (`reveal/surface/Tower01.png`, 3600 x 3000, about 20 KB each), named in `meta.json` `reveal`. `UI/MapOpen/` holds
-  the reveal animation around a tower, not the regions.
+  the reveal animation around a tower, not the regions. The page lays the opened towers' masks together, shrunk to
+  1800 px, in a worker (`map/maskworker.ts`, served as `mask-worker.js`), so the map keeps moving meanwhile; a browser
+  without workers or `OffscreenCanvas` lays them on the page.
 - Yaz0 -> BFRES with an embedded BNTX; BC1 sRGB, block linear. The BNTX isn't relocated: mip pointers are 0 and
   relative to the `BRTD` data (`BRTD + 0x10`).
 

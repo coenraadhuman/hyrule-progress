@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { toXY } from './coords.ts';
-import { beyondTowers, inBlueprint, openedTowers, revealable, revealing, toAlpha, uncovered, uncoveredRuns } from './reveal.ts';
+import { beyondTowers, inBlueprint, openedTowers, revealable, revealing, uncovered, uncoveredRuns } from './reveal.ts';
 import { data, progress, reveal } from './state.ts';
 import type { MapData } from './types.ts';
 
@@ -36,20 +36,6 @@ test('a layer is uncovered tower by tower when the setting is on and its towers 
   reveal.value = false;
 
   expect(revealing('surface')).toBe(false);
-});
-
-test("a mask's white becomes what it lets through: its pixels' alpha", () => {
-  const px = new Uint8ClampedArray([200, 200, 200, 255, 0, 0, 0, 255]);
-
-  toAlpha(px);
-
-  expect([...px]).toEqual([255, 255, 255, 200, 255, 255, 255, 0]);
-});
-
-test('the alpha a mask lets through comes back one value a pixel', () => {
-  const px = new Uint8ClampedArray([200, 200, 200, 255, 0, 0, 0, 255]);
-
-  expect([...toAlpha(px)]).toEqual([200, 0]);
 });
 
 const west = { x: -3000, y: 0, z: 0 }; // on the left half of the map
