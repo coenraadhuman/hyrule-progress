@@ -10,8 +10,6 @@ drawn too, and what each tower uncovers (towerregions.py).
 import functools
 from pathlib import Path
 
-from PIL import Image
-
 from ...core import tiles
 from ...core.texture import decode_bntx
 from . import gamefiles, towerregions
@@ -65,15 +63,14 @@ def _romfs(folder):
     return gamefiles.Romfs(folder)
 
 
-def read_tile(romfs, path):
-    """Decode one tile (or mask) as it is: RGBA."""
-    w, h, px = decode_bntx(romfs.read(path))
-    return Image.frombytes('RGBA', (w, h), px)
+def read_tile(romfs, path, mode='RGBA'):
+    """Decode one tile (or mask): RGBA, or RGB without the alpha."""
+    return decode_bntx(romfs.read(path), mode)
 
 
 def draw_tile(folder, tile):
     """Decode one tile from the game files in `folder` and save it. Runs in a worker process."""
-    tile.save(read_tile(_romfs(folder), tile.source).convert('RGB'))
+    tile.save(read_tile(_romfs(folder), tile.source, 'RGB'))
 
 
 def tiles_to_draw(romfs, out_dir, lods):
@@ -97,7 +94,7 @@ def save_regions(romfs, out_dir):
         tower: read_tile(romfs, path).getchannel('A')
         for tower, path in towerregions.tower_masks(romfs.find(MASKS)).items()
     }
-    laid = towerregions.regions(versions, lambda path: read_tile(romfs, path).convert('RGB'), masks)
+    laid = towerregions.regions(versions, lambda path: read_tile(romfs, path, 'RGB'), masks)
     return {layer: tiles.save_regions(out_dir, layer, laid) for layer in UNCOVERED} if laid else {}
 
 

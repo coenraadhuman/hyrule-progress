@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from PIL import Image
 from totk_romfs import game_romfs
 
 from hyrule_progress.games.totk import gamefiles, maptiles
@@ -27,9 +28,9 @@ def decoded(monkeypatch: pytest.MonkeyPatch) -> list[bytes]:
     """Every tile decodes to a small grey picture; the tiles decoded."""
     seen: list[bytes] = []
 
-    def decode(data: bytes) -> tuple[int, int, bytes]:
+    def decode(data: bytes, mode: str = 'RGBA') -> Image.Image:
         seen.append(data)
-        return PX, PX, bytes([90, 90, 90, 255]) * PX * PX
+        return Image.new(mode, (PX, PX), (90, 90, 90, 255)[: len(mode)])
 
     monkeypatch.setattr(maptiles, 'decode_bntx', decode)
     return seen

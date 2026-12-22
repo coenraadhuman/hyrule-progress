@@ -5,6 +5,7 @@ import functools
 import struct
 
 import texture2ddecoder
+from PIL import Image
 
 ASTC_BLOCKS = {
     0x2D: (4, 4),
@@ -124,12 +125,14 @@ def decode_texture(data, i):
     return width, height, decode(raw), kind
 
 
-def decode_bntx(data):
-    """First texture of a BNTX file -> (width, height, RGBA bytes)."""
+# The decoders give BGRA: Pillow reads it as either mode itself, quicker than swapping the bytes here.
+FROM_BGRA = {'RGBA': 'BGRA', 'RGB': 'BGRX'}
+
+
+def decode_bntx(data, mode='RGBA'):
+    """First texture of a BNTX file as a picture: RGBA, or RGB without the alpha."""
     i = data.find(b'BRTI')
     if i < 0:
         raise ValueError('no BRTI texture')
     width, height, bgra, _ = decode_texture(data, i)
-    rgba = bytearray(bgra)
-    rgba[0::4], rgba[2::4] = bgra[2::4], bgra[0::4]
-    return width, height, bytes(rgba)
+    return Image.frombytes(mode, (width, height), bgra, 'raw', FROM_BGRA[mode])

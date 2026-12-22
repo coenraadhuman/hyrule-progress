@@ -79,10 +79,20 @@ def test_an_unknown_format_is_refused():
         texture.decode_texture(data, data.find(b'BRTI'))
 
 
-def test_the_first_texture_of_a_bntx_comes_as_rgba():
+def test_the_first_texture_of_a_bntx_comes_as_an_rgba_picture():
     data = bntx([Texture('Icon', RGBA, 1, 1, swizzle(b'\1\2\3\4', 1, 1, 4))])
 
-    assert texture.decode_bntx(data) == (1, 1, b'\1\2\3\4')
+    img = texture.decode_bntx(data)
+
+    assert (img.mode, img.size, img.tobytes()) == ('RGBA', (1, 1), b'\1\2\3\4')
+
+
+def test_a_bntx_comes_as_rgb_when_its_alpha_is_not_needed():
+    data = bntx([Texture('Icon', RGBA, 1, 1, swizzle(b'\1\2\3\4', 1, 1, 4))])
+
+    img = texture.decode_bntx(data, 'RGB')
+
+    assert (img.mode, img.tobytes()) == ('RGB', b'\1\2\3')
 
 
 def test_a_bntx_without_a_texture_is_refused():
