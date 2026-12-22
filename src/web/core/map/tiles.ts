@@ -9,7 +9,7 @@ import TileLayer from 'ol/layer/Tile.js';
 import TileImage from 'ol/source/TileImage.js';
 import TileGrid from 'ol/tilegrid/TileGrid.js';
 import { getJSON } from '../api.ts';
-import { SIZE, type XY } from '../coords.ts';
+import { MAP_AREA, type XY } from '../coords.ts';
 import { ASSETS, GAME } from '../game.ts';
 import { revealable, revealing } from '../reveal.ts';
 import { layer } from '../state.ts';
@@ -28,7 +28,6 @@ const TILE_PX: Record<string, number> = { '02': 300, '01': 840, '00': 750 };
 const TILE_LEVELS = ['02', '01', '00']; // blurriest first
 const OLD_LEVELS = ['02', '01'];
 const TILE_UNITS = 125;
-const TILE_AREA = [0, -1375, SIZE, -125];
 // The 3000 px level is sharp to zoom log2(3000 / 125) = 4.6; without it (tiles from an older version) the map stops at 3
 const MAX_ZOOM = { withFinest: 5, without: 3 };
 const layers: Record<string, TileLayer> = {};
@@ -40,7 +39,7 @@ const levelsOf = (meta: TilesMeta | null): string[] => TILE_LEVELS.filter((l) =>
 
 function tileGridOf(lods: string[], meta: TilesMeta | null): TileGrid {
   const span = (lod: string) => TILE_UNITS / (meta?.pieces?.[lod] ?? 1); // map units across one tile (or piece)
-  return new TileGrid({ origin: [0, TILE_AREA[3]], extent: TILE_AREA, resolutions: lods.map((l) => span(l) / TILE_PX[l]), tileSizes: lods.map((l) => TILE_PX[l]) });
+  return new TileGrid({ origin: [0, MAP_AREA[3]], extent: MAP_AREA, resolutions: lods.map((l) => span(l) / TILE_PX[l]), tileSizes: lods.map((l) => TILE_PX[l]) });
 }
 // ?v=: a new address after the tiles are drawn again, so the browser doesn't keep showing cached old tiles
 const stampOf = (meta: TilesMeta | null) => (meta ? (meta.built ?? meta.version ?? 1) : 1);
@@ -60,7 +59,7 @@ function addRevealed(l: string, meta: TilesMeta | null): TileLayer {
   map.addLayer(blueprints[l]);
   const tiles = gameTileLayer(l, meta, `ol-layer reveal-${l}`);
   const url = (tower: string) => `${ASSETS}/tiles/reveal/${l}/${tower}.png?v=${stampOf(meta)}`;
-  clipToTowers(tiles, { layer: l, area: TILE_AREA, url }, maskComposer());
+  clipToTowers(tiles, { layer: l, area: MAP_AREA, url }, maskComposer());
   return tiles;
 }
 function addLayer(l: string, meta: TilesMeta | null): void {

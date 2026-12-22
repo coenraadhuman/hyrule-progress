@@ -5,7 +5,7 @@ import { defaults as defaultControls } from 'ol/control/defaults.js';
 import { buffer } from 'ol/extent.js';
 import { defaults as defaultInteractions } from 'ol/interaction/defaults.js';
 import Projection from 'ol/proj/Projection.js';
-import { resOf, scaleAt, SIZE, type XY, zoomOf } from '../coords.ts';
+import { firstResolution, resOf, scaleAt, SIZE, type XY, zoomOf } from '../coords.ts';
 
 const ZOOM_MIN = -1.5;
 const BOUNDS = [0, -SIZE, SIZE, 0];
@@ -24,7 +24,7 @@ export const map = new OlMap({
   controls: defaultControls({ attribution: false, rotate: false }),
   interactions: defaultInteractions({ altShiftDragRotate: false, pinchRotate: false }),
 });
-map.getView().fit(BOUNDS);
+map.getView().setResolution(firstResolution(map.getSize()?.[1] ?? SIZE));
 export const mapEl = map.getTargetElement() as HTMLElement;
 export const viewport = map.getViewport() as HTMLElement; // (made with the map: always there)
 export const view = (): View => map.getView();
