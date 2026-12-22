@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.13.7](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.6...1.13.7) (2026-12-22)
+
+### Performance Improvements
+
+* the app starts about a third quicker and uses less memory ([c4d8fc6](https://github.com/coenraadhuman/hyrule-progress/commit/c4d8fc65a959030ef5034ff82e2f07491c5baf22ed042d039155176d2da72e92))
+
+### Documentation
+
+* readme features for to avoid spoilers ([8986aea](https://github.com/coenraadhuman/hyrule-progress/commit/8986aea735696002c0f286f7a354a440fcab2a05a56fcd75dbc321c56d30df1d))
+
 ## [1.13.6](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.5...1.13.6) (2026-12-22)
 
 ### Performance Improvements
