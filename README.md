@@ -24,6 +24,12 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 
 ### Shared
 
+> [!TIP]
+> Features to keep your game experience and avoid spoilers:
+> - **[Spoiler-free mode](docs/features/spoiler-free.md):** everything not found yet is a plain **?**.
+> - **[Uncovered by your towers](docs/features/map-reveal.md):** the map shows the game's blueprint wherever you
+  haven't activated that region's tower yet, as the game's own map does, with what you haven't found there hidden.
+
 - **[Both games in one app](docs/features/both-games.md):** the panel says which game is shown, and the button under the
   title switches to the other; each keeps its own data, markers and settings.
 - **[The map](docs/features/map.md)** at the game's full detail: Korok seeds (with their puzzle), shrines, towers, Great
@@ -32,9 +38,6 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **[Search](docs/features/search.md):** type a place's name and pick it from the list to fly there on the map.
 - **[Quests](docs/features/quests.md):** all of them, with their status, the adventure log text and where to go next.
 - **[Outfits](docs/features/outfits.md):** every armor piece, where to buy or find it, and what upgrading takes.
-- **[Spoiler-free mode](docs/features/spoiler-free.md):** everything not found yet is a plain **?**.
-- **[Uncovered by your towers](docs/features/map-reveal.md):** the map shows the game's blueprint wherever you
-  haven't activated that region's tower yet, as the game's own map does, with what you haven't found there hidden.
 - **[My markers](docs/features/my-markers.md):** mark your own spots on the map (*Add a marker* in the legend), with a
   title, a note, a color and an icon.
 - **[Your language](docs/features/languages.md):** the app and the map in any of the game's languages, from English to
