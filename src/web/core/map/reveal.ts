@@ -1,7 +1,7 @@
 // The opened towers' masks laid over a layer's uncovered tiles (reveal.ts): drawn with destination-in after the tiles,
 // they keep the map only where a tower has uncovered it, and the blueprint layer under it shows everywhere else. Each
 // layer's laid masks also go to reveal.ts, which keeps the places there off the map.
-import { effect } from '@preact/signals';
+import { computed, effect } from '@preact/signals';
 import type TileLayer from 'ol/layer/Tile.js';
 import { getRenderPixel } from 'ol/render.js';
 import type RenderEvent from 'ol/render/Event.js';
@@ -98,11 +98,16 @@ class TowerMask {
   }
 }
 
+const TOWER_SEP = '\n';
+// the opened towers as one string, which a computed sees is the same: every save read is a new list
+const towersOf = (layer: string) => computed(() => (revealing(layer) ? openedTowers().join(TOWER_SEP) : null));
+
 export function clipToTowers(tiles: TileLayer, masks: Masks): void {
   const mask = new TowerMask(masks);
+  const towers = towersOf(masks.layer);
   tiles.on('postrender', (e) => mask.clip(e));
   effect(() => {
-    const towers = revealing(masks.layer) ? openedTowers() : null;
-    void mask.show(towers).then((current) => current && tiles.changed());
+    const names = towers.value;
+    void mask.show(names === null ? null : names.split(TOWER_SEP).filter(Boolean)).then((current) => current && tiles.changed());
   });
 }
