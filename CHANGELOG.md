@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.16.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.15.0...1.16.0) (2026-12-22)
+
+### Features
+
+* finger-sized buttons and tap wording on phones and tablet ([9f02fc5](https://github.com/coenraadhuman/hyrule-progress/commit/9f02fc540749b890408f69efa02021582667218a67c6db06324c3fb6377a4213))
+
 ## [1.15.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.14.0...1.15.0) (2026-12-22)
 
 ### Features
