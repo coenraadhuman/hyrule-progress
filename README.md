@@ -34,7 +34,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **[Outfits](docs/features/outfits.md):** every armor piece, where to buy or find it, and what upgrading takes.
 - **[Spoiler-free mode](docs/features/spoiler-free.md):** everything not found yet is a plain **?**.
 - **[Uncovered by your towers](docs/features/map-reveal.md):** the map shows the game's blueprint wherever you
-  haven't activated that region's tower yet, as the game's own map does.
+  haven't activated that region's tower yet, as the game's own map does, with what you haven't found there hidden.
 - **[My markers](docs/features/my-markers.md):** mark your own spots on the map (*Add a marker* in the legend), with a
   title, a note, a color and an icon.
 - **[Your language](docs/features/languages.md):** the app and the map in any of the game's languages, from English to

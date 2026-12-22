@@ -15,6 +15,7 @@ import { CATS, layerOfPlace, NAMES, placesOf } from '../cats.ts';
 import { scaleAt, toXY, zoomOf } from '../coords.ts';
 import { type Cat, GAME } from '../game.ts';
 import { tData } from '../i18n.ts';
+import { beyondTowers, inBlueprint } from '../reveal.ts';
 import { data, hidden, layer, mystery, progress } from '../state.ts';
 import type { Region } from '../types.ts';
 import { FONT, map } from './view.ts';
@@ -73,7 +74,8 @@ function catLabels(cat: Cat): Feature[] {
   return placesOf(data.value, cat).flatMap((o, i) => {
     const n = typeof tier === 'function' ? tier(o) : tier;
     // only on its own layer, like the markers
-    if (!n || !o.display_name || layerOfPlace(o) !== layer.value || isSecret(cat, i)) return [];
+    const hiddenHere = layerOfPlace(o) !== layer.value || isSecret(cat, i) || beyondTowers(cat.key, i, o);
+    if (!n || !o.display_name || hiddenHere) return [];
     return [feature(o.position, { text: tData(o.display_name), tier: n, look: `t${n}` })];
   });
 }
@@ -87,5 +89,6 @@ const namesOff = computed(() => hidden.value.has(NAMES)); // (not drawn again fo
 export const drawLabels = () => effect(() => {
   labelSource.clear();
   if (!data.value || namesOff.value) return;
-  labelSource.addFeatures([...placeLabels(), ...(data.value.region_names ?? []).map(regionLabel)]);
+  const regions = (data.value.region_names ?? []).filter((r) => !inBlueprint(r));
+  labelSource.addFeatures([...placeLabels(), ...regions.map(regionLabel)]);
 });

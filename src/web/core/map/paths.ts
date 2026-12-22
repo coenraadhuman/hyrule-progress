@@ -6,9 +6,11 @@ import CircleStyle from 'ol/style/Circle.js';
 import Fill from 'ol/style/Fill.js';
 import Stroke from 'ol/style/Stroke.js';
 import Style from 'ol/style/Style.js';
-import { type Cat, GAME } from '../game.ts';
+import { layerOfPlace } from '../cats.ts';
 import { toXY, type XY } from '../coords.ts';
 import { withAlpha } from '../format.ts';
+import { type Cat, GAME } from '../game.ts';
+import { uncoveredRuns } from '../reveal.ts';
 import type { Place, Pos } from '../types.ts';
 
 // how a dashed line looks: colour, width, opacity, dash
@@ -40,16 +42,21 @@ function puzzlePoints(o: Place): Pos[] | null {
   if (p.flowers) return p.flowers.map((f) => f.position);
   return p.loop ?? (p.start && p.end ? [p.start, p.end] : null);
 }
+// the stretches of a line the towers have uncovered (reveal.ts)
+function lines(o: Place, xys: XY[], look: LineLook): Feature[] {
+  return uncoveredRuns(layerOfPlace(o), xys).flatMap((run) => (run.length > 1 ? [line(run, look)] : []));
+}
 function routeLines(o: Place): Feature[] {
   const look = { ...ROUTE, color: GAME.routeColors[o.kind ?? ''] ?? ROUTE.color };
-  return (o.route ?? []).map((r) => line(r.map(([x, z]) => toXY({ x, z })), look));
+  return (o.route ?? []).flatMap((r) => lines(o, r.map(([x, z]) => toXY({ x, z })), look));
 }
 const puzzleColor = (cat: Cat, o: Place) => (o.path?.loop ? PUZZLE_COLOR.loop : cat.key === 'carry_korok' ? PUZZLE_COLOR.carried : PUZZLE_COLOR.other);
 function puzzleLines(cat: Cat, o: Place): Feature[] {
   const pts = puzzlePoints(o);
   if (!pts) return [];
-  const trail = line(pts.map(toXY), { ...PUZZLE, color: puzzleColor(cat, o) });
-  return o.path?.flowers ? [trail, ...pts.map((pt) => flower(toXY(pt)))] : [trail];
+  const xys = pts.map(toXY);
+  const trail = lines(o, xys, { ...PUZZLE, color: puzzleColor(cat, o) });
+  return o.path?.flowers ? [...trail, ...uncoveredRuns(layerOfPlace(o), xys).flat().map(flower)] : trail;
 }
 // a dragon's routes in its own colour, and a Korok's puzzle while it's still to do
 export const pathsOf = (cat: Cat, o: Place, done: boolean): Feature[] => [...routeLines(o), ...(done ? [] : puzzleLines(cat, o))];

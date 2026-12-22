@@ -1,6 +1,7 @@
-import { beforeEach, expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { findPlaces } from './places.ts';
-import { data, mystery, progress } from './state.ts';
+import { revealable, uncovered } from './reveal.ts';
+import { data, mystery, progress, reveal } from './state.ts';
 import type { MapData } from './types.ts';
 
 const at = (y = 1) => ({ x: 0, y, z: 0 });
@@ -14,6 +15,14 @@ beforeEach(() => {
   } as unknown as MapData;
   progress.value = { slot: 0, mtime: 0, playtime: 0, done: { camp: [0, 1, 0] } };
   mystery.value = false;
+  reveal.value = true;
+  revealable.value = {};
+  uncovered.value = {};
+});
+// the setting is the page's own: other test files start without it
+afterEach(() => {
+  revealable.value = {};
+  uncovered.value = {};
 });
 
 const names = (q: string) => findPlaces(q).map((h) => h.name);
@@ -46,4 +55,10 @@ test('suggests a handful at most', () => {
   data.value = { camps: Array.from({ length: 20 }, (_, i) => named(`Camp ${i}`)) } as unknown as MapData;
 
   expect(findPlaces('camp')).toHaveLength(8);
+});
+
+test("never suggests a place you haven't found where no tower has uncovered the map", () => {
+  revealable.value = { surface: ['Tower01'] }; // and no tower opened: all of the surface is the blueprint
+
+  expect(names('mill')).toEqual(['Millbrook']); // below the surface, which no tower uncovers
 });

@@ -12,6 +12,7 @@ import { toXY } from '../coords.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
 import { iconSrc } from '../icons.ts';
+import { beyondTowers } from '../reveal.ts';
 import { data, hidden, layer, mode, mystery, progress } from '../state.ts';
 import type { Place } from '../types.ts';
 import { forget } from './highlight.ts';
@@ -48,6 +49,7 @@ interface Shown {
   done: boolean;
   found: boolean;
   secret: boolean; // spoiler-free: a plain ?
+  beyond: boolean; // where no opened tower has uncovered the map: not shown
 }
 const passesMode = (done: boolean) => (mode.value === 'missing' ? !done : mode.value === 'done' ? done : true);
 function placesShown(cat: Cat): Shown[] {
@@ -55,7 +57,8 @@ function placesShown(cat: Cat): Shown[] {
   const found = progress.value?.found?.[cat.key] ?? [];
   return placesOf(data.value, cat).map((o, i) => {
     const done = !!flags[i];
-    return { cat, o, done, found: !done && !!found[i], secret: mystery.value && !cat.service && !done && !found[i] };
+    const beyond = beyondTowers(cat.key, i, o);
+    return { cat, o, done, beyond, found: !done && !!found[i], secret: mystery.value && !cat.service && !done && !found[i] };
   });
 }
 interface Off {
@@ -63,7 +66,7 @@ interface Off {
   cat: boolean;
 }
 const visible = (s: Shown, off: Off, finale: boolean) =>
-  !(s.o.last && !finale && !s.done) && !(s.secret ? off.unk : off.cat) && passesMode(s.done) && layerOfPlace(s.o) === layer.value;
+  !s.beyond && !(s.o.last && !finale && !s.done) && !(s.secret ? off.unk : off.cat) && passesMode(s.done) && layerOfPlace(s.o) === layer.value;
 function shownOf(cat: Cat): Shown[] {
   const off = { unk: hidden.value.has(UNK), cat: hidden.value.has(cat.key) };
   if (off.cat && (!mystery.value || off.unk)) return [];

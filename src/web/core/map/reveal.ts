@@ -1,10 +1,11 @@
 // The opened towers' masks laid over a layer's uncovered tiles (reveal.ts): drawn with destination-in after the tiles,
-// they keep the map only where a tower has uncovered it, and the blueprint layer under it shows everywhere else.
+// they keep the map only where a tower has uncovered it, and the blueprint layer under it shows everywhere else. Each
+// layer's laid masks also go to reveal.ts, which keeps the places there off the map.
 import { effect } from '@preact/signals';
 import type TileLayer from 'ol/layer/Tile.js';
 import { getRenderPixel } from 'ol/render.js';
 import type RenderEvent from 'ol/render/Event.js';
-import { openedTowers, revealing, toAlpha } from '../reveal.ts';
+import { openedTowers, revealing, toAlpha, uncovered } from '../reveal.ts';
 import { map } from './view.ts';
 
 const MASK_WIDTH = 1800; // px across the composed mask: soft edges at any zoom, and quick to compose
@@ -29,21 +30,27 @@ function sizedLike(mask: HTMLImageElement | undefined): HTMLCanvasElement {
   return canvas;
 }
 
-function paint(ctx: CanvasRenderingContext2D, masks: HTMLImageElement[]): void {
+// the alpha of each pixel painted
+function paint(ctx: CanvasRenderingContext2D, masks: HTMLImageElement[]): Uint8ClampedArray {
   const { width, height } = ctx.canvas;
   ctx.globalCompositeOperation = 'lighter';
   for (const img of masks) ctx.drawImage(img, 0, 0, width, height);
   const px = ctx.getImageData(0, 0, width, height);
   toAlpha(px.data);
   ctx.putImageData(px, 0, 0);
+  return px.data.filter((_, i) => i % 4 === 3);
 }
 
+interface Laid {
+  canvas: HTMLCanvasElement;
+  alpha?: Uint8ClampedArray; // none: the browser couldn't paint it
+}
 // all the masks in one, see-through where none of them uncovers the map (all of it, for none)
-function compose(masks: HTMLImageElement[]): HTMLCanvasElement {
+function compose(masks: HTMLImageElement[]): Laid {
   const canvas = sizedLike(masks[0]);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (ctx && masks.length) paint(ctx, masks);
-  return canvas;
+  if (!masks.length) return { canvas, alpha: new Uint8ClampedArray(1) };
+  return { canvas, alpha: ctx ? paint(ctx, masks) : undefined };
 }
 
 class TowerMask {
@@ -61,14 +68,21 @@ class TowerMask {
   async show(towers: string[] | null): Promise<boolean> {
     const ask = ++this.asked;
     if (!towers) {
-      this.canvas = null;
+      this.lay(null);
       return true;
     }
-    this.canvas ??= compose([]); // the blueprint only, while the masks load
+    this.canvas ??= compose([]).canvas; // the blueprint only, while the masks load
     const images = (await Promise.all(towers.map((t) => this.image(t)))).filter((i) => i !== null);
     if (ask !== this.asked) return false;
-    this.canvas = compose(images);
+    this.lay(compose(images));
     return true;
+  }
+
+  private lay(laid: Laid | null): void {
+    this.canvas = laid?.canvas ?? null;
+    const { [this.masks.layer]: _, ...others } = uncovered.peek();
+    const area = laid?.alpha && { alpha: laid.alpha, width: laid.canvas.width, height: laid.canvas.height, extent: this.masks.area };
+    uncovered.value = area ? { ...others, [this.masks.layer]: area } : others;
   }
 
   clip(e: RenderEvent): void {
