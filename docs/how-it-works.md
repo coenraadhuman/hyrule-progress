@@ -7,7 +7,7 @@ pushes what changed to the page over a WebSocket (`core/api/push.py`).
 Nothing taken from the game is in this repository.
 
 This page is about *Breath of the Wild* (`src/python/hyrule_progress/games/botw/`). The readers it shares with *Tears of
-the Kingdom* are in `core/` (`gamefiles.py`, `texture.py`, `tiles.py`, `icons.py`); TotK's own modules are in
+the Kingdom* are in `core/` (`gamefiles.py`, `yaz0.py`, `texture.py`, `tiles.py`, `icons.py`); TotK's own modules are in
 `games/totk/`, and [Tears of the Kingdom](totk.md) says what of them is still to be checked.
 
 ## What comes from where
@@ -35,11 +35,12 @@ the Kingdom* are in `core/` (`gamefiles.py`, `texture.py`, `tiles.py`, `icons.py
 Placed actors are read from the 80 map sections (`Map/MainField/<A-J>-<1-8>_{Static,Dynamic}.smubin`, the DLC's
 copies first). Lynels come back after every Blood Moon, so they're shown but not tracked.
 
-## Game files (`gamefiles.py`, `core/gamefiles.py`, `core/texture.py`)
+## Game files (`gamefiles.py`, `core/gamefiles.py`, `core/yaz0.py`, `core/texture.py`)
 
 - Savage Wind keeps the romfs extracted as plain files: `<data>/extracted/romfs`, DLC in `extracted/aoc1` (aoc2
   only has `System`). `Romfs` prefers the DLC copy of a path.
-- `.s*` files are Yaz0 (pure Python decoder; most of the map tiles' drawing time). `.pack` / `.ssarc` / `.sblarc`
+- `.s*` files are Yaz0, read by [oead](https://github.com/zeldamods/oead) (compiled), or by the app's own Python
+  decoder where oead isn't built (Linux on ARM), about 30 times slower. `.pack` / `.ssarc` / `.sblarc`
   are SARC, little endian. BYML v2+ little endian. MSBT as in TotK. AAMP for shop lists and drop tables.
 - `Pack/Bootup.pack`: `GameData/gamedata.ssarc` (45,027 flag names), `Map/MainField/Static.smubin`,
   `Layout/Common.sblarc`. `Pack/TitleBG.pack`: the 80 `_Static` map sections, `Quest/QuestProduct.sbquestpack`.
@@ -58,9 +59,9 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   browser once decoded. The page adds each level on top from its zoom (01 from 1.25, 00 from 2.75) and zooms to 5
   when `meta.lods` has `00` (3 otherwise); a level cut into n x n is a layer with native zoom log2(n).
 - Drawn in worker processes (spawn; `multiprocessing.freeze_support()` in `server.py` for the packaged app; if the
-  pool can't start, the rest is drawn one by one). One 3000 px tile: Yaz0 0.5 s (0.94 MB -> 4.6 MB), deswizzle +
-  BC1 0.4 s, WebP method 2 0.8 s. All 360 tiles on a 4-core low-power CPU: 84 s with 4 workers. The 3000 px level
-  is 49 MB; all built data about 59 MB.
+  pool can't start, the rest is drawn one by one). One 3000 px tile: Yaz0 0.02 s (0.94 MB -> 4.6 MB; 0.5 s in
+  Python), deswizzle + BC1 0.35 s, WebP method 2 0.8 s. All 360 tiles on a 4-core low-power CPU: 84 s with 4
+  workers (before the compiled Yaz0). The 3000 px level is 49 MB; all built data about 59 MB.
 - No suffix = fully revealed map; `_0` = unexplored blueprint; other numbers = partly revealed (tower region bits).
   `_<bits>-<n>` (Akkala, Eldin) look like a town's building stages and are left out.
 - The blueprint is drawn too (`blueprint/surface/<lod>`), and what each Sheikah Tower uncovers

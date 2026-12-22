@@ -1,5 +1,5 @@
-"""Reading the file formats both games use: Yaz0 compression, SARC archives, MSBT message files and BYML
-documents. Made-up files, laid out as the games' are."""
+"""Reading the file formats both games use: SARC archives (inside Yaz0), MSBT message files and BYML documents.
+Made-up files, laid out as the games' are."""
 
 import math
 import struct
@@ -8,37 +8,11 @@ import pytest
 from game_files import Typed, byml, msbt, sarc, text
 
 from hyrule_progress.core import gamefiles
-
-YAZ0_HEADER = b'Yaz0'
-
-
-def yaz0(size: int, body: bytes) -> bytes:
-    return YAZ0_HEADER + struct.pack('>I', size) + bytes(8) + body
+from hyrule_progress.core.yaz0 import MAGIC
 
 
-def test_what_isnt_yaz0_comes_back_as_it_is():
-    assert gamefiles.yaz0(b'SARC data') == b'SARC data'
-
-
-def test_eight_literal_bytes_are_copied():
-    assert gamefiles.yaz0(yaz0(8, b'\xff' + b'abcdefgh')) == b'abcdefgh'
-
-
-def test_a_short_back_reference_repeats_what_came_before():
-    # 'ab' as literals, then 6 bytes from 2 back: the copy overlaps itself
-    assert gamefiles.yaz0(yaz0(8, b'\xc0' + b'ab' + b'\x40\x01')) == b'abababab'
-
-
-def test_back_references_copy_earlier_bytes():
-    # 'abcd', then 3 bytes from 4 back, then 18 (a long reference: its length in a third byte) from 1 back
-    data = yaz0(25, b'\xf0' + b'abcd' + b'\x10\x03' + b'\x00\x00\x00')
-
-    assert gamefiles.yaz0(data) == b'abcdabc' + b'c' * 18
-
-
-def test_a_group_of_eight_can_mix_literals_and_a_reference():
-    # 7 literals, then 3 bytes from 1 back: the eighth bit of the code byte
-    assert gamefiles.yaz0(yaz0(10, b'\xfe' + b'abcdefg' + b'\x10\x00')) == b'abcdefgggg'
+def packed(size: int, body: bytes) -> bytes:
+    return MAGIC + struct.pack('>I', size) + bytes(8) + body
 
 
 def test_a_sarc_archive_gives_its_files_by_name():
@@ -49,7 +23,7 @@ def test_a_sarc_archive_gives_its_files_by_name():
 
 def test_what_isnt_a_sarc_archive_is_refused():
     with pytest.raises(ValueError, match='not a SARC'):
-        gamefiles.sarc(b'Yaz0....')
+        gamefiles.sarc(packed(8, b'\xff' + b'abcdefgh'))
 
 
 def test_message_text_comes_without_its_control_tags():

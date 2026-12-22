@@ -1,51 +1,12 @@
-"""Minimal readers for the file formats both games use: Yaz0, SARC archives, MSBT message files, BYML documents."""
+"""Minimal readers for the file formats both games use: Yaz0 (yaz0.py), SARC archives, MSBT message files, BYML
+documents."""
 
 import struct
 from typing import Literal
 
+from .yaz0 import decompress as yaz0
+
 UNREADABLE = (KeyError, IndexError, ValueError, struct.error, OSError)  # a damaged game file: what it holds is left out
-
-
-def yaz0(data):
-    """Decompress Yaz0 (returns data unchanged when it isn't Yaz0)."""
-    if data[:4] != b'Yaz0':
-        return data
-    size = struct.unpack_from('>I', data, 4)[0]
-    out = bytearray(size)
-    src, dst, n = 16, 0, len(data)
-    while dst < size and src < n:
-        code = data[src]
-        src += 1
-        if code == 0xFF and src + 8 <= n and dst + 8 <= size:  # 8 literal bytes
-            out[dst : dst + 8] = data[src : src + 8]
-            src += 8
-            dst += 8
-            continue
-        for bit in range(8):
-            if dst >= size:
-                break
-            if code & (0x80 >> bit):
-                out[dst] = data[src]
-                dst += 1
-                src += 1
-                continue
-            b1, b2 = data[src], data[src + 1]
-            src += 2
-            back = ((b1 & 0x0F) << 8 | b2) + 1
-            length = b1 >> 4
-            if length == 0:
-                length = data[src] + 0x12
-                src += 1
-            else:
-                length += 2
-            start = dst - back
-            if back >= length:
-                out[dst : dst + length] = out[start : start + length]
-            else:  # overlapping copy: repeat the pattern
-                chunk = out[start:dst]
-                out[dst : dst + length] = (chunk * (length // back + 1))[:length]
-            dst += length
-    return bytes(out)
 
 
 def sarc(data):
