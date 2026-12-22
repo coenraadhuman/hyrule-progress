@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.15.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.14.0...1.15.0) (2026-12-22)
+
+### Features
+
+* hold a finger on the map to set a target or add a marker on a phone or tablet ([de952f0](https://github.com/coenraadhuman/hyrule-progress/commit/de952f0a6c7746b225b163ab383998ec05bc9e3f08e4d8531f9c6fba5e7e1bc1))
+
 ## [1.14.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.10...1.14.0) (2026-12-22)
 
 ### Features
