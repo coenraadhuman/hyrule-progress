@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.0...1.13.1) (2026-12-22)
+
+### Performance Improvements
+
+* the map no longer stalls each time your save changes ([39549cc](https://github.com/coenraadhuman/hyrule-progress/commit/39549cc2b5e9ea55ff090f4fba25ec582c7426be5f78c4353cb97d262fd86e18))
+
 ## [1.13.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.12.2...1.13.0) (2026-12-22)
 
 ### Features
