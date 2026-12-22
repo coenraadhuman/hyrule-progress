@@ -5,6 +5,7 @@ import { GAME } from '../game.ts';
 import { t } from '../i18n.ts';
 import { bye } from '../state.ts';
 import { Html } from '../ui/Html.tsx';
+import { closeSettings, useEscapeClosesSettings, useOutsideClickCloses } from './closing.ts';
 import { DataStep } from './DataStep.tsx';
 import { FolderStep } from './FolderStep.tsx';
 import { LanStep, LiveStep } from './LiveLan.tsx';
@@ -29,7 +30,7 @@ function Actions() {
   return (
     <div class="setup-actions">
       <button type="button" id="setup-go" class="btn primary" disabled={!selected.value?.ok || !!job.value?.running} onClick={apply}>{t(words)}</button>
-      {!first && <button type="button" id="setup-close" class="btn" onClick={() => { setupOpen.value = false; }}>{t('close')}</button>}
+      {!first && <button type="button" id="setup-close" class="btn" onClick={closeSettings}>{t('close')}</button>}
       <span class="spacer" />
       <AppButton />
     </div>
@@ -65,10 +66,19 @@ function OtherSteps({ first }: { first: boolean }) {
   );
 }
 
+function Head({ first }: { first: boolean }) {
+  return (
+    <div class="setup-head">
+      <h2 id="setup-title">{t(first ? 'setup.title' : 'settings')}</h2>
+      {!first && <button type="button" id="setup-x" class="icon-btn" title={t('close')} aria-label={t('close')} onClick={closeSettings}>×</button>}
+    </div>
+  );
+}
+
 function SetupCard({ first }: { first: boolean }) {
   return (
     <div class="setup-card" role="dialog" aria-labelledby="setup-title">
-      <h2 id="setup-title">{t(first ? 'setup.title' : 'settings')}</h2>
+      <Head first={first} />
       <Html tag="p" class="lead" k="setup.lead" />
       <MapSteps first={first} />
       <OtherSteps first={first} />
@@ -79,8 +89,10 @@ function SetupCard({ first }: { first: boolean }) {
 }
 
 export function Setup() {
+  useEscapeClosesSettings();
+  const outside = useOutsideClickCloses();
   if (!setupOpen.value) return null;
-  return <div id="setup" class="setup"><SetupCard first={firstRun.value} /></div>;
+  return <div id="setup" class="setup" {...outside}><SetupCard first={firstRun.value} /></div>;
 }
 
 export function Bye() {

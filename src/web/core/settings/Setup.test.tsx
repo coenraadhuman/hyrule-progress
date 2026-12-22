@@ -73,11 +73,20 @@ test('the dialog shows the job, and Retry after it failed', () => {
   expect(screen.getByText('setup.retry')).toBeTruthy();
 });
 
+test('Settings closes with its ×', () => {
+  render(<Setup />);
+
+  fireEvent.click(document.querySelector('#setup-x') as Element);
+
+  expect(setupOpen.value).toBe(false);
+});
+
 test('the dialog at the first setup has no Close, no live position and no phone step', () => {
   firstRun.value = true;
   render(<Setup />);
 
   expect(document.querySelector('#setup-close')).toBeNull();
+  expect(document.querySelector('#setup-x')).toBeNull();
   expect(document.querySelector('#live-step')).toBeNull();
   expect(document.querySelector('#lan-step')).toBeNull();
   expect(document.querySelector('#rebuild-row')).toBeNull();
