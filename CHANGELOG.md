@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.5](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.4...1.13.5) (2026-12-22)
+
+### Performance Improvements
+
+* Breath of the Wild's setup reads its game files much faster ([efa5e6d](https://github.com/coenraadhuman/hyrule-progress/commit/efa5e6db1f90a763ebbc0eca09295cbb3dbec3125b829c720857549ec2413aaa))
+
 ## [1.13.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.3...1.13.4) (2026-12-22)
 
 ### Performance Improvements
