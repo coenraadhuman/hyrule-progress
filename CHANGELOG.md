@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.2...1.13.3) (2026-12-22)
+
+### Performance Improvements
+
+* the page opens a little quicker with the outfits' prices ([95c9c4b](https://github.com/coenraadhuman/hyrule-progress/commit/95c9c4b686874691ab6c95ce96f123acb1cc674ffe683e7b42d6d5cf43634a1f))
+
 ## [1.13.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.1...1.13.2) (2026-12-22)
 
 ### Performance Improvements
