@@ -22,18 +22,19 @@ from collections.abc import Mapping
 from contextlib import suppress
 from typing import Any
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from fastapi.concurrency import run_in_threadpool
+from starlette.concurrency import run_in_threadpool
+from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from ..state import State
 from ..view import GameView
-from .context import Ctx, Viewed
+from .context import Context
+from .routing import Routes
 
 LIVE_S = 0.25  # while the live position is watched (the game is asked as often, games/botw/livegame.py)
 OTHER_GAME_S = 5.0  # another device's game this PC doesn't show: its save folder isn't watched, so look this often
 POSITION = ('live', 'in_world', 'reason', 'x', 'y', 'z', 'heading')  # what a live message changes with
 
-router = APIRouter()
+router = Routes()
 
 
 class Watch:
@@ -122,7 +123,7 @@ class Watch:
 
 
 @router.websocket('/ws')
-async def push(socket: WebSocket, c: Ctx, v: Viewed) -> None:
+async def push(socket: WebSocket, c: Context, v: GameView) -> None:
     await socket.accept()
     watch = Watch(c.state, v if c.remote else None)
     watch.start(socket.query_params)

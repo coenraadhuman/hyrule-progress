@@ -7,7 +7,9 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
+from starlette.applications import Starlette
+from starlette.responses import JSONResponse
+from starlette.routing import Route
 
 from hyrule_progress.core.embedded import EmbeddedServer
 
@@ -29,14 +31,11 @@ def get(url: str) -> tuple[int, dict[str, str], bytes]:
 
 
 @pytest.fixture
-def app() -> FastAPI:
-    app = FastAPI()
+def app() -> Starlette:
+    async def ping(request: object) -> JSONResponse:
+        return JSONResponse({'ok': True})
 
-    @app.get('/api/ping')
-    def ping() -> dict[str, bool]:
-        return {'ok': True}
-
-    return app
+    return Starlette(routes=[Route('/api/ping', ping)])
 
 
 @pytest.fixture
@@ -47,7 +46,7 @@ def tiles(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def server(app: FastAPI, tiles: Path) -> Iterator[EmbeddedServer]:
+def server(app: Starlette, tiles: Path) -> Iterator[EmbeddedServer]:
     srv = EmbeddedServer(app, HOST, free_port(), {'/assets/botw': tiles})
     srv.start()
     yield srv
@@ -71,7 +70,7 @@ def test_a_file_that_isnt_there_is_not_found(server: EmbeddedServer):
     assert get(f'http://{HOST}:{server.port}/assets/botw/tiles/b.webp')[0] == 404
 
 
-def test_stop_ends_its_thread(app: FastAPI):
+def test_stop_ends_its_thread(app: Starlette):
     srv = EmbeddedServer(app, HOST, free_port(), {})
     srv.start()
 
@@ -82,7 +81,7 @@ def test_stop_ends_its_thread(app: FastAPI):
         get(f'http://{HOST}:{srv.port}/api/ping')
 
 
-def test_waiting_ends_once_it_has_stopped(app: FastAPI):
+def test_waiting_ends_once_it_has_stopped(app: Starlette):
     srv = EmbeddedServer(app, HOST, free_port(), {})
     srv.start()
     srv.stop()
@@ -92,7 +91,7 @@ def test_waiting_ends_once_it_has_stopped(app: FastAPI):
     assert not srv.running()
 
 
-def test_ctrl_c_while_waiting_stops_it(app: FastAPI, monkeypatch):
+def test_ctrl_c_while_waiting_stops_it(app: Starlette, monkeypatch):
     srv = EmbeddedServer(app, HOST, free_port(), {})
     srv.start()
 
@@ -109,7 +108,7 @@ def test_ctrl_c_while_waiting_stops_it(app: FastAPI, monkeypatch):
     assert not srv.running()
 
 
-def test_stopping_twice_is_fine(app: FastAPI):
+def test_stopping_twice_is_fine(app: Starlette):
     srv = EmbeddedServer(app, HOST, free_port(), {})
     srv.start()
     srv.stop()
@@ -119,7 +118,7 @@ def test_stopping_twice_is_fine(app: FastAPI):
     assert not srv.running()
 
 
-def test_a_port_in_use_is_an_os_error(app: FastAPI):
+def test_a_port_in_use_is_an_os_error(app: Starlette):
     with socket.socket() as taken:
         taken.bind((HOST, 0))
         taken.listen()

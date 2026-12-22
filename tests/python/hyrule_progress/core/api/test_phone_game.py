@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from api_client import App, make
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from hyrule_progress.core.api.context import GAME_COOKIE
 from hyrule_progress.core.api.push import OTHER_GAME_S, Watch

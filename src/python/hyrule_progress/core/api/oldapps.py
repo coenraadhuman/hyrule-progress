@@ -1,30 +1,29 @@
 """Settings -> the old app of the game shown (BotW Progress Map, TotK Progress Map): what it kept, importing from it
 and exporting the markers back to it. On this PC only (core/api/guard.py)."""
 
-from fastapi import APIRouter
-
 from ..oldapps import OldApp
-from .context import Ctx, Json
+from .context import Context, Json
+from .routing import Call, Routes
 
-router = APIRouter()
+router = Routes()
 NOT_HERE = 'The old apps are only looked for in the installed app, not running from source or portable.'
 
 
-def _old_app(c: Ctx) -> OldApp:
+def _old_app(c: Context) -> OldApp:
     if c.services.old_apps is None:
         raise ValueError(NOT_HERE)
     return OldApp(c.services.old_apps, c.state.game.id)
 
 
 @router.get('/api/oldapp')
-def old_app(c: Ctx) -> Json:
+def old_app(c: Context, call: Call) -> Json:
     if c.services.old_apps is None:
         return Json({'available': False})
     return Json({'available': True, **_old_app(c).status(c.state.settings)})
 
 
 @router.post('/api/oldapp/import')
-def take(c: Ctx) -> Json:
+def take(c: Context, call: Call) -> Json:
     """Its markers, added to these; and for a game not set up here yet its settings, setting the game up from its
     install folder."""
     app, state = _old_app(c), c.state
@@ -38,7 +37,7 @@ def take(c: Ctx) -> Json:
 
 
 @router.post('/api/oldapp/export')
-def give(c: Ctx) -> Json:
+def give(c: Context, call: Call) -> Json:
     """These markers, added to the old app's."""
     app, state = _old_app(c), c.state
     with state.lock:

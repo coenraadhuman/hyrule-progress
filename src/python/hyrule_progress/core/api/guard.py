@@ -1,13 +1,13 @@
 """What every request goes through before its route: other websites can't drive this local app, other devices
 (the phone view) only read and save markers when allowed, and errors come back as {'error': ...}."""
 
+from collections.abc import Awaitable, Callable
 from typing import cast
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request, WebSocketException, status
-from fastapi.requests import HTTPConnection
+from starlette.requests import HTTPConnection, Request
 
-from .context import ApiError, Ctx, Json
+from .context import ApiError, Context, Json
 
 CSRF_HEADER = 'X-Hyrule-Progress'  # POSTs must carry it, so other websites can't drive this local app
 # Phones and other devices on the network only read: the page, the map data, the progress and these.
@@ -50,13 +50,8 @@ def same_site(connection: HTTPConnection) -> bool:
     return origin is not None and urlsplit(origin).netloc == connection.headers.get('host')
 
 
-async def guard(connection: HTTPConnection, c: Ctx) -> None:
-    """Refuses a request or WebSocket this device or website may not open (every route depends on it)."""
-    if connection.scope['type'] == 'websocket':
-        if not same_site(connection):
-            raise WebSocketException(status.WS_1008_POLICY_VIOLATION)
-        return
-    request = cast(Request, connection)
+def refuse(request: Request, c: Context) -> None:
+    """Raises ApiError for a request this device or website may not make (every route asks, routing.py)."""
     path = request.url.path
     if request.method != 'POST':
         if c.remote and not remote_get_allowed(path):
@@ -68,7 +63,10 @@ async def guard(connection: HTTPConnection, c: Ctx) -> None:
         raise ApiError(403, 'forbidden')
 
 
-def answer_errors(app: FastAPI, server_errors: tuple[type[Exception], ...]) -> None:
+type ErrorAnswer = Callable[[Request, Exception], Awaitable[Json]]
+
+
+def error_answers(server_errors: tuple[type[Exception], ...]) -> dict[type[Exception], ErrorAnswer]:
     """ApiError as it says; a ValueError is a refused change (400) or, on a read, a server error like the
     `server_errors` (reading a file, a save that can't be read): 500 with the message."""
 
@@ -82,7 +80,4 @@ def answer_errors(app: FastAPI, server_errors: tuple[type[Exception], ...]) -> N
     async def server_error(request: Request, e: Exception) -> Json:
         return Json({'error': str(e)}, 500)
 
-    app.add_exception_handler(ApiError, api_error)
-    app.add_exception_handler(ValueError, value_error)
-    for error in server_errors:
-        app.add_exception_handler(error, server_error)
+    return {ApiError: api_error, ValueError: value_error, **dict.fromkeys(server_errors, server_error)}

@@ -1,4 +1,4 @@
-"""Granian, the Rust web server, embedded in the app: it serves the FastAPI app (core/api) and the built map files
+"""Granian, the Rust web server, embedded in the app: it serves the Starlette app (core/api) and the built map files
 from a thread of its own, so the main thread stays free for the app window (pywebview needs it).
 
 Granian's embedded mode is marked experimental, so pyproject.toml pins its version. Its event loop is the thread's

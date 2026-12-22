@@ -5,14 +5,14 @@ other server, and tests."""
 import mimetypes
 from pathlib import Path
 
-from fastapi import APIRouter
-from fastapi.responses import Response
+from starlette.responses import Response
 
 from ..config import game_dir
 from ..paths import WEB
 from ..state import State
 from ..view import GameView
-from .context import ApiError, Ctx, Json, Viewed
+from .context import ApiError, Context, Json
+from .routing import Call, Routes
 
 # The types of the files the page loads, fixed here instead of guessed: mimetypes asks the Windows registry,
 # which often doesn't know .webp (and Python only knows it from 3.13 on), so the map tiles were sent as
@@ -32,7 +32,7 @@ CACHED = 'max-age=86400'  # the built files: a game's /assets/<id>/ change only 
 FRESH = 'no-cache'  # the page and the lists: asked again, answered from the browser's copy while unchanged
 LISTS = {'quests': 'quest list not built', 'outfits': 'outfit list not built'}
 
-router = APIRouter()
+router = Routes()
 
 
 def asset_file(state, rel, view):
@@ -63,7 +63,7 @@ def servable(path: Path, bases: tuple[Path, ...]) -> Path | None:
     return path if '..' not in path.parts and inside and path.is_file() else None
 
 
-def _file(c: Ctx, v: GameView, path: Path, cache: str = FRESH) -> Response:
+def _file(c: Context, v: GameView, path: Path, cache: str = FRESH) -> Response:
     found = servable(path, (WEB, v.game.web, c.state.data / 'games'))
     if found is None:
         raise ApiError(404, 'not found')
@@ -74,12 +74,13 @@ def _file(c: Ctx, v: GameView, path: Path, cache: str = FRESH) -> Response:
 
 
 @router.get('/data/map_data.json')
-async def map_data(c: Ctx, v: Viewed) -> Response:
-    return _file(c, v, v.assets / 'map_data.json')
+async def map_data(c: Context, call: Call) -> Response:
+    return _file(c, call.view, call.view.assets / 'map_data.json')
 
 
 @router.get('/data/{name}.json')
-async def built_list(name: str, c: Ctx, v: Viewed) -> Response:
+async def built_list(c: Context, call: Call) -> Response:
+    name, v = call.params['name'], call.view
     if name not in LISTS:
         raise ApiError(404, 'not found')
     if getattr(v.built, name) is None:
@@ -88,16 +89,16 @@ async def built_list(name: str, c: Ctx, v: Viewed) -> Response:
 
 
 @router.get('/assets/{rel:path}')
-async def built_file(rel: str, c: Ctx, v: Viewed) -> Response:
-    return _file(c, v, asset_file(c.state, rel, v), CACHED)
+async def built_file(c: Context, call: Call) -> Response:
+    return _file(c, call.view, asset_file(c.state, call.params['rel'], call.view), CACHED)
 
 
 @router.get('/')
 @router.get('/index.html')
-async def page(c: Ctx, v: Viewed) -> Response:
-    return _file(c, v, WEB / 'index.html')
+async def page(c: Context, call: Call) -> Response:
+    return _file(c, call.view, WEB / 'index.html')
 
 
 @router.get('/{rel:path}')
-async def page_file(rel: str, c: Ctx, v: Viewed) -> Response:
-    return _file(c, v, web_file(v.game, rel))
+async def page_file(c: Context, call: Call) -> Response:
+    return _file(c, call.view, web_file(call.view.game, call.params['rel']))

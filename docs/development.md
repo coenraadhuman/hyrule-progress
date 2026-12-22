@@ -40,7 +40,7 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
 - `core/`: what every game shares: starting the app (`server.py`, with the log set up in `applog.py` and a second
   launch handed to the first in `running.py`), its window and the mini map (`appwindow.py`, `windowplace.py`,
   `menuguard.py`), the folder and file windows (`dialogs.py`), ▶ Play (`launcher.py`, `unbundle.py`), the update
-  check (`updates.py`) and the phone view (`lan.py`); the page's routes (`api/`, FastAPI: one module per part of the page, thin
+  check (`updates.py`) and the phone view (`lan.py`); the page's routes (`api/`, Starlette: one module per part of the page, each route a function of the request's context and call (`api/routing.py`), thin
   calls into `state.py`, with the checks every request passes in `api/guard.py`, and `api/push.py`: the WebSocket
   that pushes the page what changed, woken by `changes.py` when a save is written or the setup job moves), served with the built map files by
   Granian, the Rust web server, from a thread of its own (`embedded.py`: its embedded mode is marked experimental,

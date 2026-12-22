@@ -1,15 +1,13 @@
 """What every route gets: the app's State, the parts of the app around the map it may ask (Services), and whether
 the request comes from another device (the phone view's listener)."""
 
-import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, Any, Protocol
+from typing import Any, Protocol
 
-from fastapi import Depends, Request
-from fastapi.requests import HTTPConnection
-from fastapi.responses import JSONResponse
+from starlette.requests import HTTPConnection
+from starlette.responses import JSONResponse
 
 from ..state import State
 from ..view import GameView
@@ -74,20 +72,9 @@ class Context:
     remote: bool  # another device on the network (read-only, markers when allowed)
 
 
-async def _context(connection: HTTPConnection) -> Context:  # (a request or a WebSocket)
-    return connection.app.state.context
-
-
-Ctx = Annotated[Context, Depends(_context)]
-
-
-async def _view(connection: HTTPConnection) -> GameView:
+def viewed(connection: HTTPConnection, c: Context) -> GameView:  # (a request or a WebSocket)
     """The game a request reads: the one this PC shows, or for another device the one its cookie names."""
-    c: Context = connection.app.state.context
     return c.state.view_for(connection.cookies.get(GAME_COOKIE)) if c.remote else c.state.view
-
-
-Viewed = Annotated[GameView, Depends(_view)]
 
 
 class ApiError(Exception):
@@ -97,20 +84,6 @@ class ApiError(Exception):
         super().__init__(message)
         self.status = status
         self.body = {'error': message, **extra}
-
-
-async def _json_body(request: Request) -> dict[str, Any]:
-    raw = await request.body()
-    try:
-        body = json.loads(raw) if raw else {}
-    except ValueError as e:
-        raise ApiError(400, 'bad request') from e
-    if not isinstance(body, dict):
-        raise ApiError(400, 'bad request')
-    return body
-
-
-Body = Annotated[dict[str, Any], Depends(_json_body)]
 
 
 class Json(JSONResponse):

@@ -1,4 +1,4 @@
-"""The web app's routes, driven with FastAPI's TestClient over a State of made-up games, with fakes for the window,
+"""The web app's routes, driven with Starlette's TestClient over a State of made-up games, with fakes for the window,
 the phone view, the update check and the game launcher (the server's own ones open windows, sockets and processes)."""
 
 from dataclasses import dataclass, field
@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from fake_games import FakeBotW, SyncState, install
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from hyrule_progress.core.api import Services, make_app
 from hyrule_progress.core.game import Game
