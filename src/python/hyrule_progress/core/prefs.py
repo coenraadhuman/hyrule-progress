@@ -25,6 +25,7 @@ UI_PREFS = frozenset(
         'updateSkip',
         'live',
         'mineOff',
+        'reveal',
     }
 )
 

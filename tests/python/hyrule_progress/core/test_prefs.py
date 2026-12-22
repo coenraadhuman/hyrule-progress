@@ -15,3 +15,9 @@ def test_known_view_settings_are_merged_into_the_kept_ones():
 def test_what_isnt_a_view_setting_is_refused(values: object, message: str):
     with pytest.raises(ValueError, match=message):
         prefs.merged({}, values)
+
+
+def test_the_map_reveal_switched_off_is_kept():
+    kept = prefs.merged({}, {'reveal': False})
+
+    assert kept == {'reveal': False}
