@@ -44,6 +44,19 @@ def test_a_tile_is_saved_whole_or_in_pieces(tmp_path: Path):
     assert not list(tmp_path.glob('*.part'))
 
 
+def test_the_closest_level_is_saved_with_webps_quickest_effort(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    efforts: dict[str, int] = {}
+    monkeypatch.setattr(
+        tiles, 'save_pieces', lambda img, dests, method: efforts.setdefault(Path(dests[0][2]).parent.name, method)
+    )
+    img = Image.new('RGB', (8, 8))
+
+    for lod in ('00', '02'):
+        tiles.Tile('source', str(tmp_path / lod), lod, 0, 0).save(img)
+
+    assert efforts == {'00': 0, '02': tiles.METHOD}
+
+
 def test_the_meta_file_says_how_the_tiles_lie(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(tiles.time, 'time', lambda: 1700000000.5)
 

@@ -60,8 +60,9 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   when `meta.lods` has `00` (3 otherwise); a level cut into n x n is a layer with native zoom log2(n).
 - Drawn in worker processes (spawn; `multiprocessing.freeze_support()` in `server.py` for the packaged app; if the
   pool can't start, the rest is drawn one by one). One 3000 px tile: Yaz0 0.02 s (0.94 MB -> 4.6 MB; 0.5 s in
-  Python), deswizzle + BC1 0.35 s, WebP method 2 0.8 s. All 360 tiles on a 4-core low-power CPU: 84 s with 4
-  workers (before the compiled Yaz0). The 3000 px level is 49 MB; all built data about 59 MB.
+  Python), deswizzle + BC1 0.35 s, WebP method 0 0.4 s (0.65 s at method 2, for files a third smaller). All 360
+  tiles on a 4-core low-power CPU: 84 s with 4 workers (before the compiled Yaz0 and method 0). The 3000 px level is
+  about 65 MB (49 MB at method 2); all built data about 75 MB.
 - No suffix = fully revealed map; `_0` = unexplored blueprint; other numbers = partly revealed (tower region bits).
   `_<bits>-<n>` (Akkala, Eldin) look like a town's building stages and are left out.
 - The blueprint is drawn too (`blueprint/surface/<lod>`), and what each Sheikah Tower uncovers

@@ -25,9 +25,10 @@ TILE_WORLD = 1000  # world units a tile covers
 ORIGIN = (-6000, -5000)  # the world x, z of tile 0-0's corner
 QUALITY = 80  # WebP: the map's fine lines stay sharp at about 1/10 of PNG's size
 METHOD = 4  # WebP effort: lower is faster to draw, a little bigger
-# The 3000 px level: method 2 took 0.5 s instead of 1.9 s a tile for about the same size. Its tiles are cut into
-# 4 x 4 pieces: a whole one is 36 MB in the browser once decoded; 750 px pieces load only where you look.
-LEVEL_METHOD = {'00': 2}
+# The 3000 px level is most of setup's drawing, so it takes WebP's quickest effort: 0.40 s instead of 0.65 s a tile
+# (method 2) at the same sharpness, for files about a third bigger. Its tiles are cut into 4 x 4 pieces: a whole one
+# is 36 MB in the browser once decoded; 750 px pieces load only where you look.
+LEVEL_METHOD = {'00': 0}
 PIECES = {'00': 4}
 LEVEL_COST = {'00': 100, '01': 8, '02': 1}  # the work a tile of each level takes (about its pixels): the progress bar
 MAX_WORKERS = 8
