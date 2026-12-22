@@ -371,6 +371,7 @@
   "mine.group": "マイマーカー",
   "mine.legend": "マイマーカー",
   "mine.addHint": "またはマップの置きたい場所を右クリック。",
+  "mine.addHintTouch": "またはマップの置きたい場所を長押し。",
   "mine.place": "マーカーを置く場所をマップでクリック。Esc でキャンセル。",
   "mine.add": "マーカーを追加",
   "mine.edit": "編集",

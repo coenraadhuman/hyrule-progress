@@ -371,6 +371,7 @@
   "mine.group": "My markers",
   "mine.legend": "My markers",
   "mine.addHint": "Or right-click the map where it goes.",
+  "mine.addHintTouch": "Or hold your finger on the map where it goes.",
   "mine.place": "Click the map where the marker goes. Esc cancels.",
   "mine.add": "Add a marker",
   "mine.edit": "Edit",

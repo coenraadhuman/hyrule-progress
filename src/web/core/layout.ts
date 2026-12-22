@@ -1,9 +1,11 @@
-// A drawer on narrow, short and upright touch screens: a 320 px column there left the map half the screen.
+// A drawer on narrow, short and upright touch screens (a 320 px column left the map half the screen); finger or mouse.
 import { signal } from '@preact/signals';
 import { panelHidden, panelOpen } from './state.ts';
 
 export const DRAWER_MEDIA = '(max-width: 760px), (max-height: 500px), (pointer: coarse) and (orientation: portrait)';
 export const drawer = signal(false);
+export const COARSE_MEDIA = '(pointer: coarse)';
+export const coarse = signal(false);
 
 interface Media {
   matches: boolean;
@@ -15,6 +17,13 @@ export function followLayout(media: Media): void {
   media.addEventListener('change', (e) => {
     drawer.value = e.matches;
     panelOpen.value = false;
+  });
+}
+
+export function followPointer(media: Media): void {
+  coarse.value = media.matches;
+  media.addEventListener('change', (e) => {
+    coarse.value = e.matches;
   });
 }
 

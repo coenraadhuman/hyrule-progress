@@ -3,6 +3,7 @@
 import { CATS, groupLabel } from '../cats.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
+import { coarse } from '../layout.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
 import { revealable } from '../reveal.ts';
 import { mystery, reveal } from '../state.ts';
@@ -45,8 +46,14 @@ function MineSwitch() {
   );
 }
 
+function mineHint(): string {
+  if (placing.value) return 'mine.place';
+  if (mine.value.length) return '';
+  return coarse.value ? 'mine.addHintTouch' : 'mine.addHint';
+}
+
 function MinePlace() {
-  const hint = placing.value ? 'mine.place' : mine.value.length ? '' : 'mine.addHint';
+  const hint = mineHint();
   return (
     <>
       <button type="button" class={`btn mine-place${placing.value ? ' on' : ''}`} aria-pressed={placing.value} onClick={() => { placing.value = !placing.value; }}>

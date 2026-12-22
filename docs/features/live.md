@@ -33,10 +33,10 @@ Switch following off in **⚙** → *Live position*. Another port: `"savagewind_
 
 ## Target
 
-*Set as target* in any place's popup, or a right-click anywhere on the map (then *Set as target*), marks a spot. A dashed line from Link and
-an arrow at the bottom of the map (over the game in the mini map too) show the way, how far it is and how much higher
-or lower. While the game is live the arrow turns with the camera, so straight up is straight ahead; it clears itself
-when Link gets there. ✕ clears it.
+*Set as target* in any place's popup, or a right-click anywhere on the map (on a phone or tablet, a finger held there)
+and then *Set as target*, marks a spot. A dashed line from Link and an arrow at the bottom of the map (over the game in
+the mini map too) show the way, how far it is and how much higher or lower. While the game is live the arrow turns with
+the camera, so straight up is straight ahead; it clears itself when Link gets there. ✕ clears it.
 
 ![A spot east of the Gerudo Highlands set as the target: a dashed line from Link, and the arrow with the distance](../screenshots/target.webp)
 

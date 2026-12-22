@@ -371,6 +371,7 @@
   "mine.group": "Meus marcadores",
   "mine.legend": "Meus marcadores",
   "mine.addHint": "Ou clique com o botão direito no mapa onde ele vai ficar.",
+  "mine.addHintTouch": "Ou mantenha o dedo no mapa onde ele vai ficar.",
   "mine.place": "Clique no mapa onde o marcador vai ficar. Esc cancela.",
   "mine.add": "Adicionar marcador",
   "mine.edit": "Editar",

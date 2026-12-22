@@ -371,6 +371,7 @@
   "mine.group": "我的标记",
   "mine.legend": "我的标记",
   "mine.addHint": "或在地图上的位置点击右键。",
+  "mine.addHintTouch": "或在地图上的位置长按。",
   "mine.place": "点击地图上要放标记的位置。按 Esc 取消。",
   "mine.add": "添加标记",
   "mine.edit": "编辑",

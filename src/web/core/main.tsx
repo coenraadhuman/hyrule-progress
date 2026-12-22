@@ -9,7 +9,7 @@ import { getJSON } from './api.ts';
 import { IN_APP, REMOTE } from './env.ts';
 import { loadGames } from './games.ts';
 import { t, tMsg } from './i18n.ts';
-import { DRAWER_MEDIA, drawer, followLayout } from './layout.ts';
+import { COARSE_MEDIA, DRAWER_MEDIA, drawer, followLayout, followPointer } from './layout.ts';
 import { loadGame, showLive, watchLive } from './live.ts';
 import { startMap } from './map/index.ts';
 import { keepMini } from './map/mini.ts';
@@ -28,6 +28,7 @@ import { watchUpdates } from './update.ts';
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 followLayout(matchMedia(DRAWER_MEDIA));
+followPointer(matchMedia(COARSE_MEDIA));
 render(<Panel />, $('panel'));
 render(<MapChrome />, $('chrome'));
 render(<><Setup /><Bye /></>, $('dialogs'));

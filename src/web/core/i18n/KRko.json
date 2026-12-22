@@ -371,6 +371,7 @@
   "mine.group": "내 마커",
   "mine.legend": "내 마커",
   "mine.addHint": "또는 맵에서 놓을 곳을 오른쪽 클릭하세요.",
+  "mine.addHintTouch": "또는 맵에서 놓을 곳을 길게 누르세요.",
   "mine.place": "마커를 놓을 곳을 맵에서 클릭하세요. Esc로 취소합니다.",
   "mine.add": "마커 추가",
   "mine.edit": "편집",

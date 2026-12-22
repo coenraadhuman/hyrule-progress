@@ -112,7 +112,7 @@ select, input[type=search] {
 
 #main { flex: 1; position: relative; height: 100%; }
 #chrome { display: contents; }   /* (what sits over the map is drawn in here: placed against #main) */
-#map { position: absolute; inset: 0; background: #0b0e10; }
+#map { position: absolute; inset: 0; background: #0b0e10; -webkit-touch-callout: none; } /* a held finger is ours (longpress.ts) */
 .layers {
   position: absolute; z-index: 900; top: 12px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 2px; background: rgba(18,22,26,.9); border: 1px solid var(--line);
@@ -339,12 +339,10 @@ body.drawer #main { position: fixed; inset: 0; }
 body.drawer .layers { top: 56px; max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
 body.drawer .layers button { padding: 6px 10px; white-space: nowrap; flex: none; }
 body.drawer .ol-zoom { display: none; }   /* pinch to zoom; frees the corner for the panel button */
-/* a phone held sideways: the head and controls alone fill the height, so the whole panel scrolls instead of its list */
-@media (max-height: 500px) {
-  #panel { overflow-y: auto; overscroll-behavior: contain; }
-  #panel > * { flex-shrink: 0; }
-  #panel .legend, #panel .quests { flex: none; overflow: visible; }
-}
+/* as a drawer the whole panel scrolls, its head too: on a phone the head and controls leave the list little or no room */
+body.drawer #panel { overflow-y: auto; overscroll-behavior: contain; }
+body.drawer #panel > * { flex-shrink: 0; }
+body.drawer #panel .legend, body.drawer #panel .quests { flex: none; overflow: visible; }
 @media (max-width: 420px) {
   .layers button { padding: 6px 7px; gap: 4px; }
 }

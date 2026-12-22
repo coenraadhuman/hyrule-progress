@@ -15,8 +15,11 @@ your phone* → *Other devices can add and edit my markers* on the PC that runs 
 your network can then change your markers (those of the game their phone shows); settings, Play, teleport and everything
 else stay on that PC.
 
+On a touch screen, hold your finger on the map for half a second where a right-click would go: *Set as target* and,
+where markers can be changed, *Add a marker*. Where they can't, the target is set there at once.
+
 ## The panel
 
 On a phone, a phone turned sideways and a tablet held upright, the panel slides over the map: **☰** at the top left
-opens it, and **×**, a tap on the map beside it or picking a place closes it. On a PC and a tablet held sideways it sits
-beside the map: **«** at its top hides it, and **☰** brings it back.
+opens it, and **×**, a tap on the map beside it or picking a place closes it; it scrolls as a whole, its top too. On a
+PC and a tablet held sideways it sits beside the map: **«** at its top hides it, and **☰** brings it back.
