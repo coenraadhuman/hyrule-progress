@@ -25,7 +25,8 @@ dependencies = [
 hyrule-progress = "hyrule_progress.app:run"
 
 [dependency-groups]
-# The tool packages next to the app in src/python (hyrule_bench, hyrule_screenshots): they drive Chromium.
+# The tool packages next to the app in src/python (hyrule_bench, hyrule_screenshots, hyrule_devices): they drive
+# Chromium.
 tools = [
     "playwright>=1.66.0",
     "psutil>=7.2.2",
@@ -48,7 +49,8 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 # Every Python package is in src/python: the app is the one built and installed (src/python/hyrule_progress, not the
 # name uv would make from the project's); the editable install puts src/python on the path, so the tools there
-# (hyrule_bench, hyrule_screenshots, hyrule_release, hyrule_artwork) run with `uv run python -m <package>`.
+# (hyrule_bench, hyrule_screenshots, hyrule_devices, hyrule_release, hyrule_artwork) run with
+# `uv run python -m <package>`.
 module-root = "src/python"
 module-name = "hyrule_progress"
 

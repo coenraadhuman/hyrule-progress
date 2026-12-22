@@ -20,10 +20,10 @@ The map draws its markers with WebGL, so the browser uses the graphics card when
 
 All the Python is in `src/python/`, one package a folder: the app, `hyrule_progress` (the one package built and
 shipped), and the tools next to it, run with `uv run python -m <package>`: `hyrule_bench` (the benchmark, see
-Benchmarks), `hyrule_screenshots` (see Screenshots), `hyrule_release` (the version, the release notes and the AppImage)
-and `hyrule_artwork` (the app's icon and map icons). Tests are in `tests/python/<package>/`, laid out like the package
-(`tests/python/hyrule_progress/core/test_saves.py` tests `core/saves.py`), with the made-up games and files they share
-in `tests/python/hyrule_progress/`.
+Benchmarks), `hyrule_screenshots` (see Screenshots), `hyrule_devices` (see Phones and tablets), `hyrule_release` (the
+version, the release notes and the AppImage) and `hyrule_artwork` (the app's icon and map icons). Tests are in
+`tests/python/<package>/`, laid out like the package (`tests/python/hyrule_progress/core/test_saves.py` tests
+`core/saves.py`), with the made-up games and files they share in `tests/python/hyrule_progress/`.
 
 The page is in `src/web/`, in TypeScript, laid out like the app: `core/` (`index.html`, `main.tsx` that starts it,
 `style.css`, the words in `i18n/`, the icons, and its modules) and each game's part in `games/<id>/`. `build.ts`
@@ -176,6 +176,21 @@ your own markers are made up in the browser and never written back.
 The languages shot switches Breath of the Wild to Traditional Chinese (rebuilding its names, a minute or two) and back.
 The browser needs a font with Chinese characters for it (Noto Sans CJK, `fonts-noto-cjk` on Debian and Ubuntu), or the
 text shows as empty boxes.
+
+## Phones and tablets
+
+`hyrule_devices` (`src/python/hyrule_devices/`) checks the page on phones and tablets held upright and sideways, and on
+two computers (`screens.py`), against a running scratch copy:
+
+```
+uv run --group tools python -m hyrule_devices http://localhost:8791 [<folder for a picture of each screen>]
+```
+
+On each it checks that the page shows no errors and is no wider than the screen, that the panel sits beside the map or
+is a drawer as it should be (`layout.ts`) and opens and closes, that the bottom of every tab can be scrolled to, and on
+a touch screen that every control is at least 44 px and a held finger opens the map's menu (`checks.py`). It prints a
+line a screen and ends with 1 when something is wrong. As for the screenshots, the page's settings and your own markers
+are made up in the browser and never written back. Run it after a change to the page's layout or controls.
 
 ## Translations
 

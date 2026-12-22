@@ -495,7 +495,8 @@ body.game-live .acts .tp { display: inline-block; }
 
 /* a finger needs a bigger target than a mouse (44 px, Apple's guideline), and iOS zooms into text fields under 16 px */
 @media (pointer: coarse) {
-  .icon-btn, .panel-toggle, .popup-close { min-width: 44px; min-height: 44px; }
+  .icon-btn, .panel-toggle, .popup-close, .ol-zoom button { min-width: 44px; min-height: 44px; }
+  body.panel-hidden .ol-zoom { top: 64px; }
   .tabs button, .seg button, .btn, .layers button, .game-switch, .acts button, .target-hud button, .cat { min-height: 44px; }
   .stack summary, .qgroup > summary, .check, .panel-foot .link { min-height: 44px; }
   .panel-foot .link { padding: 0 8px; }

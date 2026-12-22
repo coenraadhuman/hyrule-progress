@@ -76,6 +76,8 @@ Screenshots): pictures of the app for the docs, never data the app reads.
   spoiler-free mode, search, the target, and the phone view (read-only, and with *Other devices can add and edit my
   markers* on). Other devices may only ever change the markers (`post_allowed` in `core/api/guard.py`): never open
   another request to them.
+- A change to the page's layout or controls: run `hyrule_devices` against the scratch copy too (phones and tablets
+  upright and sideways, `docs/development.md`).
 - Changes to the build (`hyrule-progress.spec`, `hyrule_release/appimage.py`, the release workflow): build locally with the
   spec and start what it made (`--no-browser --port <n>`, then `/api/ping`); the release workflow smoke-tests every
   system the same way.
