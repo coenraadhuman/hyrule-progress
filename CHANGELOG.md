@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.8](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.7...1.13.8) (2026-12-22)
+
+### Bug Fixes
+
+* switching the map reveal off is remembered ([40f98b3](https://github.com/coenraadhuman/hyrule-progress/commit/40f98b33dd20555a1525fb88db3bcbbe6b6dd6b2d8dd4c70e0f46c37b0c608a4))
+
 ## [1.13.7](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.6...1.13.7) (2026-12-22)
 
 ### Performance Improvements
