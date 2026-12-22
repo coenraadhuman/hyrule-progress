@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.16.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.1...1.16.2) (2026-12-22)
+
+### Bug Fixes
+
+* Settings has no Save that only closes, and Try again tries again ([8be18a2](https://github.com/coenraadhuman/hyrule-progress/commit/8be18a25d527f08fbafd3664c20dfe4947e3bf3e77dc36457e892c43dbe9514e))
+
+### Styles
+
+* one look for the panel's tabs, buttons and close marks ([5b5a5e5](https://github.com/coenraadhuman/hyrule-progress/commit/5b5a5e5141970e083d2f022f9b2275f43840218e629c647bba266b1b41f6e529))
+
 ## [1.16.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.0...1.16.1) (2026-12-22)
 
 ### Bug Fixes
