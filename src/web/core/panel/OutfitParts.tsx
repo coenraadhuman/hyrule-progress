@@ -1,6 +1,6 @@
 // An outfit piece's details: its picture, where to get it and what each upgrade takes.
 import { ASSETS } from '../game.ts';
-import { locale, t, tn } from '../i18n.ts';
+import { num, t, tn } from '../i18n.ts';
 import { commands } from '../commands.ts';
 import { fairiesRestored, maxLevel, oState, sourceWhere } from '../outfits.ts';
 import { outfitStamp, progress } from '../state.ts';
@@ -29,7 +29,7 @@ function spotsNote(s: Source): string {
 
 function priceNote(s: Source): string {
   if (!s.price) return '';
-  return t(s.currency === 'poe' ? 'outfit.poes' : 'outfit.price', { n: s.price.toLocaleString(locale()) });
+  return t(s.currency === 'poe' ? 'outfit.poes' : 'outfit.price', { n: num(s.price) });
 }
 
 function shopNotes(s: Source): string[] {
@@ -59,7 +59,7 @@ function Mats({ p, level, done }: { p: Piece; level: number; done: boolean }) {
   const lv = p.levels[level];
   const mats = lv.mats.map(([id, name, n]) =>
     done ? <span>{name} ×{n}</span> : <span class={(have[id] ?? 0) >= n ? 'ok' : 'short'}>{name} {have[id] ?? 0}/{n}</span>);
-  if (lv.rupees) mats.push(<span>{t('outfit.price', { n: lv.rupees.toLocaleString(locale()) })}</span>);
+  if (lv.rupees) mats.push(<span>{t('outfit.price', { n: num(lv.rupees) })}</span>);
   return <>{mats.flatMap((m, i) => (i ? [', ', m] : [m]))}</>;
 }
 

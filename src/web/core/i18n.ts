@@ -13,14 +13,17 @@ type Vars = Record<string, string | number>;
 
 let words: Words = { lang: 'USen', locale: 'en-US', strings: {} };
 let plural = new Intl.PluralRules('en-US');
+let numbers = new Intl.NumberFormat('en-US'); // made once: toLocaleString makes one for every number
 
 export function setWords(w: Words): void {
   words = w;
   plural = new Intl.PluralRules(w.locale);
+  numbers = new Intl.NumberFormat(w.locale);
   document.documentElement.lang = w.locale;
 }
 export const locale = (): string => words.locale;
 export const lang = (): string => words.lang;
+export const num = (n: number): string => numbers.format(n);
 
 const fill = (s: string, vars?: Vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s);
 // t('key', {n: 3}): the text for `key` with {n} filled in (the key itself while there is none). Values may hold

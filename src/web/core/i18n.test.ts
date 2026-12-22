@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { layerName, locale, setWords, t, tData, tMsg, tn } from './i18n.ts';
+import { layerName, locale, num, setWords, t, tData, tMsg, tn } from './i18n.ts';
 
 const WORDS = {
   lang: 'EUnl',
@@ -26,6 +26,12 @@ test('t fills in the words it has, and gives the key back for one it lacks', () 
   expect(t('hello', { name: 'Zelda' })).toBe('Hallo Zelda');
   expect(t('hello')).toBe('Hallo {name}');
   expect(t('missing.key')).toBe('missing.key');
+});
+
+test('a number is written the way the language writes it', () => {
+  expect(num(12345)).toBe('12,345');
+  setWords(WORDS);
+  expect(num(12345)).toBe('12.345');
 });
 
 test('t leaves a blank it has nothing for as it is', () => {
