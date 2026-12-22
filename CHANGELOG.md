@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.1...1.13.2) (2026-12-22)
+
+### Performance Improvements
+
+* the map opens without a long freeze while it lays your towers' masks ([f5a1e01](https://github.com/coenraadhuman/hyrule-progress/commit/f5a1e013181dc9e93c6bad87100ab49a03afac47c4843b70a28333cce8b1da25))
+
 ## [1.13.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.0...1.13.1) (2026-12-22)
 
 ### Performance Improvements
