@@ -2,6 +2,7 @@
 import type { Signal } from '@preact/signals';
 import { LEGEND, UNK } from '../cats.ts';
 import { t } from '../i18n.ts';
+import { forFinger } from '../layout.ts';
 import { hidden, qsecrets, qstarts, qtargets, quests } from '../state.ts';
 
 function Check({ id, value, dot, words }: { id: string; value: Signal<boolean>; dot: string; words: string }) {
@@ -18,7 +19,7 @@ function MapFoot() {
     <footer class="panel-foot view-map">
       <button type="button" id="all-on" class="link" onClick={() => { hidden.value = new Set(); }}>{t('legend.showAll')}</button>
       <button type="button" id="all-off" class="link" onClick={() => { hidden.value = new Set([...LEGEND.map((c) => c.key), UNK]); }}>{t('legend.hideAll')}</button>
-      <span class="hint">{t('legend.hint')}</span>
+      <span class="hint">{t(forFinger('legend.hint'))}</span>
     </footer>
   );
 }

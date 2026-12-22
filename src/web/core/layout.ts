@@ -5,7 +5,7 @@ import { panelHidden, panelOpen } from './state.ts';
 export const DRAWER_MEDIA = '(max-width: 760px), (max-height: 500px), (pointer: coarse) and (orientation: portrait)';
 export const drawer = signal(false);
 export const COARSE_MEDIA = '(pointer: coarse)';
-export const coarse = signal(false);
+const coarse = signal(false);
 
 interface Media {
   matches: boolean;
@@ -25,6 +25,10 @@ export function followPointer(media: Media): void {
   media.addEventListener('change', (e) => {
     coarse.value = e.matches;
   });
+}
+
+export function forFinger(key: string): string {
+  return coarse.value ? `${key}Touch` : key;
 }
 
 export function togglePanel(): void {

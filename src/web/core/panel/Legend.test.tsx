@@ -1,17 +1,17 @@
 import { beforeEach, expect, test } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { NAMES, UNK } from '../cats.ts';
-import { coarse } from '../layout.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
 import { revealable } from '../reveal.ts';
 import { data, hidden, mystery, progress, reveal } from '../state.ts';
 import { Legend } from './Legend.tsx';
+import { useFinger, useMouse } from '../../test/pointer.ts';
 
 const at = { x: 0, y: 0, z: 0 };
 const row = (label: string) => screen.getByText(label).closest('button') as HTMLButtonElement;
 
 beforeEach(() => {
-  coarse.value = false;
+  useMouse();
 });
 
 beforeEach(() => {
@@ -83,8 +83,16 @@ test('your own markers say how to add one while there are none', () => {
   expect(screen.getByText('mine.addHint')).toBeTruthy();
 });
 
+test('on a touch screen, placing a marker says to tap the map, with no Esc to cancel', () => {
+  useFinger();
+  placing.value = true;
+  render(<Legend />);
+
+  expect(screen.getByText('mine.placeTouch')).toBeTruthy();
+});
+
 test('on a touch screen, the hint says to hold a finger on the map instead of right-clicking', () => {
-  coarse.value = true;
+  useFinger();
   render(<Legend />);
 
   expect(screen.getByText('mine.addHintTouch')).toBeTruthy();

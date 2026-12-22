@@ -3,7 +3,7 @@
 import { CATS, groupLabel } from '../cats.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
-import { coarse } from '../layout.ts';
+import { forFinger } from '../layout.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
 import { revealable } from '../reveal.ts';
 import { mystery, reveal } from '../state.ts';
@@ -47,9 +47,8 @@ function MineSwitch() {
 }
 
 function mineHint(): string {
-  if (placing.value) return 'mine.place';
-  if (mine.value.length) return '';
-  return coarse.value ? 'mine.addHintTouch' : 'mine.addHint';
+  if (placing.value) return forFinger('mine.place');
+  return mine.value.length ? '' : forFinger('mine.addHint');
 }
 
 function MinePlace() {

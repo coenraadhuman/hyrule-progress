@@ -58,13 +58,13 @@ function setHovered(it: Item | null) {
   renderHighlight();
   showTip(it?.tip ? { text: it.tip, xy: it.xy, above: itemRadius(it) } : null);
 }
-// The mouse over a drawn marker: it grows, shows its title if it has one, and the pointer says it can be clicked.
-// Looked up once a frame at most.
+// The mouse over a drawn marker (not a finger, which has no hover and would leave it lit): it grows, shows its title if
+// it has one, and the pointer says it can be clicked. Looked up once a frame at most.
 let frame = 0;
 let hoverPx: number[] = [];
 export function watchHover(): void {
   map.on('pointermove', (e) => {
-    if (e.dragging) return;
+    if (e.dragging || (e.originalEvent as PointerEvent).pointerType === 'touch') return;
     hoverPx = e.pixel;
     if (frame) return;
     frame = requestAnimationFrame(() => {

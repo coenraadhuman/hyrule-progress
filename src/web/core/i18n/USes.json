@@ -1,6 +1,7 @@
 {
   "settings": "Configuración",
   "legend.hint": "Haz clic en un marcador para ver los detalles",
+  "legend.hintTouch": "Toca un marcador para ver los detalles",
   "status.remoteNotSetUp": "La aplicación de tu PC aún no está configurada. Termina primero la configuración ahí.",
   "share.title": "Abrir en el celular",
   "share.note": "Solo para celulares y tabletas en la <b>misma red Wi-Fi o red</b> que esta PC. No funciona con datos móviles ni desde otra red.",

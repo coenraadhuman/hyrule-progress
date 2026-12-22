@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'bun:test';
-import { closeDrawer, closePanel, coarse, drawer, followLayout, followPointer, togglePanel } from './layout.ts';
+import { closeDrawer, closePanel, drawer, followLayout, followPointer, forFinger, togglePanel } from './layout.ts';
 import { panelHidden, panelOpen } from './state.ts';
 
 class TurningScreen {
@@ -15,6 +15,7 @@ class TurningScreen {
 }
 
 beforeEach(() => {
+  followPointer(new TurningScreen(false));
   panelOpen.value = false;
   panelHidden.value = false;
 });
@@ -73,8 +74,15 @@ test('going to a place on the map closes the drawer, but leaves the panel beside
 test('a touch screen is told apart from a mouse, also when one is plugged in or out', () => {
   const screen = new TurningScreen(true);
   followPointer(screen);
-  const touch = coarse.value;
+  const touch = forFinger('legend.hint');
   screen.turn(false);
 
-  expect([touch, coarse.value]).toEqual([true, false]);
+  expect([touch, forFinger('legend.hint')]).toEqual(['legend.hintTouch', 'legend.hint']);
+});
+
+test('words that say click have their own for a finger on a touch screen', () => {
+  const mouse = forFinger('legend.hint');
+  followPointer(new TurningScreen(true));
+
+  expect([mouse, forFinger('legend.hint')]).toEqual(['legend.hint', 'legend.hintTouch']);
 });

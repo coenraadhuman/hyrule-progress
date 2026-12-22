@@ -31,7 +31,7 @@ h1 { font-size: 18px; margin: 0; letter-spacing: .02em; color: var(--gold); font
 .game-name { font-size: 13px; color: var(--text); }
 .game-switch { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
   font-size: 11px; color: var(--muted); white-space: nowrap; }
-.game-switch:hover { color: var(--text); border-color: var(--accent); }
+@media (hover: hover) { .game-switch:hover { color: var(--text); border-color: var(--accent); } }
 .status { color: var(--muted); font-size: 12px; margin-top: 4px; min-height: 1.4em; }
 .status.live::before { content: "●"; color: var(--done); margin-right: 6px; }
 .status.err { color: #ff8a7a; }
@@ -51,20 +51,22 @@ select, input[type=search] {
 .pick { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; width: 100%; text-align: left;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 .pick::after { content: "▾"; grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--muted); }
-.pick:hover { border-color: var(--muted); }
+@media (hover: hover) { .pick:hover { border-color: var(--muted); } }
 .pick[aria-expanded=true] { border-color: var(--accent); }
 .pick .kind, .drop-list .kind { color: var(--muted); font-size: 12px; }
 .drop-list .opt { display: grid; width: 100%; background: none; border: 0; border-radius: 6px; padding: 6px 8px;
   color: var(--text); text-align: left; font: inherit; }
 .drop-list .opt[aria-selected=true] .name { color: var(--accent); }
-.drop-list .opt:hover:not(:disabled), .drop-list .opt.on { background: var(--line); }
+.drop-list .opt.on { background: var(--line); }
+@media (hover: hover) { .drop-list .opt:hover:not(:disabled) { background: var(--line); } }
 .drop-list .opt:disabled { opacity: .45; cursor: default; }
 .search-hits.empty { color: var(--muted); padding: 8px 10px; }
 .search-hits .hit { display: grid; grid-template-columns: 20px 1fr; column-gap: 8px; align-items: center; width: 100%;
   background: none; border: 0; border-radius: 6px; padding: 6px 8px; color: var(--text); text-align: left; font: inherit; }
 .search-hits .hit img { width: 20px; height: 20px; grid-row: span 2; }
 .search-hits .hit .kind { color: var(--muted); font-size: 12px; }
-.search-hits .hit:hover, .search-hits .hit.on { background: var(--line); }
+.search-hits .hit.on { background: var(--line); }
+@media (hover: hover) { .search-hits .hit:hover { background: var(--line); } }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel-2);
   border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
 .seg button { background: none; border: 0; padding: 6px 0; border-radius: 6px; color: var(--muted); }
@@ -85,7 +87,7 @@ select, input[type=search] {
   display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px;
   width: 100%; text-align: left; background: none; border: 0; padding: 5px 8px; border-radius: 8px;
 }
-.cat:hover { background: var(--panel-2); }
+@media (hover: hover) { .cat:hover { background: var(--panel-2); } }
 .cat img { width: 24px; height: 24px; object-fit: contain; }
 .cat .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
 .cat .bar { grid-column: 2 / 4; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: -2px; }
@@ -162,7 +164,7 @@ body.panel-hidden .ol-zoom { top: 56px; }
 /* The collectible markers are drawn by the GPU, your own on a canvas, and the place names in the map (app.js);
    Link, the target, quest steps and outfit sources are HTML. */
 .mk img { width: 100%; height: 100%; display: block; transform: scale(var(--s)); }
-.mk:hover img { transform: scale(calc(var(--s) * 1.35)); }
+@media (hover: hover) { .mk:hover img { transform: scale(calc(var(--s) * 1.35)); } }
 #map.over-marker { cursor: pointer; }
 
 /* the map's one popup (openPopup in app.js), its tip pointing at the spot */
@@ -173,7 +175,7 @@ body.panel-hidden .ol-zoom { top: 56px; }
   background: var(--panel); border: 1px solid var(--line); border-top: 0; border-left: 0; }
 .popup-close { position: absolute; top: 2px; right: 4px; background: none; border: 0; color: var(--muted); font-size: 18px;
   line-height: 1; padding: 2px 4px; }
-.popup-close:hover { color: var(--text); }
+@media (hover: hover) { .popup-close:hover { color: var(--text); } }
 .popup-close[hidden] { display: none; }
 .ol-overlay-container:has(> .popup) { z-index: 30000; }   /* over every marker */
 /* your own markers' titles under the mouse */
@@ -194,7 +196,8 @@ body.panel-hidden .ol-zoom { top: 56px; }
 .stack details { border-top: 1px solid var(--line); }
 .stack summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 5px 2px; cursor: pointer; border-radius: 6px; }
 .stack summary::-webkit-details-marker { display: none; }
-.stack summary:hover, .stack details[open] summary { background: var(--panel-2); }
+.stack details[open] summary { background: var(--panel-2); }
+@media (hover: hover) { .stack summary:hover { background: var(--panel-2); } }
 .stack .si { width: 22px; height: 22px; flex: none; display: grid; place-items: center; }
 .stack .si img { width: 22px; height: 22px; }
 .stack .nq { color: var(--muted); font-weight: 400; }
@@ -215,13 +218,14 @@ body.panel-hidden .ol-zoom { top: 56px; }
 .mk.stack-hl img { transform: scale(calc(var(--s) * 1.35)); }
 .ol-zoom { top: 10px; left: 10px; }
 .ol-zoom button { background: var(--panel); color: var(--text); border: 1px solid var(--line); width: 30px; height: 30px; font-size: 18px; }
-.ol-zoom button:hover, .ol-zoom button:focus { background: var(--panel-2); color: var(--text); outline: none; }
+.ol-zoom button:focus { background: var(--panel-2); color: var(--text); outline: none; }
+@media (hover: hover) { .ol-zoom button:hover { background: var(--panel-2); color: var(--text); outline: none; } }
 
 /* settings / setup */
 .title-row { display: flex; align-items: center; justify-content: space-between; }
 .icon-btn { background: none; border: 1px solid transparent; color: var(--muted); font-size: 18px; line-height: 1;
   padding: 4px 6px; border-radius: 8px; }
-.icon-btn:hover { border-color: var(--line); color: var(--text); }
+@media (hover: hover) { .icon-btn:hover { border-color: var(--line); color: var(--text); } }
 .setup { position: fixed; inset: 0; z-index: 3000; background: rgba(8,10,12,.82); backdrop-filter: blur(3px);
   display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
 .setup[hidden] { display: none; }
@@ -251,7 +255,7 @@ body.panel-hidden .ol-zoom { top: 56px; }
 .choice .note { color: #f0b36a; font-size: 13px; margin-top: 4px; }
 .row-btns { display: flex; gap: 10px; align-items: center; }
 .btn { background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 14px; }
-.btn:hover:not(:disabled) { border-color: var(--muted); }
+@media (hover: hover) { .btn:hover:not(:disabled) { border-color: var(--muted); } }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn.primary { background: #2c5f58; border-color: var(--accent); }
 .btn.quiet { background: none; color: var(--muted); }
@@ -305,7 +309,8 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
 .qgroup[open] > summary::before { transform: rotate(90deg); }
 .qgroup > summary .n { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .quest { border-radius: 8px; padding: 7px 8px; cursor: pointer; }
-.quest:hover, .quest.open { background: var(--panel-2); }
+.quest.open { background: var(--panel-2); }
+@media (hover: hover) { .quest:hover { background: var(--panel-2); } }
 .quest .t { display: flex; gap: 8px; align-items: baseline; }
 .quest .t b { font-weight: 500; flex: 1; }
 .quest .meta { color: var(--muted); font-size: 12px; }
@@ -360,7 +365,7 @@ body.drawer #panel .legend, body.drawer #panel .quests { flex: none; overflow: v
 .share-btn { position: absolute; right: 18px; bottom: 18px; z-index: 900; width: 46px; height: 46px; border-radius: 50%;
   display: grid; place-items: center; background: var(--panel); color: var(--text); border: 1px solid var(--line);
   box-shadow: 0 4px 14px rgba(0,0,0,.45); cursor: pointer; }
-.share-btn:hover { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) { .share-btn:hover { border-color: var(--accent); color: var(--accent); } }
 .share-btn.on { color: var(--accent); border-color: var(--accent); }
 .share-btn.on::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%;
   background: var(--done); box-shadow: 0 0 0 2px var(--panel); }
@@ -379,7 +384,7 @@ body.mini .ol-zoom { display: block; }   /* hidden at phone width otherwise */
 .mini-back { display: none; position: absolute; z-index: 900; top: 10px; right: 10px; width: 34px; height: 34px;
   border-radius: 8px; place-items: center; background: rgba(18,22,26,.9); color: var(--text); border: 1px solid var(--line);
   box-shadow: 0 2px 8px rgba(0,0,0,.45); }
-.mini-back:hover { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) { .mini-back:hover { border-color: var(--accent); color: var(--accent); } }
 body.mini .mini-back { display: grid; }
 .share-pop { position: absolute; right: 18px; bottom: 76px; z-index: 950; width: min(300px, calc(100vw - 36px));
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px;
@@ -423,7 +428,8 @@ body.mini .mini-back { display: grid; }
   background: radial-gradient(circle at 50% 45%, #2c353d, #1c2329 70%); border: 1px solid var(--line); }
 .outfit .oimg.noimg { display: inline-block; }
 .outfit.missing .oimg { opacity: .55; filter: saturate(.6); }
-.outfit.open.missing .oimg, .outfit.missing:hover .oimg { opacity: 1; filter: none; }
+.outfit.open.missing .oimg { opacity: 1; filter: none; }
+@media (hover: hover) { .outfit.missing:hover .oimg { opacity: 1; filter: none; } }
 .outfit .obig { display: block; width: 112px; height: 112px; object-fit: contain; margin: 2px auto 4px; border-radius: 12px;
   background: radial-gradient(circle at 50% 45%, #313b44, #1c2329 72%); border: 1px solid var(--line); }
 .opop { display: flex; gap: 10px; align-items: center; }
@@ -441,7 +447,7 @@ body.mini .mini-back { display: grid; }
 .target-hud #target-dy { font-size: 12px; opacity: .85; }
 .target-hud #target-name { font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .target-hud button { flex: none; background: none; border: 0; color: #f3ecd8; font-size: 14px; cursor: pointer; padding: 2px 4px; }
-.target-hud button:hover { color: #ffd23f; }
+@media (hover: hover) { .target-hud button:hover { color: #ffd23f; } }
 body.mini .target-hud { bottom: 6px; padding: 3px 6px 3px 8px; max-width: calc(100% - 60px); }
 body.mini .target-hud svg { width: 26px; height: 26px; }
 .tgt { pointer-events: none; }
@@ -454,9 +460,9 @@ body.mini .target-hud svg { width: 26px; height: 26px; }
 .acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 .acts button { padding: 3px 9px; border-radius: 999px; background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
 .acts .tgt-btn { border: 1px solid #ffd23f; color: #ffd23f; display: inline-flex; align-items: center; gap: 5px; }
-.acts .tgt-btn:hover { background: #ffd23f; color: #1a1400; }
+@media (hover: hover) { .acts .tgt-btn:hover { background: #ffd23f; color: #1a1400; } }
 .acts .tp { display: none; border: 1px solid #5adcff; color: #5adcff; }
-.acts .tp:hover { background: #5adcff; color: #0b1a20; }
+@media (hover: hover) { .acts .tp:hover { background: #5adcff; color: #0b1a20; } }
 body.game-live .acts .tp { display: inline-block; }
 
 /* My markers (#11): the player's own; the editor and the right-click menu are popups */
@@ -473,15 +479,30 @@ body.game-live .acts .tp { display: inline-block; }
 .mine-pick.colors button::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--c);
   border: 1px solid #141414; }
 .mine-form .mine-save { border: 1px solid var(--accent); color: var(--accent); }
-.mine-form .mine-save:hover { background: var(--accent); color: #0b1a18; }
+@media (hover: hover) { .mine-form .mine-save:hover { background: var(--accent); color: #0b1a18; } }
 .acts .mine-cancel, .acts .mine-edit, .acts .mine-del { border: 1px solid var(--line); color: var(--muted); }
-.acts .mine-cancel:hover, .acts .mine-edit:hover { border-color: var(--muted); color: var(--text); }
-.acts .mine-del:hover { border-color: #ff9f8a; color: #ff9f8a; }
+@media (hover: hover) { .acts .mine-cancel:hover, .acts .mine-edit:hover { border-color: var(--muted); color: var(--text); } }
+@media (hover: hover) { .acts .mine-del:hover { border-color: #ff9f8a; color: #ff9f8a; } }
 .acts.ctx { margin: 0; flex-direction: column; align-items: stretch; }
 .acts .mine-new { border: 1px solid #e05a4f; color: #f0a59e; display: inline-flex; align-items: center; gap: 5px; }
-.acts .mine-new:hover { background: #e05a4f; color: #fff; }
+@media (hover: hover) { .acts .mine-new:hover { background: #e05a4f; color: #fff; } }
 .ctx-popup .popup-body { margin: 8px; }
 .btn.mine-place { display: inline-flex; align-items: center; gap: 6px; margin: 4px 8px 0; padding: 5px 10px; font-size: 12.5px;
   border-color: #e05a4f; color: #f0a59e; }
-.btn.mine-place:hover, .btn.mine-place.on { background: #e05a4f; color: #fff; }
+.btn.mine-place.on { background: #e05a4f; color: #fff; }
+@media (hover: hover) { .btn.mine-place:hover { background: #e05a4f; color: #fff; } }
 #map.placing, #map.placing.over-marker { cursor: crosshair; }
+
+/* a finger needs a bigger target than a mouse (44 px, Apple's guideline), and iOS zooms into text fields under 16 px */
+@media (pointer: coarse) {
+  .icon-btn, .panel-toggle, .popup-close { min-width: 44px; min-height: 44px; }
+  .tabs button, .seg button, .btn, .layers button, .game-switch, .acts button, .target-hud button, .cat { min-height: 44px; }
+  .stack summary, .qgroup > summary, .check, .panel-foot .link { min-height: 44px; }
+  .panel-foot .link { padding: 0 8px; }
+  .check input { width: 20px; height: 20px; }
+  input, select, textarea, .mine-form input, .mine-form textarea { font-size: 16px; }
+  input[type=search], .mine-form input { min-height: 44px; }
+  .popup-body { max-width: min(352px, calc(100vw - 40px)); }   /* a row of eight 44 px icons */
+  .mine-pick { gap: 0; }
+  .mine-pick button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+}
