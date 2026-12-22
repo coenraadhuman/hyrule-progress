@@ -31,11 +31,16 @@ export function openedTowers(): string[] {
   return towers.filter((_, i) => done[i]).flatMap((t) => (t.internal_name ? [t.internal_name] : []));
 }
 
-export function toAlpha(px: Uint8ClampedArray): void {
-  for (let i = 0; i < px.length; i += 4) {
-    px[i + 3] = px[i];
-    px[i] = px[i + 1] = px[i + 2] = 255;
+const RGBA = 4;
+// a mask's white turned into its alpha, which also comes back on its own
+export function toAlpha(px: Uint8ClampedArray): Uint8ClampedArray {
+  const alpha = new Uint8ClampedArray(px.length / RGBA);
+  for (let i = 0; i < alpha.length; i++) {
+    const at = i * RGBA;
+    alpha[i] = px[at + 3] = px[at];
+    px[at] = px[at + 1] = px[at + 2] = 255;
   }
+  return alpha;
 }
 
 function uncoveredAt(area: Uncovered, [x, y]: XY): boolean {

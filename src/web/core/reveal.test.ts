@@ -46,6 +46,12 @@ test("a mask's white becomes what it lets through: its pixels' alpha", () => {
   expect([...px]).toEqual([255, 255, 255, 200, 255, 255, 255, 0]);
 });
 
+test('the alpha a mask lets through comes back one value a pixel', () => {
+  const px = new Uint8ClampedArray([200, 200, 200, 255, 0, 0, 0, 255]);
+
+  expect([...toAlpha(px)]).toEqual([200, 0]);
+});
+
 const west = { x: -3000, y: 0, z: 0 }; // on the left half of the map
 const east = { x: 3000, y: 0, z: 0 };
 // the whole map, its west half uncovered

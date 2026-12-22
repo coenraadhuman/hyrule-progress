@@ -16,29 +16,41 @@ interface Masks {
   url: (tower: string) => string;
 }
 
-function loadImage(url: string): Promise<HTMLImageElement | null> {
-  const img = new Image();
-  img.src = url;
-  return img.decode().then(() => img, () => null);
+type Mask = ImageBitmap;
+
+const PNG_SIZE = [16, 24]; // where a PNG gives its width and height (IHDR)
+
+// a mask no wider than the composed one, decoded and shrunk in one go: shrinking it again once decoded took seconds
+async function sizeFor(png: Blob): Promise<ImageBitmapOptions> {
+  const head = new DataView(await png.slice(...PNG_SIZE).arrayBuffer());
+  const [width, height] = [head.getUint32(0), head.getUint32(4)];
+  const scale = Math.min(1, MASK_WIDTH / width);
+  return { resizeWidth: Math.round(width * scale), resizeHeight: Math.round(height * scale), resizeQuality: 'low' };
 }
 
-function sizedLike(mask: HTMLImageElement | undefined): HTMLCanvasElement {
+async function loadMask(url: string): Promise<Mask | null> {
+  const answer = await fetch(url);
+  if (!answer.ok) return null;
+  const png = await answer.blob();
+  return createImageBitmap(png, await sizeFor(png));
+}
+
+function sizedLike(mask: Mask | undefined): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  const scale = mask ? Math.min(1, MASK_WIDTH / mask.naturalWidth) : 1;
-  canvas.width = mask ? Math.round(mask.naturalWidth * scale) : 1;
-  canvas.height = mask ? Math.round(mask.naturalHeight * scale) : 1;
+  canvas.width = mask?.width ?? 1;
+  canvas.height = mask?.height ?? 1;
   return canvas;
 }
 
 // the alpha of each pixel painted
-function paint(ctx: CanvasRenderingContext2D, masks: HTMLImageElement[]): Uint8ClampedArray {
+function paint(ctx: CanvasRenderingContext2D, masks: Mask[]): Uint8ClampedArray {
   const { width, height } = ctx.canvas;
   ctx.globalCompositeOperation = 'lighter';
   for (const img of masks) ctx.drawImage(img, 0, 0, width, height);
   const px = ctx.getImageData(0, 0, width, height);
-  toAlpha(px.data);
+  const alpha = toAlpha(px.data);
   ctx.putImageData(px, 0, 0);
-  return px.data.filter((_, i) => i % 4 === 3);
+  return alpha;
 }
 
 interface Laid {
@@ -46,7 +58,7 @@ interface Laid {
   alpha?: Uint8ClampedArray; // none: the browser couldn't paint it
 }
 // all the masks in one, see-through where none of them uncovers the map (all of it, for none)
-function compose(masks: HTMLImageElement[]): Laid {
+function compose(masks: Mask[]): Laid {
   const canvas = sizedLike(masks[0]);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!masks.length) return { canvas, alpha: new Uint8ClampedArray(1) };
@@ -54,15 +66,15 @@ function compose(masks: HTMLImageElement[]): Laid {
 }
 
 class TowerMask {
-  private images = new Map<string, Promise<HTMLImageElement | null>>();
+  private images = new Map<string, Promise<Mask | null>>();
   private canvas: HTMLCanvasElement | null = null; // null: the whole map shows
   private asked = 0;
 
   constructor(private masks: Masks) {}
 
-  private image(tower: string): Promise<HTMLImageElement | null> {
-    if (!this.images.has(tower)) this.images.set(tower, loadImage(this.masks.url(tower)));
-    return this.images.get(tower) as Promise<HTMLImageElement | null>;
+  private image(tower: string): Promise<Mask | null> {
+    if (!this.images.has(tower)) this.images.set(tower, loadMask(this.masks.url(tower)).catch(() => null));
+    return this.images.get(tower) as Promise<Mask | null>;
   }
 
   async show(towers: string[] | null): Promise<boolean> {
