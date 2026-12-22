@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.10](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.9...1.13.10) (2026-12-22)
+
+### Bug Fixes
+
+* Settings closes with ×, Escape or a click outside it ([59b410d](https://github.com/coenraadhuman/hyrule-progress/commit/59b410d8d57fe3ca383fb10898b83147c8f2013e9d661ba268acba1a919ea36b))
+
 ## [1.13.9](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.8...1.13.9) (2026-12-22)
 
 ### Performance Improvements
