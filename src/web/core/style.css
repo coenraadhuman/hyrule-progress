@@ -30,7 +30,7 @@ h1 { font-size: 18px; margin: 0; letter-spacing: .02em; color: var(--gold); font
 .game-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin-top: 4px; }
 .game-name { font-size: 13px; color: var(--text); }
 .game-switch { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
-  font-size: 11px; color: var(--muted); white-space: nowrap; }
+  font-size: 12px; color: var(--muted); white-space: nowrap; }
 @media (hover: hover) { .game-switch:hover { color: var(--text); border-color: var(--accent); } }
 .status { color: var(--muted); font-size: 12px; margin-top: 4px; min-height: 1.4em; }
 .status.live::before { content: "●"; color: var(--done); margin-right: 6px; }
@@ -99,7 +99,7 @@ select, input[type=search] {
   font-weight: 800; font-size: 13px; line-height: 19px; text-align: center; justify-self: center; }
 .names-ico { width: 24px; height: 22px; display: grid; place-items: center; font: 700 13px/1 Georgia, serif; color: #f6efdc;
   text-shadow: 0 0 2px #000, 0 0 3px #000; }
-.mystery-note { color: var(--muted); font-size: 11.5px; margin: 2px 8px 0; line-height: 1.4; }
+.mystery-note { color: var(--muted); font-size: 12px; margin: 2px 8px 0; line-height: 1.4; }
 
 .update { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 6px 6px 10px; border-radius: 8px;
   background: rgba(127,184,255,.12); border: 1px solid #2f4a6b; font-size: 12.5px; }
@@ -108,7 +108,7 @@ select, input[type=search] {
 .update a { color: #7fb8ff; font-weight: 600; white-space: nowrap; }
 .update .icon-btn { padding: 0 4px; }
 .panel-foot { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
-.link { background: none; border: 0; padding: 0; color: var(--accent); white-space: nowrap; }
+.btn.small { padding: 3px 10px; font-size: 12.5px; white-space: nowrap; }
 .hint { margin-left: auto; color: var(--muted); font-size: 12px; }
 .panel-foot .hint { flex: 0 0 auto; max-width: 100%; } /* under the buttons when it doesn't fit beside them */
 
@@ -270,9 +270,11 @@ body.panel-hidden .ol-zoom { top: 56px; }
   justify-content: center; text-align: center; color: var(--muted); padding: 24px; }
 
 /* tabs / views */
-.tabs { display: flex; gap: 4px; margin-top: 10px; }
-.tabs button { flex: 1; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 0; color: var(--muted); }
-.tabs button.on { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+/* tabs move between the panel's parts, underlined on the head's bottom edge; a .seg below them filters a list */
+.tabs { display: flex; margin: 10px -16px -11px; padding: 0 8px; }
+.tabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; color: var(--muted); }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+@media (hover: hover) { .tabs button:hover { color: var(--text); } }
 body:not(.tab-quests) .view-quests, body:not(.tab-outfits) .view-outfits,
 body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important; }
 .seg4 { grid-template-columns: repeat(4, 1fr); }
@@ -314,7 +316,7 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
 .quest .t { display: flex; gap: 8px; align-items: baseline; }
 .quest .t b { font-weight: 500; flex: 1; }
 .quest .meta { color: var(--muted); font-size: 12px; }
-.chip { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border-radius: 999px;
+.chip { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border-radius: 999px;
   border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .chip.active { color: var(--gold); border-color: #6b5a2e; }
 .chip.done { color: var(--done); border-color: #2f5b31; }
@@ -322,7 +324,7 @@ body.tab-quests .view-map, body.tab-outfits .view-map { display: none !important
 .chip.queued { border-style: dashed; }
 .quest .body { display: none; margin-top: 6px; }
 .quest.open .body { display: block; }
-.quest .step { font-size: 11px; color: var(--accent); margin-bottom: 4px; }
+.quest .step { font-size: 12px; color: var(--accent); margin-bottom: 4px; }
 .quest .txt { white-space: pre-line; font-size: 12.5px; color: #cfcabd; line-height: 1.45; }
 .quest .goto { margin-top: 8px; background: none; border: 1px solid var(--accent); color: var(--accent);
   border-radius: 6px; padding: 3px 10px; font-size: 12px; }
@@ -407,17 +409,17 @@ body.mini .mini-back { display: grid; }
 .chip.missing { opacity: .7; }
 .outfit .stars { color: var(--gold); font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
 .outfit .stars i { color: var(--line); font-style: normal; }
-.outfit .sec { font-size: 11px; color: var(--accent); margin: 8px 0 3px; }
+.outfit .sec { font-size: 12px; color: var(--accent); margin: 8px 0 3px; }
 .outfit .src { font-size: 12.5px; color: #cfcabd; line-height: 1.45; padding: 3px 0; display: flex; gap: 8px;
   align-items: baseline; justify-content: space-between; }
-.outfit .src .sub { color: var(--muted); font-size: 11.5px; }
+.outfit .src .sub { color: var(--muted); font-size: 12px; }
 .outfit .src .goto { margin-top: 0; flex: none; }
 .outfit .lv { font-size: 12px; color: #cfcabd; padding: 2px 0; }
 .outfit .lv b { color: var(--gold); font-weight: 600; margin-right: 6px; }
 .outfit .lv.done { opacity: .5; }
 .outfit .lv .ok { color: var(--done); }
 .outfit .lv .short { color: #e38a7a; }
-.outfit .lv .fairy { color: var(--muted); font-size: 11.5px; display: block; }
+.outfit .lv .fairy { color: var(--muted); font-size: 12px; display: block; }
 .omk { width: 22px !important; height: 22px !important; border-radius: 50% 50% 50% 4px; background: #c9a6f0; cursor: pointer;
   color: #1a0f26; font-weight: 800; font-size: 13px; line-height: 22px; text-align: center;
   box-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 0 2px rgba(26,15,38,.6); animation: pulse-purple 1.2s ease-out 3; }
@@ -498,8 +500,7 @@ body.game-live .acts .tp { display: inline-block; }
   .icon-btn, .panel-toggle, .popup-close, .ol-zoom button { min-width: 44px; min-height: 44px; }
   body.panel-hidden .ol-zoom { top: 64px; }
   .tabs button, .seg button, .btn, .layers button, .game-switch, .acts button, .target-hud button, .cat { min-height: 44px; }
-  .stack summary, .qgroup > summary, .check, .panel-foot .link { min-height: 44px; }
-  .panel-foot .link { padding: 0 8px; }
+  .stack summary, .qgroup > summary, .check { min-height: 44px; }
   .check input { width: 20px; height: 20px; }
   input, select, textarea, .mine-form input, .mine-form textarea { font-size: 16px; }
   input[type=search], .mine-form input { min-height: 44px; }

@@ -24,7 +24,7 @@ function TargetHud() {
     <div id="target-hud" class="target-hud" title={t(v.live ? 'target.hudLive' : 'target.hudMap')}>
       <TargetArrow turn={v.turn} />
       <div class="tt"><b id="target-dist">{v.dist}</b> <span id="target-dy">{v.dy}</span><div id="target-name">{v.name}</div></div>
-      <button type="button" id="target-clear" title={t('target.clear')} aria-label={t('target.clear')} onClick={() => { target.value = null; }}>✕</button>
+      <button type="button" id="target-clear" title={t('target.clear')} aria-label={t('target.clear')} onClick={() => { target.value = null; }}>×</button>
     </div>
   );
 }

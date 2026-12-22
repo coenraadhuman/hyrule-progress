@@ -3,11 +3,12 @@
 import { type ComponentChild, render } from 'preact';
 import Overlay from 'ol/Overlay.js';
 import type { XY } from '../coords.ts';
+import { t } from '../i18n.ts';
 import { map } from './view.ts';
 
 const POPUP_PAN_MS = 250;
 const el = document.createElement('div');
-el.innerHTML = '<button type="button" class="popup-close" aria-label="×">×</button><div class="popup-body"></div><div class="popup-tip"></div>';
+el.innerHTML = '<button type="button" class="popup-close">×</button><div class="popup-body"></div><div class="popup-tip"></div>';
 const body = el.querySelector('.popup-body') as HTMLElement;
 const closeButton = el.querySelector('.popup-close') as HTMLButtonElement;
 const popup = new Overlay({ element: el, positioning: 'bottom-center', stopEvent: true, autoPan: { animation: { duration: POPUP_PAN_MS }, margin: 20 } });
@@ -34,6 +35,7 @@ export function openPopup(xy: XY, content: ComponentChild, o: PopupOptions = {})
   owner = o.owner ?? null;
   el.className = `popup ${o.className ?? ''}`;
   closeButton.hidden = o.closeButton === false;
+  closeButton.ariaLabel = t('close');
   render(content, body);
   body.style.maxHeight = o.maxHeight ? `${o.maxHeight}px` : '';
   body.style.minWidth = `${o.minWidth ?? MIN_WIDTH}px`;

@@ -17,8 +17,8 @@ function Check({ id, value, dot, words }: { id: string; value: Signal<boolean>; 
 function MapFoot() {
   return (
     <footer class="panel-foot view-map">
-      <button type="button" id="all-on" class="link" onClick={() => { hidden.value = new Set(); }}>{t('legend.showAll')}</button>
-      <button type="button" id="all-off" class="link" onClick={() => { hidden.value = new Set([...LEGEND.map((c) => c.key), UNK]); }}>{t('legend.hideAll')}</button>
+      <button type="button" id="all-on" class="btn small" onClick={() => { hidden.value = new Set(); }}>{t('legend.showAll')}</button>
+      <button type="button" id="all-off" class="btn small" onClick={() => { hidden.value = new Set([...LEGEND.map((c) => c.key), UNK]); }}>{t('legend.hideAll')}</button>
       <span class="hint">{t(forFinger('legend.hint'))}</span>
     </footer>
   );
