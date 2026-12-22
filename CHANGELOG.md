@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.9](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.8...1.13.9) (2026-12-22)
+
+### Performance Improvements
+
+* the map keeps moving while the uncovered areas are laid ([0c16de5](https://github.com/coenraadhuman/hyrule-progress/commit/0c16de5bf00ec6c3bfaa0d8be1dbc03701c4791d3e19b8d6f7ed7d9d7b257817))
+
 ## [1.13.8](https://github.com/coenraadhuman/hyrule-progress/compare/1.13.7...1.13.8) (2026-12-22)
 
 ### Bug Fixes
