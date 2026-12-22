@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.16.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.0...1.16.1) (2026-12-22)
+
+### Bug Fixes
+
+* finger-sized zoom buttons on tablets held sideways ([6414c20](https://github.com/coenraadhuman/hyrule-progress/commit/6414c20a5a1c4e385fbf16f26ec4251b44ff8bb77aaebc78053c909aaceb8175))
+
 ## [1.16.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.15.0...1.16.0) (2026-12-22)
 
 ### Features
