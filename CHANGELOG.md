@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.16.5](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.4...1.16.5) (2026-12-23)
+
+### Bug Fixes
+
+* phones and tablets show what the spoiler-free and map settings do ([ecfdbb8](https://github.com/coenraadhuman/hyrule-progress/commit/ecfdbb8612ed4a59920781358bfc30a72f4bb6f9beaceb4a9af0162cfa83f570))
+
 ## [1.16.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.3...1.16.4) (2026-12-23)
 
 ### Bug Fixes
