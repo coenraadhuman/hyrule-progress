@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.16.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.3...1.16.4) (2026-12-23)
+
+### Bug Fixes
+
+* popups open clear of the map's buttons, and no stray line beside Link ([e54e660](https://github.com/coenraadhuman/hyrule-progress/commit/e54e6603329768cdc724b2c9467d0b788e117754944aac5c306b0b7837dcc6a6))
+
 ## [1.16.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.2...1.16.3) (2026-12-22)
 
 ### Bug Fixes
