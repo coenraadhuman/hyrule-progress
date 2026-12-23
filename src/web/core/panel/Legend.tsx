@@ -3,7 +3,7 @@
 import { CATS, groupLabel } from '../cats.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
-import { forFinger } from '../layout.ts';
+import { forFinger, onFinger } from '../layout.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
 import { revealable } from '../reveal.ts';
 import { mystery, reveal } from '../state.ts';
@@ -74,22 +74,33 @@ function MineRows() {
   );
 }
 
+// a touch screen shows no tooltip: the hint is written out under the setting there
+function SettingHint({ hint }: { hint: string }) {
+  return onFinger() ? <p class="mystery-note setting-hint">{t(hint)}</p> : null;
+}
+
 function MysteryToggle() {
   return (
-    <label class="check mystery" title={t('mystery.hint')}>
-      <input type="checkbox" id="mystery" checked={mystery.value} onChange={(e) => { mystery.value = e.currentTarget.checked; }} />
-      <span>{t('mystery.toggle')}</span>
-    </label>
+    <>
+      <label class="check mystery" title={t('mystery.hint')}>
+        <input type="checkbox" id="mystery" checked={mystery.value} onChange={(e) => { mystery.value = e.currentTarget.checked; }} />
+        <span>{t('mystery.toggle')}</span>
+      </label>
+      <SettingHint hint="mystery.hint" />
+    </>
   );
 }
 
 function RevealToggle() {
   if (!Object.keys(revealable.value).length) return null;
   return (
-    <label class="check mystery" title={t('reveal.hint')}>
-      <input type="checkbox" id="reveal" checked={reveal.value} onChange={(e) => { reveal.value = e.currentTarget.checked; }} />
-      <span>{t('reveal.toggle')}</span>
-    </label>
+    <>
+      <label class="check mystery" title={t('reveal.hint')}>
+        <input type="checkbox" id="reveal" checked={reveal.value} onChange={(e) => { reveal.value = e.currentTarget.checked; }} />
+        <span>{t('reveal.toggle')}</span>
+      </label>
+      <SettingHint hint="reveal.hint" />
+    </>
   );
 }
 

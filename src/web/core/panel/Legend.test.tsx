@@ -121,3 +121,18 @@ test('with tiles drawn before the towers were, there is no such setting', () => 
 
   expect(screen.queryByLabelText('reveal.toggle')).toBeNull();
 });
+
+test('on a touch screen, where no tooltip shows, the spoiler-free and map settings say what they do under them', () => {
+  useFinger();
+  revealable.value = { surface: ['Tower01'] };
+  render(<Legend />);
+
+  expect([screen.queryByText('mystery.hint'), screen.queryByText('reveal.hint')].every(Boolean)).toBe(true);
+});
+
+test('with a mouse, what those settings do stays in their tooltip, keeping the legend short', () => {
+  revealable.value = { surface: ['Tower01'] };
+  render(<Legend />);
+
+  expect([screen.queryByText('mystery.hint'), screen.queryByText('reveal.hint')]).toEqual([null, null]);
+});

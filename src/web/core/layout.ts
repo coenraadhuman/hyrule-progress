@@ -27,8 +27,10 @@ export function followPointer(media: Media): void {
   });
 }
 
+export const onFinger = (): boolean => coarse.value;
+
 export function forFinger(key: string): string {
-  return coarse.value ? `${key}Touch` : key;
+  return onFinger() ? `${key}Touch` : key;
 }
 
 export function togglePanel(): void {
