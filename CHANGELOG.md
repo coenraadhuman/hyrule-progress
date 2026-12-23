@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.16.6](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.5...1.16.6) (2026-12-23)
+
+### Bug Fixes
+
+* names and labels are cased the same way throughout, as the game writes them ([afc7e76](https://github.com/coenraadhuman/hyrule-progress/commit/afc7e76d9c24055aa4066bf77c6f957bca206a3557dd87bc6d0f2f8767060c22))
+
 ## [1.16.5](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.4...1.16.5) (2026-12-23)
 
 ### Bug Fixes
