@@ -17,4 +17,4 @@ your game files have.
 Master Mode's own enemies and chests (they come with the DLC too) aren't marked yet: they are for a later version,
 shown only for a Master Mode save.
 
-Installed or removed the DLC after setting up? **⚙** → *Rebuild map data* reads the game files again.
+Installed or removed the DLC after setting up? **⚙** → *Rebuild Map Data* reads the game files again.

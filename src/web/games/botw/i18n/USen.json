@@ -7,13 +7,13 @@
   "hint.shrine.sealed_quest": "Sealed until you finish: {quest}",
   "hint.shrine.hidden": "Hidden until you uncover it",
   "hint.shrine.sealed": "Sealed until you open it",
-  "group.memories": "Memories & monuments",
-  "cat.korok": "Korok seeds",
+  "group.memories": "Memories & Monuments",
+  "cat.korok": "Korok Seeds",
   "cat.tower": "Sheikah Towers",
   "cat.divine_beast": "Divine Beasts",
   "cat.memory": "Captured Memories",
   "cat.zora_monument": "Zora Stone Monuments",
-  "one.korok": "Korok seed",
+  "one.korok": "Korok Seed",
   "one.memory": "Memory",
   "one.zora_monument": "Zora Stone Monument",
   "done.korok.yes": "Found",
@@ -25,8 +25,5 @@
   "done.memory.yes": "Recalled",
   "done.memory.no": "Not recalled yet",
   "done.zora_monument.yes": "Read",
-  "done.zora_monument.no": "Not read yet",
-  "sum.shrines": "Shrines",
-  "sum.towers": "Towers",
-  "sum.beasts": "Divine Beasts"
+  "done.zora_monument.no": "Not read yet"
 }

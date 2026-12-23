@@ -24,8 +24,5 @@
   "done.memory.yes": "已想起",
   "done.memory.no": "尚未想起",
   "done.zora_monument.yes": "已阅读",
-  "done.zora_monument.no": "尚未阅读",
-  "sum.shrines": "神庙",
-  "sum.towers": "塔",
-  "sum.beasts": "神兽"
+  "done.zora_monument.no": "尚未阅读"
 }

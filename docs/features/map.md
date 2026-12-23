@@ -33,7 +33,7 @@ it is. Breath of the Wild adds buried chests (Magnesis) and ones under breakable
 chests a Flux Construct carries, ones under a pile of sand, stuck in sludge or hanging from a vine. All worked out
 from how the game places them.
 
-**Place names** show as you zoom in (towns and Divine Beasts first, then stables, towers and shrines, then smaller
+**Place Names** show as you zoom in (towns and Divine Beasts first, then stables, towers and shrines, then smaller
 places), with the game map's own names for regions, lakes, mountains and forests. They hide where they would
 overlap, and can be turned off in the legend.
 

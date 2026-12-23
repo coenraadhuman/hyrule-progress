@@ -24,8 +24,5 @@
   "done.memory.yes": "Recordado",
   "done.memory.no": "Aún sin recordar",
   "done.zora_monument.yes": "Leído",
-  "done.zora_monument.no": "Aún sin leer",
-  "sum.shrines": "Santuarios",
-  "sum.towers": "Torres",
-  "sum.beasts": "Bestias divinas"
+  "done.zora_monument.no": "Aún sin leer"
 }

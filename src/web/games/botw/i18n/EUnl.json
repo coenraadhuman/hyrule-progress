@@ -24,8 +24,5 @@
   "done.memory.yes": "Herinnerd",
   "done.memory.no": "Nog niet herinnerd",
   "done.zora_monument.yes": "Gelezen",
-  "done.zora_monument.no": "Nog niet gelezen",
-  "sum.shrines": "Tempels",
-  "sum.towers": "Torens",
-  "sum.beasts": "Goddelijke Beesten"
+  "done.zora_monument.no": "Nog niet gelezen"
 }

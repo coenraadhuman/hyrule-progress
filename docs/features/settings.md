@@ -1,9 +1,9 @@
 # Settings
 
 **⚙** at the top of the panel changes the game ([Both games](both-games.md)), the game folder and the language
-([Languages](languages.md)), and has *Open in browser*, the [phone view](phone.md), the [live position](live.md) and the
-update check. Each applies as soon as you change it; a different game folder, once picked, is set up with *Use this
-folder*. *Rebuild map data* builds the map, names, quests and outfits again from your game files (a minute or two), for
+([Languages](languages.md)), and has *Open in Browser*, the [phone view](phone.md), the [live position](live.md) and the
+update check. Each applies as soon as you change it; a different game folder, once picked, is set up with *Use This
+Folder*. *Rebuild Map Data* builds the map, names, quests and outfits again from your game files (a minute or two), for
 example after they changed; your saves and your own markers stay as they are. Close the window to stop the app; opening
 the exe again while it runs brings the window to the front.
 

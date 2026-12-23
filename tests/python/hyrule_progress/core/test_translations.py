@@ -78,3 +78,39 @@ def test_translations_keep_the_placeholders_and_markup(folder: Path, code: str):
 @pytest.mark.parametrize('code', PARTIAL)
 def test_a_regional_language_falls_back_to_one_with_every_word(code: str):
     assert I18N_PARENT[code] in FULL
+
+
+# names and the short labels on controls (legend rows, groups, summary, tabs, filters, buttons, headings); sentences,
+# hints, statuses and tooltips keep normal casing
+LABEL = re.compile(
+    r'^(?:(?:cat|one|group|sum|qs|qsum|osum|qcat|tab|layer|oslot|data)\.\w+|mine\.(?:color|icon)\.\w+'
+    r'|(?:mode|qmode|omode)\.(?!aria$)\w+|legend\.(?:showAll|hideAll|names)|mystery\.label'
+    r'|quests\.(?:targets|starts|secrets)|goto\.\w+|target\.(?:set|clear|spot)|tp\.(?:here|start)'
+    r'|mine\.(?:group|legend|add|untitled|kind|edit|delete|save|cancel|title|note|color|icon)'
+    r'|setup\.(?:title|step1|step2|go|useFolder|retry|rebuild|browse)|share\.(?:title|on|stop)|mini\.button'
+    r'|openBrowser|quit|game\.(?:play|choose|chip\.\w+)|update\.(?:title|get|skip)|oldapp\.(?:import|export)'
+    r'|quest\.(?:inProgress|completed|mainNotStarted)|(?:games|lang|live)\.title|outfit\.(?:bonus|howTo|upgrades)|slot\.(?:label|latest|slot)|settings|close)$'
+)
+# the small words a title leaves in lower case, as the game does (Trail of the Master Sword)
+MINOR = re.compile(r'a|an|the|and|or|but|nor|of|in|on|at|to|by|for|from|with|as|per|into')
+FIRST_LETTER = re.compile(r'[^\W\d_]')
+
+
+def title_cased(text: str) -> bool:
+    """Every word with a capital, the small ones between the first and the last in lower case (Turn On, Show on Map);
+    numbers and {placeholders} as they are."""
+    split = text.split()
+    for i, word in enumerate(split):
+        letter = FIRST_LETTER.search(word)
+        if not letter or '{' in word[: letter.start()]:
+            continue
+        minor = 0 < i < len(split) - 1 and MINOR.fullmatch(word.lower()) is not None
+        if letter.group().isupper() == minor:
+            return False
+    return True
+
+
+def test_english_names_and_labels_are_cased_as_the_game_writes_names():
+    labels = {f'{name(f)}:{k}': v for f in FOLDERS for k, v in words(f, SOURCE).items() if LABEL.match(k)}
+
+    assert sorted(k for k, v in labels.items() if not title_cased(v)) == []

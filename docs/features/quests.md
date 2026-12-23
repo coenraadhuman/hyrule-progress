@@ -5,13 +5,13 @@
 The **Quests** tab lists the 152 adventure-log quests (Main Quests, Side Quests, Shrine Quests, with the DLC's: 134 without
 it, see [The DLC](dlc.md)) with
 their status (in progress, not started, not available yet, done), the quest giver and region, and the adventure log
-text of the step you're on. "Show on map" jumps to where the quest wants you to go, and active quest targets can be
-shown on the map (gold). "Where to start quests" puts a blue **!** where the quest giver stands.
+text of the step you're on. "Show on Map" jumps to where the quest wants you to go, and active quest targets can be
+shown on the map (gold). "Where to Start Quests" puts a blue **!** where the quest giver stands.
 
 A quest that isn't available yet says which quest unlocks it ("Unlocks after progressing: *Find Impa*"). In both
 games this comes from your game files: the flag the quest waits for, and the quest whose step sets that flag.
 
-**Hidden quest goals** (off by default: spoilers) puts a violet **?** where a quest really wants you to go when it
+**Hidden Quest Goals** (off by default: spoilers) puts a violet **?** where a quest really wants you to go when it
 only pins the person to report to, like the treasure in *Misko, the Great Bandit*: the spot where the game marks that
 step as done.
 

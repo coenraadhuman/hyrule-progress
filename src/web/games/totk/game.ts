@@ -15,10 +15,10 @@ const game: Game = {
   // "Show all". `phone`: the even smaller first set on phones and tablets opening the map over the network. `find`: a
   // place worth going to, which the search suggests by name.
   cats: [
-    { key: 'hidden_korok', data: 'hidden_koroks', icon: 'korok_hidden', group: 'koroks', size: 20 },
-    { key: 'carry_korok', data: 'carry_koroks', icon: 'korok_carry', group: 'koroks', size: 22 },
-    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'koroks', on: true, phone: true, find: true },
-    { key: 'lightroot', data: 'lightroots', icon: 'lightroot', group: 'koroks', on: true, phone: true, find: true },
+    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'shrines', on: true, phone: true, find: true },
+    { key: 'lightroot', data: 'lightroots', icon: 'lightroot', group: 'shrines', on: true, phone: true, find: true },
+    { key: 'hidden_korok', data: 'hidden_koroks', icon: 'korok_hidden', group: 'shrines', size: 20 },
+    { key: 'carry_korok', data: 'carry_koroks', icon: 'korok_carry', group: 'shrines', size: 22 },
     { key: 'cave', data: 'caves', icon: 'cave', group: 'places', on: true, phone: true, find: true },
     { key: 'bubbul', data: 'bubbuls', icon: 'bubbul', group: 'places', on: true, phone: true },
     { key: 'well', data: 'wells', icon: 'well', group: 'places', find: true },
@@ -74,9 +74,10 @@ const game: Game = {
   towers: 'skyview_tower',
   outfitQuests: false,
   summary: (done, all) => [
-    ['sum.korokSeeds', done('hidden_korok') + done('carry_korok'), all('hidden_koroks') + all('carry_koroks')],
     ['cat.shrine', done('shrine'), all('shrines')],
     ['cat.lightroot', done('lightroot'), all('lightroots')],
+    ['cat.hidden_korok', done('hidden_korok'), all('hidden_koroks')],
+    ['cat.carry_korok', done('carry_korok'), all('carry_koroks')],
     ['cat.skyview_tower', done('skyview_tower'), all('skyview_towers')],
     ['cat.dragon_tear', done('dragon_tear'), all('dragon_tears')],
   ],

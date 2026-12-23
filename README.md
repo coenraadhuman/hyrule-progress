@@ -38,7 +38,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **[Search](docs/features/search.md):** type a place's name and pick it from the list to fly there on the map.
 - **[Quests](docs/features/quests.md):** all of them, with their status, the adventure log text and where to go next.
 - **[Outfits](docs/features/outfits.md):** every armor piece, where to buy or find it, and what upgrading takes.
-- **[My markers](docs/features/my-markers.md):** mark your own spots on the map (*Add a marker* in the legend), with a
+- **[My markers](docs/features/my-markers.md):** mark your own spots on the map (*Add a Marker* in the legend), with a
   title, a note, a color and an icon.
 - **[Your language](docs/features/languages.md):** the app and the map in any of the game's languages, from English to
   Traditional Chinese.
@@ -79,7 +79,7 @@ or TotK Recomp with your Tears of the Kingdom game files (game version 1.2.1 or 
 
    Experimental: an AppImage for Linux ARM64 (`HyruleProgress-linux-aarch64.AppImage`).
 2. Pick the game and your Savage Wind or TotK Recomp folder on the setup page (the app usually finds it).
-3. Click **Set up**. It builds the map, collectibles and quests from your game files (a minute or two), then the
+3. Click **Set Up**. It builds the map, collectibles and quests from your game files (a minute or two), then the
    map opens with your progress.
 
 It only reads your game and save files and never writes to them. Settings and the data built from your game files

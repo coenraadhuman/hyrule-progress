@@ -24,8 +24,5 @@
   "done.memory.yes": "떠올림",
   "done.memory.no": "아직 떠올리지 않음",
   "done.zora_monument.yes": "읽음",
-  "done.zora_monument.no": "아직 안 읽음",
-  "sum.shrines": "사당",
-  "sum.towers": "타워",
-  "sum.beasts": "신수"
+  "done.zora_monument.no": "아직 안 읽음"
 }

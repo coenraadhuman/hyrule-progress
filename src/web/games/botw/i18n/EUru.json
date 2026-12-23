@@ -24,8 +24,5 @@
   "done.memory.yes": "Вспомнено",
   "done.memory.no": "Еще не вспомнено",
   "done.zora_monument.yes": "Прочитан",
-  "done.zora_monument.no": "Еще не прочитан",
-  "sum.shrines": "Святилища",
-  "sum.towers": "Башни",
-  "sum.beasts": "Божественные звери"
+  "done.zora_monument.no": "Еще не прочитан"
 }

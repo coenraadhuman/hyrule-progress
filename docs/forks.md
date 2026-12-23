@@ -52,7 +52,7 @@ of positions, names or flag hashes in the source; **user file** = a file the use
 - **Hidden quest goals** found where placed actors set a step's flag, merged into one place, shown only when the
   step's own pins don't already point there.
 - **Target arrow** with its text translatable (`src/web/core/i18n`), the arrow box at the bottom of the map so messages don't
-  cover it, and *Set as target* on each row of a stacked list.
+  cover it, and *Set as Target* on each row of a stacked list.
 - **Teleport** that lifts Link 2 m above the spot (a target in the ground makes him fall), warns not to use it while
   riding or in a cutscene, and is refused for other devices by the server.
 - **My markers** (upstream issue #11): your own spots with a title, a note, a color and an icon, kept in

@@ -24,8 +24,5 @@
   "done.memory.yes": "Erinnert",
   "done.memory.no": "Noch nicht erinnert",
   "done.zora_monument.yes": "Gelesen",
-  "done.zora_monument.no": "Noch nicht gelesen",
-  "sum.shrines": "Schreine",
-  "sum.towers": "Türme",
-  "sum.beasts": "Titanen"
+  "done.zora_monument.no": "Noch nicht gelesen"
 }

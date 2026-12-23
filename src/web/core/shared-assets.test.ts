@@ -43,3 +43,9 @@ test('the core summary words are ones the core shows or more than one game does'
 
   expect(oneGame).toEqual([]);
 });
+
+test('both games open the legend with the same group, Shrines & Koroks, its shrines first', () => {
+  const firsts = games.map((g) => [g.cats[0].group, g.cats[0].key]);
+
+  expect(firsts).toEqual([['shrines', 'shrine'], ['shrines', 'shrine']]);
+});

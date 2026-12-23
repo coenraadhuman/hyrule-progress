@@ -2,7 +2,7 @@
 
 ![The map on a PC beside its panel, on a tablet held upright with a shrine's popup, and on a phone with its panel open](../screenshots/devices.webp)
 
-Click the phone button at the bottom right of the map, *Turn on*, and scan the QR code. Only phones and tablets on
+Click the phone button at the bottom right of the map, *Turn On*, and scan the QR code. Only phones and tablets on
 the **same Wi-Fi or network** as your PC can open it. They get the same map, read-only.
 
 The phone shows the game the PC shows at first. The button under the title (**⇄** and the other game's name) shows the
@@ -15,8 +15,8 @@ your phone* → *Other devices can add and edit my markers* on the PC that runs 
 your network can then change your markers (those of the game their phone shows); settings, Play, teleport and everything
 else stay on that PC.
 
-On a touch screen, hold your finger on the map for half a second where a right-click would go: *Set as target* and,
-where markers can be changed, *Add a marker*. Where they can't, the target is set there at once.
+On a touch screen, hold your finger on the map for half a second where a right-click would go: *Set as Target* and,
+where markers can be changed, *Add a Marker*. Where they can't, the target is set there at once.
 
 ## The panel
 

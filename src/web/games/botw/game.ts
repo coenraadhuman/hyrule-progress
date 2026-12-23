@@ -17,8 +17,8 @@ const game: Game = {
   // `phone`: the even smaller first set on phones and tablets opening the map over the network. `find`: a place worth
   // going to, which the search suggests by name.
   cats: [
-    { key: 'korok', data: 'koroks', icon: 'korok', group: 'collectibles', size: 20, on: true },
-    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'collectibles', on: true, phone: true, find: true },
+    { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'shrines', on: true, phone: true, find: true },
+    { key: 'korok', data: 'koroks', icon: 'korok', group: 'shrines', size: 20, on: true },
     { key: 'tower', data: 'towers', icon: 'tower', group: 'places', on: true, phone: true, find: true },
     { key: 'divine_beast', data: 'divine_beasts', icon: 'divine_beast', group: 'places', on: true, phone: true, find: true },
     { key: 'great_fairy', data: 'great_fairies', icon: 'great_fairy', group: 'places', on: true, find: true },
@@ -64,10 +64,10 @@ const game: Game = {
   outfitQuests: true,   // the DLC's EX treasure quests are named after the outfit piece they lead to
   // [label's key, done, of how many] for the summary at the top of the map tab
   summary: (done, all) => [
-    ['sum.korokSeeds', done('korok'), all('koroks')],
-    ['sum.shrines', done('shrine'), all('shrines')],
-    ['sum.towers', done('tower'), all('towers')],
-    ['sum.beasts', done('divine_beast'), all('divine_beasts')],
+    ['cat.shrine', done('shrine'), all('shrines')],
+    ['cat.korok', done('korok'), all('koroks')],
+    ['cat.tower', done('tower'), all('towers')],
+    ['cat.divine_beast', done('divine_beast'), all('divine_beasts')],
   ],
 };
 

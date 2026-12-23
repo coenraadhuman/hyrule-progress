@@ -24,8 +24,5 @@
   "done.memory.yes": "Retrouvé",
   "done.memory.no": "Pas encore retrouvé",
   "done.zora_monument.yes": "Lue",
-  "done.zora_monument.no": "Pas encore lue",
-  "sum.shrines": "Sanctuaires",
-  "sum.towers": "Tours",
-  "sum.beasts": "Créatures divines"
+  "done.zora_monument.no": "Pas encore lue"
 }
