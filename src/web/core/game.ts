@@ -17,6 +17,7 @@ export interface Cat {
   finale?: true; // its `last` one shows once all the others are done
   added?: number; // came in a later version: starts as a new user would see it
   find?: true; // a place worth going to: the search suggests it by name
+  looksLike?: string; // with Hide Loot, an unopened one looks like this kind (an armor chest like any chest)
 }
 
 type LabelTier = number | ((o: Place) => number);

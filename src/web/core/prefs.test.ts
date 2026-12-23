@@ -77,3 +77,13 @@ test("the store keeps a phone's settings in its own browser only, under their ow
   expect(sent).toEqual([]);
   expect(localStorage.getItem('fake.phone.mode')).toBe('"done"');
 });
+
+test('a store with nothing kept, by the app or the browser, is the very first start; one with any setting is not', () => {
+  const first = createStore(options()).fresh;
+  localStorage.setItem('fake.tab', '"quests"');
+  const browserKept = createStore(options()).fresh;
+  localStorage.clear();
+  const appKept = createStore(options({ prefs: { layer: 'sky' } })).fresh;
+
+  expect([first, browserKept, appKept]).toEqual([true, false, false]);
+});

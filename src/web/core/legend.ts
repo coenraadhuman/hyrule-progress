@@ -1,6 +1,8 @@
-// The legend's layers a player starts with hidden, the way a new player would see them: most are on, the ~1,200
-// treasure chests are off; a phone (the network view) starts with even fewer.
-import { LEGEND } from './cats.ts';
+// The legend's layers a player starts with hidden. The very first start shows nothing, with all of spoiler-free on, so
+// the map gives nothing away before the player picks what to see; a player who has used the app before keeps the
+// layers a player always started with: most on, the ~1,200 treasure chests off, a phone (the network view) even fewer.
+import { LEGEND, UNK } from './cats.ts';
+import type { Store } from './prefs.ts';
 
 type Layer = (typeof LEGEND)[number];
 const hiddenAtFirst = (layers: Layer[], phone: boolean): string[] =>
@@ -13,4 +15,15 @@ export function withNewLayers(off: Set<string>, known: string[], phone: boolean)
   const added = LEGEND.filter((c) => !known.includes(c.key));
   if (!added.length) return null;
   return new Set([...off, ...hiddenAtFirst(added, phone)]);
+}
+
+export const everyLayer = (): string[] => [...LEGEND.map((c) => c.key), UNK];
+
+const SPOILER_FREE = ['mystery', 'hideHints', 'hideLoot', 'hideQuests', 'hideArmor'];
+
+// kept at once, so the next start is not a first one too
+export function keepFirstStart(store: Store): void {
+  if (!store.fresh) return;
+  store.set('off', everyLayer());
+  SPOILER_FREE.forEach((key) => store.set(key, true));
 }

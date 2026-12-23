@@ -22,3 +22,7 @@ test('Link keeps a line between it and the button before it, and none when it st
 
   expect(divider).toEqual([expect.stringContaining('* + .find-link')]);
 });
+
+test("every tick box is in the app's colour, not the browser's blue", () => {
+  expect(CSS).toContain('input[type="checkbox"] { accent-color: var(--accent); }');
+});

@@ -26,7 +26,10 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 
 > [!TIP]
 > Features to keep your game experience and avoid spoilers:
-> - **[Spoiler-free mode](docs/features/spoiler-free.md):** everything not found yet is a plain **?**.
+> - **[Spoiler-free mode](docs/features/spoiler-free.md):** what you haven't found as a plain **?**, the map only as your
+  towers uncovered it, and no hints, loot, hidden quest goals, quests not started or armor you don't have, each a
+  setting of its own. A game opened for the first time
+  starts with all of them on and every layer hidden.
 > - **[Uncovered by your towers](docs/features/map-reveal.md):** the map shows the game's blueprint wherever you
   haven't activated that region's tower yet, as the game's own map does, with what you haven't found there hidden.
 
@@ -37,7 +40,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
   hidden), found or not. Place names show as you zoom in.
 - **[Search](docs/features/search.md):** type a place's name and pick it from the list to fly there on the map.
 - **[Quests](docs/features/quests.md):** all of them, with their status, the adventure log text and where to go next.
-- **[Outfits](docs/features/outfits.md):** every armor piece, where to buy or find it, and what upgrading takes.
+- **[Armor](docs/features/outfits.md):** every armor piece, where to buy or find it, and what upgrading takes.
 - **[My markers](docs/features/my-markers.md):** mark your own spots on the map (*Add a Marker* in the legend), with a
   title, a note, a color and an icon.
 - **[Your language](docs/features/languages.md):** the app and the map in any of the game's languages, from English to

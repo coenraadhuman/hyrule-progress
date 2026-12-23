@@ -11,13 +11,14 @@ import Fill from 'ol/style/Fill.js';
 import Stroke from 'ol/style/Stroke.js';
 import Style from 'ol/style/Style.js';
 import Text from 'ol/style/Text.js';
-import { CATS, layerOfPlace, NAMES, placesOf } from '../cats.ts';
+import { CATS, NAMES } from '../cats.ts';
 import { scaleAt, toXY, zoomOf } from '../coords.ts';
-import { type Cat, GAME } from '../game.ts';
+import type { Cat } from '../game.ts';
 import { tData } from '../i18n.ts';
-import { beyondTowers, inBlueprint } from '../reveal.ts';
-import { data, hidden, layer, mystery, progress } from '../state.ts';
+import { inBlueprint } from '../reveal.ts';
+import { data, hidden } from '../state.ts';
 import type { Region } from '../types.ts';
+import { namedPlaces } from './named.ts';
 import { FONT, map } from './view.ts';
 
 const LABEL_ZOOM = [-0.75, 0.5, 1.5, 2.5];
@@ -66,19 +67,8 @@ const labelSource = new VectorSource();
 map.addLayer(new VectorLayer({ source: labelSource, declutter: true, zIndex: 5, style: labelStyle }));
 
 const feature = (position: { x: number; z: number }, label: Label) => new Feature({ geometry: new Point(toXY(position)), label });
-// spoiler-free: a place not visited or found yet keeps its name to itself
-const isSecret = (cat: Cat, i: number) => mystery.value && !progress.value?.done[cat.key]?.[i] && !progress.value?.found?.[cat.key]?.[i];
-function catLabels(cat: Cat): Feature[] {
-  const tier = GAME.labelCats[cat.key];
-  if (!tier) return [];
-  return placesOf(data.value, cat).flatMap((o, i) => {
-    const n = typeof tier === 'function' ? tier(o) : tier;
-    // only on its own layer, like the markers
-    const hiddenHere = layerOfPlace(o) !== layer.value || isSecret(cat, i) || beyondTowers(cat.key, i, o);
-    if (!n || !o.display_name || hiddenHere) return [];
-    return [feature(o.position, { text: tData(o.display_name), tier: n, look: `t${n}` })];
-  });
-}
+const catLabels = (cat: Cat): Feature[] =>
+  namedPlaces(cat).map(({ at, name, tier }) => feature(at, { text: tData(name), tier, look: `t${tier}` }));
 const placeLabels = (): Feature[] => CATS.flatMap(catLabels);
 const regionLabel = (r: Region) => feature(r.position, {
   text: r.name, kind: r.kind, zoom: REGION_ZOOM[r.level] ?? REGION_ZOOM[4], tier: r.level === 1 ? 0 : 5,

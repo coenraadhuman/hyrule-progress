@@ -8,7 +8,7 @@ import { GAME } from '../game.ts';
 import { t } from '../i18n.ts';
 import { pieceById, sourceWhere } from '../outfits.ts';
 import { OutfitImg } from '../panel/OutfitParts.tsx';
-import { questText, qStatus, secretPoints, startPoints, targetPoints } from '../quests.ts';
+import { questSeen, questText, qStatus, secretPoints, startPoints, targetPoints } from '../quests.ts';
 import { closeDrawer } from '../layout.ts';
 import { layer, outfits, progress, qstarts, qtargets, quests } from '../state.ts';
 import type { Pt, Quest } from '../types.ts';
@@ -66,7 +66,7 @@ function startPins(q: Quest, st: string, focus: string): Item[] {
     body: () => <><div class="row">{[t(`qs.${st}`), q.giver, q.region].filter(Boolean).join(' · ')}</div><div class="row">{t(approx ? 'quest.approx' : 'quest.giverSpot')}</div></> }));
 }
 const showsSteps = (st: string, focus: string) => st === 'active' && (qtargets.value || !!focus);
-const showsStart = (st: string, focus: string) => (st === 'available' && qstarts.value) || (['available', 'queued', 'locked'].includes(st) && !!focus);
+const showsStart = (st: string, focus: string) => questSeen(st) && ((st === 'available' && qstarts.value) || (['available', 'queued', 'locked'].includes(st) && !!focus));
 function questPins(q: Quest): Item[] {
   const [st] = qStatus(q);
   const focus = q.id === questFocus.value ? ' focus' : '';

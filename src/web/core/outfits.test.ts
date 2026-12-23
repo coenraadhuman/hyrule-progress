@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'bun:test';
-import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn, pieceById, sourceWhere } from './outfits.ts';
-import { data, omode, outfits, progress, quests, search } from './state.ts';
+import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts, outfitQuest, pieceHidden, piecesIn, pieceById, sourceWhere } from './outfits.ts';
+import { data, hideArmor, omode, outfits, progress, quests, search } from './state.ts';
 import type { MapData, OutfitSet, Piece } from './types.ts';
 
 const piece = (id: string, levels = 1, more: Partial<Piece> = {}): Piece => ({
@@ -16,6 +16,7 @@ beforeEach(() => {
   omode.value = 'all';
   search.value = '';
   quests.value = [];
+  hideArmor.value = false;
   progress.value = { slot: 1, mtime: 1, playtime: 0, done: { great_fairy: [1, 0, 1] }, outfits: { hat: [2, 2], boot: [0, -1], mask: [0, 0] } };
 });
 
@@ -83,4 +84,25 @@ test('the Great Fairies to restore are the ones in the map data', () => {
   data.value = { great_fairies: [{}, {}, {}] } as unknown as MapData;
 
   expect(greatFairies()).toBe(3);
+});
+
+const ROVER: OutfitSet = { name: 'Rover', pieces: [piece('scarf', 1, { sources: [{ type: 'shop', who: 'Ann' }] }), piece('hat')] };
+
+test("with armor you don't have hidden, a piece not got yet is a secret, and the search can't find it by its name or where it is", () => {
+  hideArmor.value = true;
+  search.value = 'ann';
+
+  expect([pieceHidden(ROVER.pieces[0]), pieceHidden(ROVER.pieces[1]), piecesIn(ROVER)]).toEqual([true, false, []]);
+});
+
+test("with armor you don't have hidden, a set you have nothing of isn't listed at all", () => {
+  hideArmor.value = true;
+
+  expect(piecesIn({ name: 'Rover', pieces: [piece('scarf')] })).toEqual([]);
+});
+
+test("while it shows, every piece is listed, the search finding it by where it is", () => {
+  search.value = 'ann';
+
+  expect([pieceHidden(ROVER.pieces[0]), piecesIn(ROVER).map((p) => p.id)]).toEqual([false, ['scarf']]);
 });

@@ -123,7 +123,7 @@ def botw(page: Page, out: Path) -> None:
 
 
 def tabs(page: Page, out: Path, prefix: str) -> None:
-    """The Quests and Outfits tabs, the first one in the list open and shown on the map."""
+    """The Quests and Armor tabs, the first one in the list open and shown on the map."""
     for tab, modes in (('quests', '#qmode'), ('outfits', '#omode')):
         page.locator(f'#tabs button[data-tab={tab}]').click()
         rows = page.locator(f'#{tab} .quest .t')

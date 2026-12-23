@@ -4,7 +4,8 @@ import { ASSETS, type Cat, GAME } from '../game.ts';
 import { doneWords, label, layerOfPlace } from '../cats.ts';
 import { coords } from '../format.ts';
 import { layerName, t } from '../i18n.ts';
-import { data } from '../state.ts';
+import { lootShown } from '../loot.ts';
+import { data, hideHints } from '../state.ts';
 import type { Place, Spot } from '../types.ts';
 import { DlcBadge } from '../ui/DlcBadge.tsx';
 
@@ -39,20 +40,20 @@ function Photo({ o }: { o: Place }) {
 }
 
 // a dragon: the spring or lake it rises from, the parts it drops, and a tip
-function Dragon({ o }: { o: Place }) {
+function Dragon({ o, done }: { o: Place; done: boolean }) {
   if (!o.drops) return null;
   return (
     <>
       {o.place && <Row>{t('pop.dragonRises', { place: o.place })}</Row>}
-      {o.drops.length > 0 && <Row>{t('pop.dragonDrops', { items: o.drops.join(', ') })}</Row>}
-      <Row cls="hint">{t('hint.dragon')}</Row>
+      {o.drops.length > 0 && lootShown(done) && <Row>{t('pop.dragonDrops', { items: o.drops.join(', ') })}</Row>}
+      {!hideHints.value && <Row cls="hint">{t('hint.dragon')}</Row>}
     </>
   );
 }
 
 // how to get at it, from the game files (chesthints.py, shrineseals.py): only while it's still to do
 function Hints({ o, done }: { o: Place; done: boolean }) {
-  if (done) return null;
+  if (done || hideHints.value) return null;
   return (
     <>
       {o.hint && <Row cls="hint">{t(`hint.chest.${o.hint}`)}</Row>}
@@ -64,11 +65,11 @@ function Hints({ o, done }: { o: Place; done: boolean }) {
 function Extra({ o, done }: { o: Place; done: boolean }) {
   return (
     <>
-      {o.drop ? <Row>{t('pop.contains', { item: o.display_name || o.drop })}</Row> : o.subtitle && <Row><i>{o.subtitle}</i></Row>}
+      {o.drop ? lootShown(done) && <Row>{t('pop.contains', { item: o.display_name || o.drop })}</Row> : o.subtitle && <Row><i>{o.subtitle}</i></Row>}
       <Photo o={o} />
       <Hints o={o} done={done} />
-      {o.necklace && <Row>{t('pop.necklace', { items: o.necklace.join(', ') })}</Row>}
-      <Dragon o={o} />
+      {o.necklace && lootShown(done) && <Row>{t('pop.necklace', { items: o.necklace.join(', ') })}</Row>}
+      <Dragon o={o} done={done} />
     </>
   );
 }

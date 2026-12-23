@@ -1,8 +1,8 @@
 // The Outfits tab: its summary, and the pieces in the chosen filter by set, each set opened or closed as the player
 // left it.
 import { t } from '../i18n.ts';
-import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts, outfitQuest, piecesIn, questLine } from '../outfits.ts';
-import { oopen, openOutfit, outfits, search } from '../state.ts';
+import { fairiesRestored, greatFairies, maxLevel, oState, oStatus, outfitCounts, outfitQuest, pieceHidden, piecesIn, questLine } from '../outfits.ts';
+import { hideArmor, oopen, openOutfit, outfits, search } from '../state.ts';
 import type { OutfitSet, Piece } from '../types.ts';
 import { Big } from '../ui/Big.tsx';
 import { DlcBadge } from '../ui/DlcBadge.tsx';
@@ -70,7 +70,17 @@ function OutfitBody({ p }: { p: Piece }) {
   );
 }
 
+// spoiler-free: a piece not got yet, as a ? that only says where it is worn
+function SecretCard({ p }: { p: Piece }) {
+  return (
+    <div class="quest outfit missing" data-id={p.id}>
+      <div class="orow"><span class="oimg noimg" /><div class="ocol"><div class="t"><b>?</b></div><div class="meta">{t(`oslot.${p.slot}`)}</div></div></div>
+    </div>
+  );
+}
+
 function OutfitCard({ p }: { p: Piece }) {
+  if (pieceHidden(p)) return <SecretCard p={p} />;
   const open = openOutfit.value === p.id;
   return (
     <div class={`quest outfit ${oStatus(p)}${open ? ' open' : ''}`} data-id={p.id} onClick={() => { openOutfit.value = open ? null : p.id; }}>
@@ -96,9 +106,10 @@ function Set({ set }: { set: OutfitSet }) {
   );
 }
 
+const noneWord = () => (search.value.trim() ? 'outfits.noneSearch' : hideArmor.value ? 'outfits.noneHidden' : 'outfits.none');
 export function Outfits() {
   const sets = outfits.value;
   if (!sets) return <Html tag="div" class="empty" k="outfits.noData" />;
-  if (!sets.some((s) => piecesIn(s).length)) return <div class="empty">{t(search.value.trim() ? 'outfits.noneSearch' : 'outfits.none')}</div>;
+  if (!sets.some((s) => piecesIn(s).length)) return <div class="empty">{t(noneWord())}</div>;
   return <>{sets.map((s) => <Set key={s.name} set={s} />)}</>;
 }

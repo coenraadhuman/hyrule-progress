@@ -1,7 +1,7 @@
 import { beforeEach, expect, spyOn, test } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { commands } from '../commands.ts';
-import { data, omode, oopen, openOutfit, outfits, progress, quests, search } from '../state.ts';
+import { data, hideArmor, omode, oopen, openOutfit, outfits, progress, quests, search } from '../state.ts';
 import type { OutfitSet } from '../types.ts';
 import { OutfitSummary, Outfits } from './Outfits.tsx';
 
@@ -27,6 +27,7 @@ beforeEach(() => {
   oopen.value = {};
   openOutfit.value = null;
   search.value = '';
+  hideArmor.value = false;
   quests.value = [{ id: 'q', name: 'Hiker Hat hunt', category: 'side_quest', steps: [] }];
   progress.value = { slot: 1, mtime: 1, playtime: 1, done: { great_fairy: [1] }, outfits: { hat: [1, 1] }, materials: { m1: 3 } };
 });
@@ -116,4 +117,21 @@ test("a piece only the DLC adds says so, and the base game's say nothing of it",
 
   const badges = [...document.querySelectorAll('.outfit')].map((p) => p.querySelector('.badge')?.textContent ?? '');
   expect(badges).toEqual(['pop.dlc', '']);
+});
+
+test("with armor you don't have hidden, a piece not got yet is a ? with only its slot, and doesn't open", () => {
+  hideArmor.value = true;
+  render(<Outfits />);
+  const secret = document.querySelector('[data-id="boot"]') as HTMLElement;
+  fireEvent.click(secret);
+
+  expect([screen.queryByText('Hiker Boots'), secret.textContent, openOutfit.value]).toEqual([null, '?oslot.legs', null]);
+});
+
+test("with armor you don't have hidden and none got, the list says armor shows once you have it", () => {
+  hideArmor.value = true;
+  progress.value = { slot: 1, mtime: 1, playtime: 1, done: {}, outfits: {} };
+  render(<Outfits />);
+
+  expect(screen.getByText('outfits.noneHidden')).toBeTruthy();
 });

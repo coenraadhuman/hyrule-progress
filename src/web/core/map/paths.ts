@@ -11,6 +11,7 @@ import { toXY, type XY } from '../coords.ts';
 import { withAlpha } from '../format.ts';
 import { type Cat, GAME } from '../game.ts';
 import { uncoveredRuns } from '../reveal.ts';
+import { hideHints } from '../state.ts';
 import type { Place, Pos } from '../types.ts';
 
 // how a dashed line looks: colour, width, opacity, dash
@@ -58,5 +59,6 @@ function puzzleLines(cat: Cat, o: Place): Feature[] {
   const trail = lines(o, xys, { ...PUZZLE, color: puzzleColor(cat, o) });
   return o.path?.flowers ? [...trail, ...uncoveredRuns(layerOfPlace(o), xys).flat().map(flower)] : trail;
 }
-// a dragon's routes in its own colour, and a Korok's puzzle while it's still to do
-export const pathsOf = (cat: Cat, o: Place, done: boolean): Feature[] => [...routeLines(o), ...(done ? [] : puzzleLines(cat, o))];
+// a dragon's routes in its own colour, and a Korok's puzzle while it's still to do (and hints show)
+export const pathsOf = (cat: Cat, o: Place, done: boolean): Feature[] =>
+  [...routeLines(o), ...(done || hideHints.value ? [] : puzzleLines(cat, o))];

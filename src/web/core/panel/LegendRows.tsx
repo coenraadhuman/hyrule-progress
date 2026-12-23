@@ -1,9 +1,10 @@
 // The legend's rows: a button per layer that shows or hides it.
 import type { ComponentChildren } from 'preact';
 import type { Cat } from '../game.ts';
-import { label, NAMES, placesOf, UNK } from '../cats.ts';
+import { finaleWaits, label, NAMES, placesOf, UNK } from '../cats.ts';
 import { t } from '../i18n.ts';
 import { iconSrc } from '../icons.ts';
+import { inBlueprint } from '../reveal.ts';
 import { data, hidden, progress, toggleHidden } from '../state.ts';
 
 interface RowProps {
@@ -51,24 +52,23 @@ export function NamesRow() {
   );
 }
 
-function leftToFind(cats: Cat[]): number {
-  const done = progress.value?.done ?? {};
-  const found = progress.value?.found ?? {};
-  return cats
-    .filter((c) => !c.service)
-    .reduce((sum, c) => sum + placesOf(data.value, c).filter((_, i) => !done[c.key]?.[i] && !found[c.key]?.[i]).length, 0);
+// as many as the map can show as ?: none where the towers haven't uncovered it, nor a finale still kept back
+function leftOf(c: Cat): number {
+  const places = placesOf(data.value, c);
+  const done = progress.value?.done[c.key] ?? [];
+  const found = progress.value?.found?.[c.key] ?? [];
+  const waits = finaleWaits(c, places, done);
+  return places.filter((o, i) => !done[i] && !found[i] && !inBlueprint(o) && !(waits && o.last)).length;
 }
+const leftToFind = (cats: Cat[]): number => cats.filter((c) => !c.service).reduce((sum, c) => sum + leftOf(c), 0);
 
 // spoiler-free mode: everything not found yet in one row, as one kind of ?
 export function UnknownRow({ cats }: { cats: Cat[] }) {
   return (
-    <>
-      <Row off={hidden.value.has(UNK)} onClick={() => toggleHidden(UNK)}>
-        <span class="unk-ico">?</span>
-        <span>{t('mystery.label')}</span>
-        <span class="n">{leftToFind(cats)}</span>
-      </Row>
-      <p class="mystery-note">{t('mystery.note')}</p>
-    </>
+    <Row off={hidden.value.has(UNK)} onClick={() => toggleHidden(UNK)}>
+      <span class="unk-ico">?</span>
+      <span>{t('mystery.label')}</span>
+      <span class="n">{leftToFind(cats)}</span>
+    </Row>
   );
 }

@@ -8,8 +8,8 @@ What lies there stays hidden too: the places you haven't found, the names of pla
 dragon routes, and search won't suggest them. Places you have done or found still show, as in the game, and so do
 your own markers.
 
-It is on unless you turn it off: untick *Map: only what your towers have uncovered* at the top of the legend to see
-the whole map. It is a setting of its own, apart from [spoiler-free mode](spoiler-free.md), and each device keeps its
+It is on unless you turn it off: untick *Map Reveal by Towers* in the **Spoiler-Free** section at the top of the
+legend to see the whole map. It is one of [spoiler-free mode](spoiler-free.md)'s settings, and each device keeps its
 own (the [phone view](phone.md) too).
 
 Which part of the map each tower uncovers is read from your own game files at setup, along with the blueprint. Maps

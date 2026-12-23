@@ -13,8 +13,8 @@ you pick from its list, each with its play time and when it was saved.
 **«** at the top of the panel hides it to give the map the whole window, and **☰** brings it back; the app remembers
 which ([on a phone or tablet](phone.md#the-panel) the panel slides over the map instead).
 
-The map starts with Koroks, shrines, towers, Divine Beasts, Great Fairies and armor chests; turn on more in the
-legend. Your choices (legend, filters, tab) are kept by the app. The map updates on its own the moment the game
+The first time you open a game, every layer is hidden and [spoiler-free mode](spoiler-free.md) is on, so the map gives
+nothing away: turn on what you want to see in the legend. Your choices (legend, filters, tab) are kept by the app. The map updates on its own the moment the game
 saves.
 
 ![Zoomed out: everything still missing in Hyrule](../screenshots/overview.webp)
@@ -31,7 +31,8 @@ such as the place it guards.
 (opens once the camp is cleared), frozen in ice, behind a cracked wall, on a lookout tower, or a dog that knows where
 it is. Breath of the Wild adds buried chests (Magnesis) and ones under breakable rocks; Tears of the Kingdom adds
 chests a Flux Construct carries, ones under a pile of sand, stuck in sludge or hanging from a vine. All worked out
-from how the game places them.
+from how the game places them. *Hide Hints* in [spoiler-free mode](spoiler-free.md) hides these hints, and the Korok
+puzzles and their paths.
 
 **Place Names** show as you zoom in (towns and Divine Beasts first, then stables, towers and shrines, then smaller
 places), with the game map's own names for regions, lakes, mountains and forests. They hide where they would

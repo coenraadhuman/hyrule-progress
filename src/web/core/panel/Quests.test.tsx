@@ -1,7 +1,7 @@
 import { beforeEach, expect, spyOn, test } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { commands } from '../commands.ts';
-import { openQuest, progress, qmode, qopen, quests, search } from '../state.ts';
+import { hideQuests, openQuest, progress, qmode, qopen, quests, search } from '../state.ts';
 import type { Quest } from '../types.ts';
 import { QuestSummary, Quests } from './Quests.tsx';
 
@@ -18,6 +18,7 @@ beforeEach(() => {
   qopen.value = { main: true, side: true };
   openQuest.value = null;
   search.value = '';
+  hideQuests.value = false;
 });
 
 test('the list says when there is no quest list', () => {
@@ -88,4 +89,12 @@ test("a quest only the DLC adds says so, and the base game's say nothing of it",
 
   const badges = [...document.querySelectorAll('.quest')].map((q) => q.querySelector('.badge')?.textContent ?? '');
   expect(badges).toEqual(['pop.dlc', '']);
+});
+
+test('with quests not started hidden, To Do says quests show here once you start them', () => {
+  hideQuests.value = true;
+  qmode.value = 'available';
+  render(<Quests />);
+
+  expect([screen.queryByText('Fish Tale'), !!screen.queryByText('quests.noneHidden')]).toEqual([null, true]);
 });

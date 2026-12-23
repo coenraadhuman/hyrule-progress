@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { CATS, doneWords, groupLabel, label, layerOfPlace, LEGEND, NAMES, objName, oneOf, placesOf, stackNote } from './cats.ts';
+import { CATS, doneWords, finaleWaits, groupLabel, label, layerOfPlace, LEGEND, NAMES, objName, oneOf, placesOf, stackNote } from './cats.ts';
 import { setWords } from './i18n.ts';
 import type { Place } from './types.ts';
 
@@ -54,4 +54,11 @@ test("the legend lists a category's places from the map data, none before it is 
 test('a place is on the layer its height is in, unless it names one (a dragon flies over every layer)', () => {
   expect(layerOfPlace({ position: { x: 0, y: -5, z: 0 } })).toBe('below');
   expect(layerOfPlace({ position: { x: 0, y: -5, z: 0 }, layer: 'surface' })).toBe('surface');
+});
+
+test("a finale waits until every other one of its kind is done, as the game keeps the last memory back", () => {
+  const memory = CATS.find((c) => c.finale) as (typeof CATS)[number];
+  const places: Place[] = [{ position: at }, { position: at, last: true }];
+
+  expect([finaleWaits(memory, places, [0, 0]), finaleWaits(memory, places, [1, 0]), finaleWaits(gem, places, [0, 0])]).toEqual([true, false, false]);
 });

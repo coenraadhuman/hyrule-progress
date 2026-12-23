@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
-import { firstHidden, withNewLayers } from './legend.ts';
+import { LEGEND, UNK } from './cats.ts';
+import { firstHidden, keepFirstStart, withNewLayers } from './legend.ts';
+import { createStore } from './prefs.ts';
 
 test("the legend hides at first what a new player wouldn't see, a phone even more", () => {
   expect([...firstHidden(false)]).toEqual(['camp', 'beast', 'well']);
@@ -11,4 +13,22 @@ test('the legend hides a layer added since it was kept as a new player would see
 
   expect([...(withNewLayers(new Set(['gem']), known, false) ?? [])]).toEqual(['gem', 'well']);
   expect(withNewLayers(new Set(['gem']), [...known, 'well'], false)).toBeNull();
+});
+
+test('the very first start hides every layer, the ? too, and ticks every spoiler-free setting, kept at once', () => {
+  const store = createStore({ prefs: {}, prefix: 'first.', remote: true, send: () => {}, schedule: () => () => {} });
+
+  keepFirstStart(store);
+
+  const ticked = ['mystery', 'hideHints', 'hideLoot', 'hideQuests', 'hideArmor'].map((k) => store.get(k, false));
+
+  expect([store.get<string[]>('off', []), ticked]).toEqual([[...LEGEND.map((c) => c.key), UNK], [true, true, true, true, true]]);
+});
+
+test('a start with settings kept keeps them', () => {
+  const store = createStore({ prefs: { mode: 'all' }, prefix: 'kept.', remote: true, send: () => {}, schedule: () => () => {} });
+
+  keepFirstStart(store);
+
+  expect([store.get('off', null), store.get('mystery', null), store.get('hideHints', null)]).toEqual([null, null, null]);
 });

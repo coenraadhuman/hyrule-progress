@@ -1,7 +1,7 @@
 // The quest list (build_quests.py) against the save: each quest's status, what its card says and where on the map it
 // leads.
 import { t } from './i18n.ts';
-import { progress, qmode, qsecrets, quests, search } from './state.ts';
+import { hideQuests, progress, qmode, qsecrets, quests, search } from './state.ts';
 import type { Pt, Quest, QuestState } from './types.ts';
 
 const STATUSES = ['active', 'available', 'queued', 'locked', 'done'] as const;
@@ -94,17 +94,19 @@ export function questCounts(): Record<string, number> {
   return counts;
 }
 
+// Hide Quests Not Started (spoiler-free): a quest shows, in the list and by its start on the map, once the save has it
+export const questSeen = (st: string): boolean => !hideQuests.value || st === 'active' || st === 'done';
 const SHOWN: Record<string, (st: string) => boolean> = {
   active: (st) => st === 'active',
   available: (st) => WAITING.includes(st),
   done: (st) => st === 'done',
   all: () => true,
 };
+const found = (x: Quest, q: string) => !q || `${x.name} ${x.giver} ${x.region}`.toLowerCase().includes(q);
 // a category's quests in the status chosen (Active, To do, Done, All) that match the search
 export function questsIn(cat: string): Quest[] {
   const q = search.value.trim().toLowerCase();
   const shown = SHOWN[qmode.value] ?? SHOWN.all;
-  return (quests.value ?? []).filter(
-    (x) => x.category === cat && shown(qStatus(x)[0]) && (!q || `${x.name} ${x.giver} ${x.region}`.toLowerCase().includes(q)),
-  );
+  const listed = (st: string) => shown(st) && questSeen(st);
+  return (quests.value ?? []).filter((x) => x.category === cat && listed(qStatus(x)[0]) && found(x, q));
 }

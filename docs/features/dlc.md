@@ -11,7 +11,7 @@ your game files have.
 - **DLC** next to the game's name in the panel says the DLC was found (hover it for what that means). It isn't there
   without the DLC, or for Tears of the Kingdom, which has none.
 - Each shrine and chest only the DLC adds says **DLC** in its popup, next to what it is.
-- Each quest and armor piece only the DLC adds says **DLC** next to its name, in the **Quests** and **Outfits**
+- Each quest and armor piece only the DLC adds says **DLC** next to its name, in the **Quests** and **Armor**
   tabs.
 
 Master Mode's own enemies and chests (they come with the DLC too) aren't marked yet: they are for a later version,

@@ -18,6 +18,7 @@ body {
   display: flex; overflow: hidden;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--accent); }
 
 #panel {
   width: 320px; flex: none; display: flex; flex-direction: column;
@@ -81,7 +82,7 @@ select, input[type=search] {
 .summary .big:last-child:nth-child(odd) { grid-column: 1 / -1; } /* alone in its row (the play time): all of it */
 
 .legend { flex: 1; overflow-y: auto; padding: 6px 8px 12px; }
-.legend h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+.legend h2, .spoilers h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
   margin: 12px 8px 4px; font-weight: 600; }
 .cat {
   display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px;
@@ -94,13 +95,15 @@ select, input[type=search] {
 .cat .bar i { display: block; height: 100%; background: var(--accent); }
 .cat.off { opacity: .38; }
 .cat.complete .n { color: var(--done); }
-.check.mystery { padding: 6px 8px 2px; }
+.check.spoiler { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 5px 8px; font-size: 14px;
+  color: var(--text); }   /* a row like the layers below it: the box where their icons are */
+.check.spoiler input { justify-self: center; margin: 0; }
 .unk-ico { width: 22px; height: 22px; border-radius: 50%; background: #3a3f46; border: 1.5px solid #c9c2ae; color: #f1ead6;
   font-weight: 800; font-size: 13px; line-height: 19px; text-align: center; justify-self: center; }
 .names-ico { width: 24px; height: 22px; display: grid; place-items: center; font: 700 13px/1 Georgia, serif; color: #f6efdc;
   text-shadow: 0 0 2px #000, 0 0 3px #000; }
 .mystery-note { color: var(--muted); font-size: 12px; margin: 2px 8px 0; line-height: 1.4; }
-.setting-hint { margin: 0 8px 6px 41px; }   /* under the setting's words: past the 20 px box, its margins and the gap */
+.setting-hint { margin: 0 8px 6px 42px; }   /* under the setting's words: past the box's column and the gap */
 
 .update { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 6px 6px 10px; border-radius: 8px;
   background: rgba(127,184,255,.12); border: 1px solid #2f4a6b; font-size: 12.5px; }
@@ -357,7 +360,7 @@ body.drawer #panel .legend, body.drawer #panel .quests { flex: none; overflow: v
 
 /* settings: open on your phone */
 .switch { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-.switch input { accent-color: var(--accent); width: 16px; height: 16px; }
+.switch input { width: 16px; height: 16px; }
 .small { font-size: 12px; }
 .lan-box { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
 .lan-qr svg { display: block; border-radius: 6px; }

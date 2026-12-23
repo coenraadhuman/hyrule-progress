@@ -38,7 +38,7 @@ const game: Game = {
     { key: 'molduga', data: 'moldugas', icon: 'molduga', group: 'bosses' },
     // Lynels come back after every Blood Moon, so the game keeps no lasting record: where they are, not tracked
     { key: 'lynel', data: 'lynels', icon: 'lynel', group: 'bosses', track: false },
-    { key: 'armor_chest', data: 'armor_chests', icon: 'armor_chest', group: 'chests', on: true },
+    { key: 'armor_chest', data: 'armor_chests', icon: 'armor_chest', group: 'chests', on: true, looksLike: 'treasure_chest' },
     // ~1,300 chests: off unless asked for
     { key: 'treasure_chest', data: 'treasure_chests', icon: 'treasure_chest', group: 'chests', size: 20 },
     // places to use, not to find: nothing to track, never a ? in spoiler-free mode (the stables are Places: discovered)

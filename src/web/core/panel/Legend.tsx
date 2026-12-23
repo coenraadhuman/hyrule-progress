@@ -1,14 +1,14 @@
-// The map tab's legend: spoiler-free mode, the map as your towers uncovered it, a row per layer under its group (with
-// the place names), and your own markers.
+// The map tab's legend: the spoiler settings, a row per layer under its group (with the place names), and your own
+// markers.
 import { CATS, groupLabel } from '../cats.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
-import { forFinger, onFinger } from '../layout.ts';
+import { forFinger } from '../layout.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
-import { revealable } from '../reveal.ts';
-import { mystery, reveal } from '../state.ts';
+import { mystery } from '../state.ts';
 import { MineBadge } from '../ui/MineBadge.tsx';
 import { CatRow, NamesRow, Row, UnknownRow } from './LegendRows.tsx';
+import { MapSpoilers } from './Spoilers.tsx';
 
 function startsGroup(i: number): boolean {
   return i === 0 || CATS[i - 1].group !== CATS[i].group;
@@ -74,41 +74,10 @@ function MineRows() {
   );
 }
 
-// a touch screen shows no tooltip: the hint is written out under the setting there
-function SettingHint({ hint }: { hint: string }) {
-  return onFinger() ? <p class="mystery-note setting-hint">{t(hint)}</p> : null;
-}
-
-function MysteryToggle() {
-  return (
-    <>
-      <label class="check mystery" title={t('mystery.hint')}>
-        <input type="checkbox" id="mystery" checked={mystery.value} onChange={(e) => { mystery.value = e.currentTarget.checked; }} />
-        <span>{t('mystery.toggle')}</span>
-      </label>
-      <SettingHint hint="mystery.hint" />
-    </>
-  );
-}
-
-function RevealToggle() {
-  if (!Object.keys(revealable.value).length) return null;
-  return (
-    <>
-      <label class="check mystery" title={t('reveal.hint')}>
-        <input type="checkbox" id="reveal" checked={reveal.value} onChange={(e) => { reveal.value = e.currentTarget.checked; }} />
-        <span>{t('reveal.toggle')}</span>
-      </label>
-      <SettingHint hint="reveal.hint" />
-    </>
-  );
-}
-
 export function Legend() {
   return (
     <>
-      <MysteryToggle />
-      <RevealToggle />
+      <MapSpoilers />
       {mystery.value && <UnknownRow cats={CATS} />}
       <Groups />
       <MineRows />

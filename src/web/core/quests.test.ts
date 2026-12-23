@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { questCounts, questsIn, questText, qStatus, secretPoints, startPoints, targetPoints } from './quests.ts';
-import { progress, qmode, qsecrets, quests, search } from './state.ts';
+import { questCounts, questSeen, questsIn, questText, qStatus, secretPoints, startPoints, targetPoints } from './quests.ts';
+import { hideQuests, progress, qmode, qsecrets, quests, search } from './state.ts';
 import type { Progress, Quest, QuestState } from './types.ts';
 
 const P1: [number, number, number] = [1, 2, 3];
@@ -16,6 +16,7 @@ const saved = (states: Record<string, QuestState>): Progress => ({ slot: 1, mtim
 beforeEach(() => {
   quests.value = QUESTS;
   qsecrets.value = false;
+  hideQuests.value = false;
   search.value = '';
   qmode.value = 'all';
   progress.value = saved({ first: ['active', 's1', null, 's2'], second: ['available', 'NotReady'], fourth: ['done', 'end'] });
@@ -89,4 +90,15 @@ test("the list shows a category's quests in the chosen status that match the sea
   qmode.value = 'all';
   search.value = 'lake';
   expect(questsIn('side').map((q) => q.id)).toEqual(['third']);
+});
+
+test('with quests not started hidden, only the ones the save has started or done are listed or can be found', () => {
+  hideQuests.value = true;
+
+  expect([questsIn('main'), questsIn('side')].flat().map((q) => q.id)).toEqual(['first', 'fourth']);
+  expect(['active', 'done', 'available', 'queued', 'locked'].map(questSeen)).toEqual([true, true, false, false, false]);
+});
+
+test('while they show, every quest is seen', () => {
+  expect(['available', 'locked'].map(questSeen)).toEqual([true, true]);
 });

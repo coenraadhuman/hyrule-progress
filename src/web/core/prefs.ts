@@ -18,6 +18,7 @@ export interface Store {
   get<T>(key: string, fallback: T): T;
   set(key: string, value: unknown): void;
   flush(): void; // closing the window right after a click: send what's still waiting
+  readonly fresh: boolean; // nothing kept yet, by the app or the browser: the very first start
 }
 
 function readLocal<T>(key: string, fallback: T): T {
@@ -26,6 +27,14 @@ function readLocal<T>(key: string, fallback: T): T {
     return v === null ? fallback : (JSON.parse(v) as T);
   } catch {
     return fallback;
+  }
+}
+
+function keptInBrowser(prefix: string): boolean {
+  try {
+    return Object.keys(localStorage).some((k) => k.startsWith(prefix));
+  } catch {
+    return false;
   }
 }
 
@@ -46,16 +55,22 @@ function sendSoon(out: Outbox, key: string, value: unknown): void {
   out.cancel = out.schedule(() => sendNow(out), SEND_AFTER_MS);
 }
 
-export function createStore({ prefs, prefix, remote, send, schedule }: StoreOptions): Store {
+function keeper({ prefs, prefix, remote }: StoreOptions, out: Outbox): Store['set'] {
+  return (key, value) => {
+    prefs[key] = value;
+    localStorage.setItem(prefix + key, JSON.stringify(value));
+    if (!remote) sendSoon(out, key, value);
+  };
+}
+
+export function createStore(options: StoreOptions): Store {
+  const { prefs, prefix, send, schedule } = options;
   const out: Outbox = { pending: {}, cancel: () => {}, send, schedule };
   return {
     get: <T>(key: string, fallback: T) => (key in prefs ? (prefs[key] as T) : readLocal(prefix + key, fallback)),
-    set(key, value) {
-      prefs[key] = value;
-      localStorage.setItem(prefix + key, JSON.stringify(value));
-      if (!remote) sendSoon(out, key, value);
-    },
+    set: keeper(options, out),
     flush: () => sendNow(out),
+    fresh: !Object.keys(prefs).length && !keptInBrowser(prefix),
   };
 }
 
@@ -68,4 +83,7 @@ export const store: Store = {
   get: (key, fallback) => current.get(key, fallback),
   set: (key, value) => current.set(key, value),
   flush: () => current.flush(),
+  get fresh() {
+    return current.fresh;
+  },
 };

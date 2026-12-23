@@ -4,7 +4,7 @@ import { type Signal, signal } from '@preact/signals';
 import { LEGEND } from './cats.ts';
 import { REMOTE } from './env.ts';
 import { GAME } from './game.ts';
-import { firstHidden, withNewLayers } from './legend.ts';
+import { firstHidden, keepFirstStart, withNewLayers } from './legend.ts';
 import { store } from './prefs.ts';
 import type { MapData, OutfitSet, Progress, Quest, Spot } from './types.ts';
 
@@ -26,6 +26,7 @@ export function persisted<T, K = T>(key: string, fallback: T, shape?: Shape<T, K
 const asSet = { read: (v: string[]) => new Set(v), write: (s: Set<string>) => [...s] };
 
 // ---------- the legend: which layers are hidden (kept as `off`)
+keepFirstStart(store);
 export const hidden = persisted('off', firstHidden(REMOTE), asSet);
 const known = persisted('known', LEGEND.filter((c) => !c.added).map((c) => c.key));
 const migrated = withNewLayers(hidden.value, known.value, REMOTE);
@@ -51,6 +52,11 @@ export const qstarts = persisted('qstarts', false);
 export const qsecrets = persisted('qsecrets', false); // hidden quest goals: spoilers, off until asked for
 // Spoiler-free: everything not found yet is a plain "?" (no type, name or Korok route)
 export const mystery = persisted('mystery', false);
+// spoiler-free: no word of how to get at things (hints.ts)
+export const hideHints = persisted('hideHints', false);
+export const hideLoot = persisted('hideLoot', false);
+export const hideArmor = persisted('hideArmor', false);
+export const hideQuests = persisted('hideQuests', false);
 // The map as uncovered in the save: the blueprint where no tower has uncovered it yet (reveal.ts)
 export const reveal = persisted('reveal', true);
 export const qopen = persisted<Record<string, boolean>>('qopen', Object.fromEntries(GAME.qcats.map((k) => [k, true])));

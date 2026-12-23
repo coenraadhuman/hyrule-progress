@@ -4,7 +4,7 @@
 import { GAME } from './game.ts';
 import { t } from './i18n.ts';
 import { qStatus } from './quests.ts';
-import { data, omode, outfits, progress, quests, search } from './state.ts';
+import { data, hideArmor, omode, outfits, progress, quests, search } from './state.ts';
 import type { OutfitSet, Piece, Quest, Source } from './types.ts';
 
 const NONE: [number, number] = [-1, -1];
@@ -67,9 +67,13 @@ const SHOWN: Record<string, (p: Piece) => boolean> = {
 };
 const haystack = (set: OutfitSet, p: Piece) =>
   [p.name, set.name, p.effect, ...p.sources.map((s) => `${s.who || ''} ${s.place || ''} ${s.text || ''}`)].join(' ').toLowerCase();
+// Hide Armor You Don't Have (spoiler-free): a piece not got yet is a ?, found by no search; a set with none got, unlisted
+export const pieceHidden = (p: Piece): boolean => hideArmor.value && oStatus(p) === 'missing';
+const matches = (set: OutfitSet, p: Piece, q: string) => !q || (!pieceHidden(p) && haystack(set, p).includes(q));
 // a set's pieces in the filter chosen (Missing, Have, Upgrade, All) that match the search
 export function piecesIn(set: OutfitSet): Piece[] {
   const q = search.value.trim().toLowerCase();
   const shown = SHOWN[omode.value] ?? SHOWN.all;
-  return set.pieces.filter((p) => shown(p) && (!q || haystack(set, p).includes(q)));
+  if (set.pieces.every(pieceHidden)) return [];
+  return set.pieces.filter((p) => shown(p) && matches(set, p, q));
 }

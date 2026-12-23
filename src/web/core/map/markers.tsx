@@ -7,7 +7,9 @@ import Point from 'ol/geom/Point.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import WebGLVectorLayer from 'ol/layer/WebGLVector.js';
 import VectorSource from 'ol/source/Vector.js';
-import { CATS, layerOfPlace, objName, oneOf, placesOf, stackNote, UNK } from '../cats.ts';
+import { CATS, finaleWaits, layerOfPlace, oneOf, placesOf, UNK } from '../cats.ts';
+import { placeName, puzzleStart } from '../hints.ts';
+import { lootNote, seenAs } from '../loot.ts';
 import { toXY } from '../coords.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
@@ -71,27 +73,26 @@ function shownOf(cat: Cat): Shown[] {
   const off = { unk: hidden.value.has(UNK), cat: hidden.value.has(cat.key) };
   if (off.cat && (!mystery.value || off.unk)) return [];
   const all = placesShown(cat);
-  // a finale (the 13th memory) is the one the others lead to: shown once they're all done, like in the game
-  const finale = !!cat.finale && all.every((s) => s.o.last || s.done);
+  const finale = !finaleWaits(cat, all.map((s) => s.o), all.map((s) => s.done));
   return all.filter((s) => visible(s, off, finale));
 }
 
 const STATUS_DOT = { done: 'yes', found: 'found', plain: 'no' } as const;
 const stateOf = ({ done, found }: Shown) => (done ? 'done' : found ? 'found' : 'plain');
-const puzzleStart = (o: Place) => o.path?.start ?? o.path?.flowers?.[0].position;
 function secretMarker({ o }: Shown): Item {
   return stackable({ xy: toXY(o.position), size: UNK_SIZE, cell: '?', picture: spritePicture('?') }, {
     icon: <b class="unk">?</b>, name: t('mystery.label'), st: '', body: () => <Unknown o={o} />, at: o.position });
 }
 function placeMarker(s: Shown): Item {
-  const { cat, o } = s;
+  const { o } = s;
+  const cat = seenAs(s.cat, s.done);
   const cell = `${cat.icon}|${stateOf(s)}`;
   const details = () => <PlaceDetails cat={cat} o={o} done={s.done} found={s.found} />;
   return stackable({ xy: toXY(o.position), size: cat.size ?? ICON_SIZE, cell, picture: spritePicture(cell) }, {
-    icon: <img src={iconSrc(cat.icon)} alt="" />, name: objName(cat, o), st: cat.track === false ? '' : STATUS_DOT[stateOf(s)],
-    body: details, kind: oneOf(cat), note: stackNote(o), at: o.position, start: puzzleStart(o),
+    icon: <img src={iconSrc(cat.icon)} alt="" />, name: placeName(cat, o), st: cat.track === false ? '' : STATUS_DOT[stateOf(s)],
+    body: details, kind: oneOf(cat), note: lootNote(o, s.done), at: o.position, start: puzzleStart(o),
     // a memory's photo needs the wider popup
-    pop: o.photo ? () => <div class="pop wide"><h3>{objName(cat, o)}</h3>{details()}</div> : undefined,
+    pop: o.photo ? () => <div class="pop wide"><h3>{placeName(cat, o)}</h3>{details()}</div> : undefined,
   });
 }
 const markerOf = (s: Shown): Item => (s.secret ? secretMarker(s) : placeMarker(s));

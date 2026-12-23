@@ -47,7 +47,7 @@ const game: Game = {
     { key: 'schema_stone', data: 'schema_stones', icon: 'schema_stone', group: 'collectibles', on: true },
     { key: 'yiga_schematic', data: 'yiga_schematics', icon: 'yiga_schematic', group: 'collectibles', on: true },
     { key: 'dragon_tear', data: 'dragon_tears', icon: 'dragon_tear', group: 'collectibles', on: true, added: 1 },
-    { key: 'armor_chest', data: 'armor_chests', icon: 'armor_chest', group: 'chests', on: true, added: 1 },
+    { key: 'armor_chest', data: 'armor_chests', icon: 'armor_chest', group: 'chests', on: true, looksLike: 'treasure_chest', added: 1 },
     // ~1,200 chests: off unless asked for
     { key: 'treasure_chest', data: 'treasure_chests', icon: 'treasure_chest', group: 'chests', size: 20, added: 1 },
     // places to use, not to find: nothing to track, never a ? in spoiler-free mode (the stables are Places: visited)

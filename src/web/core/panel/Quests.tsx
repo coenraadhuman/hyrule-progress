@@ -3,7 +3,7 @@
 import { GAME } from '../game.ts';
 import { t } from '../i18n.ts';
 import { questCounts, questsIn, qStatus } from '../quests.ts';
-import { qopen, quests, search } from '../state.ts';
+import { hideQuests, qopen, quests, search } from '../state.ts';
 import { Big } from '../ui/Big.tsx';
 import { Html } from '../ui/Html.tsx';
 import { keepOpen } from './keepOpen.ts';
@@ -38,9 +38,11 @@ function Group({ cat }: { cat: string }) {
   );
 }
 
+const noneWord = () => (search.value.trim() ? 'quests.noneSearch' : hideQuests.value ? 'quests.noneHidden' : 'quests.none');
+
 export function Quests() {
   if (!quests.value) return <Html tag="div" class="empty" k="quests.noData" />;
   const shown = GAME.qcats.some((cat) => questsIn(cat).length);
-  if (!shown) return <div class="empty">{t(search.value.trim() ? 'quests.noneSearch' : 'quests.none')}</div>;
+  if (!shown) return <div class="empty">{t(noneWord())}</div>;
   return <>{GAME.qcats.map((cat) => <Group key={cat} cat={cat} />)}</>;
 }

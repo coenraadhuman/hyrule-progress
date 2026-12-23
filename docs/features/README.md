@@ -8,7 +8,7 @@ What Hyrule Progress does, a page per feature. The [README](../../README.md) lis
 - [The map](map.md): what you have and haven't found, Korok hints, place names, stacked markers, the save shown
 - [Search](search.md): find a place by name and fly there
 - [Quests](quests.md): every quest, its status and where to go next
-- [Outfits](outfits.md): every armor piece, where to get it and what upgrading takes
+- [Armor](outfits.md): every armor piece, where to get it and what upgrading takes
 - [Spoiler-free mode](spoiler-free.md): what you haven't found as a plain **?**
 - [Uncovered by your towers](map-reveal.md): the blueprint where no tower has uncovered the map yet
 - [My markers](my-markers.md): your own spots on the map

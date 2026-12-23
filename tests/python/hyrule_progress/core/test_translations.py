@@ -84,7 +84,7 @@ def test_a_regional_language_falls_back_to_one_with_every_word(code: str):
 # hints, statuses and tooltips keep normal casing
 LABEL = re.compile(
     r'^(?:(?:cat|one|group|sum|qs|qsum|osum|qcat|tab|layer|oslot|data)\.\w+|mine\.(?:color|icon)\.\w+'
-    r'|(?:mode|qmode|omode)\.(?!aria$)\w+|legend\.(?:showAll|hideAll|names)|mystery\.label'
+    r'|(?:mode|qmode|omode)\.(?!aria$)\w+|legend\.(?:showAll|hideAll|names|spoilers)|(?:mystery|reveal|hints|loot|notStarted|armor)\.toggle|mystery\.label'
     r'|quests\.(?:targets|starts|secrets)|goto\.\w+|target\.(?:set|clear|spot)|tp\.(?:here|start)'
     r'|mine\.(?:group|legend|add|untitled|kind|edit|delete|save|cancel|title|note|color|icon)'
     r'|setup\.(?:title|step1|step2|go|useFolder|retry|rebuild|browse)|share\.(?:title|on|stop)|mini\.button'

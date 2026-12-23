@@ -6,6 +6,7 @@ import { Legend } from './Legend.tsx';
 import { OutfitSummary, Outfits } from './Outfits.tsx';
 import { PanelFoot } from './PanelFoot.tsx';
 import { QuestSummary, Quests } from './Quests.tsx';
+import { ArmorSpoilers, QuestSpoilers } from './Spoilers.tsx';
 import { Summary } from './Summary.tsx';
 
 function MapTab() {
@@ -21,7 +22,7 @@ function QuestsTab() {
   return (
     <>
       <section id="qsummary" class="summary view-quests"><QuestSummary /></section>
-      <section id="quests" class="quests view-quests"><Quests /></section>
+      <section id="quests" class="quests view-quests"><QuestSpoilers /><Quests /></section>
     </>
   );
 }
@@ -30,7 +31,7 @@ function OutfitsTab() {
   return (
     <>
       <section id="osummary" class="summary view-outfits"><OutfitSummary /></section>
-      <section id="outfits" class="quests outfits view-outfits"><Outfits /></section>
+      <section id="outfits" class="quests outfits view-outfits"><ArmorSpoilers /><Outfits /></section>
     </>
   );
 }

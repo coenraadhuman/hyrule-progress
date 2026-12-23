@@ -2,8 +2,8 @@ import { beforeEach, expect, test } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { NAMES, UNK } from '../cats.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
-import { revealable } from '../reveal.ts';
-import { data, hidden, mystery, progress, reveal } from '../state.ts';
+import { revealable, uncovered } from '../reveal.ts';
+import { data, hidden, hideHints, mystery, progress, qsecrets, quests, reveal } from '../state.ts';
 import { Legend } from './Legend.tsx';
 import { useFinger, useMouse } from '../../test/pointer.ts';
 
@@ -12,6 +12,12 @@ const row = (label: string) => screen.getByText(label).closest('button') as HTML
 
 beforeEach(() => {
   useMouse();
+  reveal.value = true;
+  revealable.value = {};
+  quests.value = [];
+  qsecrets.value = false;
+  hideHints.value = false;
+  uncovered.value = {};
 });
 
 beforeEach(() => {
@@ -23,8 +29,6 @@ beforeEach(() => {
   mineOff.value = false;
   mineEdit.value = true;
   placing.value = false;
-  reveal.value = true;
-  revealable.value = {};
 });
 
 test("a layer shows how many are done, and that it's complete", () => {
@@ -51,7 +55,7 @@ test('a layer stands under its group, the place names first among the places', (
   render(<Legend />);
 
   const headings = [...document.querySelectorAll('h2')].map((h) => h.textContent);
-  expect(headings).toEqual(['group.finds', 'group.places', 'group.foes', 'group.services', 'group.finds', 'mine.group']);
+  expect(headings).toEqual(['legend.spoilers', 'group.finds', 'group.places', 'group.foes', 'group.services', 'group.finds', 'mine.group']);
   expect(screen.getByText('group.places').nextElementSibling?.textContent).toContain('legend.names');
 });
 
@@ -64,6 +68,13 @@ test('spoiler-free mode, switched on, shows one row for everything not found yet
   expect(row('mystery.label').textContent).toContain('1'); // the beast: the gems are done, the camp found
   fireEvent.click(row('mystery.label'));
   expect(hidden.value.has(UNK)).toBe(true);
+});
+
+test('the undiscovered row needs no note under it: the switch and its hint say what the ? is', () => {
+  mystery.value = true;
+  render(<Legend />);
+
+  expect(screen.queryByText('mystery.note')).toBeNull();
 });
 
 test('your own markers have their own switch and an add button that places the next click', () => {
@@ -105,34 +116,26 @@ test('your own markers have no add button where they cannot be changed', () => {
   expect(screen.queryByText('mine.add')).toBeNull();
 });
 
-test('the map can show what your towers have not uncovered yet as the blueprint, or all of it', () => {
-  revealable.value = { surface: ['Tower01'] };
+test('the spoiler settings open the legend, under a heading of their own', () => {
   render(<Legend />);
-  const toggle = screen.getByLabelText('reveal.toggle') as HTMLInputElement;
+  const heading = document.querySelector('h2');
 
-  expect(toggle.checked).toBe(true);
-  fireEvent.click(toggle);
-
-  expect(reveal.value).toBe(false);
+  expect(heading?.textContent).toBe('legend.spoilers');
+  expect(heading?.nextElementSibling?.querySelector('#mystery')).toBeTruthy();
 });
 
-test('with tiles drawn before the towers were, there is no such setting', () => {
-  render(<Legend />);
-
-  expect(screen.queryByLabelText('reveal.toggle')).toBeNull();
-});
-
-test('on a touch screen, where no tooltip shows, the spoiler-free and map settings say what they do under them', () => {
-  useFinger();
+test('the undiscovered count leaves out what lies where the towers have not uncovered the map', () => {
+  mystery.value = true;
   revealable.value = { surface: ['Tower01'] };
   render(<Legend />);
 
-  expect([screen.queryByText('mystery.hint'), screen.queryByText('reveal.hint')].every(Boolean)).toBe(true);
+  expect(row('mystery.label').textContent).toContain('0');
 });
 
-test('with a mouse, what those settings do stays in their tooltip, keeping the legend short', () => {
-  revealable.value = { surface: ['Tower01'] };
+test('the undiscovered count keeps back a finale the map keeps back', () => {
+  mystery.value = true;
+  data.value = { ...data.value, memories: [{ position: at }, { position: at, last: true }] };
   render(<Legend />);
 
-  expect([screen.queryByText('mystery.hint'), screen.queryByText('reveal.hint')]).toEqual([null, null]);
+  expect(row('mystery.label').textContent).toContain('2'); // the beast and the first memory
 });

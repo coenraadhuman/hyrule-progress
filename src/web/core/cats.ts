@@ -36,3 +36,7 @@ export const stackNote = (o: Place): string =>
 
 export const placesOf = (data: MapData | null, cat: Cat): Place[] => (data?.[cat.data] as Place[] | undefined) ?? [];
 export const layerOfPlace = (o: Place): string => o.layer ?? GAME.layerOf(o.position.y);
+
+// a finale (the 13th memory) is the one the others lead to: kept back until they're all done, as in the game
+export const finaleWaits = (cat: Cat, places: Place[], done: unknown[]): boolean =>
+  !!cat.finale && !places.every((o, i) => o.last || done[i]);
