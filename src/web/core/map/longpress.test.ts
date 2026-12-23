@@ -125,3 +125,15 @@ test('the page clock runs what is due, unless it was called off', async () => {
 
   expect(ran).toEqual(['kept']);
 });
+
+test('a touch on the menu a hold opened is a tap on it: the hold is over, and no new one starts', () => {
+  const { clock, held, press } = pressed();
+  press.down(finger(100, 200));
+  clock.pass(HOLD_MS);
+  press.up();
+
+  press.forget();
+  clock.pass(HOLD_MS);
+
+  expect([press.wasHeld(), held.length]).toEqual([false, 1]);
+});

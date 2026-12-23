@@ -33,6 +33,11 @@ export const iconScale = (): number => scaleAt(getZoom());
 export const pixelOf = (xy: number[]): number[] => map.getPixelFromCoordinate(xy);
 export const flyTo = (xy: XY, z: number, seconds: number): void =>
   view().animate({ center: xy, resolution: resOf(z), duration: seconds * 1000 });
+export function panBy([dx, dy]: number[], ms: number): void {
+  const res = view().getResolution() ?? 1;
+  const [x, y] = view().getCenter() ?? [0, 0];
+  view().animate({ center: [x - dx * res, y + dy * res], duration: ms });
+}
 
 // What Leaflet called zoomend and dragstart / dragend: OpenLayers says moveend after every move and pointerdrag at
 // every step of a drag.

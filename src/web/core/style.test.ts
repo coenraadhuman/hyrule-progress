@@ -16,3 +16,9 @@ test('on a touch screen the controls are finger-sized and text fields do not mak
 
   expect([touch.includes('min-height: 44px'), touch.includes('font-size: 16px')]).toEqual([true, true]);
 });
+
+test('Link keeps a line between it and the button before it, and none when it stands alone (the phone has no Play)', () => {
+  const divider = CSS.split('\n').filter((line) => line.includes('.find-link') && line.includes('border-left'));
+
+  expect(divider).toEqual([expect.stringContaining('* + .find-link')]);
+});

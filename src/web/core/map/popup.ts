@@ -4,14 +4,15 @@ import { type ComponentChild, render } from 'preact';
 import Overlay from 'ol/Overlay.js';
 import type { XY } from '../coords.ts';
 import { t } from '../i18n.ts';
-import { map } from './view.ts';
+import { type Box, panToShow } from './popupfit.ts';
+import { map, panBy, viewport } from './view.ts';
 
 const POPUP_PAN_MS = 250;
 const el = document.createElement('div');
 el.innerHTML = '<button type="button" class="popup-close">×</button><div class="popup-body"></div><div class="popup-tip"></div>';
 const body = el.querySelector('.popup-body') as HTMLElement;
 const closeButton = el.querySelector('.popup-close') as HTMLButtonElement;
-const popup = new Overlay({ element: el, positioning: 'bottom-center', stopEvent: true, autoPan: { animation: { duration: POPUP_PAN_MS }, margin: 20 } });
+const popup = new Overlay({ element: el, positioning: 'bottom-center', stopEvent: true });
 map.addOverlay(popup);
 closeButton.onclick = () => closePopup();
 const onClose: (() => void)[] = [];
@@ -30,17 +31,28 @@ export interface PopupOptions {
   owner?: string | null;
 }
 const MIN_WIDTH = 50;
-export function openPopup(xy: XY, content: ComponentChild, o: PopupOptions = {}): void {
-  closePopup();
-  owner = o.owner ?? null;
+function dress(o: PopupOptions): void {
   el.className = `popup ${o.className ?? ''}`;
   closeButton.hidden = o.closeButton === false;
   closeButton.ariaLabel = t('close');
-  render(content, body);
   body.style.maxHeight = o.maxHeight ? `${o.maxHeight}px` : '';
   body.style.minWidth = `${o.minWidth ?? MIN_WIDTH}px`;
+}
+export function openPopup(xy: XY, content: ComponentChild, o: PopupOptions = {}): void {
+  closePopup();
+  owner = o.owner ?? null;
+  dress(o);
+  render(content, body);
   popup.setOffset([0, -(o.above ?? 0) - 1]);
   popup.setPosition(xy);
+  requestAnimationFrame(showWhole);
+}
+const BUTTONS = '.layers, .target-hud, .panel-toggle, .ol-zoom, .share-btn';
+const shownBoxes = (selector: string): Box[] =>
+  [...document.querySelectorAll<HTMLElement>(selector)].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+function showWhole(): void {
+  const [dx, dy] = panToShow(el.getBoundingClientRect(), viewport.getBoundingClientRect(), shownBoxes(BUTTONS));
+  if (dx || dy) panBy([dx, dy], POPUP_PAN_MS);
 }
 // the same popup with new content, at a new spot (Link's, as he moves)
 export function updatePopup(xy: XY, content: ComponentChild): void {

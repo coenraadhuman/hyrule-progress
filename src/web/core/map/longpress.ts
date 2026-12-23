@@ -31,6 +31,11 @@ export class LongPress {
     this.stop();
   }
 
+  forget(): void {
+    this.held = false;
+    this.stop();
+  }
+
   wasHeld(): boolean {
     return this.held;
   }

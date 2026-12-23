@@ -125,7 +125,7 @@ select, input[type=search] {
 .layers button img { width: 16px; height: 16px; }
 .layers button.on { background: var(--line); color: var(--text); }
 .layers button[hidden] { display: none; }
-.layers .find-link { border-left: 1px solid var(--line); border-radius: 0 999px 999px 0; }
+.layers * + .find-link { border-left: 1px solid var(--line); border-radius: 0 999px 999px 0; }
 /* the game chip next to Link: ▶ Play / Starting… / Load a save / ● Live */
 .layers .play-game { color: var(--accent); }
 .layers .play-game[data-state="starting"] { color: var(--muted); cursor: default; }

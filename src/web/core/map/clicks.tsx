@@ -46,14 +46,17 @@ function openContextMenu(e: MouseEvent): void {
   e.preventDefault();
   if (!press.touching()) menuAt(map.getEventCoordinate(e));
 }
+// (capture: a touch on a popup is seen too, though the popup keeps it from the map)
 function watchPress(): void {
-  viewport.addEventListener('pointerdown', (e) => press.down(e));
-  viewport.addEventListener('pointermove', (e) => press.move(e));
-  for (const end of ['pointerup', 'pointercancel'] as const) viewport.addEventListener(end, () => press.up());
+  viewport.addEventListener('pointerdown', (e) => (inPopup(e) ? press.forget() : press.down(e)), true);
+  viewport.addEventListener('pointermove', (e) => press.move(e), true);
+  for (const end of ['pointerup', 'pointercancel'] as const) viewport.addEventListener(end, () => press.up(), true);
   viewport.addEventListener('click', keepHeldMenu, true);
 }
+const inPopup = (e: Event): boolean => !!(e.target as Element).closest(POPUP);
+// the click as a held finger lifts is the hold's, wherever it lands (on a pin, or the menu moved under the finger)
 function keepHeldMenu(e: MouseEvent): void {
-  if (press.wasHeld() && !(e.target as Element).closest(POPUP)) e.stopPropagation();
+  if (press.wasHeld()) e.stopPropagation();
 }
 function stopPlacingOnEscape(e: KeyboardEvent): void {
   if (e.key === 'Escape' && placing.value) placing.value = false;
