@@ -19,8 +19,8 @@ Screenshots): pictures of the app for the docs, never data the app reads.
 - Allowed in source: how to find things (actor name patterns, parameter names, paths in the game files) and the
   app's own words (`src/web/core/i18n/`, short hints written for this app).
 - Changing what the build writes: bump the game's `DATA_VERSION` (`games/<id>/game.py`: map data, quests,
-  outfits), `TILES_VERSION` (`games/<id>/maptiles.py`, tiles) or the icon set's `VERSION` (`build_icons.py`) so
-  existing installs rebuild. A change to a shared reader in `core/` bumps every game it changes the output of.
+  outfits), `TILES_VERSION` or `ICONS_VERSION` (`games/<id>/versions.py`: the tiles, the icon set) so existing
+  installs rebuild. A change to a shared reader in `core/` bumps every game it changes the output of.
 - Test against real game files in a scratch folder; never commit what is built from them (`assets/`, extracted
   files, test output).
 

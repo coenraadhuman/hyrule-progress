@@ -1,13 +1,12 @@
 """Breath of the Wild, on PC with Savage Wind Recomp: the core's Game for it."""
 
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ...core.game import PortStart, Progress
+from ...core.game import PortStart
 from ...core.paths import WEB
 from ...core.port import DataPart, GameCode, PortedGame, read_meta
-from . import gamelang, install, savefile
+from . import gamelang, install, savefile, versions
 from .livegame import LiveGame
 from .livereply import live_port
 
@@ -23,15 +22,12 @@ from .livereply import live_port
 DATA_VERSION = 18
 
 
-def _romfs(info: dict[str, Any]) -> Path:
-    return Path(info['path']) / 'extracted'
-
-
 class BotW(PortedGame):
     id = 'botw'
     name = 'Breath of the Wild'
     data_version = DATA_VERSION
     code = GameCode(install.LAYOUT, savefile, gamelang)
+    romfs_folder = 'extracted'
     web = WEB / 'games' / id  # its part of the page, built from src/web/games/<id>
     # Savage Wind (its AppImage: Savage_Wind-<version>.AppImage) opens its control port with SAVAGEWIND_CONTROL=<port>
     port_start = PortStart('Savage Wind', 'savage', 'SAVAGEWIND_CONTROL', 'SAVAGEWIND_DATA_ROOT')
@@ -41,42 +37,10 @@ class BotW(PortedGame):
         return LiveGame(live_port(settings))
 
     def tiles_current(self, assets: Path) -> bool:
-        from . import maptiles
-
-        return read_meta(assets / 'tiles' / 'meta.json').get('version') == maptiles.TILES_VERSION
+        return read_meta(assets / 'tiles' / 'meta.json').get('version') == versions.TILES_VERSION
 
     def icons_current(self, assets: Path) -> bool:
-        from . import build_icons
-
-        return read_meta(assets / 'gameicons' / 'meta.json').get('version') == build_icons.VERSION
-
-    def open_romfs(self, install: dict[str, Any]) -> Any:
-        from . import gamefiles
-
-        return gamefiles.Romfs(_romfs(install))
-
-    def draw_tiles(self, rf: Any, out: Path, progress: Progress) -> None:
-        from . import maptiles
-
-        maptiles.build_tiles(rf, out, progress=progress)
-
-    def draw_icons(self, rf: Any, out: Path) -> None:
-        from ...core import icons
-        from . import build_icons
-
-        icons.save_all(build_icons.icon_set(rf), out)
-
-    def build_map(self, part: DataPart, log: Callable[[str], None]) -> None:
-        from . import build_mapdata
-
-        build_mapdata.build(part.rf, part.assets / 'map_data.json', lang=part.lang, log=log)
-
-    def build_quests(self, part: DataPart) -> None:
-        from . import build_quests
-
-        build_quests.build(part.rf, part.assets / 'quests.json', lang=part.lang, log=lambda m: None)
+        return read_meta(assets / 'gameicons' / 'meta.json').get('version') == versions.ICONS_VERSION
 
     def build_outfits(self, part: DataPart, found: Any) -> None:
-        from . import build_outfits
-
-        build_outfits.build(part.rf, part.assets / 'outfits.json', lang=part.lang, log=print)
+        self.builder('build_outfits').build(part.rf, part.assets / 'outfits.json', lang=part.lang, log=print)

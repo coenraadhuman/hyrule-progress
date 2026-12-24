@@ -51,15 +51,15 @@ def test_page_words_name_this_systems_binary(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_botw_map_and_icons_are_current_when_built_by_this_version(tmp_path: Path):
-    from hyrule_progress.games.botw import build_icons, maptiles
+    from hyrule_progress.games.botw import versions
 
     botw = BotW()
     (tmp_path / 'tiles').mkdir()
     (tmp_path / 'gameicons').mkdir()
     assert not botw.tiles_current(tmp_path)
 
-    (tmp_path / 'tiles' / 'meta.json').write_text(f'{{"version": {maptiles.TILES_VERSION}}}')
-    (tmp_path / 'gameicons' / 'meta.json').write_text(f'{{"version": {build_icons.VERSION - 1}}}')
+    (tmp_path / 'tiles' / 'meta.json').write_text(f'{{"version": {versions.TILES_VERSION}}}')
+    (tmp_path / 'gameicons' / 'meta.json').write_text(f'{{"version": {versions.ICONS_VERSION - 1}}}')
 
     assert botw.tiles_current(tmp_path)
     assert not botw.icons_current(tmp_path)

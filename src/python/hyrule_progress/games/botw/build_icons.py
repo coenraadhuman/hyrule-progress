@@ -16,8 +16,7 @@ from PIL import Image
 from ...core import icons, texture
 from . import gamefiles
 from .paths import ASSETS
-
-VERSION = 1  # bump when the icon set or its drawing changes: the app then rebuilds it
+from .versions import ICONS_VERSION
 
 # name: (kind, source, colour)
 #   ui    - colour icon from the combined UI textures
@@ -62,7 +61,7 @@ class _Pictures:
 
 def icon_set(rf):
     """The icons, drawn from the game files (a Romfs)."""
-    return icons.IconSet(RECIPES, _Pictures(rf).draw, VERSION)
+    return icons.IconSet(RECIPES, _Pictures(rf).draw, ICONS_VERSION)
 
 
 if __name__ == '__main__':

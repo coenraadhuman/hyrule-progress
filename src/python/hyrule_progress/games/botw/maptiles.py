@@ -15,10 +15,9 @@ from ...core import tiles
 from ...core.texture import decode_texture
 from . import gamefiles, towerregions
 from .towerregions import COLS
+from .versions import TILES_VERSION
 
 LAYERS = ('surface',)
-# Bump when the tile choice or drawing changes: installs then redraw their tiles.
-TILES_VERSION = 3  # 2: the 3000 px level (00), cut into pieces, 3: the blueprint and what each tower uncovers
 # detail level folder -> file prefix: MapTex = 3000 px, MapTex1 = 840 px, MapTex2 = 300 px, MapTex3 = 135 px
 LOD_PREFIX = {'00': 'MapTex', '01': 'MapTex1', '02': 'MapTex2', '03': 'MapTex3'}
 LODS = ('02', '01', '00')  # the levels the map uses, coarse to fine

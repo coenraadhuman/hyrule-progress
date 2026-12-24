@@ -12,7 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 ROOT = Path(SPECPATH)  # SPECPATH, Analysis, PYZ, EXE, COLLECT and BUNDLE are given by PyInstaller
 PACKAGE = ROOT / 'src' / 'python' / 'hyrule_progress'
@@ -26,6 +26,8 @@ ARCH = {'amd64': 'x86_64', 'arm64': 'aarch64'}.get(platform.machine().lower(), p
 datas = [(str(PACKAGE / 'core' / 'web'), 'web')]
 binaries = []
 hiddenimports = ['texture2ddecoder', 'zstandard', 'PIL.WebPImagePlugin', 'PIL.PngImagePlugin', 'segno', 'certifi']
+# A game's build modules are imported by name when a build asks for them (core/port.py), which PyInstaller can't see.
+hiddenimports += collect_submodules('hyrule_progress.games')
 excludes = []
 if LINUX:
     excludes.append('webview')

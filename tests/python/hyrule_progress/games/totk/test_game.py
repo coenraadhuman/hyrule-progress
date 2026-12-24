@@ -8,8 +8,10 @@ import pytest
 
 from hyrule_progress.core.game import BuildJob
 from hyrule_progress.games import all_games
-from hyrule_progress.games.totk import build_icons, build_mapdata, game, gamelang, maptiles
+from hyrule_progress.games.totk import build_mapdata, game, gamelang, versions
 from hyrule_progress.games.totk.game import TotK
+
+TOTK = 'hyrule_progress.games.totk'  # its build modules, imported when a build asks for them
 
 
 def test_totk_is_one_of_the_games():
@@ -77,13 +79,13 @@ def test_map_and_icons_are_current_when_built_by_this_version(tmp_path: Path):
     assert not totk.tiles_current(tmp_path)
     assert not totk.icons_current(tmp_path)
 
-    meta = {'version': maptiles.TILES_VERSION, 'lods': list(maptiles.LODS[:-1])}
+    meta = {'version': versions.TILES_VERSION, 'lods': list(versions.LODS[:-1])}
     (tmp_path / 'tiles' / 'meta.json').write_text(json.dumps(meta))
-    (tmp_path / 'gameicons' / 'meta.json').write_text(json.dumps({'version': build_icons.VERSION}))
+    (tmp_path / 'gameicons' / 'meta.json').write_text(json.dumps({'version': versions.ICONS_VERSION}))
     assert not totk.tiles_current(tmp_path)  # the closest zoom level is still to be drawn
     assert totk.icons_current(tmp_path)
 
-    (tmp_path / 'tiles' / 'meta.json').write_text(json.dumps({**meta, 'lods': list(maptiles.LODS)}))
+    (tmp_path / 'tiles' / 'meta.json').write_text(json.dumps({**meta, 'lods': list(versions.LODS)}))
     assert totk.tiles_current(tmp_path)
 
 
@@ -94,13 +96,13 @@ class Builders:
         self.calls: list[tuple[str, Any]] = []
         self.args: dict[str, tuple] = {}
         self.fail = fail
-        monkeypatch.setattr(game.gamefiles, 'Romfs', lambda folder: f'romfs:{Path(folder).name}')
-        monkeypatch.setattr(game.gamelang, 'available', lambda rf: ['EUde', 'USen'])
-        monkeypatch.setattr(game.maptiles, 'build_tiles', self.record('tiles'))
-        monkeypatch.setattr(game.icons, 'save_all', self.record('icons'))
-        monkeypatch.setattr(game.build_mapdata, 'build', self.mapdata)
-        monkeypatch.setattr(game.build_quests, 'build', self.record('quests'))
-        monkeypatch.setattr(game.build_outfits, 'build', self.record('outfits'))
+        monkeypatch.setattr(f'{TOTK}.gamefiles.Romfs', lambda folder: f'romfs:{Path(folder).name}')
+        monkeypatch.setattr(gamelang, 'available', lambda rf: ['EUde', 'USen'])
+        monkeypatch.setattr(f'{TOTK}.maptiles.build_tiles', self.record('tiles'))
+        monkeypatch.setattr('hyrule_progress.core.icons.save_all', self.record('icons'))
+        monkeypatch.setattr(f'{TOTK}.build_mapdata.build', self.mapdata)
+        monkeypatch.setattr(f'{TOTK}.build_quests.build', self.record('quests'))
+        monkeypatch.setattr(f'{TOTK}.build_outfits.build', self.record('outfits'))
         self.found = build_mapdata.Found({'shrines': []}, {'Npc_Shop': [[0, 0, 0]]})
 
     def record(self, part: str):

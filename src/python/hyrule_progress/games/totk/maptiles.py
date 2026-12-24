@@ -13,13 +13,9 @@ from pathlib import Path
 from ...core import tiles
 from ...core.texture import decode_bntx
 from . import gamefiles, towerregions
+from .versions import LODS, TILES_VERSION
 
 LAYERS = {'surface': 'G', 'sky': 'S', 'depths': 'U'}
-# Bump when the tile choice or drawing changes: installs then redraw their tiles. 2: complete sky tiles
-# instead of transparent overlays (two sky tiles were brown squares). 3: pieces named by their place in the grid
-# of pieces, as Breath of the Wild's are, so the page draws both games' tiles the same way. 4: the blueprint and
-# what each tower uncovers.
-TILES_VERSION = 4
 TILES = 'UI/Map/MainField/'
 MASKS = 'UI/Map/MainFieldOpenMask/G_OpenMask_'  # each Skyview Tower's region of the surface
 # The layers the towers uncover; the Depths are lit up around the Lightroots instead.
@@ -51,10 +47,6 @@ def pick_variants(romfs, prefix, shown='T'):
         if key not in best or score > best[key][0]:
             best[key] = (score, path)
     return {k: v[1] for k, v in best.items()}
-
-
-# The detail levels the map uses, coarse to fine: 00 (3000 px a tile) is for zooming in as far as the game's own map.
-LODS = ('02', '01', '00')
 
 
 @functools.lru_cache(maxsize=1)

@@ -1,6 +1,7 @@
 """What the two PC ports share of being a Game: their own install, save and language modules, and a build that
 draws the map tiles, then the icons, then reads the map data, quests and outfits, in the language asked for."""
 
+import importlib
 import json
 import logging
 import struct
@@ -76,9 +77,11 @@ class GameCode:
 
 
 class PortedGame(Game):
-    """A game whose installs, saves and languages are found by modules of its own (games/<id>/install.py, ...)."""
+    """A game whose installs, saves and languages are found by modules of its own (games/<id>/install.py, ...), and
+    whose build is too: gamefiles, maptiles, build_icons, build_mapdata, build_quests and build_outfits."""
 
     code: ClassVar[GameCode]
+    romfs_folder: ClassVar[str]  # the install's folder of game files
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -110,25 +113,32 @@ class PortedGame(Game):
         """The language asked for, if the game files have text in it; else the default."""
         return job.lang if job.lang in available else self.default_lang
 
-    @abstractmethod
+    def builder(self, name: str) -> ModuleType:
+        """One of the game's build modules (games/<id>/<name>.py), imported when a build first asks for it: only the
+        build's own process (core/buildapart.py) loads them and the libraries they read the game files with."""
+        return importlib.import_module(f'{type(self).__module__.rpartition(".")[0]}.{name}')
+
     def open_romfs(self, install: dict[str, Any]) -> Any:
         """The game files of an install, to read from."""
+        return self.builder('gamefiles').Romfs(Path(install['path']) / self.romfs_folder)
 
-    @abstractmethod
     def draw_tiles(self, rf: Any, out: Path, progress: Progress) -> None:
         """The map tiles, into `out`."""
+        self.builder('maptiles').build_tiles(rf, out, progress=progress)
 
-    @abstractmethod
     def draw_icons(self, rf: Any, out: Path) -> None:
         """The map icons, into `out`."""
+        from . import icons
 
-    @abstractmethod
+        icons.save_all(self.builder('build_icons').icon_set(rf), out)
+
     def build_map(self, part: DataPart, log: Callable[[str], None]) -> Any:
         """map_data.json: what it found, for the outfits."""
+        return self.builder('build_mapdata').build(part.rf, part.assets / 'map_data.json', lang=part.lang, log=log)
 
-    @abstractmethod
     def build_quests(self, part: DataPart) -> None:
         """quests.json."""
+        self.builder('build_quests').build(part.rf, part.assets / 'quests.json', lang=part.lang, log=lambda m: None)
 
     @abstractmethod
     def build_outfits(self, part: DataPart, found: Any) -> None:
