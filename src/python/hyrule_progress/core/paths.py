@@ -12,7 +12,7 @@ from pathlib import Path
 
 APP_NAME = 'HyruleProgress'
 APP_ID = 'hyrule-progress'  # what /api/ping answers, so a second launch knows the app on the port is this one
-VERSION = '1.17.1'
+VERSION = '1.17.2'
 FROZEN = getattr(sys, 'frozen', False)
 HERE = Path(__file__).resolve().parent  # src/python/hyrule_progress/core
 ROOT = HERE.parents[3]  # the repository, running from source

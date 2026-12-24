@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.17.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.1...1.17.2) (2026-12-24)
+
+### Bug Fixes
+
+* the app gives back the memory a rebuild used, so it stays small beside the game ([883bb5c](https://github.com/coenraadhuman/hyrule-progress/commit/883bb5c9ad9b3e652741695ee510a97b2fb3f9fabfd9abca1ff4a7f93fba6dfa))
+
 ## [1.17.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.0...1.17.1) (2026-12-24)
 
 ### Bug Fixes
