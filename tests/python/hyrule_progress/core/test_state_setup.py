@@ -1,14 +1,17 @@
 """Setting a game up: finding its folder, building into its own folder, its language."""
 
 import json
+import os
 import time
 from pathlib import Path
 
 import pytest
-from fake_games import BrokenGame, BusyState, FakeBotW, FakeGame, FoundGame, SyncState, config, install
+from fake_games import BrokenGame, BusyState, FakeBotW, FakeGame, FoundGame, PidGame, SyncState, config, install
 
 from hyrule_progress.core.game import Game
 from hyrule_progress.core.state import State
+
+JOB_WAIT_S = 30
 
 
 @pytest.fixture
@@ -139,18 +142,31 @@ def test_a_fresh_app_has_nothing_to_build(tmp_path: Path, games: dict[str, Game]
     assert 'candidates' not in state.setup_status()
 
 
+def finished(state: State) -> dict:
+    """The background job, once it has ended (a build in a process of its own takes a moment to start)."""
+    deadline = time.monotonic() + JOB_WAIT_S
+    while state.job['running'] and time.monotonic() < deadline:
+        time.sleep(0.05)
+    return state.job
+
+
 def test_setup_runs_in_the_background(tmp_path: Path):
     state = State({'totk': FoundGame()}, tmp_path / 'data')
 
     state.start_setup(str(install(tmp_path, 'totk', {0: {'playtime': 1, 'found': 0}, 1: {'playtime': 2, 'found': 1}})))
-    for _ in range(200):
-        if state.job['done']:
-            break
-        time.sleep(0.01)
 
-    assert state.job['done']
+    assert finished(state)['done']
     assert 'warning' not in state.job
     assert state.saves.progress(1)['found'] == 1
+
+
+def test_the_app_builds_in_a_process_of_its_own_so_it_keeps_none_of_the_builds_memory(tmp_path: Path):
+    state = State({'botw': PidGame()}, tmp_path / 'data')
+
+    state.start_setup(str(install(tmp_path, 'botw')))
+
+    assert finished(state)['done']
+    assert int((state.view.assets / 'pid').read_text()) != os.getpid()
 
 
 def test_the_pages_hear_the_job_move_and_end_and_the_save_folder_is_followed(tmp_path: Path, games: dict[str, Game]):

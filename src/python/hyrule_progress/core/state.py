@@ -6,17 +6,18 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from . import language, setupjob
+from . import buildapart, language, setupjob
 from .changes import Changes
 from .config import game_settings, load_config, migrate, save_config, set_up
 from .game import BuildJob, Game, detect_all, inspect_any
 from .paths import PORTABLE, VERSION
 from .saves import Saves
-from .setupjob import IDLE_JOB, have_assets
 from .view import GameView
 
 
 class State:
+    builder: Callable[[Game], setupjob.Builder] = buildapart.Apart  # built apart, its gigabytes go back with it
+
     def __init__(self, games: dict[str, Game], data: Path, save_override: str | None = None):
         self.games = games
         self.config_file = data / 'config.json'
@@ -27,7 +28,7 @@ class State:
         if self.cfg is not kept:
             self.save()  # in the new form straight away, not only at the next change
         self.save_override = save_override
-        self.job: dict[str, Any] = dict(IDLE_JOB)
+        self.job: dict[str, Any] = dict(setupjob.IDLE_JOB)
         self.changes = Changes()  # tells the open pages (core/api/push.py)
         self.follow_saves: Callable[[Path | None], None] = lambda _folder: None  # (the server's FolderWatch.follow)
         self.views: dict[str, GameView] = {}
@@ -116,7 +117,7 @@ class State:
             'games': self.game_list(),
             'game_exe': self.game.exe,
             'assets': {
-                'map': have_assets(self.view.assets),
+                'map': setupjob.have_assets(self.view.assets),
                 'quests': self.view.built.quests is not None,
                 'outfits': self.view.built.outfits is not None,
             },
@@ -181,7 +182,7 @@ class State:
 
         request = BuildJob(info, assets, self.effective_lang(), progress, setupjob.keeps_tiles(job, self.game, assets))
         self.changes.notify()
-        setupjob.run(self.game, request, job, self.reload)
+        setupjob.run(self.builder(self.game), request, job, self.reload)
         self.changes.notify()  # (done or failed: run marks it after reloading)
 
     # ---- language of the game text (place, item and quest names, quest steps)

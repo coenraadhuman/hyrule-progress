@@ -3,6 +3,7 @@ reading a new save and memory, on your own game files and saves. See docs/benchm
 
     uv run --group tools python -m hyrule_bench setup   <config.json> <results name> <target>...
     uv run --group tools python -m hyrule_bench serving <config.json> <results name> <target>...
+    uv run --group tools python -m hyrule_bench rebuild <config.json> <results name> <target>...  (Hyrule Progress)
     uv run --group tools python -m hyrule_bench report  <results.json>
 
 Results go to <results>/<results name>.json (the config's `results` folder), each target added as it finishes.
@@ -16,10 +17,10 @@ from pathlib import Path
 
 import psutil
 
-from . import report, serving, setup_time
+from . import rebuild_memory, report, serving, setup_time
 from .targets import load
 
-MEASURES = {'setup': setup_time.measure, 'serving': serving.measure}
+MEASURES = {'setup': setup_time.measure, 'serving': serving.measure, 'rebuild': rebuild_memory.measure}
 
 
 CPUINFO = Path('/proc/cpuinfo')  # Linux: the processor's name (platform.processor() is often empty there)

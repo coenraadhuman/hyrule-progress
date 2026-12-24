@@ -6,15 +6,27 @@ import logging
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from . import jsonfile
-from .game import Assets, BuildJob, Game, Progress
+from .game import Assets, BuildJob, Built, Game, Progress
 
 log = logging.getLogger(__name__)
 
 IDLE_JOB = {'running': False, 'progress': 0.0, 'message': '', 'error': None, 'done': False}
 SOURCE = 'source.json'  # what was built, from which data version and in which language; written last
+
+
+class Builder(Protocol):
+    """What a run builds with: a Game, or one whose build runs apart (core/buildapart.py)."""
+
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def data_version(self) -> int: ...
+
+    def build(self, job: BuildJob) -> Built: ...
 
 
 def started(message: str, **extra: Any) -> dict[str, Any]:
@@ -59,7 +71,7 @@ def is_current(game: Game, assets: Path, lang: str) -> bool:
     )
 
 
-def run(game: Game, request: BuildJob, job: dict[str, Any], then: Callable[[], None]) -> None:
+def run(game: Builder, request: BuildJob, job: dict[str, Any], then: Callable[[], None]) -> None:
     """Build, record it, call `then` (the app re-reads what was built) and mark the job done; or report the error."""
     try:
         _build(game, request, job)
@@ -72,7 +84,7 @@ def run(game: Game, request: BuildJob, job: dict[str, Any], then: Callable[[], N
         job['running'] = False
 
 
-def _build(game: Game, request: BuildJob, job: dict[str, Any]) -> None:
+def _build(game: Builder, request: BuildJob, job: dict[str, Any]) -> None:
     if not request.install.get('game'):
         raise RuntimeError(f'No {game.name} game files in this folder.')
     request.assets.mkdir(parents=True, exist_ok=True)

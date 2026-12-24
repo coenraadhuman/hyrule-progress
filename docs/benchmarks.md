@@ -68,6 +68,10 @@ committed):
    uv run --group tools python -m hyrule_bench report  ../bench/results/before.json
    ```
 
+   `rebuild` (Hyrule Progress only) measures memory around a rebuild of a set-up app: idle, at the peak with the
+   build's own processes, and what is left once it has ended. The app builds in a process of its own, so after a
+   rebuild it should be back where it was idle, which is what matters on a Steam Deck, where it runs beside the game.
+
 It measures setup, startup (median of five), the page in headless Chromium on the graphics card (open, zoom and pan,
 warm reload, and frames a second while dragging and zooming with every marker shown, also with the CPU slowed down
 four times), requests with oha (one at a time and 16 at once, on the page, `app.js`, three API routes and every map

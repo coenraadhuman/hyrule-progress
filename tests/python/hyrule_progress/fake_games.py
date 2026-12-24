@@ -1,6 +1,7 @@
 """Made-up games for the State tests: each keeps its saves as small JSON files in tmp_path."""
 
 import json
+import os
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -90,10 +91,12 @@ class FakeTotK(FakeGame):
 
 
 class SyncState(State):
-    """Runs the setup job straight away instead of in a thread."""
+    """Runs the setup job straight away instead of in a thread, and builds in this process."""
 
     def _start_job(self, info: dict[str, Any]) -> None:
         self._setup_job(info)
+
+    builder = staticmethod(lambda game: game)
 
 
 def install(tmp_path: Path, game_id: str, slots: dict[int, dict] | None = None) -> Path:
@@ -129,6 +132,22 @@ class BrokenGame(FakeBotW):
 
     def build_icons(self, install: dict[str, Any], assets: Path) -> None:
         raise OSError('no icons')
+
+
+class PidGame(FakeBotW):
+    """A BotW whose build notes which process it ran in, beside what it built."""
+
+    def build(self, job: BuildJob) -> Built:
+        job.assets.mkdir(parents=True, exist_ok=True)
+        (job.assets / 'pid').write_text(str(os.getpid()))
+        return super().build(job)
+
+
+class DyingGame(FakeBotW):
+    """A BotW whose build ends its process without a word, as a crash would."""
+
+    def build(self, job: BuildJob) -> Built:
+        os._exit(3)
 
 
 class BusyState(SyncState):
