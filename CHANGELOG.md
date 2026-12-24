@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.17.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.0...1.17.1) (2026-12-24)
+
+### Bug Fixes
+
+* the button to the other game is always on its own line, under the game's name ([29289d0](https://github.com/coenraadhuman/hyrule-progress/commit/29289d01960df95460fd012ae3f66363c1ddca3adcbe91a8d8ba9afed2ecabd4))
+
 ## [1.17.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.6...1.17.0) (2026-12-24)
 
 ### Features
