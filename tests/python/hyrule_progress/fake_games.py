@@ -135,12 +135,16 @@ class BrokenGame(FakeBotW):
 
 
 class PidGame(FakeBotW):
-    """A BotW whose build notes which process it ran in, beside what it built."""
+    """A BotW whose build and icons note which process they ran in, beside what they built."""
 
     def build(self, job: BuildJob) -> Built:
         job.assets.mkdir(parents=True, exist_ok=True)
         (job.assets / 'pid').write_text(str(os.getpid()))
         return super().build(job)
+
+    def build_icons(self, install: dict[str, Any], assets: Path) -> None:
+        assets.mkdir(parents=True, exist_ok=True)
+        (assets / 'icons-pid').write_text(str(os.getpid()))
 
 
 class DyingGame(FakeBotW):

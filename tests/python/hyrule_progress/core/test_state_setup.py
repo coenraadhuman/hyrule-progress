@@ -84,7 +84,7 @@ def test_a_failed_build_is_reported_and_icons_are_left_out(tmp_path: Path, caplo
     state = SyncState({'botw': BrokenGame()}, tmp_path / 'data')
 
     state.start_setup(str(install(tmp_path, 'botw')))
-    state.view.build_icons()
+    state.view.build_icons(state.builder)
 
     assert [r.getMessage() for r in caplog.records] == ['Setting up BOTW failed', 'BOTW icons not built']
     assert all(r.exc_info for r in caplog.records)
@@ -134,7 +134,7 @@ def test_a_fresh_app_has_nothing_to_build(tmp_path: Path, games: dict[str, Game]
     state = SyncState(games, tmp_path / 'data')
 
     state.start_upgrade()
-    state.view.build_icons()
+    state.view.build_icons(state.builder)
 
     assert not state.view.needs_game_build()
     assert not state.view.needs_icons()
@@ -167,6 +167,16 @@ def test_the_app_builds_in_a_process_of_its_own_so_it_keeps_none_of_the_builds_m
 
     assert finished(state)['done']
     assert int((state.view.assets / 'pid').read_text()) != os.getpid()
+
+
+def test_the_app_draws_missing_icons_apart_too(tmp_path: Path):
+    state = State({'botw': PidGame()}, tmp_path / 'data')
+    state.start_setup(str(install(tmp_path, 'botw')))
+    finished(state)
+
+    state.view.build_icons(state.builder)
+
+    assert int((state.view.assets / 'icons-pid').read_text()) != os.getpid()
 
 
 def test_the_pages_hear_the_job_move_and_end_and_the_save_folder_is_followed(tmp_path: Path, games: dict[str, Game]):

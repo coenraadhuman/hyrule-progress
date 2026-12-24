@@ -71,11 +71,13 @@ def test_no_free_port(games: dict[str, Game], caplog: pytest.LogCaptureFixture):
 )
 def test_the_map_is_caught_up_in_the_background(monkeypatch: pytest.MonkeyPatch, state: Any, upgrades: int, icons):
     threads: list[Any] = []
-    monkeypatch.setattr(server.threading, 'Thread', lambda target, daemon: threads.append(target) or Window())
+    monkeypatch.setattr(
+        server.threading, 'Thread', lambda target, args, daemon: threads.append((target, args)) or Window()
+    )
 
     server.catch_up(state)
 
-    assert (state.upgrades, bool(threads)) == (upgrades, icons)
+    assert (state.upgrades, threads) == (upgrades, [(state.view.build_icons, ('apart',))] if icons else [])
 
 
 @pytest.mark.parametrize(('flags', 'lan'), [([], [True]), (['--host', '0.0.0.0'], [])])

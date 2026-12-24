@@ -85,6 +85,7 @@ def shown(ready: bool = True, build: bool = False, icons: bool = False, lan: boo
     state = SimpleNamespace(cfg={'lan': lan}, install={'path': '/games/botw'}, upgrades=0)
     state.game = SimpleNamespace(name='BOTW')
     state.ready = lambda: ready
-    state.view = SimpleNamespace(needs_game_build=lambda: build, needs_icons=lambda: icons, build_icons=lambda: None)
+    state.view = SimpleNamespace(needs_game_build=lambda: build, needs_icons=lambda: icons, build_icons=print)
+    state.builder = 'apart'  # what the State builds with
     state.start_upgrade = lambda: setattr(state, 'upgrades', state.upgrades + 1)
     return state

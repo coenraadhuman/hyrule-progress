@@ -43,7 +43,7 @@ def test_the_process_starts_with_the_apps_log_and_builds(tmp_path: Path, monkeyp
     monkeypatch.setattr(buildapart, 'start_log', lambda frozen, path: logs.append(path))
     here, there = multiprocessing.Pipe(duplex=False)
 
-    buildapart.main(FakeBotW(), request(tmp_path, []), there)
+    buildapart.main(buildapart.GameBuild(FakeBotW(), request(tmp_path, [])), there)
 
     assert (here.recv(), here.recv()[0], logs) == (('progress', 0.5, 'drawing'), 'built', [buildapart.LOG])
 
@@ -52,7 +52,7 @@ def test_a_build_whose_app_has_gone_stops_at_its_next_word(tmp_path: Path):
     here, there = multiprocessing.Pipe(duplex=False)
     here.close()
 
-    buildapart.build_here(FakeBotW(), request(tmp_path, []), there)
+    buildapart.build_here(buildapart.GameBuild(FakeBotW(), request(tmp_path, [])), there)
 
     assert not (tmp_path / 'map_data.json').exists()
 
@@ -64,11 +64,28 @@ def test_the_app_builds_its_games_apart(tmp_path: Path):
     assert apart.build(request(tmp_path, [])) == Built(lang='USen', warnings=['no outfits'])
 
 
+def test_the_icons_are_drawn_in_another_process_too(tmp_path: Path):
+    buildapart.Apart(PidGame()).build_icons({'path': '/games/botw'}, tmp_path)
+
+    assert int((tmp_path / 'icons-pid').read_text()) != os.getpid()
+
+
+def test_the_icons_work_draws_the_games_icons(tmp_path: Path):
+    buildapart.IconsBuild(PidGame(), {'path': '/games/botw'}, tmp_path)(lambda frac, msg: None)
+
+    assert (tmp_path / 'icons-pid').is_file()
+
+
+def test_icons_that_fail_there_fail_here(tmp_path: Path):
+    with pytest.raises(OSError, match='no icons'):
+        buildapart.Apart(BrokenGame()).build_icons({'path': '/games/botw'}, tmp_path)
+
+
 def test_a_failed_build_is_sent_back_whole_and_fails_there_too(tmp_path: Path):
     here, there = multiprocessing.Pipe(duplex=False)
 
     with pytest.raises(RuntimeError):
-        buildapart.build_here(BrokenGame(), request(tmp_path, []), there)
+        buildapart.build_here(buildapart.GameBuild(BrokenGame(), request(tmp_path, [])), there)
 
     kind, failure = here.recv()
     assert (kind, type(failure), str(failure)) == ('failed', RuntimeError, 'no map in these files')

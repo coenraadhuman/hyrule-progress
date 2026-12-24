@@ -28,6 +28,8 @@ class Builder(Protocol):
 
     def build(self, job: BuildJob) -> Built: ...
 
+    def build_icons(self, install: dict[str, Any], assets: Path) -> None: ...
+
 
 def started(message: str, **extra: Any) -> dict[str, Any]:
     """A job that has just begun; `upgrade=True` marks one the app started itself, after an update."""

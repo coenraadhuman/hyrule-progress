@@ -101,7 +101,7 @@ def catch_up(state):
         log.info('Map not built from the game files yet: updating in the background')
         state.start_upgrade()
     elif state.view.needs_icons():
-        threading.Thread(target=state.view.build_icons, daemon=True).start()
+        threading.Thread(target=state.view.build_icons, args=(state.builder,), daemon=True).start()
 
 
 def start_services(state, srv, args):

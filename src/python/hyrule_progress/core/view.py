@@ -3,6 +3,7 @@ player's own markers. The State keeps one per game: the one this PC shows, and a
 looks at, which may be the other game."""
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -56,11 +57,11 @@ class GameView:
         """Game files available but no icons yet, or icons from an older icon set."""
         return self._has_game_files() and not self.game.icons_current(self.assets)
 
-    def build_icons(self) -> None:
-        """Map icons from the game files. The app's own icons are used when this fails."""
+    def build_icons(self, builder: Callable[[Game], setupjob.Builder]) -> None:
+        """Map icons from the game files, by what the app builds with (apart). Its own icons stand in if this fails."""
         try:
             if self.install:
-                self.game.build_icons(self.install, self.assets)
+                builder(self.game).build_icons(self.install, self.assets)
         except Exception:  # the app's own icons stand in for the game's
             log.exception('%s icons not built', self.game.name)
 
