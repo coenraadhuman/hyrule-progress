@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
 import { liveOn, setLive } from './live.ts';
 import { connectPush, onPushed, pushOpen, watchChanges } from './push.ts';
 import { slot, status } from './state.ts';
@@ -23,7 +23,12 @@ class FakeSocket {
   }
 }
 const realSocket = globalThis.WebSocket;
-globalThis.WebSocket = FakeSocket as unknown as typeof WebSocket;
+beforeAll(() => {
+  globalThis.WebSocket = FakeSocket as unknown as typeof WebSocket;
+});
+afterAll(() => {
+  globalThis.WebSocket = realSocket;
+});
 afterEach(() => {
   slot.value = 'latest';
   liveOn.value = true;
@@ -57,11 +62,11 @@ test('says the app is gone when the socket closes, and tries again', async () =>
   connectPush();
   setLive({ x: 1, y: 1, z: 1 });
   const gone = FakeSocket.last;
+  gone.open();
 
   gone.onclose();
 
   expect([pushOpen(), status.value.cls]).toEqual([false, 'err']);
   await Bun.sleep(600);
   expect(FakeSocket.last).not.toBe(gone);
-  globalThis.WebSocket = realSocket;
 });

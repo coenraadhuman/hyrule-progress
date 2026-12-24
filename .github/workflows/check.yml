@@ -42,7 +42,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: tsc (the page's types)
         run: bun run typecheck
-      - name: bun test (the page's tests, beside its code in src/web)
-        run: bun test
+      # in a new order each run, so a test that leans on what another left behind fails here and not by chance later;
+      # the output gives the seed: `bun test --randomize --seed=<n>` runs that order again
+      - name: bun test (the page's tests, beside its code in src/web), in random order
+        run: bun test --randomize
       - name: habit-hooks
         run: uv run habit-hooks --all

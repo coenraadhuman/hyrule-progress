@@ -1,6 +1,7 @@
 import { beforeEach, expect, mock, test } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { commands } from '../commands.ts';
+import { revealable } from '../reveal.ts';
 import { data, mystery, progress, tab } from '../state.ts';
 import type { MapData } from '../types.ts';
 import { Search } from './Search.tsx';
@@ -12,6 +13,7 @@ beforeEach(() => {
   data.value = { camps: [{ display_name: 'Old Mill', position: at }], beacons: [{ display_name: 'Mill Tower', position: at }] } as unknown as MapData;
   progress.value = { slot: 0, mtime: 0, playtime: 0, done: {} };
   mystery.value = false;
+  revealable.value = {};
   tab.value = 'map';
   shown = [];
   commands.showPlace = mock((key: string, i: number) => { shown.push([key, i]); });

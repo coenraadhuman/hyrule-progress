@@ -94,11 +94,13 @@ bun test                    # the page's tests, beside its code in src/web
 ```
 
 The page's tests sit beside what they test (`panel/Quests.test.tsx` for `panel/Quests.tsx`) and run in bun with
-[happy-dom](https://github.com/capricorn86/happy-dom) for a page, components rendered with
-[Testing Library](https://testing-library.com/docs/preact-testing-library/intro/). `src/web/test/` holds what they
-share: a made-up game (`fake-game.ts`) and answers in place of the server (`fake-api.ts`), so no test needs the app,
-the network or anything from the game. `bun test --coverage` shows what they reach. The map itself is checked in a
-real browser (see Testing in `CLAUDE.md`).
+[happy-dom](https://github.com/capricorn86/happy-dom) for a page, components rendered with [Testing
+Library](https://testing-library.com/docs/preact-testing-library/intro/). `src/web/test/` holds what they share: a
+made-up game (`fake-game.ts`) and answers in place of the server (`fake-api.ts`), so no test needs the app, the network
+or anything from the game. `bun test --coverage` shows what they reach. The check on GitHub runs them in a new random
+order each time (`bun test --randomize`), so each test sets up the signals it reads instead of counting on what an
+earlier test left; when it fails there, `bun test --randomize --seed=<n>`, with the seed from its output, repeats that
+order. The map itself is checked in a real browser (see Testing in `CLAUDE.md`).
 
 [habit-hooks](https://github.com/habit-hooks/habit-hooks) looks for structural smells: functions that are too long
 or too complex, too many parameters, deep nesting, oversized files, unused code and dependencies, duplicated code.

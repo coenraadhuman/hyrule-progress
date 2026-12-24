@@ -8,7 +8,7 @@ import { page } from '../page.ts';
 import { bye } from '../state.ts';
 import { update } from '../update.ts';
 import { oldApp } from './oldapp.ts';
-import { firstRun, info, job, selected, setupError, setupOpen } from './setup.ts';
+import { firstRun, info, job, scanError, selected, setupError, setupOpen } from './setup.ts';
 import { Bye, Setup } from './Setup.tsx';
 
 const FOUND = [{ path: '/one', ok: true, exe: true, slots: 2, game: true }, { path: '/two', slots: 0 }];
@@ -28,6 +28,7 @@ beforeEach(() => {
   selected.value = FOUND[0];
   job.value = null;
   setupError.value = '';
+  scanError.value = '';
 });
 beforeEach(() => {
   lan.value = { enabled: false };
@@ -132,6 +133,7 @@ test('the steps change the language, and say why one could not be', async () => 
 test('the steps switch live position, and say which game Play starts', () => {
   gameInfo.value = { exe: '/games/port' };
   gameMsg.value = '';
+  liveOn.value = true;
   render(<Setup />);
 
   fireEvent.click(document.querySelector('#live-on') as HTMLInputElement);

@@ -1,11 +1,12 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { beforeEach, describe, expect, test } from 'bun:test';
 import { fillOf, inkOf, loadMine, mine, mineEdit, mineName, newMine, saveMine } from './mine.ts';
 import { toastText } from './state.ts';
 import { fakeApi as answer } from '../test/fake-api.ts';
 
 const MK = { id: 'm1', x: 1, y: null, z: 2, color: 'blue', icon: 'ore', title: 'Ore', note: '' };
-afterEach(() => {
+beforeEach(() => {
   mine.value = [];
+  mineEdit.value = true;
 });
 
 describe('a marker', () => {
