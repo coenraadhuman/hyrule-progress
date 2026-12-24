@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { layerName, locale, num, setWords, t, tData, tMsg, tn } from './i18n.ts';
+import { layerName, num, setWords, t, tData, tMsg, tn } from './i18n.ts';
 
 const WORDS = {
   lang: 'EUnl',
@@ -52,7 +52,6 @@ test('the words name a map layer and say which locale they are in', () => {
   setWords(WORDS);
 
   expect(layerName('below')).toBe('Beneden');
-  expect(locale()).toBe('nl-NL');
   expect(document.documentElement.lang).toBe('nl-NL');
 });
 

@@ -1,6 +1,7 @@
 // What the app pushes (push.ts) into the page's state: the save slots and the progress in the one chosen.
 import { signal } from '@preact/signals';
-import { locale, t } from './i18n.ts';
+import { savedTime } from './format.ts';
+import { t } from './i18n.ts';
 import { progress, slot, status } from './state.ts';
 import type { Progress } from './types.ts';
 
@@ -25,5 +26,5 @@ export function applySlots(s: Slots): void {
 export function applyProgress(p: Progress): void {
   const now = progress.value;
   if (!now || p.slot !== now.slot || p.mtime !== now.mtime) progress.value = p; // (sent again on reconnecting)
-  status.value = { text: t('status.live', { n: p.slot, time: new Date(p.mtime * 1000).toLocaleTimeString(locale()) }), cls: 'live' };
+  status.value = { text: t('status.live', { n: p.slot, time: savedTime(p.mtime) }), cls: 'live' };
 }

@@ -1,12 +1,13 @@
-// The app's own words, in the same language as the game text (Settings -> Language; follows the PC port by
-// default). The server merges i18n/<code>.json over English (USen.json, the source and the fallback for anything
-// missing) and the shown game's own words over the core's (/api/i18n, read once by boot.ts).
+// The app's words, in the game text's language (Settings -> Language; follows the PC port by default): i18n/<code>.json
+// over English (USen.json, the fallback), the game's own over the core's (/api/i18n, read once by boot.ts). Dates and
+// times follow the computer's own format instead (its clock); on a phone on the network, the phone's.
 import { GAME } from './game.ts';
 
 type Strings = Record<string, unknown> & { server?: Record<string, string>; data?: Record<string, string> };
 export interface Words {
   lang: string;
   locale: string;
+  clock?: string | null;
   strings: Strings;
 }
 type Vars = Record<string, string | number>;
@@ -21,7 +22,7 @@ export function setWords(w: Words): void {
   numbers = new Intl.NumberFormat(w.locale);
   document.documentElement.lang = w.locale;
 }
-export const locale = (): string => words.locale;
+export const clock = (): string | undefined => words.clock ?? undefined;
 export const lang = (): string => words.lang;
 export const num = (n: number): string => numbers.format(n);
 

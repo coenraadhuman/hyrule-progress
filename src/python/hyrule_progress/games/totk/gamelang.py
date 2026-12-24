@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 
 from ...core import gamelang
+from ...core.clock import windows_locale
 from ...core.gamelang import DEFAULT, LANGUAGES, LOCALES
 
 log = logging.getLogger(__name__)
@@ -26,19 +27,6 @@ def from_locale(tag):
     """'de-DE' / 'en-US' / 'ja' / 'zh-Hant' / 'es-419' / 'fr_CA' -> game code, or None if the game doesn't have it."""
     code = gamelang.from_locale(tag, _english)
     return code if code in LANGUAGES else None
-
-
-def windows_locale():
-    """Windows' locale name ('de-DE'), or None when Windows won't say (the system locale then falls back)."""
-    try:
-        import ctypes
-
-        buf = ctypes.create_unicode_buffer(85)
-        if ctypes.windll.kernel32.GetUserDefaultLocaleName(buf, 85):
-            return buf.value
-    except AttributeError, OSError:  # not Windows (no windll), or the call failed
-        log.warning('Windows did not say its locale', exc_info=True)
-    return None
 
 
 def system_locale():

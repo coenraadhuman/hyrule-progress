@@ -1,8 +1,8 @@
 // The save the map and the lists show: the latest one or one slot. A button saying which (with its play time and
 // when it was saved), and under it a list of them all to pick from.
 import { useState } from 'preact/hooks';
-import { fmtTime } from '../format.ts';
-import { locale, t } from '../i18n.ts';
+import { fmtTime, savedAt } from '../format.ts';
+import { t } from '../i18n.ts';
 import { slot } from '../state.ts';
 import { type Slots, slots } from '../sync.ts';
 import { useListKeys } from '../ui/listKeys.ts';
@@ -13,7 +13,7 @@ interface Choice { value: string; title: string; when: string; off: boolean; }
 
 const whenOf = (x: Slots['slots'][number]): string => (x.error
   ? t('slot.unreadable')
-  : t('slot.when', { info: fmtTime(x.playtime), date: new Date(x.mtime * 1000).toLocaleString(locale(), SHORT) }));
+  : t('slot.when', { info: fmtTime(x.playtime), date: savedAt(x.mtime, SHORT) }));
 
 function choicesOf(s: Slots): Choice[] {
   const latest = s.slots.find((x) => x.slot === s.latest);

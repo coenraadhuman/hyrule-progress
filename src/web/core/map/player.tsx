@@ -4,9 +4,9 @@ import { effect } from '@preact/signals';
 import Overlay from 'ol/Overlay.js';
 import { linear } from 'ol/easing.js';
 import { toXY } from '../coords.ts';
-import { coords } from '../format.ts';
+import { coords, savedAt } from '../format.ts';
 import { GAME } from '../game.ts';
-import { locale, t } from '../i18n.ts';
+import { t } from '../i18n.ts';
 import { iconSrc } from '../icons.ts';
 import { follow, live, playerPos } from '../live.ts';
 import { layer, progress } from '../state.ts';
@@ -32,7 +32,7 @@ holder.style.zIndex = PLAYER_Z;
 
 function PlayerPopup({ p }: { p: Player }) {
   const saved = progress.value?.mtime;
-  const when = !live.value && saved ? new Date(saved * 1000).toLocaleString(locale()) : '';
+  const when = !live.value && saved ? savedAt(saved) : '';
   return (
     <div class="pop">
       <h3>{t('link')}</h3>

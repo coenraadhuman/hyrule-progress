@@ -1,5 +1,6 @@
 """Setting the app up: the game folder, building from it, which game is shown and the language."""
 
+from ..clock import clock_locale
 from ..i18n import ui_strings
 from ..paths import VERSION
 from .context import Context, Json
@@ -66,8 +67,10 @@ def show_game(c: Context, call: Call) -> Json:
 
 @router.get('/api/i18n')
 def words(c: Context, call: Call) -> Json:
-    """The page's own words, in the language of the game text."""
-    return Json(ui_strings(call.view.effective_lang(), call.view.game))
+    """The page's own words, in the language of the game text, and (for the page on this computer) the computer's own
+    date format: a phone on the network shows dates as the phone does."""
+    clock = None if c.remote else clock_locale()
+    return Json({**ui_strings(call.view.effective_lang(), call.view.game), 'clock': clock})
 
 
 @router.post('/api/lang')

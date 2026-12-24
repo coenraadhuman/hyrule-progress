@@ -2,9 +2,11 @@
 
 from pathlib import Path
 
+import pytest
 from api_client import make
 from fake_games import FakeGame, install
 
+from hyrule_progress.core.api import setup
 from hyrule_progress.core.game import Game
 from hyrule_progress.core.paths import VERSION
 
@@ -128,6 +130,24 @@ def test_the_pages_words_in_the_chosen_language(tmp_path: Path, games: dict[str,
     assert chosen['ok'] is True
     assert (words['lang'], words['locale']) == ('EUde', 'de-DE')
     assert words['strings']
+
+
+def test_the_page_on_this_computer_shows_dates_as_the_computer_does(
+    tmp_path: Path, games: dict[str, Game], monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(setup, 'clock_locale', lambda: 'en-GB')
+    app = make(tmp_path, games)
+
+    assert app.local.get('/api/i18n').json()['clock'] == 'en-GB'
+
+
+def test_a_phone_on_the_network_shows_dates_as_the_phone_does(
+    tmp_path: Path, games: dict[str, Game], monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(setup, 'clock_locale', lambda: 'en-GB')
+    app = make(tmp_path, games)
+
+    assert app.remote.get('/api/i18n').json()['clock'] is None
 
 
 def test_a_phone_reads_the_pages_words_too(tmp_path: Path, games: dict[str, Game]):
