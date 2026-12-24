@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { beforeEach, expect, test } from 'bun:test';
 import { CATS } from '../cats.ts';
 import type { Cat } from '../game.ts';
 import { revealable, uncovered } from '../reveal.ts';
@@ -16,8 +16,6 @@ beforeEach(() => {
   layer.value = 'surface';
   mystery.value = false;
   reveal.value = true;
-});
-afterEach(() => {
   revealable.value = {};
   uncovered.value = {};
 });

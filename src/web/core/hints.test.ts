@@ -3,12 +3,16 @@ import { GAME } from './game.ts';
 import { placeName, puzzleStart } from './hints.ts';
 import { setWords } from './i18n.ts';
 import { pathsOf } from './map/paths.ts';
+import { revealable } from './reveal.ts';
 import { hideHints } from './state.ts';
 
 const at = { x: 1, y: 2, z: 3 };
 const race = { position: at, path: { start: at, end: { x: 9, y: 2, z: 9 } } };
 
-beforeEach(() => { hideHints.value = false; });
+beforeEach(() => {
+  hideHints.value = false;
+  revealable.value = {};
+});
 
 afterEach(() => {
   hideHints.value = false;
