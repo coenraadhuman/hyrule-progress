@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.17.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.2...1.17.3) (2026-12-24)
+
+### Bug Fixes
+
+* drawing new map icons no longer leaves the app holding their memory ([de5faf1](https://github.com/coenraadhuman/hyrule-progress/commit/de5faf1bdc927f7fa64aa3d9b15107a41b7a2f1d1a20c8d77e1ce9c697e924fa))
+
+### Performance Improvements
+
+* the app no longer loads what only a build needs, so it stays smaller beside the game ([5724593](https://github.com/coenraadhuman/hyrule-progress/commit/5724593fc951479488df726733cc5ae57734c5f6da4a3606e93b063293e80263))
+
 ## [1.17.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.1...1.17.2) (2026-12-24)
 
 ### Bug Fixes
