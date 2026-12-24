@@ -27,8 +27,9 @@ input[type="checkbox"] { accent-color: var(--accent); }
 }
 .panel-head { padding: 16px 16px 10px; border-bottom: 1px solid var(--line); }
 h1 { font-size: 18px; margin: 0; letter-spacing: .02em; color: var(--gold); font-weight: 600; }
-/* under the title: the game shown, and a button to the other one */
-.game-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin-top: 4px; }
+/* under the title: the game shown, and under it a button to the other one (on its own line, so the header looks the
+   same whatever the game's name and whether the DLC label is there) */
+.game-line { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 4px; }
 .game-name { font-size: 13px; color: var(--text); }
 .game-switch { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
   font-size: 12px; color: var(--muted); white-space: nowrap; }

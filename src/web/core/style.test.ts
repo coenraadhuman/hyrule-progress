@@ -26,3 +26,10 @@ test('Link keeps a line between it and the button before it, and none when it st
 test("every tick box is in the app's colour, not the browser's blue", () => {
   expect(CSS).toContain('input[type="checkbox"] { accent-color: var(--accent); }');
 });
+
+test("the button to the other game is always on its own line under the game's name, DLC label or not", () => {
+  const line = CSS.split('\n').find((l) => l.startsWith('.game-line {'));
+
+  expect(line).toContain('flex-direction: column');
+  expect(line).toContain('align-items: flex-start');
+});
