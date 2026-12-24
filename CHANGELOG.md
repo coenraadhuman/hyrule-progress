@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.17.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.6...1.17.0) (2026-12-24)
+
+### Features
+
+* dates and times follow your computer's own format, in both games ([2eaea5d](https://github.com/coenraadhuman/hyrule-progress/commit/2eaea5da8c3597a4fcaa16dba27398953bb8925126e7db6a5779917ff0ec2f74))
+* Spoiler-Free settings on each tab, in both games, and the Outfits tab is now Armor ([7147d95](https://github.com/coenraadhuman/hyrule-progress/commit/7147d95725982744676acabb1e48218762394628d783b75692721ac5e1d940c2))
+
+### Tests
+
+* page tests no longer depend on the order the test files run in ([6fa6eb2](https://github.com/coenraadhuman/hyrule-progress/commit/6fa6eb29a06d9ff2ad74eaa75684daaa23cfa5fb4b9a3bdcf49c70fca97c6da6))
+* the page's tests pass in any order, and the check runs them in a random one ([4266219](https://github.com/coenraadhuman/hyrule-progress/commit/42662193a9cfa944aa8a08e1e60c6bb3f3f6e7c7e29d0d4f5e558fcec62c225c))
+
 ## [1.16.6](https://github.com/coenraadhuman/hyrule-progress/compare/1.16.5...1.16.6) (2026-12-23)
 
 ### Bug Fixes
