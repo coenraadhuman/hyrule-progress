@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.17.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.3...1.17.4) (2026-12-25)
+
+### Bug Fixes
+
+* with Hide Loot on, the legend no longer shows which chests are armor chests ([c83d845](https://github.com/coenraadhuman/hyrule-progress/commit/c83d84514f5ecac2029341be694629c6589a0f81f810b5f097740c3554fd08e3))
+
 ## [1.17.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.2...1.17.3) (2026-12-24)
 
 ### Bug Fixes
