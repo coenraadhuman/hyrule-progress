@@ -12,7 +12,8 @@ On the Map tab:
 - *Hide Hints*: nothing of how to get at a place, in both games: chest and shrine hints, each Korok's puzzle, its route
   and *Teleport to the Start*, and the dragons' tip.
 - *Hide Loot*: what an unopened chest holds, in its popup and in a list of markers in one spot, and what a Hinox's
-  necklace or a dragon carries. An unopened armor chest looks like any other chest until you open it.
+  necklace or a dragon carries. An unopened armor chest looks like any other chest until you open it, and the legend
+  has no armor chest row: the treasure chest row counts both kinds and shows or hides both.
 
 On the Quests tab:
 

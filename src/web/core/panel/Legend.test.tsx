@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/preact';
 import { NAMES, UNK } from '../cats.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
 import { revealable, uncovered } from '../reveal.ts';
-import { data, hidden, hideHints, mystery, progress, qsecrets, quests, reveal } from '../state.ts';
+import { data, hidden, hideHints, hideLoot, mystery, progress, qsecrets, quests, reveal } from '../state.ts';
 import { Legend } from './Legend.tsx';
 import { useFinger, useMouse } from '../../test/pointer.ts';
 
@@ -29,6 +29,7 @@ beforeEach(() => {
   mineOff.value = false;
   mineEdit.value = true;
   placing.value = false;
+  hideLoot.value = false;
 });
 
 test("a layer shows how many are done, and that it's complete", () => {
@@ -138,4 +139,13 @@ test('the undiscovered count keeps back a finale the map keeps back', () => {
   render(<Legend />);
 
   expect(row('mystery.label').textContent).toContain('2'); // the beast and the first memory
+});
+
+test('with loot hidden, a telling kind has no row: the row it looks like counts it, so switching rows tells nothing', () => {
+  hideLoot.value = true;
+  data.value = { ...data.value, crates: [{ position: at }] };
+  render(<Legend />);
+
+  expect([screen.queryAllByText('cat.crate').length, row('cat.gem').textContent]).toEqual([0, 'cat.gem2 / 3']);
+  expect(row('cat.gem').classList.contains('complete')).toBe(false);
 });

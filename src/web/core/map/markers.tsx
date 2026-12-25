@@ -9,7 +9,7 @@ import WebGLVectorLayer from 'ol/layer/WebGLVector.js';
 import VectorSource from 'ol/source/Vector.js';
 import { CATS, finaleWaits, layerOfPlace, oneOf, placesOf, UNK } from '../cats.ts';
 import { placeName, puzzleStart } from '../hints.ts';
-import { lootNote, seenAs } from '../loot.ts';
+import { lootNote, seenAs, switchOf } from '../loot.ts';
 import { toXY } from '../coords.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
@@ -70,7 +70,7 @@ interface Off {
 const visible = (s: Shown, off: Off, finale: boolean) =>
   !s.beyond && !(s.o.last && !finale && !s.done) && !(s.secret ? off.unk : off.cat) && passesMode(s.done) && layerOfPlace(s.o) === layer.value;
 function shownOf(cat: Cat): Shown[] {
-  const off = { unk: hidden.value.has(UNK), cat: hidden.value.has(cat.key) };
+  const off = { unk: hidden.value.has(UNK), cat: hidden.value.has(switchOf(cat)) };
   if (off.cat && (!mystery.value || off.unk)) return [];
   const all = placesShown(cat);
   const finale = !finaleWaits(cat, all.map((s) => s.o), all.map((s) => s.done));

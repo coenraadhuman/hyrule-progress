@@ -30,9 +30,12 @@ function CatCount({ n, total }: { n: number; total: number }) {
   );
 }
 
-export function CatRow({ cat }: { cat: Cat }) {
-  const total = placesOf(data.value, cat).length;
-  const n = (progress.value?.done[cat.key] ?? []).filter(Boolean).length;
+const totalOf = (cats: Cat[]): number => cats.reduce((sum, c) => sum + placesOf(data.value, c).length, 0);
+const doneOf = (cats: Cat[]): number => cats.reduce((sum, c) => sum + (progress.value?.done[c.key] ?? []).filter(Boolean).length, 0);
+
+export function CatRow({ cat, cats }: { cat: Cat; cats: Cat[] }) {
+  const total = totalOf(cats);
+  const n = doneOf(cats);
   const tracked = cat.track !== false;
   return (
     <Row off={hidden.value.has(cat.key)} class={tracked && total > 0 && n === total ? ' complete' : ''} onClick={() => toggleHidden(cat.key)}>

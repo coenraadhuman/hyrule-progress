@@ -3,6 +3,7 @@
 import { CATS, groupLabel } from '../cats.ts';
 import type { Cat } from '../game.ts';
 import { t } from '../i18n.ts';
+import { rowOf } from '../loot.ts';
 import { forFinger } from '../layout.ts';
 import { mine, mineEdit, mineOff, placing } from '../mine.ts';
 import { mystery } from '../state.ts';
@@ -23,13 +24,18 @@ function GroupHeading({ cat }: { cat: Cat }) {
   );
 }
 
+function CatRowOf({ cat }: { cat: Cat }) {
+  const cats = rowOf(cat);
+  return cats.length ? <CatRow cat={cat} cats={cats} /> : null;
+}
+
 function Groups() {
   return (
     <>
       {CATS.map((cat, i) => (
         <>
           {startsGroup(i) && <GroupHeading cat={cat} />}
-          <CatRow key={cat.key} cat={cat} />
+          <CatRowOf key={cat.key} cat={cat} />
         </>
       ))}
     </>

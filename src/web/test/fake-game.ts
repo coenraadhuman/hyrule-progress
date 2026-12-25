@@ -10,6 +10,8 @@ export const fakeGame: Game = {
   layerOf: (y) => (y < 0 ? 'below' : 'surface'),
   cats: [
     { key: 'gem', data: 'gems', icon: 'gem', group: 'finds', size: 20, on: true, phone: true },
+    // with Hide Loot, an unopened crate looks like a gem (like an armor chest among the treasure chests)
+    { key: 'crate', data: 'crates', icon: 'crate', group: 'finds', looksLike: 'gem' },
     { key: 'beacon', data: 'beacons', icon: 'beacon', group: 'places', on: true, find: true },
     { key: 'camp', data: 'camps', icon: 'camp', group: 'places', find: true },
     { key: 'beast', data: 'beasts', icon: 'beast', group: 'foes', track: false, note: 'pop.beast' },

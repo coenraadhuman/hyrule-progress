@@ -4,7 +4,7 @@ import { setWords } from './i18n.ts';
 import type { Place } from './types.ts';
 
 const at = { x: 1, y: 2.4, z: 3 };
-const [gem, beacon, camp, beast] = CATS; // the made-up game's (test/fake-game.ts)
+const [gem, , beacon, camp, beast] = CATS; // the made-up game's (test/fake-game.ts)
 
 afterEach(() => setWords({ lang: 'USen', locale: 'en-US', strings: {} }));
 
@@ -40,7 +40,7 @@ describe('doneWords', () => {
 });
 
 test('the legend has every category and the place names', () => {
-  expect(LEGEND.map((c) => c.key)).toEqual(['gem', 'beacon', 'camp', 'beast', 'well', 'memory', NAMES]);
+  expect(LEGEND.map((c) => c.key)).toEqual(['gem', 'crate', 'beacon', 'camp', 'beast', 'well', 'memory', NAMES]);
 });
 
 test("the legend lists a category's places from the map data, none before it is loaded", () => {
