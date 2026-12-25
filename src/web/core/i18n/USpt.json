@@ -4,6 +4,7 @@
   "settings": "Configurações",
   "close": "Fechar",
   "panel.close": "Fechar painel",
+  "panel.resize": "Arraste para cima ou para baixo para redimensionar o painel",
   "panel.toggle": "Mostrar/ocultar painel",
   "panel.hide": "Ocultar painel",
   "tab.map": "Mapa",

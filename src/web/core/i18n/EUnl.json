@@ -4,6 +4,7 @@
   "settings": "Instellingen",
   "close": "Sluiten",
   "panel.close": "Paneel sluiten",
+  "panel.resize": "Sleep omhoog of omlaag om het paneel groter of kleiner te maken",
   "panel.toggle": "Paneel tonen/verbergen",
   "panel.hide": "Paneel verbergen",
   "tab.map": "Kaart",

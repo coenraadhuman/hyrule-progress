@@ -1,7 +1,7 @@
 // The side panel (index.html #panel): header, controls, and each tab's summary and list (style.css shows the shown
 // tab's from the body's tab-* class, main.tsx).
 import { Controls } from './Controls.tsx';
-import { Header } from './Header.tsx';
+import { Header, SheetHandle } from './Header.tsx';
 import { Legend } from './Legend.tsx';
 import { OutfitSummary, Outfits } from './Outfits.tsx';
 import { PanelFoot } from './PanelFoot.tsx';
@@ -36,14 +36,23 @@ function OutfitsTab() {
   );
 }
 
-export function Panel() {
+function TabSections() {
   return (
     <>
-      <Header />
-      <Controls />
       <MapTab />
       <QuestsTab />
       <OutfitsTab />
+    </>
+  );
+}
+
+export function Panel() {
+  return (
+    <>
+      <SheetHandle />
+      <Header />
+      <Controls />
+      <TabSections />
       <PanelFoot />
     </>
   );

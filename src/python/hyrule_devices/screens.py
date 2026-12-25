@@ -7,6 +7,7 @@ from playwright.sync_api import ViewportSize
 # src/web/core/layout.ts DRAWER_MEDIA: the panel is a drawer at or under these, and on a touch screen held upright
 DRAWER_WIDTH = 760
 DRAWER_HEIGHT = 500
+SHEET_WIDTH = 600  # layout.ts SHEET_MEDIA: a phone held upright has a sheet from the bottom
 
 
 @dataclass(frozen=True)
@@ -25,11 +26,19 @@ class Screen:
         upright = self.touch and self.height > self.width
         return self.width <= DRAWER_WIDTH or self.height <= DRAWER_HEIGHT or upright
 
+    @property
+    def sheet(self) -> bool:
+        return self.width <= SHEET_WIDTH and self.height > self.width
+
+    @property
+    def panel(self) -> str:
+        return 'a sheet' if self.sheet else 'a drawer' if self.drawer else 'beside the map'
+
     def turned(self) -> Screen:
         return Screen(f'{self.name} sideways', self.height, self.width, self.touch)
 
     def __str__(self) -> str:
-        return f'{self.name} ({self.width} x {self.height}, {"drawer" if self.drawer else "beside the map"})'
+        return f'{self.name} ({self.width} x {self.height}, {self.panel})'
 
 
 UPRIGHT = (

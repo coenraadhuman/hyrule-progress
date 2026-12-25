@@ -1,6 +1,6 @@
 # On your phone and tablet
 
-![The map on a PC beside its panel, on a tablet held upright with a shrine's popup, and on a phone with its panel open](../screenshots/devices.webp)
+![The map on a PC beside its panel, on a tablet held upright with a shrine's popup, and on a phone with its panel pulled up halfway from the bottom](../screenshots/devices.webp)
 
 Click the phone button at the bottom right of the map, *Turn On*, and scan the QR code. Only phones and tablets on
 the **same Wi-Fi or network** as your PC can open it. They get the same map, read-only.
@@ -20,6 +20,12 @@ where markers can be changed, *Add a Marker*. Where they can't, the target is se
 
 ## The panel
 
-On a phone, a phone turned sideways and a tablet held upright, the panel slides over the map: **☰** at the top left
-opens it, and **×**, a tap on the map beside it or picking a place closes it; it scrolls as a whole, its top too. On a
-PC and a tablet held sideways it sits beside the map: **«** at its top hides it, and **☰** brings it back.
+On a phone held upright, the panel is a sheet from the bottom, as in map apps: **☰** at the top left opens it to
+just under half the screen, and the map above it stays in use. Pull its handle up to see the whole panel, or down to go
+back to half and then close it; a tap on the handle switches between half and whole, and **×** closes it. Picking a
+place in the search brings the sheet back to half, so the place shows above it, and a popup opens clear of it.
+
+On a phone turned sideways and a tablet held upright, the panel slides over the map: **☰** at the top left opens it, and
+**×**, a tap on the map beside it or picking a place closes it. As a sheet or sliding over the map, it scrolls as a
+whole, its top too. On a PC and a tablet held sideways it sits beside the map: **«** at its top hides it, and **☰**
+brings it back.

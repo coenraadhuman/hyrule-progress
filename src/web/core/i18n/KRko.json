@@ -4,6 +4,7 @@
   "settings": "설정",
   "close": "닫기",
   "panel.close": "패널 닫기",
+  "panel.resize": "위아래로 끌어 패널 크기 조절",
   "panel.toggle": "패널 보이기/숨기기",
   "panel.hide": "패널 숨기기",
   "tab.map": "맵",

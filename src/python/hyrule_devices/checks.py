@@ -1,5 +1,5 @@
 """What is checked on each screen. Each check gives back what it found wrong, in words; the page is left with the
-panel open after `panel_opens` until `drawer_closes`."""
+panel open after `panel_opens` until `panel_closes`."""
 
 from playwright.sync_api import Page
 
@@ -10,6 +10,7 @@ HOLD_MS = 700  # longer than the page's half a second (map/longpress.ts)
 SETTLE_MS = 500
 TABS = 3
 BESIDE_PX = 8  # from the screen's right edge: on the map, beside the drawer
+ABOVE_SHEET = 4  # a quarter of the way down: on the map, above a sheet
 
 SMALL_JS = """min => {
   const seen = new Map();
@@ -62,9 +63,9 @@ def overflow(page: Page, _screen: Screen) -> list[str]:
 
 
 def layout(page: Page, screen: Screen) -> list[str]:
-    if body_has(page, 'drawer') == screen.drawer:
+    if body_has(page, 'drawer') == screen.drawer and body_has(page, 'sheet') == screen.sheet:
         return []
-    return [f'the panel should be {"a drawer" if screen.drawer else "beside the map"}']
+    return [f'the panel should be {screen.panel}']
 
 
 def panel_opens(page: Page, screen: Screen) -> list[str]:
@@ -95,8 +96,19 @@ def finger_sized(page: Page, screen: Screen) -> list[str]:
     return [f'small to tap: {what}' for what in page.evaluate(SMALL_JS, FINGER_PX)]
 
 
-def drawer_closes(page: Page, screen: Screen) -> list[str]:
-    """A tap on the map beside the drawer closes it."""
+def sheet_closes(page: Page, screen: Screen) -> list[str]:
+    """A tap on the map above a sheet leaves it open, the map being in use; its close button closes it."""
+    press_at(page, screen, (screen.width // 2, screen.height // ABOVE_SHEET))
+    stayed = body_has(page, 'panel-open')
+    press(page, screen, '#panel-close')
+    found = [] if stayed else ['a tap on the map above the sheet closes it']
+    return found + (['its close button does not close the sheet'] if body_has(page, 'panel-open') else [])
+
+
+def panel_closes(page: Page, screen: Screen) -> list[str]:
+    """A tap on the map beside the drawer closes it (a sheet: `sheet_closes`)."""
+    if screen.sheet:
+        return sheet_closes(page, screen)
     if not screen.drawer:
         return []
     press_at(page, screen, (screen.width - BESIDE_PX, screen.height // 2))
@@ -116,4 +128,4 @@ def hold_opens_menu(page: Page, screen: Screen) -> list[str]:
     return [] if page.evaluate("!!document.querySelector('.ctx')") else ['a held finger opens no menu']
 
 
-CHECKS = (overflow, layout, panel_opens, feet_reached, finger_sized, drawer_closes, hold_opens_menu)
+CHECKS = (overflow, layout, panel_opens, feet_reached, finger_sized, panel_closes, hold_opens_menu)

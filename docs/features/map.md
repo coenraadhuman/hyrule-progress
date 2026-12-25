@@ -11,7 +11,7 @@ The button at the top of the panel says which save the map and lists show: the l
 you pick from its list, each with its play time and when it was saved.
 
 **«** at the top of the panel hides it to give the map the whole window, and **☰** brings it back; the app remembers
-which ([on a phone or tablet](phone.md#the-panel) the panel slides over the map instead).
+which ([on a phone or tablet](phone.md#the-panel) the panel slides up from the bottom or over the map instead).
 
 The first time you open a game, every layer is hidden and [spoiler-free mode](spoiler-free.md) is on, so the map gives
 nothing away: turn on what you want to see in the legend. Your choices (legend, filters, tab) are kept by the app. The map updates on its own the moment the game

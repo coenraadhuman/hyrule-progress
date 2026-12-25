@@ -355,6 +355,21 @@ body.drawer .ol-zoom { display: none; }   /* pinch to zoom; frees the corner for
 body.drawer #panel { overflow-y: auto; overscroll-behavior: contain; }
 body.drawer #panel > * { flex-shrink: 0; }
 body.drawer #panel .legend, body.drawer #panel .quests { flex: none; overflow: visible; }
+/* on a phone held upright, a sheet from the bottom (layout.ts): under half the screen, the map above it still in use
+   and a popup kept above it (popup.ts), or pulled up whole; while pulled its height follows the finger (--pull).
+   Whole pixels: a part of one at the bottom could not be scrolled to */
+body.sheet #panel { inset: auto 0 0 0; width: auto; height: calc(var(--sheet-h) - var(--pull, 0px));
+  height: round(down, calc(var(--sheet-h) - var(--pull, 0px)), 1px); max-height: calc(100dvh - 48px);
+  --sheet-h: 45dvh; transform: translateY(100%); transition: transform .2s, height .2s; border-right: 0;
+  border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.4); }
+body.sheet.sheet-full #panel { --sheet-h: calc(100dvh - 48px); }
+body.sheet.panel-open #panel { transform: none; }
+body.sheet #panel.pulling { transition: none; }
+body.sheet.panel-open .panel-scrim { display: none; }
+body.sheet .panel-head { padding-top: 0; }
+.sheet-handle { position: sticky; top: 0; z-index: 1; display: block; width: 100%; height: 44px; border: 0; padding: 0;
+  background: var(--panel); touch-action: none; cursor: grab; }
+.sheet-handle::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--muted); }
 @media (max-width: 420px) {
   .layers button { padding: 6px 7px; gap: 4px; }
 }

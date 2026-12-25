@@ -4,6 +4,8 @@ import { type ComponentChild, render } from 'preact';
 import Overlay from 'ol/Overlay.js';
 import type { XY } from '../coords.ts';
 import { t } from '../i18n.ts';
+import { sheet } from '../layout.ts';
+import { panelOpen } from '../state.ts';
 import { type Box, panToShow } from './popupfit.ts';
 import { map, panBy, viewport } from './view.ts';
 
@@ -48,10 +50,12 @@ export function openPopup(xy: XY, content: ComponentChild, o: PopupOptions = {})
   requestAnimationFrame(showWhole);
 }
 const BUTTONS = '.layers, .target-hud, .panel-toggle, .ol-zoom, .share-btn';
-const shownBoxes = (selector: string): Box[] =>
-  [...document.querySelectorAll<HTMLElement>(selector)].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+const shownBoxesOf = (selector: string, shown = (_e: HTMLElement) => true): Box[] =>
+  [...document.querySelectorAll<HTMLElement>(selector)].filter(shown).map((e) => e.getBoundingClientRect());
+const shownBoxes = (selector: string): Box[] => shownBoxesOf(selector, (e) => !!e.offsetParent);
+const openSheet = (): Box[] => (sheet.value && panelOpen.value ? shownBoxesOf('#panel') : []);
 function showWhole(): void {
-  const [dx, dy] = panToShow(el.getBoundingClientRect(), viewport.getBoundingClientRect(), shownBoxes(BUTTONS));
+  const [dx, dy] = panToShow(el.getBoundingClientRect(), viewport.getBoundingClientRect(), [...shownBoxes(BUTTONS), ...openSheet()]);
   if (dx || dy) panBy([dx, dy], POPUP_PAN_MS);
 }
 // the same popup with new content, at a new spot (Link's, as he moves)

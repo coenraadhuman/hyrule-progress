@@ -1,6 +1,6 @@
 # Hyrule Progress
 
-![The map on a PC beside its panel, on a tablet held upright with a shrine's popup, and on a phone with its panel open](docs/screenshots/devices.webp)
+![The map on a PC beside its panel, on a tablet held upright with a shrine's popup, and on a phone with its panel pulled up halfway from the bottom](docs/screenshots/devices.webp)
 
 A live progress map and quest tracker for the Zelda the native PC ports:
 

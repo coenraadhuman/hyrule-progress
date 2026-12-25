@@ -188,8 +188,8 @@ two computers (`screens.py`), against a running scratch copy:
 uv run --group tools python -m hyrule_devices http://localhost:8791 [<folder for a picture of each screen>]
 ```
 
-On each it checks that the page shows no errors and is no wider than the screen, that the panel sits beside the map or
-is a drawer as it should be (`layout.ts`) and opens and closes, that the bottom of every tab can be scrolled to, and on
+On each it checks that the page shows no errors and is no wider than the screen, that the panel sits beside the map, is
+a drawer or (a phone held upright) a sheet as it should be (`layout.ts`) and opens and closes, that the bottom of every tab can be scrolled to, and on
 a touch screen that every control is at least 44 px and a held finger opens the map's menu (`checks.py`). It prints a
 line a screen and ends with 1 when something is wrong. As for the screenshots, the page's settings and your own markers
 are made up in the browser and never written back. Run it after a change to the page's layout or controls.

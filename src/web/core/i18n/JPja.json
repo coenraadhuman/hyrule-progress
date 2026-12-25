@@ -4,6 +4,7 @@
   "settings": "設定",
   "close": "閉じる",
   "panel.close": "パネルを閉じる",
+  "panel.resize": "上下にドラッグしてパネルの大きさを変更",
   "panel.toggle": "パネルの表示切り替え",
   "panel.hide": "パネルを隠す",
   "tab.map": "マップ",

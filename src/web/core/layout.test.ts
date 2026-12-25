@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'bun:test';
-import { closeDrawer, closePanel, drawer, followLayout, followPointer, forFinger, togglePanel } from './layout.ts';
+import { closeDrawer, closePanel, drawer, followLayout, followPointer, followSheet, forFinger, settleSheet, sheet, sheetFull, togglePanel } from './layout.ts';
 import { panelHidden, panelOpen } from './state.ts';
 
 class TurningScreen {
@@ -16,6 +16,7 @@ class TurningScreen {
 
 beforeEach(() => {
   followPointer(new TurningScreen(false));
+  followSheet(new TurningScreen(false));
   panelOpen.value = false;
   panelHidden.value = false;
 });
@@ -85,4 +86,63 @@ test('words that say click have their own for a finger on a touch screen', () =>
   followPointer(new TurningScreen(true));
 
   expect([mouse, forFinger('legend.hint')]).toEqual(['legend.hint', 'legend.hintTouch']);
+});
+
+const PULL_PX = 40;
+function openSheet(): void {
+  followLayout(new TurningScreen(true));
+  followSheet(new TurningScreen(true));
+  togglePanel();
+}
+
+test('a phone held upright shows the panel as a sheet from the bottom, and turning it closes the sheet', () => {
+  const screen = new TurningScreen(true);
+  followSheet(screen);
+  panelOpen.value = true;
+  const upright = sheet.value;
+
+  screen.turn(false);
+
+  expect([upright, sheet.value, panelOpen.value]).toEqual([true, false, false]);
+});
+
+test('the sheet opens at half height, leaving the map above it in use, also after it was pulled up whole', () => {
+  openSheet();
+  sheetFull.value = true;
+  togglePanel();
+
+  togglePanel();
+
+  expect([panelOpen.value, sheetFull.value]).toEqual([true, false]);
+});
+
+test("pulling the sheet's handle up shows the whole panel; pulling it down halves it, and then closes it", () => {
+  openSheet();
+
+  settleSheet(-PULL_PX);
+  const up = sheetFull.value;
+  settleSheet(PULL_PX);
+  const halved = [panelOpen.value, sheetFull.value];
+  settleSheet(PULL_PX);
+
+  expect([up, halved, panelOpen.value]).toEqual([true, [true, false], false]);
+});
+
+test("a tap on the sheet's handle, or a pull too short to mean one, switches between half and whole", () => {
+  openSheet();
+
+  settleSheet(0);
+  const tapped = sheetFull.value;
+  settleSheet(PULL_PX - 1);
+
+  expect([tapped, sheetFull.value, panelOpen.value]).toEqual([true, false, true]);
+});
+
+test('going to a place on the map halves the sheet instead of closing it, so the place shows above it', () => {
+  openSheet();
+  sheetFull.value = true;
+
+  closeDrawer();
+
+  expect([panelOpen.value, sheetFull.value]).toEqual([true, false]);
 });
