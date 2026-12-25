@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.18.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.4...1.18.0) (2026-12-25)
+
+### Features
+
+* on a phone held upright, the panel is a sheet you pull up from the bottom ([5a8db7e](https://github.com/coenraadhuman/hyrule-progress/commit/5a8db7e243a6899f103abba2bc5075f5ae45381a33dd6ab840e4e5aae3216809))
+
+### Tests
+
+* the page's tests no longer try to reach an app that isn't there ([9830846](https://github.com/coenraadhuman/hyrule-progress/commit/9830846a97c1624c8a471dd156b1b46c0a86ab1629eb973614ca9079e5919a8b))
+
 ## [1.17.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.3...1.17.4) (2026-12-25)
 
 ### Bug Fixes
