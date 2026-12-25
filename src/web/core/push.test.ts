@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { liveOn, setLive } from './live.ts';
 import { connectPush, onPushed, pushOpen, watchChanges } from './push.ts';
 import { slot, status } from './state.ts';
@@ -29,10 +29,12 @@ beforeAll(() => {
 afterAll(() => {
   globalThis.WebSocket = realSocket;
 });
-afterEach(() => {
+const watchDefaults = () => {
   slot.value = 'latest';
   liveOn.value = true;
-});
+};
+beforeEach(watchDefaults);
+afterEach(watchDefaults);
 
 test('says what it watches as it connects, and whenever that changes', () => {
   slot.value = '2';
