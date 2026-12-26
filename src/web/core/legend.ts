@@ -1,6 +1,6 @@
-// The legend's layers a player starts with hidden. The very first start shows nothing, with all of spoiler-free on, so
-// the map gives nothing away before the player picks what to see; a player who has used the app before keeps the
-// layers a player always started with: most on, the ~1,200 treasure chests off, a phone (the network view) even fewer.
+// The legend's layers a player starts with hidden. The very first start shows nothing, no quest steps either, with
+// all of spoiler-free on, so the map gives nothing away before the player picks what to see; one who has used the app
+// before keeps the layers a player always started with: most on, the ~1,200 chests off, a phone even fewer.
 import { LEGEND, UNK } from './cats.ts';
 import type { Store } from './prefs.ts';
 
@@ -26,4 +26,5 @@ export function keepFirstStart(store: Store): void {
   if (!store.fresh) return;
   store.set('off', everyLayer());
   SPOILER_FREE.forEach((key) => store.set(key, true));
+  store.set('qtargets', false);
 }

@@ -29,7 +29,7 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 > - **[Spoiler-free mode](docs/features/spoiler-free.md):** what you haven't found as a plain **?**, the map only as your
   towers uncovered it, and no hints, loot, hidden quest goals, quests not started or armor you don't have, each a
   setting of its own. A game opened for the first time
-  starts with all of them on and every layer hidden.
+  starts with all of them on, every layer hidden and no quest targets pinned.
 > - **[Uncovered by your towers](docs/features/map-reveal.md):** the map shows the game's blueprint wherever you
   haven't activated that region's tower yet, as the game's own map does, with what you haven't found there hidden.
 

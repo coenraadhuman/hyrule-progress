@@ -15,14 +15,14 @@ test('the legend hides a layer added since it was kept as a new player would see
   expect(withNewLayers(new Set(['gem']), [...known, 'well'], false)).toBeNull();
 });
 
-test('the very first start hides every layer, the ? too, and ticks every spoiler-free setting, kept at once', () => {
+test('the very first start hides every layer, the ? too, and the steps of quests under way, and ticks every spoiler-free setting, kept at once', () => {
   const store = createStore({ prefs: {}, prefix: 'first.', remote: true, send: () => {}, schedule: () => () => {} });
 
   keepFirstStart(store);
 
   const ticked = ['mystery', 'hideHints', 'hideLoot', 'hideQuests', 'hideArmor'].map((k) => store.get(k, false));
 
-  expect([store.get<string[]>('off', []), ticked]).toEqual([[...LEGEND.map((c) => c.key), UNK], [true, true, true, true, true]]);
+  expect([store.get<string[]>('off', []), store.get('qtargets', true), ticked]).toEqual([[...LEGEND.map((c) => c.key), UNK], false, [true, true, true, true, true]]);
 });
 
 test('a start with settings kept keeps them', () => {
@@ -30,5 +30,5 @@ test('a start with settings kept keeps them', () => {
 
   keepFirstStart(store);
 
-  expect([store.get('off', null), store.get('mystery', null), store.get('hideHints', null)]).toEqual([null, null, null]);
+  expect([store.get('off', null), store.get('mystery', null), store.get('hideHints', null), store.get('qtargets', null)]).toEqual([null, null, null, null]);
 });

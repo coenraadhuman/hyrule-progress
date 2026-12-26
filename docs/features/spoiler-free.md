@@ -29,9 +29,9 @@ On the Armor tab:
 
 On a phone or tablet each one says what it does under it; with a mouse, hover over it.
 
-The first time you open a game in the app, every one of these is ticked and every layer of the map's legend is hidden, so
-the map gives nothing away until you turn on what you want to see. A game you have opened before keeps your
-settings, with the settings added later (*Hide Hints*, *Hide Loot*, *Hide Quests Not Started* and *Hide Armor You
-Don't Have*) unticked, as all of that always showed.
+The first time you open a game in the app, every one of these is ticked, every layer of the map's legend is hidden and
+*Active Quest Targets on Map* is off, so the map gives nothing away until you turn on what you want to see. A game you
+have opened before keeps your settings, with the settings added later (*Hide Hints*, *Hide Loot*, *Hide Quests Not
+Started* and *Hide Armor You Don't Have*) unticked, as all of that always showed.
 
 ![Spoiler-free mode: everything not found yet is a ?](../screenshots/spoiler_free.webp)
