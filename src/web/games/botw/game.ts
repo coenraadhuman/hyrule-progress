@@ -1,6 +1,7 @@
 // Breath of the Wild's part of the page (core/game.ts says what each field is), built into its own game.js that
 // the server sends when it is the game shown.
 import type { Game } from '../../core/game.ts';
+import { BOSSES } from '../../core/bosses.ts';
 
 // a location's name tier by its kind (mapplaces.place_kind): from which zoom it shows
 const PLACE_TIERS: Record<string, number> = { Village: 1, Castle: 1, Hatago: 2, Labo: 2, CheckPoint: 2, StartPoint: 2, Spot: 3, Detail: 4 };
@@ -12,10 +13,8 @@ const game: Game = {
   storage: 'botwp.',     // the browser's own copy of the view settings (a phone keeps its own)
   layers: ['surface'],   // BotW's Hyrule is one map (shrine interiors aren't on it)
   layerOf: () => 'surface',
-  // key must match savefile.CATEGORIES; data = map_data.json key; label t('cat.<key>'), group t('group.<group>'). `on`:
-  // shown the first time (all ~2,500 markers at once are slow); the rest is a click away in the legend, or "Show all".
-  // `phone`: the even smaller first set on phones and tablets opening the map over the network. `find`: a place worth
-  // going to, which the search suggests by name.
+  // key must match savefile.CATEGORIES, label t('cat.<key>') (core/game.ts: the other fields); only some start `on`:
+  // all ~2,500 markers at once are slow, so the rest is a click away in the legend, or "Show all"
   cats: [
     { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'shrines', on: true, phone: true, find: true },
     { key: 'korok', data: 'koroks', icon: 'korok', group: 'shrines', size: 20, on: true },
@@ -32,10 +31,7 @@ const game: Game = {
     // the 13th memory (`last`) is the one the twelve lead to: shown once they're all recalled, like in the game
     { key: 'memory', data: 'memories', icon: 'memory', group: 'memories', on: true, finale: true },
     { key: 'zora_monument', data: 'zora_monuments', icon: 'zora_monument', group: 'memories' },
-    // The same bosses as in the other game's table by chance: each game's table is its own (snoozed in habit-hooks)
-    { key: 'hinox', data: 'hinoxes', icon: 'hinox', group: 'bosses' },
-    { key: 'talus', data: 'taluses', icon: 'talus', group: 'bosses' },
-    { key: 'molduga', data: 'moldugas', icon: 'molduga', group: 'bosses' },
+    ...BOSSES,
     // Lynels come back after every Blood Moon, so the game keeps no lasting record: where they are, not tracked
     { key: 'lynel', data: 'lynels', icon: 'lynel', group: 'bosses', track: false },
     { key: 'armor_chest', data: 'armor_chests', icon: 'armor_chest', group: 'chests', on: true, looksLike: 'treasure_chest' },

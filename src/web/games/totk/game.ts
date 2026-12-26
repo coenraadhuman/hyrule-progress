@@ -1,6 +1,7 @@
 // Tears of the Kingdom's part of the page (core/game.ts says what each field is), built into its own game.js that
 // the server sends when it is the game shown.
 import type { Game } from '../../core/game.ts';
+import { BOSSES } from '../../core/bosses.ts';
 
 const SKY_Y = 750, DEPTHS_Y = -50;   // heights where the sky starts and the Depths end
 const game: Game = {
@@ -10,10 +11,8 @@ const game: Game = {
   storage: 'totkp.',
   layers: ['sky', 'surface', 'depths'],
   layerOf: (y) => (y >= SKY_Y ? 'sky' : y < DEPTHS_Y ? 'depths' : 'surface'),
-  // key must match completion.CATEGORIES; data = map_data.json key; label t('cat.<key>'), group t('group.<group>'). `on`:
-  // shown the first time (showing all ~2,000 markers at once is slow); the rest is a click away in the legend, or
-  // "Show all". `phone`: the even smaller first set on phones and tablets opening the map over the network. `find`: a
-  // place worth going to, which the search suggests by name.
+  // key must match completion.CATEGORIES, label t('cat.<key>') (core/game.ts: the other fields); only some start `on`:
+  // all ~2,000 markers at once are slow, so the rest is a click away in the legend, or "Show all"
   cats: [
     { key: 'shrine', data: 'shrines', icon: 'shrine', group: 'shrines', on: true, phone: true, find: true },
     { key: 'lightroot', data: 'lightroots', icon: 'lightroot', group: 'shrines', on: true, phone: true, find: true },
@@ -32,10 +31,7 @@ const game: Game = {
     { key: 'horse_god', data: 'horse_gods', icon: 'horse_god', group: 'places', on: true, track: false, note: 'pop.horse_god', added: 1, find: true },
     // the dragons on the surface map, where their routes start, with the routes they fly (build_mapdata: dragons.py)
     { key: 'dragon', data: 'dragons', icon: 'dragon', group: 'places', on: true, track: false, note: 'pop.dragon', added: 1 },
-    // The same bosses as in the other game's table by chance: each game's table is its own (snoozed in habit-hooks)
-    { key: 'hinox', data: 'hinoxes', icon: 'hinox', group: 'bosses' },
-    { key: 'talus', data: 'taluses', icon: 'talus', group: 'bosses' },
-    { key: 'molduga', data: 'moldugas', icon: 'molduga', group: 'bosses' },
+    ...BOSSES,
     { key: 'flux_construct', data: 'flux_constructs', icon: 'flux_construct', group: 'bosses' },
     { key: 'frox', data: 'froxes', icon: 'frox', group: 'bosses' },
     { key: 'gleeok', data: 'gleeoks', icon: 'gleeok', group: 'bosses' },

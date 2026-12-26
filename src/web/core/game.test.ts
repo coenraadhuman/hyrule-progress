@@ -10,3 +10,13 @@ test("in both games, armor chests hide among the treasure chests: each kind's lo
 
   expect([astray, games.map((g) => g.cats.some((c) => c.looksLike))]).toEqual([[], [true, true]]);
 });
+
+test("each game's legend lists its bosses, the Hinox, Stone Talus and Molduga both games have first", () => {
+  const bosses = games.map((g) => g.cats.filter((c) => c.group === 'bosses').map((c) => `${c.key}:${c.data}:${c.icon}`));
+
+  expect(bosses).toEqual([
+    ['hinox:hinoxes:hinox', 'talus:taluses:talus', 'molduga:moldugas:molduga', 'lynel:lynels:lynel'],
+    ['hinox:hinoxes:hinox', 'talus:taluses:talus', 'molduga:moldugas:molduga', 'flux_construct:flux_constructs:flux_construct',
+      'frox:froxes:frox', 'gleeok:gleeoks:gleeok', 'lynel:lynels:lynel'],
+  ]);
+});
