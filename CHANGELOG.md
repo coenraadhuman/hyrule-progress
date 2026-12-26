@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.20.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.19.1...1.20.0) (2026-12-26)
+
+### Features
+
+* the Depths stay dark beyond the Lightroots you have lit ([671f95f](https://github.com/coenraadhuman/hyrule-progress/commit/671f95f3940b3cb4882d5a73d1d0528def1aa7eebdebff296bcd9776089068b0))
+
 ## [1.19.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.19.0...1.19.1) (2026-12-26)
 
 ### Bug Fixes
