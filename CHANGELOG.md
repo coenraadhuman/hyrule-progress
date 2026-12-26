@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.19.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.18.0...1.19.0) (2026-12-26)
+
+### Features
+
+* on a phone held upright, a marker's popup opens as a sheet from the bottom ([16cacd6](https://github.com/coenraadhuman/hyrule-progress/commit/16cacd6ec1cb5972231aa90f7addc06ac2295de73c0ab3f991a3a1f6117ed8d4))
+
 ## [1.18.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.17.4...1.18.0) (2026-12-25)
 
 ### Features
