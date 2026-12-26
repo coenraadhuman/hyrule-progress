@@ -182,7 +182,7 @@ body.panel-hidden .ol-zoom { top: 56px; }
   line-height: 1; padding: 2px 4px; }
 @media (hover: hover) { .popup-close:hover { color: var(--text); } }
 .popup-close[hidden] { display: none; }
-.ol-overlay-container:has(> .popup) { z-index: 30000; }   /* over every marker */
+.ol-overlay-container:has(.popup) { z-index: 30000; }   /* over every marker */
 /* your own markers' titles under the mouse */
 .map-tip { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px;
   font-size: 12px; white-space: nowrap; pointer-events: none; }
@@ -370,6 +370,18 @@ body.sheet .panel-head { padding-top: 0; }
 .sheet-handle { position: sticky; top: 0; z-index: 1; display: block; width: 100%; height: 44px; border: 0; padding: 0;
   background: var(--panel); touch-action: none; cursor: grab; }
 .sheet-handle::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--muted); }
+.popup:not(.in-sheet) > .sheet-handle { display: none; }
+/* the map's popup as its own sheet over the map and the panel, as tall as it needs up to half the screen (popup.ts) */
+.popup.in-sheet { position: fixed; inset: auto 0 0 0; z-index: 1100; display: flex; flex-direction: column; overflow: hidden;
+  margin: 0; max-height: 45dvh; max-height: round(down, 45dvh, 1px); border-width: 1px 0 0; border-radius: 14px 14px 0 0;
+  box-shadow: 0 -6px 24px rgba(0,0,0,.4); animation: sheet-up .2s; }
+.popup.in-sheet.full { height: calc(100dvh - 48px); max-height: none; }
+.popup.in-sheet.pulling { height: max(0px, calc(var(--held) - var(--pull))); max-height: calc(100dvh - 48px); }
+.popup.in-sheet > .sheet-handle { flex: none; }
+.popup.in-sheet .popup-body { max-width: none; min-height: 0; margin-top: 0; }
+.popup.in-sheet .popup-tip { display: none; }
+.popup.in-sheet .popup-close { z-index: 2; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
 @media (max-width: 420px) {
   .layers button { padding: 6px 7px; gap: 4px; }
 }

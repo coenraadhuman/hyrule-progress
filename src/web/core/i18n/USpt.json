@@ -5,6 +5,7 @@
   "close": "Fechar",
   "panel.close": "Fechar painel",
   "panel.resize": "Arraste para cima ou para baixo para redimensionar o painel",
+  "popup.resize": "Arraste para cima ou para baixo para redimensionar",
   "panel.toggle": "Mostrar/ocultar painel",
   "panel.hide": "Ocultar painel",
   "tab.map": "Mapa",

@@ -24,3 +24,10 @@ export function panToShow(popup: Box, map: Box, buttons: Box[]): [number, number
   const moved = { ...popup, left: popup.left + dx, right: popup.right + dx };
   return [dx, shiftInto([popup.top, popup.bottom], roomFor(moved, map, buttons))];
 }
+
+const middleIfOut = (v: number, [from, to]: number[]): number => (v < from || v > to ? (from + to) / 2 - v : 0);
+
+export function panToSpot([x, y]: number[], map: Box, buttons: Box[]): [number, number] {
+  const [top, bottom] = roomFor({ left: x, right: x, top: y, bottom: y }, map, buttons);
+  return [middleIfOut(x, [map.left + MARGIN, map.right - MARGIN]), middleIfOut(y, [top, bottom])];
+}

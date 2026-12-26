@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'bun:test';
-import { closeDrawer, closePanel, drawer, followLayout, followPointer, followSheet, forFinger, settleSheet, sheet, sheetFull, togglePanel } from './layout.ts';
+import { signal } from '@preact/signals';
+import { closeDrawer, closePanel, drawer, followLayout, followPointer, followSheet, forFinger, pullable, settleOf, settleSheet, sheet, sheetFull, togglePanel } from './layout.ts';
 import { panelHidden, panelOpen } from './state.ts';
 
 class TurningScreen {
@@ -145,4 +146,42 @@ test('going to a place on the map halves the sheet instead of closing it, so the
   closeDrawer();
 
   expect([panelOpen.value, sheetFull.value]).toEqual([true, false]);
+});
+
+test('a popup sheet settles as the panel does, and closes its own way when pulled down from half', () => {
+  const full = signal(false);
+  let closed = false;
+  const settle = settleOf(full, () => { closed = true; });
+
+  settle(-PULL_PX);
+  const up = full.value;
+  settle(PULL_PX);
+  settle(PULL_PX);
+
+  expect([up, full.value, closed]).toEqual([true, false, true]);
+});
+
+function pulled(settle: (px: number) => void): [HTMLElement, HTMLElement] {
+  const box = document.createElement('div');
+  const handle = box.appendChild(document.createElement('button'));
+  pullable(handle, settle);
+  handle.dispatchEvent(new PointerEvent('pointerdown', { clientY: 500 }));
+  handle.dispatchEvent(new PointerEvent('pointermove', { clientY: 560 }));
+  return [box, handle];
+}
+
+test('a pulled handle tells its sheet how tall it was and how far it is pulled', () => {
+  const [box] = pulled(() => {});
+
+  expect([box.style.getPropertyValue('--held'), box.style.getPropertyValue('--pull'), box.classList.contains('pulling')]).toEqual(['0px', '60px', true]);
+});
+
+test('a handle let go settles its sheet by how far it was pulled; from the keyboard, by none', () => {
+  const settled: number[] = [];
+  const [box, handle] = pulled((px) => settled.push(px));
+
+  handle.dispatchEvent(new PointerEvent('pointerup', { clientY: 560 }));
+  handle.dispatchEvent(new MouseEvent('click', { detail: 0 }));
+
+  expect([settled, box.classList.contains('pulling'), box.style.getPropertyValue('--pull')]).toEqual([[60, 0], false, '']);
 });

@@ -41,11 +41,43 @@ export function togglePanel(): void {
   else panelHidden.value = !panelHidden.value;
 }
 
-export function settleSheet(pulledDown: number): void {
-  if (Math.abs(pulledDown) < PULL_PX) sheetFull.value = !sheetFull.value;
-  else if (pulledDown < 0) sheetFull.value = true;
-  else if (sheetFull.value) sheetFull.value = false;
-  else panelOpen.value = false;
+type Settle = (pulledDown: number) => void;
+export const settleOf = (full: Signal<boolean>, close: () => void): Settle => (pulledDown) => {
+  if (Math.abs(pulledDown) < PULL_PX) full.value = !full.value;
+  else if (pulledDown < 0) full.value = true;
+  else if (full.value) full.value = false;
+  else close();
+};
+export const settleSheet = settleOf(sheetFull, () => { panelOpen.value = false; });
+
+class Pull {
+  private from: number | null = null;
+  constructor(private handle: HTMLElement, private settle: Settle) {}
+  private get box(): HTMLElement { return this.handle.parentElement as HTMLElement; }
+  private show(px: number | null): void {
+    this.box.classList.toggle('pulling', px !== null);
+    if (px === null) this.box.style.removeProperty('--pull');
+    else this.box.style.setProperty('--pull', `${px}px`);
+  }
+  down = (e: PointerEvent): void => {
+    this.from = e.clientY;
+    this.box.style.setProperty('--held', `${this.box.getBoundingClientRect().height}px`);
+    this.handle.setPointerCapture?.(e.pointerId);
+  };
+  move = (e: PointerEvent): void => { if (this.from !== null) this.show(e.clientY - this.from); };
+  end = (e: PointerEvent, settled: boolean): void => {
+    if (this.from !== null && settled) this.settle(e.clientY - this.from);
+    this.from = null;
+    this.show(null);
+  };
+}
+export function pullable(handle: HTMLElement, settle: Settle): void {
+  const pull = new Pull(handle, settle);
+  handle.addEventListener('pointerdown', pull.down);
+  handle.addEventListener('pointermove', pull.move);
+  handle.addEventListener('pointerup', (e) => pull.end(e, true));
+  handle.addEventListener('pointercancel', (e) => pull.end(e, false));
+  handle.addEventListener('click', (e) => { if (e.detail === 0) settle(0); });
 }
 
 export function closePanel(): void {

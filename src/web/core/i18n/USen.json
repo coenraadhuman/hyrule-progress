@@ -5,6 +5,7 @@
   "close": "Close",
   "panel.close": "Close panel",
   "panel.resize": "Pull up or down to resize the panel",
+  "popup.resize": "Pull up or down to resize",
   "panel.toggle": "Toggle panel",
   "panel.hide": "Hide panel",
   "tab.map": "Map",

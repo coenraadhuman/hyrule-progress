@@ -5,6 +5,7 @@
   "close": "Cerrar",
   "panel.close": "Cerrar panel",
   "panel.resize": "Desliza hacia arriba o hacia abajo para cambiar el tamaño del panel",
+  "popup.resize": "Desliza hacia arriba o hacia abajo para cambiar el tamaño",
   "panel.toggle": "Mostrar/ocultar panel",
   "panel.hide": "Ocultar panel",
   "tab.map": "Mapa",

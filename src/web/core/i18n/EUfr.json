@@ -5,6 +5,7 @@
   "close": "Fermer",
   "panel.close": "Fermer le panneau",
   "panel.resize": "Faites glisser vers le haut ou le bas pour redimensionner le panneau",
+  "popup.resize": "Faites glisser vers le haut ou le bas pour redimensionner",
   "panel.toggle": "Afficher/masquer le panneau",
   "panel.hide": "Masquer le panneau",
   "tab.map": "Carte",

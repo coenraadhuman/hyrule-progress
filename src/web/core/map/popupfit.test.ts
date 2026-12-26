@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { type Box, panToShow } from './popupfit.ts';
+import { type Box, panToShow, panToSpot } from './popupfit.ts';
 
 const MARGIN = 12;
 
@@ -41,4 +41,30 @@ test('a popup taller than the room keeps its top in view below the pill, where i
   const [, dy] = panToShow(box([400, 100], [200, 900]), MAP, [PILL]);
 
   expect(100 + dy).toBe(PILL.bottom + MARGIN);
+});
+
+const SHEET: Box = { left: 0, top: 440, right: 1000, bottom: 800 };
+
+test('on a phone, a spot already in view above the popup sheet stays where it is', () => {
+  expect(panToSpot([300, 200], MAP, [PILL, SHEET])).toEqual([0, 0]);
+});
+
+test('a spot hidden under the popup sheet comes to the middle of the map above it', () => {
+  const [dx, dy] = panToSpot([300, 600], MAP, [PILL, SHEET]);
+
+  expect([300 + dx, 600 + dy]).toEqual([300, SHEET.top / 2]);
+});
+
+test('a spot under the Play / Link pill, or off the side, comes to the middle of the room left for it', () => {
+  const [, dy] = panToSpot([500, 30], MAP, [PILL, SHEET]);
+  const [dx] = panToSpot([5, 200], MAP, [PILL, SHEET]);
+
+  expect([30 + dy, 5 + dx]).toEqual([(PILL.bottom + SHEET.top) / 2, MAP.right / 2]);
+});
+
+test('with the panel open behind the popup sheet, a spot is kept above the panel when the popup is shorter', () => {
+  const shortSheet: Box = { left: 0, top: 600, right: 1000, bottom: 800 };
+  const [, dy] = panToSpot([300, 500], MAP, [PILL, SHEET, shortSheet]);
+
+  expect(500 + dy).toBe(SHEET.top / 2);
 });

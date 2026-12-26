@@ -5,6 +5,7 @@
   "close": "关闭",
   "panel.close": "关闭面板",
   "panel.resize": "上下拖动以调整面板大小",
+  "popup.resize": "上下拖动以调整大小",
   "panel.toggle": "显示/隐藏面板",
   "panel.hide": "隐藏面板",
   "tab.map": "地图",

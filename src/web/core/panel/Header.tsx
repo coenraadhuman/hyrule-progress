@@ -1,9 +1,8 @@
 // The top of the panel: a sheet's handle, the title with Settings and close (a drawer) or hide (beside the map), the game
-// shown, the status line, a new version's banner and the tabs. A pulled handle's height is style.css --pull.
-import { useRef } from 'preact/hooks';
+// shown, the status line, a new version's banner and the tabs.
 import { REMOTE } from '../env.ts';
 import { t } from '../i18n.ts';
-import { closePanel, drawer, settleSheet, sheet } from '../layout.ts';
+import { closePanel, drawer, pullable, settleSheet, sheet } from '../layout.ts';
 import { openSetup } from '../settings/setup.ts';
 import { search, status, tab } from '../state.ts';
 import { skipped, skipUpdate, update } from '../update.ts';
@@ -28,39 +27,12 @@ function UpdateBanner() {
   );
 }
 
-type Pull = PointerEvent & { currentTarget: HTMLElement };
-type From = { current: number | null };
-
-function showPull(e: Pull, px: number | null): void {
-  const panel = e.currentTarget.closest<HTMLElement>('#panel');
-  if (!panel) return;
-  if (px === null) panel.style.removeProperty('--pull');
-  else panel.style.setProperty('--pull', `${px}px`);
-  panel.classList.toggle('pulling', px !== null);
-}
-const pulledBy = (from: From, e: Pull): number | null => (from.current === null ? null : e.clientY - from.current);
-function endPull(from: From, e: Pull, settle: boolean): void {
-  const px = pulledBy(from, e);
-  from.current = null;
-  showPull(e, null);
-  if (settle && px !== null) settleSheet(px);
-}
-function usePull() {
-  const from = useRef<number | null>(null);
-  return {
-    onPointerDown: (e: Pull) => { from.current = e.clientY; e.currentTarget.setPointerCapture?.(e.pointerId); },
-    onPointerMove: (e: Pull) => { const px = pulledBy(from, e); if (px !== null) showPull(e, px); },
-    onPointerUp: (e: Pull) => endPull(from, e, true),
-    onPointerCancel: (e: Pull) => endPull(from, e, false),
-  };
-}
-const fromKeyboard = (e: MouseEvent) => e.detail === 0;
+const pullPanel = (handle: HTMLButtonElement | null) => { if (handle) pullable(handle, settleSheet); };
 
 export function SheetHandle() {
-  const pull = usePull();
   if (!sheet.value) return null;
   const words = t('panel.resize');
-  return <button type="button" class="sheet-handle" title={words} aria-label={words} {...pull} onClick={(e) => { if (fromKeyboard(e)) settleSheet(0); }} />;
+  return <button type="button" class="sheet-handle" title={words} aria-label={words} ref={pullPanel} />;
 }
 
 function PanelClose() {

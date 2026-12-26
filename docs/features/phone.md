@@ -23,7 +23,11 @@ where markers can be changed, *Add a Marker*. Where they can't, the target is se
 On a phone held upright, the panel is a sheet from the bottom, as in map apps: **☰** at the top left opens it to
 just under half the screen, and the map above it stays in use. Pull its handle up to see the whole panel, or down to go
 back to half and then close it; a tap on the handle switches between half and whole, and **×** closes it. Picking a
-place in the search brings the sheet back to half, so the place shows above it, and a popup opens clear of it.
+place in the search brings the sheet back to half, so the place shows above it.
+
+A marker's popup opens as its own sheet over the map and the panel, as tall as it needs up to half the screen, and the
+map moves so the marker shows above it. Its handle works as the panel's: up for the whole screen, down to go back to
+half and then close it. **×**, a tap on the map or opening the panel closes it, and the panel is back as it was.
 
 On a phone turned sideways and a tablet held upright, the panel slides over the map: **☰** at the top left opens it, and
 **×**, a tap on the map beside it or picking a place closes it. As a sheet or sliding over the map, it scrolls as a
