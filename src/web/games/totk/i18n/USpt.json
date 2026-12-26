@@ -6,6 +6,8 @@
   "cat.hidden_korok": "Sementes korok (escondidas)",
   "cat.carry_korok": "Amigos korok",
   "cat.lightroot": "Radiciluzes",
+  "reveal.toggle": "Mapa revelado pelas torres e radiciluzes",
+  "reveal.hint": "Mostra o esboço onde você ainda não ativou a torre daquela região, e as Profundezas escuras onde nenhuma radiciluz acesa alcança, como o mapa do jogo",
   "cat.cave": "Cavernas",
   "cat.bubbul": "Sapolhas",
   "cat.well": "Poços",

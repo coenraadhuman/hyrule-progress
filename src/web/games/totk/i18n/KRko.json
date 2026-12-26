@@ -6,6 +6,8 @@
   "cat.hidden_korok": "코로그 열매 (숨은 코로그)",
   "cat.carry_korok": "코로그 친구",
   "cat.lightroot": "뿌리",
+  "reveal.toggle": "탑과 뿌리로 밝힌 지도만",
+  "reveal.hint": "그 지방의 탑을 아직 작동하지 않은 곳은 미공개 지도로, 밝힌 뿌리의 빛이 닿지 않는 지저는 어둡게, 게임 속 지도처럼 표시합니다",
   "cat.cave": "동굴",
   "cat.bubbul": "마요이",
   "cat.well": "우물",

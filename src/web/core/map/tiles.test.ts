@@ -43,3 +43,15 @@ test('with the towers drawn at setup, the blueprint lies under the map the tower
 test('with the reveal off, the whole map shows and no blueprint', async () => {
   expect(await revealedMap(false)).toEqual(['/assets/fake/tiles/surface/02/0-0.webp']);
 });
+
+test('the lit layer has no blueprint under it, and its own canvas for the light to cut', async () => {
+  fakeApi({ '/assets/fake/tiles/meta.json': [200, REVEALED] });
+  layer.value = 'below';
+  reveal.value = true;
+  await setupTiles();
+  showLayer();
+
+  const shown = shownLayers();
+  expect(shown.map((l) => url(l)?.split('?')[0])).toEqual(['/assets/fake/tiles/below/02/0-0.webp']);
+  expect(shown[0].getClassName()).toBe('ol-layer reveal-below');
+});

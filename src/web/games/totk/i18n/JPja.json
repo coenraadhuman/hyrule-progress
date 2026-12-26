@@ -6,6 +6,8 @@
   "cat.hidden_korok": "コログのミ（隠れコログ）",
   "cat.carry_korok": "コログの仲間",
   "cat.lightroot": "根",
+  "reveal.toggle": "塔と根で開放したマップのみ",
+  "reveal.hint": "その地方の塔をまだ起動していない場所は未開放の地図で、灯した根の光が届かない地底は暗いまま、ゲーム内のマップと同じく表示します",
   "cat.cave": "洞窟",
   "cat.bubbul": "マヨイ",
   "cat.well": "井戸",

@@ -6,6 +6,8 @@
   "cat.hidden_korok": "克洛格的果实（隐藏）",
   "cat.carry_korok": "克洛格的朋友",
   "cat.lightroot": "根",
+  "reveal.toggle": "只显示塔和根已开放的地图",
+  "reveal.hint": "尚未启动该地区的塔的地方显示为未开放的蓝图，点亮的根照不到的地底保持黑暗，与游戏内地图一样",
   "cat.cave": "洞窟",
   "cat.bubbul": "魔犹伊",
   "cat.well": "井",

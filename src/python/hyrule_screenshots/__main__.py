@@ -16,7 +16,7 @@ from pathlib import Path
 from playwright.sync_api import Browser, Page, sync_playwright
 
 from .devices import devices
-from .legend import setting_shots
+from .legend import depths_shot, setting_shots
 from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, open_page, save, screen_xy, set_language
 from .settings import old_apps
 
@@ -149,6 +149,7 @@ def totk(page: Page, out: Path) -> None:
     popup_on(page, nearest('dragon'), 0)
     save(page, out, 'totk_dragons')
     page.evaluate('hyrule.closePopup()')
+    depths_shot(page, out)
     for shot in TOTK_LAYER_SHOTS:
         layer_shot(page, out, shot)
     tabs(page, out, 'totk_')

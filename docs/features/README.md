@@ -10,7 +10,8 @@ What Hyrule Progress does, a page per feature. The [README](../../README.md) lis
 - [Quests](quests.md): every quest, its status and where to go next
 - [Armor](outfits.md): every armor piece, where to get it and what upgrading takes
 - [Spoiler-free mode](spoiler-free.md): what you haven't found as a plain **?**
-- [Uncovered by your towers](map-reveal.md): the blueprint where no tower has uncovered the map yet
+- [Uncovered by your towers](map-reveal.md): the blueprint where no tower has uncovered the map yet, the Depths dark
+  beyond your lit Lightroots
 - [My markers](my-markers.md): your own spots on the map
 - [Languages](languages.md): the app and the map in the game's languages
 - [Stables, Tech Labs and services](stables-and-services.md): Stables, Ancient Tech Labs, Malanya, Goddess Statues

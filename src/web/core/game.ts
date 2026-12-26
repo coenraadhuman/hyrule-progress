@@ -41,6 +41,7 @@ export interface Game {
   qcats: string[];
   outfitQuests: boolean;
   towers?: string; // the category of the towers that uncover the map (reveal.ts)
+  lit?: { layer: string; cat: string }; // a layer lit around the places of a category, as the Depths (reveal.ts)
   summary: (done: (key: string) => number, all: (data: string) => number) => SummaryRow[];
 }
 

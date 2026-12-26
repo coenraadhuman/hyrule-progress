@@ -1,12 +1,12 @@
-// The map as uncovered as it is in the save: the game's blueprint wherever the tower that uncovers it isn't opened
-// yet, and none of the places there you haven't found. Setup drew the blueprint tiles and a mask of what each tower
-// uncovers (maptiles.py, meta.json `reveal`); map/reveal.ts lays the opened towers' masks over the map.
+// The map as uncovered in the save: blueprint where no opened tower uncovers it (maptiles.py), dark where no lit place
+// lights it (the Depths, lit_spots), and none of the places there you haven't found; map/reveal.ts lays the masks.
 import { signal } from '@preact/signals';
 import { CATS, layerOfPlace } from './cats.ts';
 import { toXY, type XY } from './coords.ts';
+import { type Ball, balls } from './depthsmask.ts';
 import { GAME } from './game.ts';
 import { data, progress, reveal } from './state.ts';
-import type { Place } from './types.ts';
+import type { Place, Pos } from './types.ts';
 
 // {layer: the towers with a mask of it}, from the tiles' meta.json: none when the tiles are older than the reveal
 export const revealable = signal<Record<string, string[]>>({});
@@ -21,7 +21,40 @@ export interface Uncovered {
 export const uncovered = signal<Record<string, Uncovered>>({});
 const HALF = 128;
 
-export const revealing = (layer: string): boolean => reveal.value && (revealable.value[layer]?.length ?? 0) > 0;
+interface LitPlace extends Place {
+  metaball?: [number, number];
+}
+interface LitSpot {
+  position: Pos;
+  radius: number;
+  lightroots: string[]; // the places that light it, all of them
+}
+const NO_SCALE: [number, number] = [1, 1];
+const litSpots = () => data.value?.lit_spots as LitSpot[] | undefined;
+const builtWithLight = () => litSpots() !== undefined;
+const lightsUp = (layer: string): boolean => layer === GAME.lit?.layer && builtWithLight();
+
+export const revealing = (layer: string): boolean =>
+  reveal.value && ((revealable.value[layer]?.length ?? 0) > 0 || lightsUp(layer));
+
+function lightingPlaces(): { roots: LitPlace[]; done: (boolean | number)[] } {
+  const cat = CATS.find((c) => c.key === GAME.lit?.cat);
+  if (!cat) return { roots: [], done: [] };
+  return { roots: (data.value?.[cat.data] ?? []) as LitPlace[], done: progress.value?.done[cat.key] ?? [] };
+}
+
+export function lightBalls(): Ball[] {
+  const { roots, done } = lightingPlaces();
+  const lit = new Set(roots.filter((_, i) => done[i]).map((r) => r.internal_name));
+  const root = (r: LitPlace, i: number) => ({ x: r.position.x, z: r.position.z, lit: !!done[i], scales: r.metaball ?? NO_SCALE });
+  const spot = (s: LitSpot) => ({ x: s.position.x, z: s.position.z, radius: s.radius, on: s.lightroots.every((n) => lit.has(n)) });
+  return balls(roots.map(root), (litSpots() ?? []).map(spot));
+}
+
+export function lightKey(): string {
+  const { roots, done } = lightingPlaces();
+  return `${roots.length}:${roots.map((_, i) => (done[i] ? 1 : 0)).join('')}`;
+}
 
 export function openedTowers(): string[] {
   const cat = CATS.find((c) => c.key === GAME.towers);

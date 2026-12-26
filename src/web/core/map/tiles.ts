@@ -2,8 +2,8 @@
 // starting 125 units down (z -5000), at three detail levels: 300 px tiles, 840 px tiles and the game's own 3000 px
 // tiles cut into 4 x 4 pieces of 750 px (maptiles.PIECES). One tile grid has a level for each: OpenLayers takes the
 // next sharper level as soon as the one shown would be stretched (zDirection -1: 840 px from zoom 1.27, 3000 px from
-// 2.75), and keeps the blurrier tiles on screen while the sharper ones load. A layer the towers uncover also has the
-// game's blueprint under it, showing where no tower has uncovered the map (reveal.ts).
+// 2.75), and keeps the blurrier tiles on screen while the sharper ones load. A layer the towers uncover has the
+// blueprint under it, and a lit layer (the Depths) the dark, where they are not uncovered (reveal.ts).
 import { effect } from '@preact/signals';
 import TileLayer from 'ol/layer/Tile.js';
 import TileImage from 'ol/source/TileImage.js';
@@ -14,7 +14,7 @@ import { ASSETS, GAME } from '../game.ts';
 import { revealable, revealing } from '../reveal.ts';
 import { layer } from '../state.ts';
 import { maskComposer } from './maskcomposer.ts';
-import { clipToTowers } from './reveal.ts';
+import { clipToLight, clipToTowers } from './reveal.ts';
 import { makeView, map, PROJ, view } from './view.ts';
 
 interface TilesMeta {
@@ -62,8 +62,14 @@ function addRevealed(l: string, meta: TilesMeta | null): TileLayer {
   clipToTowers(tiles, { layer: l, area: MAP_AREA, url }, maskComposer());
   return tiles;
 }
+function addLit(l: string, meta: TilesMeta | null): TileLayer {
+  const tiles = gameTileLayer(l, meta, `ol-layer reveal-${l}`);
+  clipToLight(tiles, l);
+  return tiles;
+}
 function addLayer(l: string, meta: TilesMeta | null): void {
-  layers[l] = revealable.value[l] ? addRevealed(l, meta) : gameTileLayer(l, meta);
+  const add = revealable.value[l] ? addRevealed : l === GAME.lit?.layer ? addLit : gameTileLayer;
+  layers[l] = add(l, meta);
   map.addLayer(layers[l]);
 }
 

@@ -6,6 +6,8 @@
   "cat.hidden_korok": "Noix korogu (cachées)",
   "cat.carry_korok": "Korogus amis",
   "cat.lightroot": "Racines",
+  "reveal.toggle": "Carte révélée par les tours et les racines",
+  "reveal.hint": "Affiche le plan partout où vous n'avez pas encore activé la tour de la région, et les Profondeurs dans le noir là où aucune racine illuminée n'éclaire, comme la carte du jeu",
   "cat.cave": "Grottes",
   "cat.bubbul": "Elusis",
   "cat.well": "Puits",

@@ -6,6 +6,8 @@
   "cat.hidden_korok": "Semillas de kolog (ocultas)",
   "cat.carry_korok": "Kologs amigos",
   "cat.lightroot": "Raíces",
+  "reveal.toggle": "Mapa revelado por torres y raíces",
+  "reveal.hint": "Muestra el plano allí donde aún no has activado la torre de esa región, y el Subsuelo a oscuras donde no llega ninguna raíz que hayas iluminado, como el mapa del juego",
   "cat.cave": "Cuevas",
   "cat.bubbul": "Fantasmos",
   "cat.well": "Pozos",

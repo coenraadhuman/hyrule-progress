@@ -6,6 +6,8 @@
   "cat.hidden_korok": "Semi Korogu (nascosti)",
   "cat.carry_korok": "Amici Korogu",
   "cat.lightroot": "Radici",
+  "reveal.toggle": "Mappa rivelata da torri e radici",
+  "reveal.hint": "Mostra il progetto ovunque tu non abbia ancora attivato la torre di quella regione, e il Sottosuolo al buio dove non arriva nessuna radice illuminata, come la mappa del gioco",
   "cat.cave": "Grotte",
   "cat.bubbul": "Rospettri",
   "cat.well": "Pozzi",

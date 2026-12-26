@@ -6,6 +6,8 @@
   "cat.hidden_korok": "Krog-Samen (versteckt)",
   "cat.carry_korok": "Krog-Freunde",
   "cat.lightroot": "Wurzeln",
+  "reveal.toggle": "Karte nach Türmen und Wurzeln aufdecken",
+  "reveal.hint": "Zeigt die Blaupause überall dort, wo du den Turm dieser Region noch nicht aktiviert hast, und den Untergrund dunkel, wo keine erleuchtete Wurzel hinreicht, wie die Karte im Spiel",
   "cat.cave": "Höhlen",
   "cat.bubbul": "Mayoi",
   "cat.well": "Brunnen",

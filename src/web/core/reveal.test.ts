@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { toXY } from './coords.ts';
-import { beyondTowers, inBlueprint, openedTowers, revealable, revealing, uncovered, uncoveredRuns } from './reveal.ts';
+import { beyondTowers, inBlueprint, lightBalls, lightKey, openedTowers, revealable, revealing, uncovered, uncoveredRuns } from './reveal.ts';
 import { data, progress, reveal } from './state.ts';
 import type { MapData } from './types.ts';
 
@@ -90,4 +90,42 @@ test('with the setting off, a line is drawn whole', () => {
   const [w, e] = [toXY(west), toXY(east)];
 
   expect(uncoveredRuns('surface', [w, e])).toEqual([[w, e]]);
+});
+
+const camp = (internal_name: string, x: number, metaball?: [number, number]) => ({ internal_name, metaball, position: { x, y: 0, z: 0 } });
+const spot = (lightroots: string[]) => ({ position: { x: 50, y: 0, z: 0 }, radius: 2, lightroots });
+function lightData(): void {
+  data.value = { camps: [camp('Camp01', 0, [2, 1]), camp('Camp02', 1000)], lit_spots: [spot(['Camp01']), spot(['Camp01', 'Camp02'])] } as unknown as MapData;
+  progress.value = { slot: 1, mtime: 1, playtime: 1, done: { camp: [1, 0] } };
+}
+
+test('the lit layer is uncovered by the light once setup has read what lights it', () => {
+  expect(revealing('below')).toBe(false); // data from before the Depths mask
+
+  lightData();
+
+  expect(revealing('below')).toBe(true);
+  reveal.value = false;
+  expect(revealing('below')).toBe(false);
+});
+
+test('the light comes from the places the save has done, with their scales, and the spots all theirs light', () => {
+  lightData();
+
+  expect(lightBalls()).toEqual([
+    { x: 0, z: 0, reach: 1000, sign: 1 },
+    { x: 1000, z: 0, reach: 300, sign: -1 },
+    { x: 50, z: 0, reach: 100, sign: 1 },
+  ]);
+});
+
+test('the light is laid again when the save lights another place or the places change', () => {
+  lightData();
+  const first = lightKey();
+
+  progress.value = { slot: 1, mtime: 2, playtime: 1, done: { camp: [1, 1] } };
+  const lit = lightKey();
+  data.value = { ...data.value, camps: [] } as unknown as MapData;
+
+  expect(new Set([first, lit, lightKey()]).size).toBe(3);
 });

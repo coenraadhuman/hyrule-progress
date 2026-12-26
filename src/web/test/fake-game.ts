@@ -27,5 +27,6 @@ export const fakeGame: Game = {
   qcats: ['main', 'side'],
   outfitQuests: true,
   towers: 'beacon',
+  lit: { layer: 'below', cat: 'camp' },
   summary: (done, all) => [['sum.gems', done('gem'), all('gems')]],
 };

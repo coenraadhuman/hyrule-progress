@@ -3,7 +3,7 @@ import TileLayer from 'ol/layer/Tile.js';
 import { revealable, uncovered } from '../reveal.ts';
 import { data, progress, reveal } from '../state.ts';
 import type { MapData } from '../types.ts';
-import { clipToTowers } from './reveal.ts';
+import { clipToLight, clipToTowers } from './reveal.ts';
 import type { MaskComposer } from './workercomposer.ts';
 
 const tower = (internal_name: string) => ({ internal_name, position: { x: 0, y: 0, z: 0 } });
@@ -68,4 +68,45 @@ test("the opened towers' masks are laid", async () => {
 
   const own = asked.filter((urls) => urls[0].startsWith('/own/'));
   expect(own).toEqual([['/own/Tower01.png'], ['/own/Tower01.png', '/own/Tower02.png']]);
+});
+
+const camp = (x: number) => ({ internal_name: `Camp${x}`, position: { x, y: 0, z: 0 } });
+function lightData(done: number[], mtime = 1): void {
+  data.value = { camps: [camp(0), camp(1000)], lit_spots: [] } as unknown as MapData;
+  progress.value = { slot: 1, mtime, playtime: 1, done: { camp: done } };
+}
+async function lightTimes(): Promise<() => number> {
+  const tiles = new TileLayer();
+  let laid = 0;
+  tiles.on('change', () => laid++);
+  clipToLight(tiles, 'below');
+  await settled();
+  return () => laid;
+}
+
+test('the light is laid over the lit layer, and kept so the places in the dark stay off the map', async () => {
+  lightData([1, 0]);
+  await lightTimes();
+
+  const area = uncovered.value.below;
+  expect([area.width, area.height, area.extent]).toEqual([500, 400, [125, -1250, 1375, -250]]);
+  const at = (x: number) => area.alpha[200 * area.width + Math.floor((x + 5000) / 20)];
+  expect([at(0), at(1000)]).toEqual([255, 0]);
+});
+
+async function laidAfter(done: number[]): Promise<number> {
+  lightData([1, 0]);
+  const laid = await lightTimes();
+  const before = laid();
+  lightData(done, 2);
+  await settled();
+  return laid() - before;
+}
+
+test('a new save with the same places lit leaves the light as it is', async () => {
+  expect(await laidAfter([1, 0])).toBe(0);
+});
+
+test('a place lit since lays the light again', async () => {
+  expect(await laidAfter([1, 1])).toBe(1);
 });

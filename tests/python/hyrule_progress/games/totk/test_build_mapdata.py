@@ -37,6 +37,7 @@ def test_places_from_the_location_index(romfs: Path, tmp_path: Path):
     assert data['shrines'] == [{'internal_name': 'Dungeon001', 'display_name': 'Ukouh Shrine',
                                 'completion_hash': mmh3('DungeonState.Dungeon001'), 'position': pos(100)}]  # fmt: skip
     assert data['lightroots'][0]['completion_hash'] == mmh3('ArrivalPointState.Lightroot001')
+    assert (data['lightroots'][0]['metaball'], data['lit_spots']) == ([1.0, 1.0], [])  # no Depths mask settings
     assert [o['position']['x'] for o in data['caves']] == [200, 210, 220]
     chasms = [(o['internal_name'], o['position']['x']) for o in data['chasms']]
     assert chasms == [('DeepHole001', 230), ('Chasm001', 300)]

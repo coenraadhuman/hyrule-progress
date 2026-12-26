@@ -11,8 +11,9 @@ from . import gamelang, install, savefile, versions
 # data (not the tiles). 6: outfits.json (and the armor chests say what they hold), 7: location kinds (place names),
 # 8: stables, Tech Labs, Malanya, Goddess Statues and cooking pots, 9: bosses' names, titles and Hinox necklaces,
 # 10: chest hints, 11: dragons, 12: set bonuses, 13: armor effects in the game text's words,
-# 14: set names from what their pieces' names share, 15: schema stones where the event flows say they're handed out
-DATA_VERSION = 15
+# 14: set names from what their pieces' names share, 15: schema stones where the event flows say they're handed out,
+# 16: what lights the Depths map (Lightroots' metaball scales, lit spots)
+DATA_VERSION = 16
 
 
 class TotK(PortedGame):

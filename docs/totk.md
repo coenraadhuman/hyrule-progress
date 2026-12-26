@@ -76,3 +76,22 @@ same way.
   region), so the surface's regions serve the sky too: `reveal/surface/` and `reveal/sky/` hold the same masks.
 - The layout (`Common.Product.140.Nin_NX_NVN.blarc.zs`, `Pa_AppMapOpenEf*`) only has the animation's panes, not the
   masks' places.
+
+## How the Lightroots light the Depths (`depthsmask.py`, `src/web/core/depthsmask.ts`)
+
+- The settings are in `Pack/Bootup.Nin_NX_NVN.pack.zs`, `System/GameGraphics/ModelSceneExtensionParam/
+  Default.game__gfx__ModelSceneExtensionParam.bgyml`, `MinusFieldMapMaskParam`: `ArrivalPointMaskParam` entry i
+  (152, of which 120 are used) is `CheckPoint<i>`'s `PlusMetaballScale` (lit) and `MinusMetaballScale` (unlit), and
+  `ExtendArrivalPointList` holds 11 spots (`Position`, `Radius`, `LinkArrivalPointIndexList`) lit once all their
+  Lightroots are. Setup writes them as each Lightroot's `metaball` and `lit_spots` in `map_data.json`.
+- The rest is the game's code (its program, `exefs/main`, read with Ghidra), not data: the page does the same. Each
+  Lightroot measures the distance to its nearest other one (10 km at most); lit, it is a metaball reaching half of that
+  times its lit scale, unlit a dark one reaching 0.3 of it times its unlit scale; a spot reaches 50 m a unit of
+  `Radius`. A ball's value is 1.09 at its middle and falls off as `exp(-ln(1.09 / 0.5) * distance / reach)`; values add
+  up and the map is lit where they pass 0.5, so a ball on its own is lit to its reach and close ones join. The mask is
+  500 x 400 pixels of 20 m over x -5000..5000, z -4000..4000; the game adds the balls of the 1000 m tiles within 3, the
+  page those within 3.5 km.
+- Not checked against the game: the graphics chip code that turns the values into the map (`minus_field_light_map`,
+  `minus_field_map_mask` in `AglShader.sharcb`), so the 0.5 edge and the fall-off's shape are what the code that fills
+  its inputs is built for; and a second value per Lightroot the game passes along with each ball, which may soften
+  the edge.

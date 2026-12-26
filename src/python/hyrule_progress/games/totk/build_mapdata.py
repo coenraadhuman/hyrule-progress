@@ -10,6 +10,7 @@ Everything comes from the game's own indexes and placement data:
   inside: Sage's Wills, old maps, Yiga schematics, armor, the rest), Addison's signboards, the Dragon Tears
   and the Great Fairies
 - RSDB/PouchActorInfo: which armor an old map leads to; Banc/MinusField/TreasureMap
+- Pack/Bootup: what lights the Depths map around the Lightroots (depthsmask)
 - Mals/<lang>: names
 Save flags are murmur3 hashes of '<Prefix>.<instance ID or name>' (see docs/PROGRESS.md); the flag names of
 the Dragon Tears (Complete_DragonTearsNN), Skyview Towers (IsOpenCannon.TowerNN) and Great Fairies
@@ -23,7 +24,7 @@ from pathlib import Path
 
 from ...core import jsonfile
 from ...core.services import services
-from . import gamefiles
+from . import depthsmask, gamefiles
 from .build_quests import quest_table
 from .gamedata import GameData
 from .gamefiles import basename
@@ -98,6 +99,7 @@ def build(rf, out=OUT, lang='USen', log=print):
     data['schema_stones'] = schema_stones(game, schema_givers(rf), Givers(placement.shops, quests).spot)
     data.update(services(placement.services, SERVICES, lambda t: place_name(data, t)))
     data['dragons'] = placement.dragons.found(rf, game)
+    depthsmask.add(data, rf)
     jsonfile.write(out, data)
     log(f'map data: { {k: len(v) for k, v in data.items()} }')
     return Found(data, placement.shops)

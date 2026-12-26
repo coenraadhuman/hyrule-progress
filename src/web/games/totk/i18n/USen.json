@@ -7,6 +7,8 @@
   "cat.hidden_korok": "Korok Seeds (Hidden)",
   "cat.carry_korok": "Korok Friends",
   "cat.lightroot": "Lightroots",
+  "reveal.toggle": "Map Reveal by Towers and Lightroots",
+  "reveal.hint": "Shows the blueprint wherever you haven't activated that region's tower yet, and the Depths dark where no Lightroot you've lit reaches, as the game's own map does",
   "cat.cave": "Caves",
   "cat.bubbul": "Bubbul Frogs",
   "cat.well": "Wells",

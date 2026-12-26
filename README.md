@@ -31,7 +31,8 @@ One app means less code, fewer bugs, and every improvement reaching both games.
   setting of its own. A game opened for the first time
   starts with all of them on, every layer hidden and no quest targets pinned.
 > - **[Uncovered by your towers](docs/features/map-reveal.md):** the map shows the game's blueprint wherever you
-  haven't activated that region's tower yet, as the game's own map does, with what you haven't found there hidden.
+  haven't activated that region's tower yet, and the Depths dark beyond your lit Lightroots, as the game's own map
+  does, with what you haven't found there hidden.
 
 - **[Both games in one app](docs/features/both-games.md):** the panel says which game is shown, and the button under the
   title switches to the other; each keeps its own data, markers and settings.

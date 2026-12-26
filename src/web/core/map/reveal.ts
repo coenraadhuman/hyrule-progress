@@ -1,11 +1,12 @@
-// The opened towers' masks laid over a layer's uncovered tiles (reveal.ts): drawn with destination-in after the tiles,
-// they keep the map only where a tower has uncovered it, and the blueprint layer under it shows everywhere else. Each
-// layer's laid masks also go to reveal.ts, which keeps the places there off the map.
-import { computed, effect } from '@preact/signals';
+// The towers' masks or the light laid with destination-in after a layer's tiles: the map shows only where uncovered, the
+// blueprint (or the dark) elsewhere. The laid mask also goes to reveal.ts, which keeps the places there off the map.
+import { computed, effect, type ReadonlySignal, untracked } from '@preact/signals';
 import type TileLayer from 'ol/layer/Tile.js';
 import { getRenderPixel } from 'ol/render.js';
 import type RenderEvent from 'ol/render/Event.js';
-import { openedTowers, revealing, uncovered } from '../reveal.ts';
+import { toXY } from '../coords.ts';
+import { litAlpha, MASK } from '../depthsmask.ts';
+import { lightBalls, lightKey, openedTowers, revealing, uncovered } from '../reveal.ts';
 import type { Laid } from './maskpaint.ts';
 import type { MaskComposer } from './workercomposer.ts';
 import { map } from './view.ts';
@@ -13,6 +14,9 @@ import { map } from './view.ts';
 interface Masks {
   layer: string;
   area: number[]; // the map units the masks cover: [left, bottom, right, top]
+  lay: (keys: string[]) => Promise<Laid>;
+}
+interface TowerMasks extends Omit<Masks, 'lay'> {
   url: (tower: string) => string;
 }
 
@@ -22,23 +26,20 @@ function seeThrough(): HTMLCanvasElement {
   return canvas;
 }
 
-class TowerMask {
+class LaidMask {
   private cover: CanvasImageSource | null = null; // null: the whole map shows
   private asked = 0;
 
-  constructor(
-    private masks: Masks,
-    private composer: MaskComposer,
-  ) {}
+  constructor(private masks: Masks) {}
 
-  async show(towers: string[] | null): Promise<boolean> {
+  async show(keys: string[] | null): Promise<boolean> {
     const ask = ++this.asked;
-    if (!towers) {
+    if (!keys) {
       this.lay(null);
       return true;
     }
     this.cover ??= seeThrough();
-    const laid = await this.composer.lay(towers.map(this.masks.url));
+    const laid = await this.masks.lay(keys);
     if (ask !== this.asked) return false;
     this.lay(laid);
     return true;
@@ -64,16 +65,44 @@ class TowerMask {
   }
 }
 
-const TOWER_SEP = '\n';
+const KEY_SEP = '\n';
 // the opened towers as one string, which a computed sees is the same: every save read is a new list
-const towersOf = (layer: string) => computed(() => (revealing(layer) ? openedTowers().join(TOWER_SEP) : null));
+const towersOf = (layer: string) => computed(() => (revealing(layer) ? openedTowers().join(KEY_SEP) : null));
 
-export function clipToTowers(tiles: TileLayer, masks: Masks, composer: MaskComposer): void {
-  const mask = new TowerMask(masks, composer);
-  const towers = towersOf(masks.layer);
+function clipTo(tiles: TileLayer, masks: Masks, keys: ReadonlySignal<string | null>): void {
+  const mask = new LaidMask(masks);
   tiles.on('postrender', (e) => mask.clip(e));
   effect(() => {
-    const names = towers.value;
-    void mask.show(names === null ? null : names.split(TOWER_SEP).filter(Boolean)).then((current) => current && tiles.changed());
+    const names = keys.value;
+    // untracked: laying reads the save, and only `keys` says when to lay again
+    const shown = untracked(() => mask.show(names === null ? null : names.split(KEY_SEP).filter(Boolean)));
+    void shown.then((current) => current && tiles.changed());
   });
+}
+
+export function clipToTowers(tiles: TileLayer, { url, ...masks }: TowerMasks, composer: MaskComposer): void {
+  clipTo(tiles, { ...masks, lay: (towers) => composer.lay(towers.map(url)) }, towersOf(masks.layer));
+}
+
+function paintLight(alpha: Uint8ClampedArray): HTMLCanvasElement | null {
+  const canvas = Object.assign(document.createElement('canvas'), { width: MASK.width, height: MASK.height });
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const px = ctx.createImageData(MASK.width, MASK.height);
+  px.data.fill(255);
+  alpha.forEach((a, i) => (px.data[i * 4 + 3] = a));
+  ctx.putImageData(px, 0, 0);
+  return canvas;
+}
+
+const [left, top] = toXY({ x: MASK.left, z: MASK.top });
+const [right, bottom] = toXY({ x: MASK.left + MASK.width * MASK.metres, z: MASK.top + MASK.height * MASK.metres });
+async function laidLight(): Promise<Laid> {
+  const alpha = litAlpha(lightBalls());
+  return { image: paintLight(alpha), width: MASK.width, height: MASK.height, alpha };
+}
+
+export function clipToLight(tiles: TileLayer, layer: string): void {
+  const key = computed(() => (revealing(layer) ? lightKey() : null));
+  clipTo(tiles, { layer, area: [left, bottom, right, top], lay: laidLight }, key);
 }

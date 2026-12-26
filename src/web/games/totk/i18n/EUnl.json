@@ -6,6 +6,8 @@
   "cat.hidden_korok": "Korok-zaadjes (verstopt)",
   "cat.carry_korok": "Korok-vrienden",
   "cat.lightroot": "Wortels",
+  "reveal.toggle": "Kaart onthuld door torens en wortels",
+  "reveal.hint": "Toont de blauwdruk overal waar je de toren van dat gebied nog niet hebt geactiveerd, en het Nederrijk donker waar geen verlichte wortel reikt, zoals de kaart in het spel",
   "cat.cave": "Grotten",
   "cat.bubbul": "Bubbul-kikkers",
   "cat.well": "Putten",
