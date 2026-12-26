@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.19.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.19.0...1.19.1) (2026-12-26)
+
+### Bug Fixes
+
+* a first start no longer pins the quests you have started on the map ([c7b4c87](https://github.com/coenraadhuman/hyrule-progress/commit/c7b4c87ef79fcb2b362b87cdcbbd38252ca3327f51358d2edd9ab3c9df7e7243))
+
+### Code Refactoring
+
+* both games share their Hinox, Stone Talus and Molduga legend rows ([ca1dd3e](https://github.com/coenraadhuman/hyrule-progress/commit/ca1dd3eb311df8f371b228a96de43c86b1c4841b9226d7d742f46ff6f1795230))
+
 ## [1.19.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.18.0...1.19.0) (2026-12-26)
 
 ### Features
