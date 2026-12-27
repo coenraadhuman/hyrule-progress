@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.20.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.1...1.20.2) (2026-12-27)
+
+### Performance Improvements
+
+* the page opens without building the Quests and Armor lists you are not looking at ([698a43a](https://github.com/coenraadhuman/hyrule-progress/commit/698a43a26967cf81fdadf168ec77583da79ba6b92ddaa8ef97269b34ae38677f))
+
 ## [1.20.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.0...1.20.1) (2026-12-27)
 
 ### Performance Improvements
