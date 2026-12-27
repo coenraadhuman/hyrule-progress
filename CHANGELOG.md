@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.3...1.20.4) (2026-12-27)
+
+### Performance Improvements
+
+* opening the page again reuses the browser's copy of its script and map data ([4d6a05f](https://github.com/coenraadhuman/hyrule-progress/commit/4d6a05f375145df706644105e210e12db8c1910ddcfd35c44ed0747056f93f8c))
+
+### Tests
+
+* the tab tests start from empty lists, not another test file's ([c0e1aae](https://github.com/coenraadhuman/hyrule-progress/commit/c0e1aae998137370f36a8535f4a1682374d3e2a07428f978be6208123f0a834b))
+
 ## [1.20.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.2...1.20.3) (2026-12-27)
 
 ### Performance Improvements
