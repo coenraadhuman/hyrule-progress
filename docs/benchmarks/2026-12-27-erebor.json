@@ -1,0 +1,758 @@
+{
+  "about": {
+    "run": "Hyrule Progress 1.20.0 (with the Depths reveal) against both originals, on erebor, a much faster machine than the earlier runs (so not comparable with them). Setup, serving, the page in headless Chromium on the graphics card (ANGLE on Vulkan) and memory around a rebuild. The live app and a test app ran idle beside it.",
+    "apps": {
+      "botw-progress": "BotW Progress Map 1.0.0",
+      "totk-progress": "TotK Progress Map 1.10.0",
+      "hyrule-progress": "Hyrule Progress 1.20.0, run from source"
+    },
+    "game_files": "BotW from Savage Wind, TotK 1.4.3 from TotK Recomp; one save each",
+    "gpu": "Intel Arc B580, Mesa ANV",
+    "findings": [
+      "Serving is much faster: map tiles 16 at once 16,290 (BotW) and 12,964 a second (TotK) against 1,275 and 2,263, p99 under 5 ms. The slowest route 16 at once is TotK /api/setup at 72 ms p99; the originals reach 219 ms (BotW /api/slots) and 1.7 s (TotK /api/slots).",
+      "After a zoom and pan the tiles are in after 38 to 42 ms against 74 (BotW) and 221 ms (TotK); every app keeps 50 to 60 frames a second with every marker shown, also on a CPU slowed down four times.",
+      "Opening the page is slower: 680 against 332 ms (BotW) and 974 against 810 ms (TotK). Hyrule asks for about twice as many files (297 against 158 for BotW), mostly game icons and its own code.",
+      "Starting takes as long as the originals (135 to 144 ms against 139 to 150), a new save is read in 10 to 20 ms against 24 to 32, and setup takes 34 and 40 s against 43 and 36 s.",
+      "Memory idle is 7 to 10 MB more (64 against 54 MB for BotW). After a rebuild the app is back near idle (58 to 59 MB): the build runs in processes of its own, which together peak at 2.7 GB for BotW and 294 MB for TotK. The BotW peak likely follows the 24 threads here (a worker each); not checked on a Steam Deck.",
+      "Not to rely on: Hyrule TotK memory after the page (25 MB, below idle, most likely pages swapped out or given back), and the setup phases, whose first steps pass between two polls.",
+      "Before the run the Hyrule copy updated its TotK data once (DATA_VERSION 16): setup refuses to start while that update runs."
+    ]
+  },
+  "machine": {
+    "cpu": "AMD Ryzen 9 3900X 12-Core Processor",
+    "cores": 24,
+    "memory_gb": 30,
+    "os": "Linux 7.0.0-56-generic",
+    "python": "3.14.4"
+  },
+  "setup": {
+    "botw-progress": {
+      "seconds": 43.0,
+      "error": null,
+      "phases": [
+        [
+          0.6,
+          "tiles"
+        ],
+        [
+          1.1,
+          "map data"
+        ],
+        [
+          5.8,
+          "quests"
+        ],
+        [
+          10.1,
+          "outfits"
+        ],
+        [
+          43.0,
+          "done"
+        ]
+      ]
+    },
+    "totk-progress": {
+      "seconds": 35.5,
+      "error": null,
+      "phases": [
+        [
+          0.5,
+          "tiles"
+        ],
+        [
+          1.2,
+          "map data"
+        ],
+        [
+          11.3,
+          "quests"
+        ],
+        [
+          12.4,
+          "outfits"
+        ],
+        [
+          35.5,
+          "done"
+        ]
+      ]
+    },
+    "hyrule-progress:botw": {
+      "seconds": 33.8,
+      "error": null,
+      "phases": [
+        [
+          3.6,
+          "map data"
+        ],
+        [
+          11.2,
+          "outfits"
+        ],
+        [
+          33.8,
+          "done"
+        ]
+      ]
+    },
+    "hyrule-progress:totk": {
+      "seconds": 39.8,
+      "error": null,
+      "phases": [
+        [
+          0.5,
+          "tiles"
+        ],
+        [
+          4.5,
+          "map data"
+        ],
+        [
+          14.1,
+          "quests"
+        ],
+        [
+          14.6,
+          "outfits"
+        ],
+        [
+          39.3,
+          "done"
+        ]
+      ]
+    }
+  },
+  "serving": {
+    "botw-progress": {
+      "startup": {
+        "ping_ms": 139,
+        "first_progress_ms": 382
+      },
+      "page": {
+        "dom_ms": 45,
+        "load_ms": 47,
+        "settled_ms": 332,
+        "move_ms": 74,
+        "warm_reload_ms": 297,
+        "requests": 158,
+        "kb": 1321,
+        "move_requests": 11,
+        "frames": {
+          "drag_fps": 60,
+          "zoom_fps": 54,
+          "drag_fps_slow_cpu": 60,
+          "zoom_fps_slow_cpu": 50
+        }
+      },
+      "load": {
+        "page (/)": {
+          "c1": {
+            "rps": 3007,
+            "p50_ms": 0.32,
+            "p99_ms": 0.54,
+            "codes": {
+              "200": 15041
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 1518,
+            "p50_ms": 2.34,
+            "p99_ms": 15.0,
+            "codes": {
+              "200": 15176
+            },
+            "errors": {}
+          }
+        },
+        "app.js": {
+          "c1": {
+            "rps": 479,
+            "p50_ms": 1.81,
+            "p99_ms": 5.67,
+            "codes": {
+              "200": 2398
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 2087,
+            "p50_ms": 2.46,
+            "p99_ms": 12.44,
+            "codes": {
+              "200": 20862
+            },
+            "errors": {}
+          }
+        },
+        "/api/progress": {
+          "c1": {
+            "rps": 722,
+            "p50_ms": 1.05,
+            "p99_ms": 4.85,
+            "codes": {
+              "200": 3613
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 942,
+            "p50_ms": 5.35,
+            "p99_ms": 33.37,
+            "codes": {
+              "200": 9411
+            },
+            "errors": {}
+          }
+        },
+        "/api/slots": {
+          "c1": {
+            "rps": 886,
+            "p50_ms": 0.98,
+            "p99_ms": 3.32,
+            "codes": {
+              "200": 4433
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 686,
+            "p50_ms": 11.79,
+            "p99_ms": 218.71,
+            "codes": {
+              "200": 6847
+            },
+            "errors": {}
+          }
+        },
+        "/api/setup": {
+          "c1": {
+            "rps": 1254,
+            "p50_ms": 0.65,
+            "p99_ms": 2.93,
+            "codes": {
+              "200": 6273
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 1298,
+            "p50_ms": 4.39,
+            "p99_ms": 11.17,
+            "codes": {
+              "200": 12964
+            },
+            "errors": {}
+          }
+        },
+        "tiles": {
+          "c1": {
+            "rps": 1531,
+            "p50_ms": 0.53,
+            "p99_ms": 2.69,
+            "codes": {
+              "200": 7658
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 1275,
+            "p50_ms": 4.27,
+            "p99_ms": 13.28,
+            "codes": {
+              "200": 12744
+            },
+            "errors": {}
+          }
+        }
+      },
+      "memory_mb": {
+        "idle": 54.4,
+        "after_pages": 56.8,
+        "peak_under_load": 57.8
+      },
+      "refresh": {
+        "after_save_ms": 32,
+        "cached_ms": 1.62
+      }
+    },
+    "totk-progress": {
+      "startup": {
+        "ping_ms": 150,
+        "first_progress_ms": 222
+      },
+      "page": {
+        "dom_ms": 128,
+        "load_ms": 131,
+        "settled_ms": 810,
+        "move_ms": 221,
+        "warm_reload_ms": 640,
+        "requests": 169,
+        "kb": 1615,
+        "move_requests": 29,
+        "frames": {
+          "drag_fps": 60,
+          "zoom_fps": 60,
+          "drag_fps_slow_cpu": 60,
+          "zoom_fps_slow_cpu": 57
+        }
+      },
+      "load": {
+        "page (/)": {
+          "c1": {
+            "rps": 2740,
+            "p50_ms": 0.33,
+            "p99_ms": 0.9,
+            "codes": {
+              "200": 13702
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 3119,
+            "p50_ms": 1.92,
+            "p99_ms": 7.53,
+            "codes": {
+              "200": 31178
+            },
+            "errors": {}
+          }
+        },
+        "app.js": {
+          "c1": {
+            "rps": 2624,
+            "p50_ms": 0.36,
+            "p99_ms": 0.65,
+            "codes": {
+              "200": 13120
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 1617,
+            "p50_ms": 2.71,
+            "p99_ms": 18.04,
+            "codes": {
+              "200": 16174
+            },
+            "errors": {}
+          }
+        },
+        "/api/progress": {
+          "c1": {
+            "rps": 322,
+            "p50_ms": 2.46,
+            "p99_ms": 10.68,
+            "codes": {
+              "200": 1614
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 817,
+            "p50_ms": 5.96,
+            "p99_ms": 34.42,
+            "codes": {
+              "200": 8157
+            },
+            "errors": {}
+          }
+        },
+        "/api/slots": {
+          "c1": {
+            "rps": 55,
+            "p50_ms": 17.52,
+            "p99_ms": 28.94,
+            "codes": {
+              "200": 274
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 41,
+            "p50_ms": 234.9,
+            "p99_ms": 1660.03,
+            "codes": {
+              "200": 398
+            },
+            "errors": {}
+          }
+        },
+        "/api/setup": {
+          "c1": {
+            "rps": 198,
+            "p50_ms": 3.96,
+            "p99_ms": 16.66,
+            "codes": {
+              "200": 993
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 388,
+            "p50_ms": 14.13,
+            "p99_ms": 1049.11,
+            "codes": {
+              "200": 3861
+            },
+            "errors": {}
+          }
+        },
+        "tiles": {
+          "c1": {
+            "rps": 792,
+            "p50_ms": 0.81,
+            "p99_ms": 5.5,
+            "codes": {
+              "200": 3962
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 2263,
+            "p50_ms": 2.34,
+            "p99_ms": 15.2,
+            "codes": {
+              "200": 22619
+            },
+            "errors": {}
+          }
+        }
+      },
+      "memory_mb": {
+        "idle": 50.7,
+        "after_pages": 51.8,
+        "peak_under_load": 90.9
+      },
+      "refresh": {
+        "after_save_ms": 24,
+        "cached_ms": 1.02
+      }
+    },
+    "hyrule-progress:botw": {
+      "startup": {
+        "ping_ms": 135,
+        "first_progress_ms": 319
+      },
+      "page": {
+        "dom_ms": 125,
+        "load_ms": 126,
+        "settled_ms": 680,
+        "move_ms": 38,
+        "warm_reload_ms": 565,
+        "requests": 297,
+        "kb": 1852,
+        "move_requests": 28,
+        "frames": {
+          "drag_fps": 60,
+          "zoom_fps": 60,
+          "drag_fps_slow_cpu": 59,
+          "zoom_fps_slow_cpu": 60
+        }
+      },
+      "load": {
+        "page (/)": {
+          "c1": {
+            "rps": 4103,
+            "p50_ms": 0.2,
+            "p99_ms": 1.12,
+            "codes": {
+              "200": 20522
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 7502,
+            "p50_ms": 2.0,
+            "p99_ms": 4.22,
+            "codes": {
+              "200": 75013
+            },
+            "errors": {}
+          }
+        },
+        "app.js": {
+          "c1": {
+            "rps": 1393,
+            "p50_ms": 0.61,
+            "p99_ms": 2.29,
+            "codes": {
+              "200": 6966
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 2952,
+            "p50_ms": 5.2,
+            "p99_ms": 9.19,
+            "codes": {
+              "200": 29521
+            },
+            "errors": {}
+          }
+        },
+        "/api/progress": {
+          "c1": {
+            "rps": 654,
+            "p50_ms": 0.95,
+            "p99_ms": 6.15,
+            "codes": {
+              "200": 3269
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 1335,
+            "p50_ms": 11.66,
+            "p99_ms": 19.7,
+            "codes": {
+              "200": 13334
+            },
+            "errors": {}
+          }
+        },
+        "/api/slots": {
+          "c1": {
+            "rps": 1024,
+            "p50_ms": 0.57,
+            "p99_ms": 4.65,
+            "codes": {
+              "200": 5122
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 2246,
+            "p50_ms": 6.8,
+            "p99_ms": 12.64,
+            "codes": {
+              "200": 22446
+            },
+            "errors": {}
+          }
+        },
+        "/api/setup": {
+          "c1": {
+            "rps": 1985,
+            "p50_ms": 0.42,
+            "p99_ms": 2.11,
+            "codes": {
+              "200": 9926
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 2586,
+            "p50_ms": 5.98,
+            "p99_ms": 11.82,
+            "codes": {
+              "200": 25843
+            },
+            "errors": {}
+          }
+        },
+        "tiles": {
+          "c1": {
+            "rps": 7428,
+            "p50_ms": 0.11,
+            "p99_ms": 0.4,
+            "codes": {
+              "200": 37152
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 16290,
+            "p50_ms": 0.95,
+            "p99_ms": 1.6,
+            "codes": {
+              "200": 162913
+            },
+            "errors": {}
+          }
+        }
+      },
+      "memory_mb": {
+        "idle": 64.0,
+        "after_pages": 68.0,
+        "peak_under_load": 77.1
+      },
+      "refresh": {
+        "after_save_ms": 20,
+        "cached_ms": 0.85
+      }
+    },
+    "hyrule-progress:totk": {
+      "startup": {
+        "ping_ms": 144,
+        "first_progress_ms": 179
+      },
+      "page": {
+        "dom_ms": 135,
+        "load_ms": 137,
+        "settled_ms": 974,
+        "move_ms": 42,
+        "warm_reload_ms": 897,
+        "requests": 321,
+        "kb": 1622,
+        "move_requests": 28,
+        "frames": {
+          "drag_fps": 60,
+          "zoom_fps": 60,
+          "drag_fps_slow_cpu": 60,
+          "zoom_fps_slow_cpu": 60
+        }
+      },
+      "load": {
+        "page (/)": {
+          "c1": {
+            "rps": 4130,
+            "p50_ms": 0.19,
+            "p99_ms": 1.05,
+            "codes": {
+              "200": 20654
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 8874,
+            "p50_ms": 1.75,
+            "p99_ms": 3.0,
+            "codes": {
+              "200": 88728
+            },
+            "errors": {}
+          }
+        },
+        "app.js": {
+          "c1": {
+            "rps": 2186,
+            "p50_ms": 0.44,
+            "p99_ms": 0.73,
+            "codes": {
+              "200": 10935
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 3982,
+            "p50_ms": 3.92,
+            "p99_ms": 5.24,
+            "codes": {
+              "200": 39815
+            },
+            "errors": {}
+          }
+        },
+        "/api/progress": {
+          "c1": {
+            "rps": 2232,
+            "p50_ms": 0.43,
+            "p99_ms": 0.66,
+            "codes": {
+              "200": 11162
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 2774,
+            "p50_ms": 5.59,
+            "p99_ms": 7.31,
+            "codes": {
+              "200": 27724
+            },
+            "errors": {}
+          }
+        },
+        "/api/slots": {
+          "c1": {
+            "rps": 4228,
+            "p50_ms": 0.22,
+            "p99_ms": 0.42,
+            "codes": {
+              "200": 21148
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 6269,
+            "p50_ms": 2.39,
+            "p99_ms": 4.68,
+            "codes": {
+              "200": 62699
+            },
+            "errors": {}
+          }
+        },
+        "/api/setup": {
+          "c1": {
+            "rps": 286,
+            "p50_ms": 3.08,
+            "p99_ms": 7.16,
+            "codes": {
+              "200": 1428
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 440,
+            "p50_ms": 34.92,
+            "p99_ms": 72.47,
+            "codes": {
+              "200": 4382
+            },
+            "errors": {}
+          }
+        },
+        "tiles": {
+          "c1": {
+            "rps": 1470,
+            "p50_ms": 0.37,
+            "p99_ms": 4.48,
+            "codes": {
+              "200": 7352
+            },
+            "errors": {}
+          },
+          "c16": {
+            "rps": 12964,
+            "p50_ms": 1.03,
+            "p99_ms": 4.42,
+            "codes": {
+              "200": 129649
+            },
+            "errors": {}
+          }
+        }
+      },
+      "memory_mb": {
+        "idle": 58.4,
+        "after_pages": 25.3,
+        "peak_under_load": 46.7
+      },
+      "refresh": {
+        "after_save_ms": 10,
+        "cached_ms": 0.94
+      }
+    }
+  },
+  "rebuild": {
+    "hyrule-progress:botw": {
+      "idle_mb": 49.9,
+      "idle_own_mb": 49.9,
+      "seconds": 42,
+      "peak_with_build_mb": 2727.3,
+      "after_mb": 57.6,
+      "after_own_mb": 57.6
+    },
+    "hyrule-progress:totk": {
+      "idle_mb": 50.6,
+      "idle_own_mb": 50.6,
+      "seconds": 45,
+      "peak_with_build_mb": 293.9,
+      "after_mb": 59.3,
+      "after_own_mb": 59.3
+    }
+  }
+}

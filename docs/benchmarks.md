@@ -4,7 +4,30 @@ How fast Hyrule Progress starts and serves the map, against the two apps it was 
 game files and saves. Each run is a file in [`benchmarks/`](benchmarks/): the numbers, the versions measured and
 what they show (`about`). `uv run --group tools python -m hyrule_bench report <file>` prints them as tables.
 
-## Latest: OpenLayers (16-12-2026)
+## Latest: 1.20.0 on a faster machine (27-12-2026)
+
+Hyrule Progress 1.20.0 against the two originals on a Ryzen 9 3900X (24 threads, 30 GB, Intel Arc B580), the page
+on the graphics card. The numbers are far below the earlier runs' because the machine is faster: compare within
+this table only.
+
+| | BotW Progress Map | Hyrule (BotW) | TotK Progress Map | Hyrule (TotK) |
+|---|---|---|---|---|
+| Setup | 43.0 s | 33.8 s | 35.5 s | 39.8 s |
+| Start until it answers | 139 ms | 135 ms | 150 ms | 144 ms |
+| Page open until loaded | 332 ms | 680 ms | 810 ms | 974 ms |
+| Zoom in and pan until the tiles are in | 74 ms | 38 ms | 221 ms | 42 ms |
+| Zoom, every marker shown, CPU slowed 4 times (frames a second) | 50 | 60 | 57 | 60 |
+| Map tiles, 16 at once | 1,275/s | 16,290/s | 2,263/s | 12,964/s |
+| Saves list, 16 at once, p99 | 219 ms | 13 ms | 1,660 ms | 5 ms |
+| A new save read and matched | 32 ms | 20 ms | 24 ms | 10 ms |
+| Memory, idle | 54 MB | 64 MB | 51 MB | 58 MB |
+
+It serves much faster and moves the map sooner, but opens the page later: it asks for about twice as many files
+(297 against 158 for BotW), mostly game icons and its own code. After a rebuild it is back near idle (58 to 59
+MB); the build's own processes peak at 2.7 GB for BotW (a worker for each of the 24 threads, most likely) and 294
+MB for TotK. The run file says what not to rely on.
+
+## OpenLayers (16-12-2026)
 
 Hyrule Progress after the move to OpenLayers and a WebSocket, against the two originals, the page on the graphics card:
 
@@ -40,6 +63,8 @@ PyInstaller. Building with Nuitka needs `multiprocessing.spawn.freeze_support()`
 
 ## Runs
 
+- [`2026-12-27-erebor.json`](benchmarks/2026-12-27-erebor.json): 1.20.0 with both originals on a Ryzen 9 3900X
+  and an Intel Arc B580: setup, serving, the page and memory around a rebuild.
 - [`2026-12-20-nuitka.json`](benchmarks/2026-12-20-nuitka.json): a Nuitka build against the PyInstaller build, one
   file and AppImage, with setup times, build times and sizes; not taken.
 - [`2026-12-16-openlayers.json`](benchmarks/2026-12-16-openlayers.json): after the move to OpenLayers and the
@@ -48,7 +73,8 @@ PyInstaller. Building with Nuitka needs `multiprocessing.spawn.freeze_support()`
   Progress before it and both originals.
 - [`2026-12-15-before-fastapi.json`](benchmarks/2026-12-15-before-fastapi.json): the baseline, with setup times.
 
-Machine: AMD GX-420GI (4 cores, Radeon R7E graphics), 7 GB, Linux, Python 3.14.
+Machine, up to 20-12-2026: AMD GX-420GI (4 cores, Radeon R7E graphics), 7 GB, Linux, Python 3.14. Each run file
+names its machine.
 
 ## Running it
 
