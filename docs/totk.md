@@ -90,7 +90,8 @@ same way.
   `Radius`. A ball's value is 1.09 at its middle and falls off as `exp(-ln(1.09 / 0.5) * distance / reach)`; values add
   up and the map is lit where they pass 0.5, so a ball on its own is lit to its reach and close ones join. The mask is
   500 x 400 pixels of 20 m over x -5000..5000, z -4000..4000; the game adds the balls of the 1000 m tiles within 3, the
-  page those within 3.5 km.
+  page those within 3.5 km. That is millions of values, so the page works them out in the mask worker
+  (`map/maskworker.ts`), as it lays the towers' masks: about 0.15 s on a Ryzen 9 3900X, while the map keeps moving.
 - Not checked against the game: the graphics chip code that turns the values into the map (`minus_field_light_map`,
   `minus_field_map_mask` in `AglShader.sharcb`), so the 0.5 edge and the fall-off's shape are what the code that fills
   its inputs is built for; and a second value per Lightroot the game passes along with each ball, which may soften

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import TileLayer from 'ol/layer/Tile.js';
+import { litAlpha, MASK } from '../depthsmask.ts';
 import { revealable, uncovered } from '../reveal.ts';
 import { data, progress, reveal } from '../state.ts';
 import type { MapData } from '../types.ts';
@@ -14,6 +15,7 @@ const composer: MaskComposer = {
     asked.push(urls);
     return { image: null, width: 1, height: 1, alpha: new Uint8ClampedArray(1) };
   },
+  light: async (balls) => ({ image: null, width: MASK.width, height: MASK.height, alpha: litAlpha(balls) }),
 };
 
 beforeEach(() => {
@@ -79,7 +81,7 @@ async function lightTimes(): Promise<() => number> {
   const tiles = new TileLayer();
   let laid = 0;
   tiles.on('change', () => laid++);
-  clipToLight(tiles, 'below');
+  clipToLight(tiles, 'below', composer);
   await settled();
   return () => laid;
 }

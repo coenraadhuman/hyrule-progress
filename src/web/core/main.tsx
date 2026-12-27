@@ -13,16 +13,15 @@ import { COARSE_MEDIA, DRAWER_MEDIA, drawer, followLayout, followPointer, follow
 import { loadGame, showLive, watchLive } from './live.ts';
 import { startMap } from './map/index.ts';
 import { keepMini } from './map/mini.ts';
-import { loadMine } from './mine.ts';
 import { Panel } from './panel/Panel.tsx';
 import { connectPush, onPushed, watchChanges } from './push.ts';
 import { Bye, Setup } from './settings/Setup.tsx';
 import { onJob, openSetup, setupOpen } from './settings/setup.ts';
-import { data, mini, outfits, outfitStamp, panelHidden, panelOpen, quests, slot, status, tab } from './state.ts';
-import { applyProgress, applySlots, type Slots } from './sync.ts';
+import { mini, panelHidden, panelOpen, status, tab } from './state.ts';
+import { applyData, askData } from './startup.ts';
+import { applyProgress, applySlots } from './sync.ts';
 import { watchArrival } from './target.ts';
 import { exposeForTests } from './testing.ts';
-import type { MapData, OutfitSet, Progress, Quest } from './types.ts';
 import { MapChrome } from './ui/MapChrome.tsx';
 import { watchUpdates } from './update.ts';
 
@@ -58,26 +57,14 @@ onPushed('setup', () => {
   void openSetup(true);
 });
 
-async function loadLists(): Promise<void> {
-  quests.value = await getJSON<{ quests: Quest[] }>('/data/quests.json').then((r) => r.quests, () => null);
-  const o = await getJSON<{ sets: OutfitSet[]; built?: number }>('/data/outfits.json').catch(() => null);
-  outfitStamp.value = o?.built ?? 0;
-  outfits.value = o?.sets ?? null;
-}
 async function waitForSetup(): Promise<void> {
   status.value = REMOTE ? { text: t('status.remoteNotSetUp'), cls: 'err' } : { text: t('status.setup') };
   if (!REMOTE) await openSetup(true);
 }
-async function loadProgress(): Promise<void> {
-  applySlots(await getJSON<Slots>('/api/slots'));
-  applyProgress(await getJSON<Progress>(`/api/progress?slot=${encodeURIComponent(slot.value)}`));
-}
 async function loadMap(): Promise<void> {
+  const asked = askData();
   await startMap();
-  data.value = await getJSON<MapData>('/data/map_data.json');
-  await loadLists();
-  await loadMine();
-  await loadProgress();
+  await applyData(asked);
   if (IN_APP && !REMOTE) await keepMini();
 }
 // false: not set up yet (the setup dialog is open, or the phone says so)

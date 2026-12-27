@@ -5,7 +5,7 @@ import type TileLayer from 'ol/layer/Tile.js';
 import { getRenderPixel } from 'ol/render.js';
 import type RenderEvent from 'ol/render/Event.js';
 import { toXY } from '../coords.ts';
-import { litAlpha, MASK } from '../depthsmask.ts';
+import { MASK } from '../depthsmask.ts';
 import { lightBalls, lightKey, openedTowers, revealing, uncovered } from '../reveal.ts';
 import type { Laid } from './maskpaint.ts';
 import type { MaskComposer } from './workercomposer.ts';
@@ -84,25 +84,9 @@ export function clipToTowers(tiles: TileLayer, { url, ...masks }: TowerMasks, co
   clipTo(tiles, { ...masks, lay: (towers) => composer.lay(towers.map(url)) }, towersOf(masks.layer));
 }
 
-function paintLight(alpha: Uint8ClampedArray): HTMLCanvasElement | null {
-  const canvas = Object.assign(document.createElement('canvas'), { width: MASK.width, height: MASK.height });
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  const px = ctx.createImageData(MASK.width, MASK.height);
-  px.data.fill(255);
-  alpha.forEach((a, i) => (px.data[i * 4 + 3] = a));
-  ctx.putImageData(px, 0, 0);
-  return canvas;
-}
-
 const [left, top] = toXY({ x: MASK.left, z: MASK.top });
 const [right, bottom] = toXY({ x: MASK.left + MASK.width * MASK.metres, z: MASK.top + MASK.height * MASK.metres });
-async function laidLight(): Promise<Laid> {
-  const alpha = litAlpha(lightBalls());
-  return { image: paintLight(alpha), width: MASK.width, height: MASK.height, alpha };
-}
-
-export function clipToLight(tiles: TileLayer, layer: string): void {
+export function clipToLight(tiles: TileLayer, layer: string, composer: MaskComposer): void {
   const key = computed(() => (revealing(layer) ? lightKey() : null));
-  clipTo(tiles, { layer, area: [left, bottom, right, top], lay: laidLight }, key);
+  clipTo(tiles, { layer, area: [left, bottom, right, top], lay: () => composer.light(lightBalls()) }, key);
 }

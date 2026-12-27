@@ -50,7 +50,9 @@ export async function saveMine(list: Mine[]): Promise<void> {
     toast(t('mine.saveFailed', { error: tMsg((e as Error).message) }));
   }
 }
-export async function loadMine(): Promise<void> {
+export const askMarkers = (): Promise<Mine[]> =>
+  getJSON<{ markers?: Mine[] }>('/api/markers').then((r) => r.markers ?? [], () => []);
+export async function loadMine(markers = askMarkers()): Promise<void> {
   if (REMOTE) mineEdit.value = await getJSON<{ markers?: boolean }>('/api/ping').then((p) => !!p.markers, () => false);
-  mine.value = await getJSON<{ markers?: Mine[] }>('/api/markers').then((r) => r.markers ?? [], () => []);
+  mine.value = await markers;
 }

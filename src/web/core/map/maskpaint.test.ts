@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { litAlpha, MASK } from '../depthsmask.ts';
 import { MaskPainter } from './maskpaint.ts';
 
 const WIDTH = 2;
@@ -20,7 +21,8 @@ function madeUpCanvas(seen: Seen, paints: boolean) {
     canvas,
     drawImage: () => seen.drawn++,
     getImageData: () => ({ data: new Uint8ClampedArray(LAID) }),
-    putImageData: ({ data }: { data: Uint8ClampedArray }) => seen.put.push(...data),
+    createImageData: (width: number, height: number) => ({ data: new Uint8ClampedArray(width * height * 4) }),
+    putImageData: ({ data }: { data: Uint8ClampedArray }) => (seen.put = seen.put.concat(Array.from(data))),
   };
   return canvas as unknown as OffscreenCanvas;
 }
@@ -75,4 +77,25 @@ test('a browser that cannot paint them shows the blueprint and uncovers nothing'
   const laid = await masks.lay(['a']);
 
   expect([laid.image, laid.alpha]).toEqual([null, undefined]);
+});
+
+const BALL = { x: 0, z: 0, reach: 500, sign: 1 };
+const pixelAt = (x: number) => (MASK.height / 2) * MASK.width + (x - MASK.left) / MASK.metres;
+
+test('the light is painted white, as see-through as the Lightroots leave it dark', async () => {
+  const [masks, seen] = painter({});
+
+  const laid = await masks.light([BALL]);
+
+  const [lit, dark] = [pixelAt(0), pixelAt(2000)];
+  expect([laid.width, laid.height, [...(laid.alpha ?? [])]]).toEqual([MASK.width, MASK.height, [...litAlpha([BALL])]]);
+  expect([seen.put.slice(lit * 4, lit * 4 + 4), seen.put[dark * 4 + 3]]).toEqual([[255, 255, 255, 255], 0]);
+});
+
+test('a browser that cannot paint the light still keeps the places in the dark off the map', async () => {
+  const [masks] = painter({}, false);
+
+  const laid = await masks.light([BALL]);
+
+  expect([laid.image, laid.alpha?.[pixelAt(0)]]).toEqual([null, 255]);
 });

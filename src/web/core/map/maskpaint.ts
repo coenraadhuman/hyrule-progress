@@ -1,4 +1,5 @@
 // Kept apart from the page (no DOM, no signals), so the mask worker (maskworker.ts) can lay the masks off its thread.
+import { type Ball, litAlpha, MASK } from '../depthsmask.ts';
 
 const MASK_WIDTH = 1800; // px across the laid masks: soft edges at any zoom, and quick to lay
 const PNG_SIZE = [16, 24]; // where a PNG gives its width and height (IHDR)
@@ -51,6 +52,13 @@ function paint(ctx: Context, masks: ImageBitmap[]): Uint8ClampedArray {
   return alpha;
 }
 
+function paintLight(ctx: Context, alpha: Uint8ClampedArray): void {
+  const px = ctx.createImageData(MASK.width, MASK.height);
+  px.data.fill(255);
+  for (let i = 0; i < alpha.length; i++) px.data[i * RGBA + 3] = alpha[i];
+  ctx.putImageData(px, 0, 0);
+}
+
 export class MaskPainter {
   private images = new Map<string, Promise<ImageBitmap | null>>();
 
@@ -72,5 +80,13 @@ export class MaskPainter {
     const ctx = canvas.getContext('2d', { willReadFrequently: true }) as Context | null;
     if (!ctx) return { image: null, width, height };
     return { image: canvas, width, height, alpha: paint(ctx, masks) };
+  }
+
+  async light(balls: Ball[]): Promise<Laid> {
+    const alpha = litAlpha(balls);
+    const canvas = this.canvasOf(MASK.width, MASK.height);
+    const ctx = canvas.getContext('2d') as Context | null;
+    if (ctx) paintLight(ctx, alpha);
+    return { image: ctx && canvas, width: MASK.width, height: MASK.height, alpha };
   }
 }

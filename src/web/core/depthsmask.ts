@@ -28,6 +28,7 @@ const EDGE = 0.5;
 const FALL = Math.log(PEAK / EDGE); // a ball's value is PEAK * exp(-FALL * distance / reach)
 const EDGE_BAND = 0.04; // the value over which the edge fades: about a pixel
 const REACH = 3500; // metres beyond which a ball adds nothing, as the game takes balls from 3 tiles of 1000 m around
+const REACH_SQUARED = REACH * REACH;
 
 function nearest(roots: Root[], r: Root): number {
   let best = FARTHEST;
@@ -50,20 +51,27 @@ function pixelsInReach(centre: number, start: number, count: number): [number, n
   return [Math.max(0, from), Math.min(count, Math.ceil((centre + REACH - start) / MASK.metres))];
 }
 
-function addRow(field: Float32Array, b: Ball, row: number): void {
-  const dz = MASK.top + (row + 0.5) * MASK.metres - b.z;
+function rowAdder(field: Float32Array, b: Ball): (row: number) => void {
   const [from, to] = pixelsInReach(b.x, MASK.left, MASK.width);
-  for (let col = from; col < to; col++) {
-    const d = Math.hypot(MASK.left + (col + 0.5) * MASK.metres - b.x, dz);
-    if (d < REACH) field[row * MASK.width + col] += b.sign * PEAK * Math.exp((-FALL * d) / b.reach);
-  }
+  const [fall, peak] = [-FALL / b.reach, b.sign * PEAK];
+  return (row) => {
+    const dz = MASK.top + (row + 0.5) * MASK.metres - b.z;
+    for (let col = from; col < to; col++) {
+      const dx = MASK.left + (col + 0.5) * MASK.metres - b.x;
+      const squared = dx * dx + dz * dz; // not Math.hypot: several times slower, and this runs millions of times
+      if (squared < REACH_SQUARED) field[row * MASK.width + col] += peak * Math.exp(fall * Math.sqrt(squared));
+    }
+  };
 }
 
 export function litAlpha(found: Ball[]): Uint8ClampedArray {
   const field = new Float32Array(MASK.width * MASK.height);
   for (const b of found) {
     const [from, to] = pixelsInReach(b.z, MASK.top, MASK.height);
-    for (let row = from; row < to; row++) addRow(field, b, row);
+    const add = rowAdder(field, b);
+    for (let row = from; row < to; row++) add(row);
   }
-  return Uint8ClampedArray.from(field, (f) => ((f - EDGE) / EDGE_BAND + 0.5) * 255);
+  const alpha = new Uint8ClampedArray(field.length);
+  for (let i = 0; i < field.length; i++) alpha[i] = ((field[i] - EDGE) / EDGE_BAND + 0.5) * 255;
+  return alpha;
 }

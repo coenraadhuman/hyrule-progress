@@ -1,13 +1,12 @@
-// Hands the page the laid masks and their alpha without copying them (transferred). Built into mask-worker.js.
+// Lays the masks or the light off the page's thread, and hands them over without copying (mask-worker.js).
 import { MaskPainter } from './maskpaint.ts';
-import type { Asked } from './workercomposer.ts';
+import { type Asked, run } from './workercomposer.ts';
 
 const painter = new MaskPainter((width, height) => new OffscreenCanvas(width, height));
 
 self.addEventListener('message', async (e: MessageEvent<Asked>) => {
-  const { ask, urls } = e.data;
-  const laid = await painter.lay(urls);
+  const laid = await run(painter, e.data);
   const image = laid.image && (laid.image as OffscreenCanvas).transferToImageBitmap();
   const handed: Transferable[] = [...(image ? [image] : []), ...(laid.alpha ? [laid.alpha.buffer] : [])];
-  self.postMessage({ ask, ...laid, image }, { transfer: handed });
+  self.postMessage({ ask: e.data.ask, ...laid, image }, { transfer: handed });
 });

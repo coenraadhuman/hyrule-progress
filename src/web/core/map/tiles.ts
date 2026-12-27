@@ -64,7 +64,7 @@ function addRevealed(l: string, meta: TilesMeta | null): TileLayer {
 }
 function addLit(l: string, meta: TilesMeta | null): TileLayer {
   const tiles = gameTileLayer(l, meta, `ol-layer reveal-${l}`);
-  clipToLight(tiles, l);
+  clipToLight(tiles, l, maskComposer());
   return tiles;
 }
 function addLayer(l: string, meta: TilesMeta | null): void {
