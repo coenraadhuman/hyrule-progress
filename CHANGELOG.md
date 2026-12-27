@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.3](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.2...1.20.3) (2026-12-27)
+
+### Performance Improvements
+
+* zooming in no longer fetches map tiles your towers have not uncovered ([cda5b4b](https://github.com/coenraadhuman/hyrule-progress/commit/cda5b4b4e9ed7f0d363a280df3bd46544ccf031b028432fc80d27400db3ca62a))
+
+### Tests
+
+* the tab tests look only at the tab they built ([4de2506](https://github.com/coenraadhuman/hyrule-progress/commit/4de25068af9d122bb3d43f6fe683aa3fe82cf734eb401f3f111eb40dde47e16e))
+
 ## [1.20.2](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.1...1.20.2) (2026-12-27)
 
 ### Performance Improvements
