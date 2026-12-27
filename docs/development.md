@@ -52,7 +52,8 @@ The app's code is the `hyrule_progress` package in `src/python/hyrule_progress/`
   each piece (`outfiticons.py`, `outfitsources.py`: one source per kind, seller and spot, named after its town),
   where a quest starts (`quests.py`), locale tags to game languages (`gamelang.py`), what both read alike from a save
   and the answer it makes (`progress.py`), where things live (`paths.py`), your own markers (`usermarkers.py`), the file
-  cache, building the page when run from source (`webbuild.py`) and the built page it serves (`web/`). `state.py` is
+  cache, building the page when run from source (`webbuild.py`) and the built page it serves (`web/`), stamped so the
+  browser keeps its copy and gzipped once per file (`served.py`: a repeat open moves about 70 KB instead of 1.8 MB). `state.py` is
   what the server asks: the game shown, setup and its build job, the language; with the build job itself and whether a
   build is current in `setupjob.py`, the language of names and quests in `language.py`, the saves in `saves.py`, the
   page's view settings in `prefs.py`, config.json in `config.py` and JSON files read and written whole in `jsonfile.py`.

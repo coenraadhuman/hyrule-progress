@@ -34,6 +34,7 @@ class Call:
     query: Mapping[str, str] = field(default_factory=dict)
     params: Mapping[str, Any] = field(default_factory=dict)  # the address's {parameters}
     raw: bytes = b''
+    headers: Mapping[str, str] = field(default_factory=dict)  # the request's, names in lower case
 
     @cached_property
     def body(self) -> dict[str, Any]:
@@ -78,7 +79,7 @@ def _endpoint(handler: Handler) -> Callable[[Request], Awaitable[Response]]:
         c: Context = request.app.state.context
         refuse(request, c)
         raw = await request.body() if request.method == 'POST' else b''
-        return await run(c, Call(viewed(request, c), request.query_params, request.path_params, raw))
+        return await run(c, Call(viewed(request, c), request.query_params, request.path_params, raw, request.headers))
 
     return endpoint
 

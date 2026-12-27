@@ -7,8 +7,10 @@ async function answer<T>(r: Response): Promise<T> {
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j as T;
 }
-export const getJSON = async <T = Record<string, unknown>>(url: string): Promise<T> =>
-  answer<T>(await fetch(url, { cache: 'no-store' }));
+const reading = (cache: RequestCache) => async <T = Record<string, unknown>>(url: string): Promise<T> =>
+  answer<T>(await fetch(url, { cache }));
+export const getJSON = reading('no-store');
+export const getBuilt = reading('no-cache'); // a file built at setup: "not modified" while unchanged (core/served.py)
 export const post = async <T = Record<string, unknown>>(url: string, body: unknown = {}): Promise<T> =>
   answer<T>(await fetch(url, { method: 'POST', headers: HEADERS, body: JSON.stringify(body) }));
 

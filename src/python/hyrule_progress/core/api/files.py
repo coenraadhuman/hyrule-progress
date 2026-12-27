@@ -8,9 +8,9 @@ from pathlib import Path
 from starlette.responses import Response
 
 from ..config import game_dir
-from ..paths import WEB
+from ..paths import VERSION, WEB
+from ..served import Served
 from ..state import State
-from ..view import GameView
 from .context import ApiError, Context, Json
 from .routing import Call, Routes
 
@@ -30,6 +30,7 @@ CONTENT_TYPES = {
 }
 CACHED = 'max-age=86400'  # the built files: a game's /assets/<id>/ change only with a rebuild (and a new version)
 FRESH = 'no-cache'  # the page and the lists: asked again, answered from the browser's copy while unchanged
+SERVED = Served(VERSION)
 LISTS = {'quests': 'quest list not built', 'outfits': 'outfit list not built'}
 
 router = Routes()
@@ -63,19 +64,20 @@ def servable(path: Path, bases: tuple[Path, ...]) -> Path | None:
     return path if '..' not in path.parts and inside and path.is_file() else None
 
 
-def _file(c: Context, v: GameView, path: Path, cache: str = FRESH) -> Response:
-    found = servable(path, (WEB, v.game.web, c.state.data / 'games'))
+def _file(c: Context, call: Call, path: Path, cache: str = FRESH) -> Response:
+    found = servable(path, (WEB, call.view.game.web, c.state.data / 'games'))
     if found is None:
         raise ApiError(404, 'not found')
     kind = CONTENT_TYPES.get(found.suffix.lower()) or mimetypes.guess_type(found.name)[0] or 'application/octet-stream'
     # read whole, as the files are small (the big ones, the tiles, Granian serves itself): streaming them through
     # worker threads took longer than the reading
-    return Response(found.read_bytes(), media_type=kind, headers={'Cache-Control': cache})
+    answer = SERVED.answer(found, call.headers, cache)
+    return Response(answer.body, answer.status, answer.headers, kind)
 
 
 @router.get('/data/map_data.json')
 async def map_data(c: Context, call: Call) -> Response:
-    return _file(c, call.view, call.view.assets / 'map_data.json')
+    return _file(c, call, call.view.assets / 'map_data.json')
 
 
 @router.get('/data/{name}.json')
@@ -85,20 +87,20 @@ async def built_list(c: Context, call: Call) -> Response:
         raise ApiError(404, 'not found')
     if getattr(v.built, name) is None:
         return Json({'error': LISTS[name]}, 404)
-    return _file(c, v, v.assets / f'{name}.json')
+    return _file(c, call, v.assets / f'{name}.json')
 
 
 @router.get('/assets/{rel:path}')
 async def built_file(c: Context, call: Call) -> Response:
-    return _file(c, call.view, asset_file(c.state, call.params['rel'], call.view), CACHED)
+    return _file(c, call, asset_file(c.state, call.params['rel'], call.view), CACHED)
 
 
 @router.get('/')
 @router.get('/index.html')
 async def page(c: Context, call: Call) -> Response:
-    return _file(c, call.view, WEB / 'index.html')
+    return _file(c, call, WEB / 'index.html')
 
 
 @router.get('/{rel:path}')
 async def page_file(c: Context, call: Call) -> Response:
-    return _file(c, call.view, web_file(call.view.game, call.params['rel']))
+    return _file(c, call, web_file(call.view.game, call.params['rel']))

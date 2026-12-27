@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { getJSON, post } from './api.ts';
+import { getBuilt, getJSON, post } from './api.ts';
 
 const realFetch = globalThis.fetch;
 let asked: [string, RequestInit | undefined][] = [];
@@ -19,6 +19,13 @@ test("getJSON gives the app's answer, never from the browser's cache", async () 
 
   expect(await getJSON('/api/x')).toEqual({ ok: 1 });
   expect(asked[0][1]?.cache).toBe('no-store');
+});
+
+test('getBuilt asks the app whether a built file changed, and uses the copy the browser kept while not', async () => {
+  answer(200, { places: [] });
+
+  expect(await getBuilt('/data/map_data.json')).toEqual({ places: [] });
+  expect(asked[0][1]?.cache).toBe('no-cache');
 });
 
 test("getJSON fails with the app's error, else the status", async () => {

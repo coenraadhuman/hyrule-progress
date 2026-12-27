@@ -1,4 +1,4 @@
-import { getJSON } from './api.ts';
+import { getBuilt, getJSON } from './api.ts';
 import { askMarkers, loadMine } from './mine.ts';
 import { data, outfits, outfitStamp, quests, slot } from './state.ts';
 import { applyProgress, applySlots, type Slots } from './sync.ts';
@@ -20,9 +20,9 @@ const progressOf = (shown: string) => getJSON<Progress>(`/api/progress?slot=${en
 
 export function askData(): Asked {
   return {
-    data: quietUntilAwaited(getJSON<MapData>('/data/map_data.json')),
-    quests: getJSON<{ quests: Quest[] }>('/data/quests.json').then((r) => r.quests, () => null),
-    outfits: getJSON<{ sets: OutfitSet[]; built?: number }>('/data/outfits.json').catch(() => null),
+    data: quietUntilAwaited(getBuilt<MapData>('/data/map_data.json')),
+    quests: getBuilt<{ quests: Quest[] }>('/data/quests.json').then((r) => r.quests, () => null),
+    outfits: getBuilt<{ sets: OutfitSet[]; built?: number }>('/data/outfits.json').catch(() => null),
     markers: askMarkers(),
     slots: quietUntilAwaited(getJSON<Slots>('/api/slots')),
     slot: slot.value,
