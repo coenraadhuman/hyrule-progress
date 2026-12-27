@@ -1,10 +1,12 @@
-import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test';
 import TileLayer from 'ol/layer/Tile.js';
+import RenderEvent from 'ol/render/Event.js';
 import { litAlpha, MASK } from '../depthsmask.ts';
 import { revealable, uncovered } from '../reveal.ts';
 import { data, progress, reveal } from '../state.ts';
 import type { MapData } from '../types.ts';
 import { clipToLight, clipToTowers } from './reveal.ts';
+import { map } from './view.ts';
 import type { MaskComposer } from './workercomposer.ts';
 
 const tower = (internal_name: string) => ({ internal_name, position: { x: 0, y: 0, z: 0 } });
@@ -111,4 +113,34 @@ test('a new save with the same places lit leaves the light as it is', async () =
 
 test('a place lit since lays the light again', async () => {
   expect(await laidAfter([1, 1])).toBe(1);
+});
+
+test('nothing is laid before the save is read, so no tiles load for towers or lights it has not opened', async () => {
+  progress.value = null;
+  data.value = { beacons: [tower('Tower01')], camps: [camp(0)], lit_spots: [] } as unknown as MapData;
+  await settled(); // the masks the earlier tests' layers were still laying
+  uncovered.value = {};
+  clipToTowers(new TileLayer(), { layer: 'surface', area: [0, -1, 1, 0], url: (t) => `/wait/${t}.png` }, composer);
+  clipToLight(new TileLayer(), 'below', composer);
+  await settled();
+
+  expect(asked.filter((urls) => urls[0]?.startsWith('/wait/'))).toEqual([]);
+  expect(uncovered.value).toEqual({});
+});
+
+function cutsDrawn(tiles: TileLayer): number {
+  let drawn = 0;
+  const ctx = { save() {}, restore() {}, drawImage: () => drawn++ };
+  const pixel = spyOn(map, 'getPixelFromCoordinate').mockReturnValue([0, 0]);
+  tiles.dispatchEvent(new RenderEvent('postrender', [1, 0, 0, 1, 0, 0], undefined, ctx as never));
+  pixel.mockRestore();
+  return drawn;
+}
+
+test('before the save is read the map stays cut away, so nothing it has not uncovered shows', () => {
+  progress.value = null;
+  const tiles = new TileLayer();
+  clipToTowers(tiles, { layer: 'surface', area: [0, -1, 1, 0], url: (t) => `/cut/${t}.png` }, composer);
+
+  expect(cutsDrawn(tiles)).toBe(1);
 });

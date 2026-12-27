@@ -73,7 +73,11 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   (`reveal/surface/Tower01.png`, 3600 x 3000, about 20 KB each), named in `meta.json` `reveal`. `UI/MapOpen/` holds
   the reveal animation around a tower, not the regions. The page lays the opened towers' masks together, shrunk to
   1800 px, in a worker (`map/maskworker.ts`, served as `mask-worker.js`), so the map keeps moving meanwhile; a browser
-  without workers or `OffscreenCanvas` lays them on the page.
+  without workers or `OffscreenCanvas` lays them on the page. Once they are laid the page stops asking for the tiles
+  they leave out (`map/tilecover.ts`): the map's where no opened tower reaches, the blueprint's where the towers
+  uncover all of a tile (on a save in progress, zooming in fetched 200 tiles before and 123 now). It doesn't wait
+  for them when the page opens: decoding and shrinking the masks takes about 0.3 s, longer than the tiles it would
+  save. Before the save is read the map stays cut away.
 - Yaz0 -> BFRES with an embedded BNTX; BC1 sRGB, block linear. The BNTX isn't relocated: mip pointers are 0 and
   relative to the `BRTD` data (`BRTD + 0x10`).
 

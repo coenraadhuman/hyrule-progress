@@ -7,6 +7,7 @@ import type RenderEvent from 'ol/render/Event.js';
 import { toXY } from '../coords.ts';
 import { MASK } from '../depthsmask.ts';
 import { lightBalls, lightKey, openedTowers, revealing, uncovered } from '../reveal.ts';
+import { progress } from '../state.ts';
 import type { Laid } from './maskpaint.ts';
 import type { MaskComposer } from './workercomposer.ts';
 import { map } from './view.ts';
@@ -32,13 +33,17 @@ class LaidMask {
 
   constructor(private masks: Masks) {}
 
+  hide(): void {
+    this.cover ??= seeThrough();
+  }
+
   async show(keys: string[] | null): Promise<boolean> {
     const ask = ++this.asked;
     if (!keys) {
       this.lay(null);
       return true;
     }
-    this.cover ??= seeThrough();
+    this.hide();
     const laid = await this.masks.lay(keys);
     if (ask !== this.asked) return false;
     this.lay(laid);
@@ -66,14 +71,17 @@ class LaidMask {
 }
 
 const KEY_SEP = '\n';
-// the opened towers as one string, which a computed sees is the same: every save read is a new list
-const towersOf = (layer: string) => computed(() => (revealing(layer) ? openedTowers().join(KEY_SEP) : null));
+// one string a computed sees is the same; null: the whole map shows; undefined: no save yet, all of it hidden
+type Keys = ReadonlySignal<string | null | undefined>;
+const keysOf = (layer: string, key: () => string): Keys =>
+  computed(() => (!revealing(layer) ? null : progress.value ? key() : undefined));
 
-function clipTo(tiles: TileLayer, masks: Masks, keys: ReadonlySignal<string | null>): void {
+function clipTo(tiles: TileLayer, masks: Masks, keys: Keys): void {
   const mask = new LaidMask(masks);
   tiles.on('postrender', (e) => mask.clip(e));
   effect(() => {
     const names = keys.value;
+    if (names === undefined) return mask.hide();
     // untracked: laying reads the save, and only `keys` says when to lay again
     const shown = untracked(() => mask.show(names === null ? null : names.split(KEY_SEP).filter(Boolean)));
     void shown.then((current) => current && tiles.changed());
@@ -81,12 +89,11 @@ function clipTo(tiles: TileLayer, masks: Masks, keys: ReadonlySignal<string | nu
 }
 
 export function clipToTowers(tiles: TileLayer, { url, ...masks }: TowerMasks, composer: MaskComposer): void {
-  clipTo(tiles, { ...masks, lay: (towers) => composer.lay(towers.map(url)) }, towersOf(masks.layer));
+  clipTo(tiles, { ...masks, lay: (towers) => composer.lay(towers.map(url)) }, keysOf(masks.layer, () => openedTowers().join(KEY_SEP)));
 }
 
 const [left, top] = toXY({ x: MASK.left, z: MASK.top });
 const [right, bottom] = toXY({ x: MASK.left + MASK.width * MASK.metres, z: MASK.top + MASK.height * MASK.metres });
 export function clipToLight(tiles: TileLayer, layer: string, composer: MaskComposer): void {
-  const key = computed(() => (revealing(layer) ? lightKey() : null));
-  clipTo(tiles, { layer, area: [left, bottom, right, top], lay: () => composer.light(lightBalls()) }, key);
+  clipTo(tiles, { layer, area: [left, bottom, right, top], lay: () => composer.light(lightBalls()) }, keysOf(layer, lightKey));
 }
