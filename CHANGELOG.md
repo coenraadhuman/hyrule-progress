@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.1](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.0...1.20.1) (2026-12-27)
+
+### Performance Improvements
+
+* the map's progress shows sooner, and lighting the Depths no longer holds the page ([6ae3c77](https://github.com/coenraadhuman/hyrule-progress/commit/6ae3c77cc9f8b1f1da81093d63994360f0d4e67a6de2b99c3fcab31539362c5c))
+
+### Documentation
+
+* benchmark 1.20.0 against both original apps on a faster machine ([d93ee84](https://github.com/coenraadhuman/hyrule-progress/commit/d93ee84bebbcf95f061430f586de52d3062bcc8834dbe7e3001e4f3cbfd5cacc))
+
 ## [1.20.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.19.1...1.20.0) (2026-12-26)
 
 ### Features
