@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.21.0](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.4...1.21.0) (2027-01-02)
+
+### Features
+
+* the Tears of the Kingdom map follows Link live while you play (TotK Recomp 0.6.0) ([c74e447](https://github.com/coenraadhuman/hyrule-progress/commit/c74e44765243df4d1c2507b00f8ed41c315d69760ac478abfb198c47dc2b40df))
+
+### Code Refactoring
+
+* the live position client moves to core, ready for Tears of the Kingdom ([b7ea88e](https://github.com/coenraadhuman/hyrule-progress/commit/b7ea88e54972aaac8372ff03e8c1e38a5c62f91fd826b46b3391af451c120d99)), closes [#2](https://github.com/coenraadhuman/hyrule-progress/issues/2)
+
 ## [1.20.4](https://github.com/coenraadhuman/hyrule-progress/compare/1.20.3...1.20.4) (2026-12-27)
 
 ### Performance Improvements
