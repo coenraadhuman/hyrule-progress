@@ -176,6 +176,8 @@ uv run --group tools python -m hyrule_screenshots http://localhost:8791 docs/scr
 
 It switches that copy to each game in turn, and frames every shot around where Link last saved. The page's settings and
 your own markers are made up in the browser and never written back.
+The live shot (`totk_live.webp`) answers the app as TotK Recomp would, on its port 127.0.0.1:7777, with Link a few steps
+from the save's spot (`live.py`): close TotK Recomp first, so the port is free.
 The languages shot switches Breath of the Wild to Traditional Chinese (rebuilding its names, a minute or two) and back.
 The browser needs a font with Chinese characters for it (Noto Sans CJK, `fonts-noto-cjk` on Debian and Ubuntu), or the
 text shows as empty boxes.

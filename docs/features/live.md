@@ -43,6 +43,8 @@ faces, so there is no *Teleport* in Tears of the Kingdom. The Sky, Surface or De
 Another port: `control = <port>` under `[companion apps]` in `totk.ini`, and `"control_port": <port>` in the app's
 `config.json` for Tears of the Kingdom.
 
+![Tears of the Kingdom followed live near Lookout Landing: the Live chip, Link's arrow facing the way he walks, and a dashed line to a target 1.8 km away](../screenshots/totk_live.webp)
+
 ## Target
 
 *Set as Target* in any place's popup, or a right-click anywhere on the map (on a phone or tablet, a finger held there)

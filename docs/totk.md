@@ -59,7 +59,6 @@ same way.
 - **Translations:** the app's own words for Tears of the Kingdom are in English only
   (`src/web/games/totk/i18n/USen.json`).
 - **`--save-dir`** applies to whichever game is shown, not to one game.
-- **Screenshots:** the docs show Breath of the Wild only; Tears of the Kingdom's need its real game files.
 
 ## What each Skyview Tower uncovers (`towerregions.py`)
 

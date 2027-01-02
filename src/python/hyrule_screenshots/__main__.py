@@ -17,7 +17,8 @@ from playwright.sync_api import Browser, Page, sync_playwright
 
 from .devices import devices
 from .legend import depths_shot, setting_shots
-from .page import GPU_ARGS, MINE_JS, SETTLE_MS, TO_TARGET_JS, api, click, go, open_page, save, screen_xy, set_language
+from .live import target_spot, totk_live
+from .page import GPU_ARGS, MINE_JS, SETTLE_MS, api, click, go, open_page, save, set_language
 from .settings import old_apps
 
 SHOT_LANGUAGE = 'TWzh'  # the language shot: Traditional Chinese, the one players asked for
@@ -84,16 +85,6 @@ def search(page: Page) -> None:
     go(page, 'hyrule.link()', 1)
     page.locator('#search').fill(SEARCH_FOR)
     page.locator('#search-hits').wait_for()
-
-
-def target_spot(page: Page) -> None:
-    """Right-click a spot away from Link and set it as the target."""
-    link = go(page, 'hyrule.link()', 1)
-    x, y = screen_xy(page, link)
-    page.mouse.click(x + 420, y - 160, button='right')
-    page.locator('.ctx .tgt-btn').click()
-    page.evaluate(TO_TARGET_JS)
-    page.wait_for_timeout(SETTLE_MS)
 
 
 def botw(page: Page, out: Path) -> None:
@@ -191,6 +182,7 @@ def main(base: str, out: Path) -> None:
         for game, shots in (('botw', botw), ('totk', totk)):
             print(game)
             shots(open_page(browser, base, game), out)
+        totk_live(open_page(browser, base, 'totk'), base, out)
         languages(browser, base, out)
         devices(browser, base, out)
         browser.close()
