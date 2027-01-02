@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from hyrule_progress.games.botw.livereply import LIVE_PORT, goto_command, goto_result, live_port, pos_result
+from hyrule_progress.core.livereply import LIVE_PORT, goto_command, goto_result, live_port, pos_result
 
 UNREADABLE = {'live': False, 'in_world': False, 'reason': 'unreadable'}
 

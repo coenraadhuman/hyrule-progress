@@ -4,9 +4,9 @@ teleport. A made-up game (its socket and its answers) and a made-up clock: no ne
 import pytest
 from botw_live import PORT, FakeSocket, Game, pos
 
-from hyrule_progress.games.botw import livegame
+from hyrule_progress.core import livegame
+from hyrule_progress.core.livegame import MISSING, Clock, LiveGame, connect_local
 from hyrule_progress.games.botw.game import BotW
-from hyrule_progress.games.botw.livegame import MISSING, Clock, LiveGame, connect_local
 
 
 @pytest.fixture(autouse=True)

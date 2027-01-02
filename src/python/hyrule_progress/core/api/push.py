@@ -30,7 +30,7 @@ from ..view import GameView
 from .context import Context
 from .routing import Routes
 
-LIVE_S = 0.25  # while the live position is watched (the game is asked as often, games/botw/livegame.py)
+LIVE_S = 0.25  # while the live position is watched (the game is asked as often, core/livegame.py)
 OTHER_GAME_S = 5.0  # another device's game this PC doesn't show: its save folder isn't watched, so look this often
 POSITION = ('live', 'in_world', 'reason', 'x', 'y', 'z', 'heading')  # what a live message changes with
 

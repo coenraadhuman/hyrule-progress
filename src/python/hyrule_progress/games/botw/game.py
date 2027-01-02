@@ -4,11 +4,11 @@ from pathlib import Path
 from typing import Any
 
 from ...core.game import PortStart
+from ...core.livegame import LiveGame
+from ...core.livereply import live_port
 from ...core.paths import WEB
 from ...core.port import DataPart, GameCode, PortedGame, read_meta
 from . import gamelang, install, savefile, versions
-from .livegame import LiveGame
-from .livereply import live_port
 
 # Bump when what build_mapdata, build_quests or build_outfits write changes: existing installs then rebuild their
 # data (not the tiles).

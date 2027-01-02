@@ -120,7 +120,7 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   or else the nearest named place (`core/outfitsources.py`). Decompressing the ~1,000 packs takes ~35 s of Python,
   so they're read in worker processes (`core/workers.py`).
 
-## Live position (`games/botw/livegame.py`, its replies read by `livereply.py`)
+## Live position (`core/livegame.py`, its replies read by `livereply.py`)
 
 - A game whose PC port says where Link is gives it through `Game.live_position` (the core asks only that: `status`,
   `teleport`, `port`); only Breath of the Wild does, as Savage Wind has the control port below. Each game's view

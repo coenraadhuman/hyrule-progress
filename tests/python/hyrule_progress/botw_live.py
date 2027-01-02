@@ -5,7 +5,7 @@ import json
 from collections.abc import Callable
 from typing import Any
 
-from hyrule_progress.games.botw.livegame import LiveGame
+from hyrule_progress.core.livegame import LiveGame
 
 PORT = 7777
 
