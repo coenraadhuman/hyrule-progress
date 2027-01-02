@@ -56,9 +56,9 @@ class PortStart:
     """How ▶ Play starts a game's PC port with Link's position on (core/launcher.py)."""
 
     name: str  # the port, as the player knows it: 'Savage Wind'
-    appimage_word: str  # in its AppImage's name, any case (Linux releases are an AppImage)
+    appimage_word: str | None  # in its AppImage's name, any case (None: its AppImage isn't the game)
     port_var: str  # the environment variable that turns its control port on, set to the port
-    data_var: str  # the one that points it at a game data folder elsewhere
+    data_var: str | None  # the one that points it at a game data folder elsewhere (None: it has none)
 
 
 class Game(ABC):

@@ -7,7 +7,9 @@ save/save_0/<slot>/game_data.sav and savagewind.ini."""
 import os
 from pathlib import Path
 
+from ...core.game import PortStart
 from ...core.installs import InstallLayout
+from ...core.livereply import Dialect
 from ...core.paths import MACOS, WINDOWS
 
 SAVE_FILE = 'game_data.sav'
@@ -25,8 +27,15 @@ def savagewind_data_folder() -> Path | None:
     return None
 
 
+# Savage Wind's control port: Link's position (with the camera's yaw) and `goto`
+SAVAGE_WIND = Dialect('swr:', 'No world loaded', 'savagewind_control_port', teleports=True)
+
+
 class SavageWind(InstallLayout):
     name = 'Savage Wind'
+    # its AppImage (Savage_Wind-<version>.AppImage) opens its control port with SAVAGEWIND_CONTROL=<port>
+    start = PortStart(name, 'savage', 'SAVAGEWIND_CONTROL', 'SAVAGEWIND_DATA_ROOT')
+    speaks = SAVAGE_WIND
     exes = ('savagewind.exe', 'savagewind')
     inside = 'extracted or save folder'
     files = 'extracted/romfs'

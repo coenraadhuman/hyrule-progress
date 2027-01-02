@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from fake_launch import Processes, Shown, binary
+from fake_launch import START_HERE, Processes, Shown, binary
 
 from hyrule_progress.core import launcher
 from hyrule_progress.core.launcher import Launcher
@@ -101,3 +101,15 @@ def test_the_packaged_apps_folder_stays_out_of_the_games_path(tmp_path: Path, mo
     Launcher(processes, bundle='/tmp/_MEI1').start(Shown(tmp_path))
 
     assert processes.started[0][1]['env']['PATH'] == '/usr/bin'
+
+
+def test_a_port_with_no_data_folder_variable_gets_only_its_control_port(tmp_path: Path):
+    shown = Shown(tmp_path / 'game', START_HERE)
+    shown.settings['game_exe'] = str(binary(tmp_path / 'build'))
+    processes = Processes()
+
+    Launcher(processes).start(shown)
+
+    env = processes.started[0][1]['env']
+    assert env['TIDE_CONTROL'] == '7778'
+    assert None not in env

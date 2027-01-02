@@ -27,7 +27,8 @@ type SummaryRow = [string, number, number];
 export interface Game {
   id: string;
   port: string; // the PC port, as the setup page's badge names it
-  live: boolean; // the port says where Link is: live position, Play and teleport
+  live: boolean; // the port says where Link is: live position and Play
+  teleport: boolean; // and moves him: the Teleport buttons
   storage: string; // the browser's own copy of the view settings
   layers: string[];
   layerOf: (y: number) => string;

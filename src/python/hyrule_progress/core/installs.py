@@ -8,6 +8,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, ClassVar
 
+from .game import PortStart
+from .livereply import Dialect
 from .paths import WINDOWS
 
 
@@ -92,14 +94,16 @@ NO_SAVES = 'No saves yet. Play until the game saves once, and the map will pick 
 
 
 class InstallLayout(ABC):
-    """Where a PC port keeps its game binary, game files and saves. Each game's install module says that; this finds
-    and checks its installs."""
+    """Where a PC port keeps its game binary, game files and saves, and how it is started and followed. Each game's
+    install module says that; this finds and checks its installs."""
 
     name: ClassVar[str]  # the port, as the notes name it
     exes: ClassVar[tuple[str, str]]  # its binary on Windows and on Linux: either counts on any system (a mounted drive)
     inside: ClassVar[str]  # what an install has inside, for the note on a folder that isn't one
     files: ClassVar[str]  # where its game files are, for the note on an install without them
     where: ClassVar[str]  # which folder to pick instead ({exe}: the binary)
+    start: ClassVar[PortStart | None] = None  # how ▶ Play starts it with its control socket on
+    speaks: ClassVar[Dialect | None] = None  # how that socket talks, for a port that has one
 
     @property
     def game_exe(self) -> str:

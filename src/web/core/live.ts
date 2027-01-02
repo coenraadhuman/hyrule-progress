@@ -1,5 +1,5 @@
-// Link's position: live from a running Savage Wind when its control port answers (the app pushes it, push.ts), else
-// where the game last saved (PlayerStatus.SavePos). And Play: starting Savage Wind with its control port
+// Link's position: live from the running PC port when its control port answers (the app pushes it, push.ts), else
+// where the game last saved (PlayerStatus.SavePos). And Play: starting the port with its control port
 // (server.Game); the page never says which file.
 import { computed, effect, signal } from '@preact/signals';
 import { getJSON, post } from './api.ts';
@@ -22,7 +22,7 @@ const moved = (a: Player | null, b: Player | null) =>
 export function setLive(p: Player | null, reason?: string): void {
   if (moved(live.value, p)) live.value = p;
   liveReason.value = p ? 'live' : reason || 'missing';
-  document.body.classList.toggle('game-live', !!p && !REMOTE); // (shows the Teleport buttons)
+  document.body.classList.toggle('game-live', !!p && !REMOTE && GAME.teleport); // (shows the Teleport buttons)
   if (p) gameStarting.value = false;
 }
 interface Pushed extends Partial<Player> {

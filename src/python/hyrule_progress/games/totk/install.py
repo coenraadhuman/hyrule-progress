@@ -8,7 +8,9 @@ import json
 import os
 from pathlib import Path
 
+from ...core.game import PortStart
 from ...core.installs import InstallLayout
+from ...core.livereply import Dialect
 from ...core.paths import WINDOWS
 
 SLOTS = 'slot_0*/progress.sav'
@@ -29,8 +31,15 @@ def recomp_last_install() -> Path | None:
     return Path(dest) if isinstance(dest, str) and os.path.isabs(dest) else None
 
 
+# its connection for map apps (0.6.0, its docs/control.md): Link's position and the way he faces, read only
+TOTK_RECOMP = Dialect('totk:', 'No save loaded', 'control_port', teleports=False)
+
+
 class TotkRecomp(InstallLayout):
     name = 'TotK Recomp'
+    # on in its menu, or with TOTK_CONTROL=<port>; its AppImage only sets it up, and it finds its files beside itself
+    start = PortStart(name, None, 'TOTK_CONTROL', None)
+    speaks = TOTK_RECOMP
     exes = ('totk.exe', 'totk')
     inside = f'romfs or {os.path.join("profile", "save")}'
     files = 'romfs'

@@ -54,8 +54,8 @@ same way.
 
 ## Not there yet
 
-- **Live position, target arrow and teleport:** TotK Recomp has no control port like Savage Wind's; Link is shown
-  where the game last saved.
+- **Teleport:** TotK Recomp's connection for map apps only reads, so the map follows Link live
+  ([Live position](features/live.md#tears-of-the-kingdom)) but can't move him.
 - **Translations:** the app's own words for Tears of the Kingdom are in English only
   (`src/web/games/totk/i18n/USen.json`).
 - **`--save-dir`** applies to whichever game is shown, not to one game.

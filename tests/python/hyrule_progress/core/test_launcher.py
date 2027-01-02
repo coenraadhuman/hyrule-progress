@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fake_launch import PORT, START, Picker, Processes, Shown, binary
+from fake_launch import PORT, START, START_HERE, Picker, Processes, Shown, binary
 
 from hyrule_progress.core import dialogs, launcher
 from hyrule_progress.core.game import PortStart
@@ -69,6 +69,16 @@ def test_only_the_ports_own_file_is_taken(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert pick.asked[0][0] is None
 
 
+def test_a_port_with_no_appimage_takes_only_its_binary(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    monkeypatch.setattr(launcher.os, 'access', lambda path, mode: True)
+    shown = Shown(None, START_HERE)
+    pick = Picker(binary(tmp_path, 'Tide_Port-1.0.AppImage'))
+
+    with pytest.raises(ValueError, match=r'^Pick wind\.$'):
+        Launcher(Processes(), pick).choose(shown)
+    assert pick.asked[0][1:] == ('Select wind', (('Tide Port', 'wind'), ('All files', '*')))
+
+
 def test_a_file_window_closed_without_a_pick_keeps_what_was_there(tmp_path: Path):
     exe = binary(tmp_path)
     shown = Shown(tmp_path)
@@ -104,6 +114,14 @@ def test_on_windows_a_script_that_starts_the_game(tmp_path: Path, monkeypatch: p
     assert cmd == ['cmd.exe', '/c', str(script)]
     assert kw['creationflags'] == launcher.NEW_GROUP | launcher.DETACHED
     assert processes.ran == [['tasklist', '/FI', 'IMAGENAME eq wind.exe', '/NH', '/FO', 'CSV']]
+
+
+def test_on_windows_another_file_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(launcher, 'WINDOWS', True)
+    pick = Picker(binary(tmp_path, 'other.exe'))
+
+    with pytest.raises(ValueError, match=r'^Pick wind or a \.cmd/\.bat that starts it\.$'):
+        Launcher(Processes(), pick).choose(Shown(None))
 
 
 def test_the_real_processes_window_and_bundle(monkeypatch: pytest.MonkeyPatch):

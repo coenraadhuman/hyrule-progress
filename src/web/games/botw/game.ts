@@ -10,6 +10,7 @@ const game: Game = {
   id: 'botw',
   port: 'Savage Wind',   // the PC port, as the setup page's badge names it
   live: true,            // Savage Wind's control port: live position, Play and teleport
+  teleport: true,
   storage: 'botwp.',     // the browser's own copy of the view settings (a phone keeps its own)
   layers: ['surface'],   // BotW's Hyrule is one map (shrine interiors aren't on it)
   layerOf: () => 'surface',

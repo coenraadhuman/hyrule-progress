@@ -31,6 +31,18 @@ developer commands for any program on this PC, so only start the game this way w
 Switch following off in **⚙** → *Live Position*. Another port: `"savagewind_control_port": 7778` in the app's
 `config.json`.
 
+### Tears of the Kingdom
+
+TotK Recomp 0.6.0 and newer has a *Connection for map apps*. Turn it on once in the game's **F1** menu: *Game* →
+*Connection for map apps* → *On, port 7777*. The game keeps it on and it works at once, so the map follows Link
+whichever way you start the game. **▶ Play** works too: it starts `totk.exe` with `TOTK_CONTROL=7777` for that run
+only. On Linux, pick the game binary `totk`, not the setup AppImage.
+
+The arrow turns the way Link faces, not the camera. The connection only reads: it says where Link is and which way he
+faces, so there is no *Teleport* in Tears of the Kingdom. The Sky, Surface or Depths map follows from his height.
+Another port: `control = <port>` under `[companion apps]` in `totk.ini`, and `"control_port": <port>` in the app's
+`config.json` for Tears of the Kingdom.
+
 ## Target
 
 *Set as Target* in any place's popup, or a right-click anywhere on the map (on a phone or tablet, a finger held there)
@@ -42,7 +54,7 @@ the camera, so straight up is straight ahead; it clears itself when Link gets th
 
 ## Teleport
 
-While the game is live on this PC, a place's popup also has *Teleport Here* (and *Teleport to the Start* for a Korok
+Breath of the Wild only. While the game is live on this PC, a place's popup also has *Teleport Here* (and *Teleport to the Start* for a Korok
 race or flower trail). The app sends Savage Wind's `goto`, which puts Link just above the spot once the ground there
 has loaded. Stand still first: not while riding, in a cutscene or on a loading screen. Phones and other devices never
 get the buttons, and the app refuses them anyway.

@@ -3,13 +3,15 @@ progress in parts, the build's meta.json files, and the parts the map works with
 
 import logging
 import struct
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from fake_port import Port, SaveError
+from fake_port import CODE, OneSave, Port, SaveError
 
 from hyrule_progress.core import port as ported
 from hyrule_progress.core.game import Assets, BuildJob, Built
+from hyrule_progress.core.livereply import Dialect
 
 
 def test_a_ported_game_takes_its_binary_saves_and_languages_from_its_code():
@@ -124,3 +126,16 @@ def test_icons_alone_are_drawn_from_the_install(tmp_path: Path):
     port.build_icons({'path': 'x'}, tmp_path)
 
     assert port.done == ['icons from romfs of x to gameicons']
+
+
+def test_a_ported_game_follows_link_only_when_its_port_speaks_the_control_protocol():
+    class TalkingSave(OneSave):
+        speaks = Dialect('port:', 'Not yet', 'port_number', teleports=False)
+
+    class Talking(Port):
+        code = replace(CODE, install=TalkingSave())
+
+    assert Port().live_position({}) is None
+    live = Talking().live_position({'port_number': 7001})
+    assert live is not None
+    assert live.port == 7001

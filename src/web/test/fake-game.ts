@@ -5,6 +5,7 @@ export const fakeGame: Game = {
   id: 'fake',
   port: 'Fake Port',
   live: true,
+  teleport: true,
   storage: 'fake.',
   layers: ['surface', 'below'],
   layerOf: (y) => (y < 0 ? 'below' : 'surface'),

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { chooseGame, gameChip, gameInfo, gameMsg, gameStarting, live, liveOn, liveReason, loadGame, playerPos, playGame, setLive, showLive, watchLive } from './live.ts';
+import { GAME } from './game.ts';
 import { progress, toastText } from './state.ts';
 import { asked, fakeApi as answer } from '../test/fake-api.ts';
 
@@ -18,6 +19,15 @@ test('the live position is where Link is live, else where the game saved', () =>
   showLive({ live: true, x: 4, y: 5, z: 6, heading: 90 });
   expect(playerPos.value).toEqual({ x: 4, y: 5, z: 6, heading: 90 });
   expect(document.body.classList.contains('game-live')).toBe(true);
+});
+
+test('a port with no teleport follows Link live without the Teleport buttons', () => {
+  GAME.teleport = false;
+  showLive({ live: true, x: 4, y: 5, z: 6 });
+  GAME.teleport = true;
+
+  expect(live.value).toEqual({ x: 4, y: 5, z: 6, heading: undefined });
+  expect(document.body.classList.contains('game-live')).toBe(false);
 });
 
 test("the live position doesn't change for the same spot again, and says why there is none", () => {

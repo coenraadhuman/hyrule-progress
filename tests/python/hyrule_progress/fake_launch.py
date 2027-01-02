@@ -10,6 +10,7 @@ from typing import Any
 from hyrule_progress.core.game import PortStart
 
 START = PortStart('Wind Port', 'wind', 'WIND_CONTROL', 'WIND_DATA')
+START_HERE = PortStart('Tide Port', None, 'TIDE_CONTROL', None)  # no AppImage, always started in its own folder
 PORT = 7778
 
 

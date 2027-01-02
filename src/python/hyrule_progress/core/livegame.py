@@ -1,13 +1,14 @@
-"""Link's position right now, from a running Savage Wind's local control socket (127.0.0.1, only when the game was
-started with SAVAGEWIND_CONTROL=<port>). Text in, one JSON line out (core/livereply.py reads it). That port also
-takes developer commands: the poller only ever sends `pos`, which only reads, and teleport() sends `goto` when the
-person asks for it on this PC (a Teleport button; /api/teleport refuses other devices like every POST)."""
+"""Link's position right now, from a running PC port's local control socket (127.0.0.1): Savage Wind started with
+SAVAGEWIND_CONTROL=<port>, or TotK Recomp with its connection for map apps on. Text in, one JSON line out
+(core/livereply.py reads it). Savage Wind's port also takes developer commands: the poller only ever sends `pos`,
+which only reads, and teleport() sends `goto` when the person asks for it on this PC (a Teleport button;
+/api/teleport refuses other devices like every POST). TotK Recomp's has no `goto`."""
 
 import socket
 import threading
 import time
 
-from .livereply import goto_command, goto_result, pos_result
+from .livereply import Control, goto_command, goto_result, pos_result
 
 HOST = '127.0.0.1'
 REQUEST = b'pos\n'  # the one command the poller sends
@@ -21,7 +22,9 @@ MIN_WAIT_S = 0.02
 CHUNK, MAX_LINE = 4096, 65536
 MISSING = {'live': False, 'in_world': False, 'reason': 'missing'}
 STALE = {'live': False, 'in_world': False, 'reason': 'stale'}
-NOT_RUNNING = {'ok': False, 'error': 'not_running'}  # (not started with SAVAGEWIND_CONTROL, or not running)
+NOT_RUNNING = {'ok': False, 'error': 'not_running'}  # (its control socket is off, or it isn't running)
+NO_TELEPORT = {'ok': False, 'error': 'no teleport'}  # (a port with no `goto`)
+BAD_POSITION = {'ok': False, 'error': 'bad position'}
 
 
 class NoLine(Exception):
@@ -84,8 +87,9 @@ class LiveGame:
     nothing at all otherwise; while the game isn't there it tries again after 1, 2, 4 ... up to 10 seconds. A
     connection that stops answering is closed and opened anew. `connect(port, timeout)`: a socket to the game."""
 
-    def __init__(self, port, connect=connect_local, clock=None):
-        self.port, self.connect, self.clock = port, connect, clock or Clock()
+    def __init__(self, control: Control, connect=connect_local, clock=None):
+        self.port, self.speaks = control.port, control.speaks
+        self.connect, self.clock = connect, clock or Clock()
         self.lock = threading.Lock()
         self.wanted = 0.0  # monotonic time of the last /api/live
         self.result = dict(MISSING)
@@ -111,9 +115,12 @@ class LiveGame:
     def teleport(self, x, y, z):
         """Move Link to x y z with Savage Wind's `goto` (it waits for the ground there to load, a few seconds). Its
         own connection, so the poller's answers don't mix with this one."""
+        if not self.speaks.teleports:
+            return NO_TELEPORT
         command = goto_command(x, y, z)
-        if command is None:
-            return {'ok': False, 'error': 'bad position'}
+        return BAD_POSITION if command is None else self._goto(command)
+
+    def _goto(self, command):
         try:
             conn = LineReader(self.connect(self.port, TELEPORT_TIMEOUT_S), self.clock)
         except OSError:
@@ -142,8 +149,8 @@ class LiveGame:
         started = self.clock.monotonic()
         try:
             conn = conn or LineReader(self.connect(self.port, LIVE_TIMEOUT_S), self.clock)
-            self._set(pos_result(conn.ask(REQUEST, LIVE_TIMEOUT_S)))
-        except OSError, NoLine:  # refused (game not running or no SAVAGEWIND_CONTROL), timed out, closed
+            self._set(pos_result(conn.ask(REQUEST, LIVE_TIMEOUT_S), self.speaks))
+        except OSError, NoLine:  # refused (game not running or its control socket off), timed out, closed
             _closed(conn)
             self._set(dict(MISSING))
             return None, backoff, min(backoff * 2, MAX_BACKOFF_S)

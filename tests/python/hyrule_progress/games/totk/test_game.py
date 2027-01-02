@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from hyrule_progress.core.game import BuildJob
+from hyrule_progress.core.livereply import LIVE_PORT
 from hyrule_progress.games import all_games
 from hyrule_progress.games.totk import build_mapdata, game, gamelang, versions
 from hyrule_progress.games.totk.game import TotK
@@ -19,7 +20,9 @@ def test_totk_is_one_of_the_games():
 
     assert isinstance(totk, TotK)
     assert totk.name == 'Tears of the Kingdom'
-    assert totk.live_position({}) is None
+    live = totk.live_position({})
+    assert live is not None
+    assert live.port == LIVE_PORT  # (TotK Recomp's connection for map apps)
     assert totk.data_version == game.DATA_VERSION
 
 

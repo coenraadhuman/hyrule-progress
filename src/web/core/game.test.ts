@@ -20,3 +20,7 @@ test("each game's legend lists its bosses, the Hinox, Stone Talus and Molduga bo
       'frox:froxes:frox', 'gleeok:gleeoks:gleeok', 'lynel:lynels:lynel'],
   ]);
 });
+
+test('both games follow Link live; only Savage Wind teleports him (TotK Recomp only says where he is)', () => {
+  expect(games.map((g) => [g.id, g.live, g.teleport])).toEqual([['botw', true, true], ['totk', true, false]]);
+});

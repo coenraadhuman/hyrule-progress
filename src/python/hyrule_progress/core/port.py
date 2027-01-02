@@ -14,6 +14,8 @@ from typing import Any, ClassVar
 
 from .game import Assets, BuildJob, Built, Game, Progress
 from .installs import InstallLayout
+from .livegame import LiveGame
+from .livereply import Dialect, control
 from .progress import read as read_save
 
 log = logging.getLogger(__name__)
@@ -82,14 +84,19 @@ class PortedGame(Game):
 
     code: ClassVar[GameCode]
     romfs_folder: ClassVar[str]  # the install's folder of game files
+    speaks: ClassVar[Dialect | None]
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
         code = cls.code
-        cls.exe_names = code.install.exes
+        cls.exe_names, cls.port_start, cls.speaks = code.install.exes, code.install.start, code.install.speaks
         cls.save_errors = (code.savefile.SaveError, struct.error)  # struct.error: a save cut short
         cls.languages, cls.default_lang = code.gamelang.LANGUAGES, code.gamelang.DEFAULT
         cls.locales = code.gamelang.LOCALES
+
+    def live_position(self, settings: dict[str, Any]) -> LiveGame | None:
+        """Link's position from the port's control socket (core/livegame.py), on the port the settings name."""
+        return LiveGame(control(self.speaks, settings)) if self.speaks else None
 
     def inspect(self, path: str | Path) -> dict[str, Any]:
         return self.code.install.inspect(path)

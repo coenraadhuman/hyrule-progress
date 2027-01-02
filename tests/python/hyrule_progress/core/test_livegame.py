@@ -1,5 +1,5 @@
-"""Link's position right now, asked of a running Savage Wind on its control port while a page wants it, and a
-teleport. A made-up game (its socket and its answers) and a made-up clock: no network, no waiting."""
+"""Link's position right now, asked of a running PC port (Savage Wind, TotK Recomp) on its control port while a page
+wants it, and a teleport. A made-up game (its socket and its answers) and a made-up clock: no network, no waiting."""
 
 import pytest
 from botw_live import PORT, FakeSocket, Game, pos
@@ -7,6 +7,8 @@ from botw_live import PORT, FakeSocket, Game, pos
 from hyrule_progress.core import livegame
 from hyrule_progress.core.livegame import MISSING, Clock, LiveGame, connect_local
 from hyrule_progress.games.botw.game import BotW
+from hyrule_progress.games.totk.game import TotK
+from hyrule_progress.games.totk.install import TOTK_RECOMP
 
 
 @pytest.fixture(autouse=True)
@@ -123,6 +125,13 @@ def test_no_teleport_to_a_spot_that_is_no_place():
     assert game.connected == []
 
 
+def test_a_port_with_no_goto_teleports_nowhere():
+    game = Game(FakeSocket(b'{"ok": true}\n'), speaks=TOTK_RECOMP)
+
+    assert game.live.teleport(1, 2, 3) == {'ok': False, 'error': 'no teleport'}
+    assert game.connected == []
+
+
 def test_the_real_clock_and_connection(monkeypatch: pytest.MonkeyPatch):
     asked = []
     monkeypatch.setattr(livegame.socket, 'create_connection', lambda to, timeout: asked.append((to, timeout)))
@@ -140,3 +149,16 @@ def test_breath_of_the_wild_follows_link_on_savage_winds_control_port():
 
     assert isinstance(live, LiveGame)
     assert live.port == 7778
+
+
+def test_tears_of_the_kingdom_follows_link_on_totk_recomps_control_port():
+    game = Game(speaks=TOTK_RECOMP)
+    game.sockets = [FakeSocket(pos(1.0).replace(b'swr:', b'totk:'), game.look())]
+    game.live.status()
+
+    game.live.watch()
+
+    assert game.seen[0]['x'] == 1.0
+    live = TotK().live_position({'control_port': 7779})
+    assert isinstance(live, LiveGame)
+    assert live.port == 7779

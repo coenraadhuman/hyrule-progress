@@ -120,21 +120,27 @@ copies first). Lynels come back after every Blood Moon, so they're shown but not
   or else the nearest named place (`core/outfitsources.py`). Decompressing the ~1,000 packs takes ~35 s of Python,
   so they're read in worker processes (`core/workers.py`).
 
-## Live position (`core/livegame.py`, its replies read by `livereply.py`)
+## Live position (`core/livegame.py`, its replies read by `core/livereply.py`)
 
 - A game whose PC port says where Link is gives it through `Game.live_position` (the core asks only that: `status`,
-  `teleport`, `port`); only Breath of the Wild does, as Savage Wind has the control port below. Each game's view
-  (`core/view.py`) holds what it gives.
-- Savage Wind started with `SAVAGEWIND_CONTROL=<port>` answers text commands on 127.0.0.1, one JSON line each; a
-  connection that starts with an HTTP request is closed. The poller sends only `pos`: 4 Hz while a page watches it
-  (over its WebSocket, or `/api/live`), stopping 6 s after the last ask; 1.5 s timeout; backoff 1 to 10 s. A reply
-  counts only with a `swr:` place line, and only the exact error `No world loaded` means no save yet: TotK's recomp
-  speaks the same protocol on the same default port.
-- `pos` gives Link's x/y/z (same frame as the save position) and, in its `place` line, the camera's yaw (0 along +z,
-  90 along +x). heading = 180 - yaw, clockwise from map north.
-- Teleport sends `goto <x> <y+2> <z>` on its own connection, only from this PC (`/api/teleport`).
-- ▶ Play starts the game with the variable in its environment only; the file is `savagewind.exe` in the game folder
-  or one picked in the file window (exe, .cmd/.bat, AppImage). The page never sends a path.
+  `teleport`, `port`). Both games do: Savage Wind and TotK Recomp (0.6.0 and newer) speak the same protocol on the
+  same default port, 7777. What differs is a `Dialect` in each game's `install.py`: the start of its place line
+  (`swr:` or `totk:`), its error before a save is loaded (`No world loaded` or `No save loaded`), the setting that
+  names another port, and whether it has `goto`. A reply counts only with its own game's place line, so the map of
+  one game never follows the other. Each game's view (`core/view.py`) holds what it gives.
+- The port answers text commands on 127.0.0.1, one JSON line each; a connection that starts with an HTTP request is
+  closed. Savage Wind opens it with `SAVAGEWIND_CONTROL=<port>`; TotK Recomp with `TOTK_CONTROL=<port>` or its
+  menu's *Connection for map apps*, which it keeps in `totk.ini`. The poller sends only `pos`: 4 Hz while a page
+  watches it (over its WebSocket, or `/api/live`), stopping 6 s after the last ask; 1.5 s timeout; backoff 1 to 10 s.
+- `pos` gives Link's x/y/z (same frame as the save position) and, in its `place` line, a yaw (0 along +z, 90 along
+  +x): Savage Wind's camera, TotK Recomp's Link. heading = 180 - yaw, clockwise from map north. TotK has no layer
+  field: the page picks the Sky, Surface or Depths from y (`layerOf`).
+- Teleport sends `goto <x> <y+2> <z>` on its own connection, only from this PC (`/api/teleport`), and only for a
+  port that has it: TotK Recomp's socket only reads, so `teleport` answers `no teleport` and the page has no
+  Teleport buttons (`teleport: false` in its `game.ts`).
+- ▶ Play starts the game with the variable in its environment only; the file is the game binary in the game folder
+  or one picked in the file window (exe, .cmd/.bat, and Savage Wind's AppImage; TotK Recomp's AppImage is its setup,
+  so it isn't taken). The page never sends a path.
 
 ## Korok puzzles
 

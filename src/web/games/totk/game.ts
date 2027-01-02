@@ -7,7 +7,8 @@ const SKY_Y = 750, DEPTHS_Y = -50;   // heights where the sky starts and the Dep
 const game: Game = {
   id: 'totk',
   port: 'TotK Recomp',
-  live: false,
+  live: true, // its connection for map apps (0.6.0): live position and Play, read only
+  teleport: false,
   storage: 'totkp.',
   layers: ['sky', 'surface', 'depths'],
   layerOf: (y) => (y >= SKY_Y ? 'sky' : y < DEPTHS_Y ? 'depths' : 'surface'),

@@ -68,7 +68,8 @@ One app means less code, fewer bugs, and every improvement reaching both games.
 - **[The Sky, Surface and Depths](docs/features/totk.md)**, each its own map.
 - **[More layers](docs/features/totk.md):** lightroots, caves, wells, chasms, Bubbuls, Skyview Towers, Sage's Wills, old
   maps, schematics, Addison's signs, Dragon's Tears, and the dragons and the routes they fly.
-- No live position yet: Link is shown where the game last saved.
+- **[Live position](docs/features/live.md#tears-of-the-kingdom):** with TotK Recomp's connection for map apps on (0.6.0
+  or newer), the map follows Link on the Sky, Surface or Depths while you play, and the target arrow shows the way.
 
 ## Get started
 

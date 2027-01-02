@@ -26,22 +26,29 @@ DETACHED = getattr(subprocess, 'DETACHED_PROCESS', 0)  # no console window for a
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
-def game_file_ok(path: str, names: tuple[str, str], appimage_word: str) -> bool:
-    """The port's own binary (names), a .cmd/.bat that starts it (Windows) or its AppImage (Linux): an AppImage must be
-    executable (chmod +x), as for starting it by hand."""
+def game_file_ok(path: str, names: tuple[str, str], appimage_word: str | None) -> bool:
+    """The port's own binary (names), a .cmd/.bat that starts it (Windows) or its AppImage (Linux, for a port whose
+    AppImage is the game): an AppImage must be executable (chmod +x), as for starting it by hand."""
     p = Path(path)
     if not p.is_file():
         return False
     suffix = p.suffix.lower()
     if suffix == APPIMAGE:
-        return not WINDOWS and appimage_word in p.name.lower() and os.access(p, os.X_OK)
+        return not WINDOWS and bool(appimage_word) and appimage_word in p.name.lower() and os.access(p, os.X_OK)
     return p.name.lower() in names or (WINDOWS and suffix in SCRIPTS)
 
 
-def file_kinds(port: str, exe: str) -> tuple[tuple[str, str], ...]:
+def file_kinds(start: PortStart, exe: str) -> tuple[tuple[str, str], ...]:
     if WINDOWS:
-        return (port, f'{exe} *.cmd *.bat'), ('All files', '*.*')
-    return (port, f'{exe} *.AppImage'), ('All files', '*')
+        return (start.name, f'{exe} *.cmd *.bat'), ('All files', '*.*')
+    return (start.name, f'{exe} *.AppImage' if start.appimage_word else exe), ('All files', '*')
+
+
+def also_takes(start: PortStart) -> str:
+    """What else the file window takes besides the binary."""
+    if WINDOWS:
+        return ' or the .cmd you start it with'
+    return ' or its AppImage' if start.appimage_word else ''
 
 
 def command(exe: Path) -> list[str]:
@@ -109,9 +116,9 @@ class Launcher:
         play, exe, game = _play(state), self.exe(state), state.game
         if play is None:
             raise ValueError(f"{game.name} can't be started from the map.")
-        title = f'Select {game.exe}' + (' or the .cmd you start it with' if WINDOWS else ' or its AppImage')
+        title = f'Select {game.exe}{also_takes(play[0])}'
         chosen = self.pick(
-            str(exe.parent) if exe else (state.install or {}).get('path'), title, file_kinds(play[0].name, game.exe)
+            str(exe.parent) if exe else (state.install or {}).get('path'), title, file_kinds(play[0], game.exe)
         )
         if chosen:
             _keep(state, chosen, play[0])
@@ -148,7 +155,7 @@ class Launcher:
         env[start.port_var] = str(port)
         install = (state.install or {}).get('path')
         elsewhere = install and exe.name.lower() in state.game.exe_names and Path(install) != exe.parent
-        if elsewhere and start.data_var not in env:
+        if elsewhere and start.data_var and start.data_var not in env:
             env[start.data_var] = install
         return env
 
@@ -171,8 +178,13 @@ class Launcher:
 
 def _keep(state, chosen: str, start: PortStart) -> None:
     if not game_file_ok(chosen, state.game.exe_names, start.appimage_word):
-        also = ' or a .cmd/.bat that starts it.' if WINDOWS else ' or its AppImage (made executable with chmod +x).'
-        raise ValueError(f'Pick {state.game.exe}{also}')
+        raise ValueError(f'Pick {state.game.exe}{_pick_also(start)}.')
     with state.lock:
         state.settings['game_exe'] = str(Path(chosen))
         state.save()
+
+
+def _pick_also(start: PortStart) -> str:
+    if WINDOWS:
+        return ' or a .cmd/.bat that starts it'
+    return ' or its AppImage (made executable with chmod +x)' if start.appimage_word else ''

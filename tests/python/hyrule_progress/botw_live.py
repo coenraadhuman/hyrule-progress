@@ -6,6 +6,8 @@ from collections.abc import Callable
 from typing import Any
 
 from hyrule_progress.core.livegame import LiveGame
+from hyrule_progress.core.livereply import Control, Dialect
+from hyrule_progress.games.botw.install import SAVAGE_WIND
 
 PORT = 7777
 
@@ -57,11 +59,11 @@ class FakeSocket:
 class Game:
     """A LiveGame on a made-up clock, connecting to the made-up sockets in turn, then refused."""
 
-    def __init__(self, *sockets: FakeSocket) -> None:
+    def __init__(self, *sockets: FakeSocket, speaks: Dialect = SAVAGE_WIND) -> None:
         self.sockets = list(sockets)
         self.clock = FakeClock()
         self.connected: list[tuple[int, float]] = []
-        self.live = LiveGame(PORT, self.connect, self.clock)
+        self.live = LiveGame(Control(speaks, PORT), self.connect, self.clock)
         self.seen: list[dict[str, Any]] = []
 
     def connect(self, port: int, timeout: float) -> FakeSocket:
